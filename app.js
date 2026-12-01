@@ -718,7 +718,7 @@
     var cr = App.created;
     if (!cr) return renderHome();
     var cfg = cr.cfg;
-    var link = location.origin + location.pathname + '?room=' + cr.id + '&role=sponsor&theme=' + App.theme;
+    var link = location.origin + location.pathname + '?room=' + cr.id + '&role=sponsor&theme=' + (cfg.theme || App.theme);
     return '<div class="app create fade-up">' +
       '<header class="topbar">' +
         brand() + '<div class="spacer"></div>' +
@@ -988,8 +988,8 @@
           '</div>' +
           '<div class="board-top" style="margin-top:14px"><span class="t">STAMP CARD · 30</span><span class="c">' + rs.done + ' / 30</span></div>' +
           mosaic(rs) +
-          '<div class="barcode"></div><div class="barcode-num">301 SETTLE ' + rs.done + ' 30</div>' +
           '<div class="rc-stamp"><b>' + (successNow ? '성공' : '진행중') + '</b><span>' + (successNow ? 'PASSED' : 'ON TRACK') + '</span></div>' +
+          '<div class="barcode"></div><div class="barcode-num">301 SETTLE ' + rs.done + ' 30</div>' +
           '<div class="rc-note">이 영수증은 정산 안내용입니다 · 실제 송금은 두 분이 직접</div>' +
         '</div></div>' +
         payButtons +
@@ -1032,7 +1032,7 @@
   function contractSection(rs) {
     var cfg = rs.cfg;
     var p = PRESETS[cfg.preset] || PRESETS.parent;
-    var link = location.origin + location.pathname + '?room=' + App.room + '&role=' + (App.role === 'sponsor' ? 'challenger' : 'sponsor') + '&theme=' + App.theme;
+    var link = location.origin + location.pathname + '?room=' + App.room + '&role=' + (App.role === 'sponsor' ? 'challenger' : 'sponsor') + '&theme=' + (cfg.theme || App.theme);
     var sig = cfg.sig ? '<img src="' + cfg.sig + '" alt="서명">' : '';
 
     var card =
@@ -1513,7 +1513,7 @@
     var roomId = App.route === 'new' && App.created ? App.created.id : App.room;
     var cfg = App.route === 'new' && App.created ? App.created.cfg : (rs && rs.cfg);
     if (!roomId || !cfg) return;
-    var link = location.origin + location.pathname + '?room=' + roomId + '&role=' + role + '&theme=' + App.theme;
+    var link = location.origin + location.pathname + '?room=' + roomId + '&role=' + role + '&theme=' + (cfg.theme || App.theme);
     var who = role === 'sponsor' ? nameOf2(cfg, 'sponsor') : nameOf2(cfg, 'challenger');
     var msg = who + '님, 30일 계약서를 보냅니다.\n\n「' + cfg.goal + '」\n' +
       '30일 중 ' + cfg.passDays + '일 인증하면, 하루 ' + won(cfg.perDay) + '원씩 정산해요.\n\n' +
