@@ -671,8 +671,7 @@
         '<button class="role-pill" data-act="role"><i></i>' + esc(nameOf(me)) + ' · ' + (me === 'sponsor' ? '갑' : '을') + '</button>' +
       '</header>' +
       progressCard(rs) +
-      nudgeBanner(rs) +
-      (App.tab === 'today' ? todaySection(rs) : App.tab === 'settle' ? settleSection(rs) : contractSection(rs)) +
+      (App.tab === 'today' ? todaySection(rs) + nudgeBanner(rs) : App.tab === 'settle' ? settleSection(rs) : contractSection(rs)) +
       tabbar() +
     '</div>';
   }
