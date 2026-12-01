@@ -892,7 +892,7 @@
       (hasPhoto
         ? '<div class="photo-hero" id="todayPhoto" data-date="' + t.date + '"><span class="glass">오늘의 사진</span></div>'
         : '') +
-      '<span class="done-badge">' + (R ? '✓ 入金 완료 · ' + won(cfg.perDay) + '원' : '✓ 오늘 인증 완료') + '</span>' +
+      '<span class="done-badge">' + (R ? '✓ 오늘 인증 · ' + won(cfg.perDay) + '원' : '✓ 오늘 인증 완료') + '</span>' +
       (t.rec.check.memo
         ? '<p class="done-memo">“' + esc(t.rec.check.memo) + '”</p>'
         : '<p class="done-memo empty">' + (R ? '메모 없이 도장만 찍었어요' : '한 줄 메모는 없어도 괜찮아요') + '</p>') +
@@ -1613,30 +1613,27 @@
       var paper = '#FBF8F0';
       x.fillStyle = '#E7E1D4'; x.fillRect(0, 0, W, H);
       x.fillStyle = paper; x.fillRect(70, 60, W - 140, H - 120);
-      /* 톱니 */
       x.fillStyle = paper;
       for (var sx = 70; sx < W - 70; sx += 28) {
         x.beginPath(); x.moveTo(sx, 60); x.lineTo(sx + 14, 34); x.lineTo(sx + 28, 60); x.fill();
         x.beginPath(); x.moveTo(sx, H - 60); x.lineTo(sx + 14, H - 34); x.lineTo(sx + 28, H - 60); x.fill();
       }
+      spaced(x, 'JAKSIM 301', W / 2, 156, 10, '700 44px ' + MONO, '#15120E');
       x.textAlign = 'center';
-      x.fillStyle = '#15120E'; x.font = '700 46px ' + MONO;
-      spaced(x, 'JAKSIM 301', W / 2, 160, 10, '700 44px ' + MONO, '#15120E');
-      x.font = '400 20px ' + MONO; x.fillStyle = '#8B8376';
-      x.fillText('30-DAY CONTRACT PROOF', W / 2, 200);
+      x.fillStyle = '#8B8376'; x.font = '400 19px ' + MONO;
+      x.fillText('30-DAY CONTRACT PROOF', W / 2, 196);
       x.strokeStyle = '#C9C0AE'; x.lineWidth = 2; x.setLineDash([10, 8]);
-      x.beginPath(); x.moveTo(120, 236); x.lineTo(W - 120, 236); x.stroke(); x.setLineDash([]);
+      x.beginPath(); x.moveTo(120, 230); x.lineTo(W - 120, 230); x.stroke(); x.setLineDash([]);
 
-      x.fillStyle = '#5A5349'; x.font = '400 22px ' + MONO;
-      x.fillText(fmtDot(rs.start) + ' — ' + fmtDot(rs.end) + '  ·  ' + Math.min(30, rs.elapsed + 1) + '/30일', W / 2, 280);
+      x.fillStyle = '#5A5349'; x.font = '400 21px ' + MONO;
+      x.fillText(fmtDot(rs.start) + '  —  ' + fmtDot(rs.end) + '   ·   ' + Math.min(30, rs.elapsed + 1) + ' / 30일', W / 2, 272);
 
-      x.fillStyle = '#15120E'; x.font = '700 58px ' + FONT;
-      var tl = wrapLines(x, cfg.goal, 800);
-      tl.slice(0, 2).forEach(function (l, i) { x.fillText(l, W / 2, 370 + i * 76); });
-      var gy = 370 + (Math.min(2, tl.length) - 1) * 76 + 82;
+      x.fillStyle = '#15120E'; x.font = '700 54px ' + FONT;
+      var tl = wrapLines(x, cfg.goal, 810);
+      tl.slice(0, 2).forEach(function (l, i) { x.fillText(l, W / 2, 352 + i * 68); });
+      var gy = 352 + (Math.min(2, tl.length) - 1) * 68 + 70;
 
-      /* 스탬프 5×6 */
-      var cols = 5, cw = 120, gap = 30;
+      var cols = 5, cw = 100, gap = 20;
       var gx = (W - (cols * cw + (cols - 1) * gap)) / 2;
       for (var k = 0; k < 30; k++) {
         var d = rs.days[k];
@@ -1646,12 +1643,13 @@
         x.strokeStyle = isDone ? '#B5342A' : '#D4CBB9';
         x.lineWidth = isDone ? 5 : 2;
         x.beginPath(); x.arc(X + cw / 2, Y + cw / 2, cw / 2 - 6, 0, Math.PI * 2); x.stroke();
-        x.fillStyle = isDone ? 'rgba(181,52,42,0.85)' : '#B6AD9C';
-        x.font = '700 ' + (isDone ? '24px ' : '26px ') + MONO; x.textAlign = 'center';
-        x.fillText(isDone ? 'DONE' : String(d.i), X + cw / 2, Y + cw / 2 + 8);
+        x.fillStyle = isDone ? 'rgba(181,52,42,0.9)' : '#B6AD9C';
+        x.textAlign = 'center';
+        x.font = '700 ' + (isDone ? '19px' : '23px') + ' ' + MONO;
+        x.fillText(isDone ? 'DONE' : String(d.i), X + cw / 2, Y + cw / 2 + (isDone ? 0 : 8));
         if (isDone) {
-          x.font = '400 13px ' + MONO;
-          x.fillText(won(cfg.perDay), X + cw / 2, Y + cw / 2 + 30);
+          x.font = '400 12px ' + MONO;
+          x.fillText(won(cfg.perDay), X + cw / 2, Y + cw / 2 + 20);
         }
       }
       var gyEnd = gy + 6 * (cw + gap) - gap;
@@ -1662,59 +1660,39 @@
       var items = [
         ['인증 일수', rs.done + '일'],
         ['1일 금액', won(cfg.perDay) + '원'],
-        ['정산 예정', won(rs.saved) + '원']
+        ['정산 방향', nameOf2(cfg, 'sponsor') + ' → ' + nameOf2(cfg, 'challenger')]
       ];
-      var iy = gyEnd + 100;
-      x.font = '400 26px ' + MONO;
+      var iy = gyEnd + 96;
       items.forEach(function (it) {
-        x.textAlign = 'left'; x.fillStyle = '#5A5349'; x.fillText(it[0], 150, iy);
-        x.textAlign = 'right'; x.fillStyle = '#15120E'; x.font = '700 28px ' + MONO;
+        x.textAlign = 'left'; x.fillStyle = '#5A5349'; x.font = '400 24px ' + MONO;
+        x.fillText(it[0], 150, iy);
+        x.textAlign = 'right'; x.fillStyle = '#15120E'; x.font = '700 24px ' + MONO;
         x.fillText(it[1], W - 150, iy);
-        x.font = '400 26px ' + MONO;
-        iy += 52;
+        iy += 46;
       });
       x.strokeStyle = '#15120E'; x.lineWidth = 4;
-      x.beginPath(); x.moveTo(150, iy - 8); x.lineTo(W - 150, iy - 8); x.stroke();
-      x.textAlign = 'left'; x.font = '700 30px ' + MONO; x.fillStyle = '#15120E';
-      x.fillText('정산 합계', 150, iy + 52);
-      x.textAlign = 'right'; x.font = '700 62px ' + MONO;
-      x.fillText(won(rs.saved) + '원', W - 150, iy + 58);
+      x.beginPath(); x.moveTo(150, iy - 2); x.lineTo(W - 150, iy - 2); x.stroke();
+      x.textAlign = 'left'; x.fillStyle = '#15120E'; x.font = '700 28px ' + MONO;
+      x.fillText('정산 합계', 150, iy + 56);
+      x.textAlign = 'right'; x.font = '700 58px ' + MONO;
+      x.fillText(won(rs.saved) + '원', W - 150, iy + 60);
 
-      /* 서명 */
-      var sy = H - 340;
-      x.textAlign = 'left'; x.font = '400 22px ' + MONO; x.fillStyle = '#8B8376';
-      x.fillText('을  ' + nameOf2(cfg, 'challenger'), 150, sy);
-      x.fillText('갑  ' + nameOf2(cfg, 'sponsor'), 590, sy);
-      x.strokeStyle = '#B6AD9C'; x.lineWidth = 2;
-      x.beginPath(); x.moveTo(150, sy + 88); x.lineTo(480, sy + 88); x.stroke();
-      x.beginPath(); x.moveTo(590, sy + 88); x.lineTo(920, sy + 88); x.stroke();
-
-      if (cfg.sig) {
-        var sg = await loadImg(cfg.sig);
-        if (sg) {
-          var s2 = Math.min(260 / sg.width, 76 / sg.height);
-          x.drawImage(sg, 150, sy + 8, sg.width * s2, sg.height * s2);
-        }
-      }
-
-      /* 도장 */
       x.save();
-      x.translate(W - 210, H - 400); x.rotate(-0.14);
+      x.translate(W - 200, iy + 186); x.rotate(-0.14);
       x.strokeStyle = 'rgba(181,52,42,0.8)'; x.lineWidth = 5;
-      x.beginPath(); x.arc(0, 0, 78, 0, Math.PI * 2); x.stroke();
+      x.beginPath(); x.arc(0, 0, 64, 0, Math.PI * 2); x.stroke();
       x.fillStyle = 'rgba(181,52,42,0.9)'; x.textAlign = 'center';
-      x.font = '700 30px ' + MONO; x.fillText('증명', 0, -4);
-      x.font = '400 15px ' + MONO; x.fillText(rs.done >= cfg.passDays ? 'PASSED' : 'ON GOING', 0, 26);
+      x.font = '700 25px ' + MONO; x.fillText('증명', 0, -2);
+      x.font = '400 12px ' + MONO; x.fillText(rs.done >= cfg.passDays ? 'PASSED' : 'ON GOING', 0, 22);
       x.restore();
 
-      /* 바코드 */
-      var bx = 150, by = H - 230, bw = W - 300;
+      var by = H - 196;
       for (var q = 0; q < 110; q++) {
         var ww = (q % 3 === 0) ? 5 : (q % 4 === 0 ? 3 : 7);
-        if (q % 5 !== 0) { x.fillStyle = '#15120E'; x.fillRect(bx + q * (bw / 110), by, ww, 62); }
+        if (q % 5 !== 0) { x.fillStyle = '#15120E'; x.fillRect(150 + q * ((W - 300) / 110), by, ww, 50); }
       }
       x.textAlign = 'center'; x.fillStyle = '#8B8376'; x.font = '400 16px ' + MONO;
-      x.fillText('301 ' + rs.done + ' 30 ' + fmtDot(rs.start).replace(/\./g, ''), W / 2, by + 92);
+      x.fillText('301 ' + rs.done + ' 30   ' + fmtDot(rs.start).replace(/\./g, ''), W / 2, by + 78);
 
     } else {
       /* --- 포토 보드 증명서 --- */
