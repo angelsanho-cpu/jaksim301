@@ -670,7 +670,7 @@
         '<div class="room-name"><b>' + esc(cfg.goal) + '</b><span>' + rs.dLabel + ' / 30 · ' + syncText() + '</span></div>' +
         '<button class="role-pill" data-act="role"><i></i>' + esc(nameOf(me)) + ' · ' + (me === 'sponsor' ? '갑' : '을') + '</button>' +
       '</header>' +
-      progressCard(rs) +
+      (App.tab === 'today' ? progressCard(rs) : miniSummary(rs)) +
       (App.tab === 'today' ? todaySection(rs) + nudgeBanner(rs) : App.tab === 'settle' ? settleSection(rs) : contractSection(rs)) +
       tabbar() +
     '</div>';
@@ -692,6 +692,17 @@
       '<div class="gauge"><i style="width:' + pct + '%"></i></div>' +
       '<div class="grid">' + cells + '</div>' +
       '<div class="legend"><span><i class="done"></i>인증</span><span><i class="skip"></i>건너뜀</span><span><i class="today"></i>오늘</span></div>' +
+    '</section>';
+  }
+
+  function miniSummary(rs) {
+    var pct = Math.round((rs.saved / Math.max(1, rs.total)) * 100);
+    return '<section class="mini-sum card fade-up">' +
+      '<div class="ms-left"><p class="ms-label">우리의 저금통</p>' +
+        '<p class="ms-amt"><b>' + won(rs.saved) + '</b><span> / ' + won(rs.total) + '원</span></p>' +
+        '<div class="ms-gauge"><i style="width:' + pct + '%"></i></div>' +
+      '</div>' +
+      '<div class="ms-right"><b>' + rs.done + '일</b><span>인증 · ' + rs.dLabel + '</span></div>' +
     '</section>';
   }
 
@@ -1190,12 +1201,15 @@
     var status = d.rec && d.rec.check ? 'done' : d.rec && d.rec.skip ? 'skip' : d.status;
     var html = '<div class="sheet-head"><h3>' + d.i + '일차 · ' + fmtMDDOW(d.date) + '</h3><button class="x" data-act="close">✕</button></div>';
     if (status === 'done') {
-      html += '<div class="done-photo" id="dayPhoto"><span class="noimg">📷</span></div>' +
+      var hasPh = !!d.rec.check.hasPhoto;
+      html += (hasPh
+          ? '<div class="done-photo" id="dayPhoto"><span class="noimg">📷</span></div>'
+          : '<div class="check-band"><span class="cb-ico">✓</span><div><b>' + (cfg.verify === 'check' ? '체크로 인증했어요' : '사진 없이 인증했어요') + '</b><span>' + (cfg.verify === 'check' ? '체크 1번 · 5초' : '메모만 남긴 날') + '</span></div></div>') +
         '<p class="done-memo ' + (d.rec.check.memo ? '' : 'empty') + '">' + (d.rec.check.memo ? '“' + esc(d.rec.check.memo) + '”' : '한 줄 메모가 없어요') + '</p>' +
-        '<div class="done-foot"><span class="plus">+' + won(cfg.perDay) + '원</span><span class="day">' + (d.rec.check.hasPhoto ? '사진 인증' : '체크 인증') + '</span></div>' +
+        '<div class="done-foot"><span class="plus">+' + won(cfg.perDay) + '원</span><span class="day">' + (hasPh ? '사진 인증' : '체크 인증') + '</span></div>' +
         (d.date === rs.today ? '<button class="gbtn" data-act="undo">이 기록 취소하기</button>' : '');
       openSheet(html);
-      if (d.rec.check.hasPhoto) {
+      if (hasPh) {
         Photos.get(d.date).then(function (p) {
           var el = document.getElementById('dayPhoto');
           if (el && p) el.innerHTML = '<img src="' + p + '" alt="">';
