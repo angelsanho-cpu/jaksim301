@@ -23,7 +23,7 @@
   };
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var clamp = function (n, a, b) { return Math.max(a, Math.min(b, n)); };
-  var FONT = '"Pretendard Variable", "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
+  var FONT = '"Pretendard Variable", "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
 
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
 

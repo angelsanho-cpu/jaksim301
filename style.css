@@ -23,7 +23,7 @@
   --r-lg: 26px;
   --r-md: 18px;
   --font: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont,
-    "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", "Noto Sans KR", system-ui, sans-serif;
+    "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", "Noto Sans KR", "Noto Sans CJK KR", system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
