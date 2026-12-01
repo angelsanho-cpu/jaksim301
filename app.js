@@ -1325,6 +1325,13 @@
     var px = cx - total / 2;
     for (i = 0; i < chars.length; i++) { x.fillText(chars[i], px, y); px += widths[i] + sp; }
   }
+  function clipText(x, text, maxW) {
+    var t = String(text);
+    if (x.measureText(t).width <= maxW) return t;
+    while (t.length > 1 && x.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t + '…';
+  }
+
   function wrapLines(x, text, maxW) {
     var words = String(text).split(' ');
     var lines = [], cur = '';
@@ -1424,7 +1431,7 @@
       [won(rs.saved) + '원', '정산 예정'],
       [cfg.passDays + '일', '성공 기준']
     ];
-    var sy = gyEnd + 146;
+    var sy = gyEnd + 130;
     x.strokeStyle = 'rgba(36,27,20,0.10)'; x.lineWidth = 2;
     x.beginPath(); x.moveTo(180, sy - 62); x.lineTo(W - 180, sy - 62); x.stroke();
     stats.forEach(function (s, idx) {
@@ -1439,6 +1446,24 @@
     x.fillStyle = '#6E5F52'; x.font = '700 26px ' + FONT; x.textAlign = 'center';
     var sl = wrapLines(x, summaryLine(rs), 800);
     sl.slice(0, 2).forEach(function (line, idx) { x.fillText(line, W / 2, sy + 118 + idx * 38); });
+
+    /* 가장 최근 한 줄 기록 — 빈 아래쪽을 이 기록으로 채운다 */
+    var lastMemo = null;
+    for (var q = rs.days.length - 1; q >= 0; q--) {
+      var dd = rs.days[q];
+      if (dd.rec && dd.rec.check && dd.rec.check.memo) { lastMemo = dd; break; }
+    }
+    if (lastMemo) {
+      var qy = sy + 190;
+      x.fillStyle = 'rgba(255,255,255,0.78)';
+      roundRect(x, 170, qy, W - 340, 92, 24); x.fill();
+      x.fillStyle = 'rgba(255,90,56,0.8)';
+      roundRect(x, 170, qy + 22, 5, 48, 3); x.fill();
+      x.fillStyle = '#5C4B3E'; x.font = '700 27px ' + FONT; x.textAlign = 'left';
+      x.fillText(clipText(x, '“' + lastMemo.rec.check.memo + '”', 620), 200, qy + 55);
+      x.fillStyle = '#B39A85'; x.font = '800 20px ' + FONT; x.textAlign = 'right';
+      x.fillText(lastMemo.i + '일차 기록', W - 200, qy + 55);
+    }
 
     /* 서명 */
     x.textAlign = 'left'; x.fillStyle = '#8B7462'; x.font = '800 24px ' + FONT;
