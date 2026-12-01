@@ -647,9 +647,10 @@ h1, h2, h3, p { margin: 0; }
 .cp-brand { font-size: 9px; letter-spacing: 0.32em; color: #A38C78; font-weight: 800; }
 .cp-title { margin-top: 8px; font-size: 16px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.35; }
 .cp-meta { margin-top: 4px; font-size: 9.5px; color: #A38C78; font-weight: 700; }
-.cp-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 12px; }
+.cp-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 12px; }
 .cp-grid i { aspect-ratio: 1; border-radius: 4px; background: #EFE2D4; font-style: normal; }
 .cp-grid i.on { background: linear-gradient(155deg, #2FD09A, #0F9E6B); }
+.cp-grid i.sk { background: #E6D8C8; }
 .cp-grid i.td { background: #fff; box-shadow: inset 0 0 0 1.5px #FF5A38; }
 .cp-stats { display: flex; justify-content: space-around; margin-top: 12px; }
 .cp-stats div b { display: block; font-size: 13px; font-weight: 900; }

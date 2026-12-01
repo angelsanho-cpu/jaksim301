@@ -827,7 +827,8 @@
       title: cfg.goal,
       meta: fmtDot(rs.start) + ' — ' + fmtDot(rs.end) + ' · 30일 중 ' + Math.min(30, rs.elapsed + 1) + '일째',
       cells: rs.days.map(function (d) {
-        return '<i class="' + (d.rec && d.rec.check ? 'on' : (d.date === rs.today ? 'td' : '')) + '"></i>';
+        var cls = d.rec && d.rec.check ? 'on' : (d.rec && d.rec.skip ? 'sk' : (d.date === rs.today ? 'td' : ''));
+        return '<i class="' + cls + '"></i>';
       }).join(''),
       stats: [
         [rs.done + '일', '인증'],
@@ -1381,8 +1382,8 @@
     x.fillStyle = '#A08C7A'; x.font = '700 27px ' + FONT;
     x.fillText(fmtDot(rs.start) + '  —  ' + fmtDot(rs.end) + '  ·  ' + Math.min(30, rs.elapsed + 1) + '일째', W / 2, ty + 78);
 
-    /* 30칸 */
-    var cols = 5, cw = 132, gap = 16;
+    /* 30칸 — 앱과 같은 6열 × 5줄 */
+    var cols = 6, cw = 126, gap = 14;
     var gx = (W - (cols * cw + (cols - 1) * gap)) / 2;
     var gy = ty + 138;
     for (var k = 0; k < 30; k++) {
@@ -1415,7 +1416,7 @@
         roundRect(x, X + cw / 2 - 14, Y + cw - 28, 28, 4, 2); x.fill();
       }
     }
-    var gyEnd = gy + 6 * (cw + gap) - gap;
+    var gyEnd = gy + 5 * (cw + gap) - gap;
 
     /* 통계 */
     var stats = [
@@ -1423,7 +1424,7 @@
       [won(rs.saved) + '원', '정산 예정'],
       [cfg.passDays + '일', '성공 기준']
     ];
-    var sy = gyEnd + 96, sx = W / 2;
+    var sy = gyEnd + 108;
     x.strokeStyle = 'rgba(36,27,20,0.10)'; x.lineWidth = 2;
     x.beginPath(); x.moveTo(180, sy - 62); x.lineTo(W - 180, sy - 62); x.stroke();
     stats.forEach(function (s, idx) {
