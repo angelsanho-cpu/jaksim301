@@ -539,7 +539,7 @@
 
       '<div class="field">' +
         '<label>하루에 쌓을 금액</label>' +
-        '<div class="chips">' + amounts +
+        '<div class="chips two">' + amounts +
           '<button class="chip-op ' + (d.custom ? 'sel' : '') + '" data-act="amount" data-amt="custom"><b>직접 입력</b><span>원하는 만큼</span></button>' +
         '</div>' +
         (d.custom ? '<input class="input" id="customAmt" type="number" inputmode="numeric" step="1000" min="1000" max="100000" value="' + (d.perDay || '') + '" placeholder="예: 30000" style="margin-top:10px">' : '') +
