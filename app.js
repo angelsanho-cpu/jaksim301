@@ -1424,7 +1424,7 @@
       [won(rs.saved) + '원', '정산 예정'],
       [cfg.passDays + '일', '성공 기준']
     ];
-    var sy = gyEnd + 108;
+    var sy = gyEnd + 146;
     x.strokeStyle = 'rgba(36,27,20,0.10)'; x.lineWidth = 2;
     x.beginPath(); x.moveTo(180, sy - 62); x.lineTo(W - 180, sy - 62); x.stroke();
     stats.forEach(function (s, idx) {
