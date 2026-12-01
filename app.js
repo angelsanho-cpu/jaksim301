@@ -23,7 +23,7 @@
   };
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var clamp = function (n, a, b) { return Math.max(a, Math.min(b, n)); };
-  var FONT = '"Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  var FONT = '"Pretendard Variable", "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
 
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -702,8 +702,8 @@
     if (!received.length) return '';
     var n = received[received.length - 1];
     var who = n.from === 'sponsor' ? nameOf('sponsor') : nameOf('challenger');
-    return '<div class="nudge-banner">🤙 <b>' + esc(who) + '</b>님이 찔렀어요' +
-      (n.note ? ' · ' + esc(n.note) : '') + '<span class="ago">' + ago(n.t) + '</span></div>';
+    return '<div class="nudge-banner"><span class="nb-main">🤙 <b>' + esc(who) + '</b>님이 찔렀어요' +
+      (n.note ? ' · ' + esc(n.note) : '') + '</span><span class="ago">' + ago(n.t) + '</span></div>';
   }
 
   function todaySection(rs) {
@@ -1342,6 +1342,7 @@
     var rs = roomState(); if (!rs) return;
     var cfg = rs.cfg;
     toast('증명서를 만드는 중…');
+    try { await document.fonts.ready; } catch (e) {}
     var W = 1080, H = 1920;
     var c = document.createElement('canvas'); c.width = W; c.height = H;
     var x = c.getContext('2d');
@@ -1454,6 +1455,7 @@
     var cfg = App.route === 'new' && App.created ? App.created.cfg : (roomState() && roomState().cfg);
     if (!cfg) return;
     toast('계약서 카드를 그리는 중…');
+    try { await document.fonts.ready; } catch (e) {}
     var W = 1080, H = 1350;
     var c = document.createElement('canvas'); c.width = W; c.height = H;
     var x = c.getContext('2d');
