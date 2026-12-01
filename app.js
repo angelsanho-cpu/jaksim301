@@ -752,12 +752,6 @@
       '</button>' +
       '<div class="skiprow"><button class="skipbtn" data-act="skip">오늘은 건너뛰기</button>' +
         '<button class="nudge-mini" data-act="nudge">🤙 찌르기</button></div>' +
-    '</div>' +
-    '<div class="section-title"><h3>계약 요약</h3><span>' + fmtDot(rs.start) + ' 시작</span></div>' +
-    '<div class="table">' +
-      '<div class="tr"><span>성공 기준</span><b>30일 중 ' + cfg.passDays + '일</b></div>' +
-      '<div class="tr"><span>지금까지</span><b>' + rs.done + '일 인증 · ' + rs.skipped + '일 건너뜀</b></div>' +
-      '<div class="tr"><span>예상 정산</span><b class="strong">' + won(rs.saved) + '원</b></div>' +
     '</div>';
   }
 
