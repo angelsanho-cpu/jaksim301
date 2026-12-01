@@ -534,7 +534,7 @@
     for (var i = 1; i <= 30; i++) {
       var n = SAMPLE_DAY[i];
       var cls = 'hb' + (n ? ' on' : '') + (i === 13 ? ' today' : '');
-      cells += '<div class="' + cls + '">' + (n ? '<img src="demo/sample-' + n + '.jpg" alt="" loading="lazy">' : '') + '</div>';
+      cells += '<div class="' + cls + '">' + (n ? '<img src="demo/sample-' + n + '.jpg" alt="" loading="lazy">' : (i === 13 ? '<span class="hb-today">13</span>' : '')) + '</div>';
     }
     return '<div class="hero-board-cap"><span>' + (isR() ? 'STAMP CARD · 30' : '30일 포토 보드') + '</span><span>' + (isR() ? '10 / 30' : 'DEMO 10 / 30') + '</span></div>' +
       '<div class="hero-board">' + cells + '</div>';
@@ -1822,6 +1822,7 @@
       }
       x.textAlign = 'center';
       spaced(x, 'JAKSIM 301', W / 2, 150, 10, '700 40px ' + MONO, '#15120E');
+      x.textAlign = 'center';
       x.fillStyle = '#8B8376'; x.font = '400 18px ' + MONO;
       x.fillText('30-DAY CONTRACT', W / 2, 186);
       x.strokeStyle = '#C9C0AE'; x.lineWidth = 2; x.setLineDash([9, 7]);
