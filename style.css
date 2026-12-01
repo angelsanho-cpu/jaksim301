@@ -721,7 +721,7 @@ html[data-theme="receipt"] .rcpt-wrap::after {
   mask-size: 16px 10px; mask-repeat: repeat-x;
 }
 html[data-theme="receipt"] .rcpt-wrap::before { top: -10px; }
-html[data-theme="receipt"] .rcpt-wrap::after { bottom: -10px; transform: rotate(180deg); }
+html[data-theme="receipt"] .rcpt-wrap::after { bottom: -10px; }
 .rcpt-paper {
   position: relative; background: var(--paper); padding: 20px 16px 18px;
   box-shadow: var(--shadow);
