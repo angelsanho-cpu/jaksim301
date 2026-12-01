@@ -625,8 +625,8 @@
         '</div>' +
         '<div class="money-note">이 계약의 금액은 두 사람이 직접 주고받습니다. 작심삼공일은 금액을 보관하지 않고 기록과 계산만 합니다.</div>' +
         '<div class="signs">' +
-          '<div class="s"><span>을 ' + esc(nameOf2(cfg, 'challenger')) + '</span>' + (cfg.sig ? '<img src="' + cfg.sig + '" alt="서명">' : '') + '<i></i></div>' +
-          '<div class="s"><span>갑 ' + esc(nameOf2(cfg, 'sponsor')) + '</span><i></i></div>' +
+          '<div class="s"><span>을 ' + esc(nameOf2(cfg, 'challenger')) + '</span><div class="sigimg">' + (cfg.sig ? '<img src="' + cfg.sig + '" alt="서명">' : '') + '</div><i></i></div>' +
+          '<div class="s"><span>갑 ' + esc(nameOf2(cfg, 'sponsor')) + '</span><div class="sigimg"></div><i></i></div>' +
         '</div>' +
       '</div>' +
       '<div class="contract-actions">' +
@@ -716,11 +716,12 @@
     if (App.role === 'sponsor') return sponsorSection(rs, isDone, isSkip);
 
     if (isDone) {
+      var hasPhoto = !!(t.rec.check && t.rec.check.hasPhoto);
       return '<div class="done-card fade-up">' +
         '<div class="done-badge">✓ 오늘 인증 완료</div>' +
-        '<div class="done-photo" id="todayPhoto" data-date="' + t.date + '">' +
-          '<span class="noimg">📷</span>' +
-        '</div>' +
+        (hasPhoto
+          ? '<div class="done-photo" id="todayPhoto" data-date="' + t.date + '"><span class="noimg">📷</span></div>'
+          : '<div class="check-band"><span class="cb-ico">✓</span><div><b>체크로 인증했어요</b><span>' + (cfg.verify === 'check' ? '체크 1번 · 5초' : '사진 없이 인증') + '</span></div></div>') +
         '<p class="done-memo ' + (t.rec.check.memo ? '' : 'empty') + '">' +
           (t.rec.check.memo ? '“' + esc(t.rec.check.memo) + '”' : '한 줄 메모는 없어도 괜찮아요') + '</p>' +
         '<div class="done-foot"><span class="plus">+' + won(cfg.perDay) + '원</span>' +
@@ -868,7 +869,8 @@
     var dayNo = Math.min(30, rs.elapsed + 1);
     if (rs.done >= cfg.passDays) return dayNo + '일 만에 ' + rs.done + '일을 채워, 성공 기준 ' + cfg.passDays + '일을 넘었어요.';
     if (rs.elapsedRaw >= 30) return '30일 동안 ' + rs.done + '일을 채웠어요. 기록은 남았습니다.';
-    return dayNo + '일 동안 ' + rs.done + '일을 채웠어요. 이 속도면 ' + cfg.passDays + '일, 충분히 갈 수 있어요.';
+    if (rs.done === 0) return dayNo + '일째, 오늘이 시작이에요. 한 칸부터 채워봐요.';
+    return dayNo + '일째, ' + rs.done + '일을 채웠어요. 이 속도면 ' + cfg.passDays + '일, 충분히 갈 수 있어요.';
   }
 
   function contractSection(rs) {
@@ -891,8 +893,8 @@
         '</div>' +
         '<div class="money-note">이 계약의 금액은 두 사람이 직접 주고받습니다. 작심삼공일은 금액을 보관하지 않고 기록과 계산만 합니다.</div>' +
         '<div class="signs">' +
-          '<div class="s"><span>을 ' + esc(nameOf('challenger')) + '</span>' + (cfg.sig ? '<img src="' + cfg.sig + '" alt="서명">' : '') + '<i></i></div>' +
-          '<div class="s"><span>갑 ' + esc(nameOf('sponsor')) + '</span><i></i></div>' +
+          '<div class="s"><span>을 ' + esc(nameOf('challenger')) + '</span><div class="sigimg">' + (cfg.sig ? '<img src="' + cfg.sig + '" alt="서명">' : '') + '</div><i></i></div>' +
+          '<div class="s"><span>갑 ' + esc(nameOf('sponsor')) + '</span><div class="sigimg"></div><i></i></div>' +
         '</div>' +
       '</div>' +
       '<div class="contract-actions">' +
@@ -1355,7 +1357,7 @@
     glow.addColorStop(0, 'rgba(255,150,105,0.45)'); glow.addColorStop(1, 'rgba(255,150,105,0)');
     x.fillStyle = glow; x.fillRect(400, 0, 680, 620);
 
-    spaced(x, '작심삼공일', W / 2, 128, 14, '800 30px ' + FONT, '#B39A85');
+    spaced(x, '작심삼공일', W / 2, 128, 9, '800 30px ' + FONT, '#B39A85');
     x.strokeStyle = 'rgba(36,27,20,0.12)'; x.lineWidth = 2;
     x.beginPath(); x.moveTo(200, 168); x.lineTo(W - 200, 168); x.stroke();
 
@@ -1386,6 +1388,8 @@
         var g2 = x.createLinearGradient(X, Y, X + cw, Y + cw);
         g2.addColorStop(0, '#2FD09A'); g2.addColorStop(1, '#0F9E6B');
         x.fillStyle = g2;
+      } else if (d.rec && d.rec.skip) {
+        x.fillStyle = '#E6D8C8';
       } else if (isToday) {
         x.fillStyle = '#FFFFFF';
       } else {
@@ -1399,6 +1403,10 @@
       x.fillStyle = isDone ? '#FFFFFF' : '#B9A795';
       x.font = '800 26px ' + FONT; x.textAlign = 'center';
       x.fillText(String(d.i), X + cw / 2, Y + cw / 2 + 9);
+      if (d.rec && d.rec.skip) {
+        x.fillStyle = 'rgba(120,100,80,0.45)';
+        roundRect(x, X + cw / 2 - 14, Y + cw - 28, 28, 4, 2); x.fill();
+      }
     }
     var gyEnd = gy + 6 * (cw + gap) - gap;
 
