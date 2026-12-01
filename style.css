@@ -482,8 +482,8 @@ html[data-theme="receipt"] .mcell.skip::after {
 html[data-theme="receipt"] .mcell.miss::after { background: rgba(20,17,13,0.28); width: 8px; }
 html[data-theme="receipt"] .mcell .tdot { background: var(--red); box-shadow: none; }
 html[data-theme="receipt"] .mcell .cam {
-  width: 11px; height: 11px; background: var(--red); color: var(--paper); border-radius: 1px;
-  font-size: 6.5px;
+  width: 10px; height: 10px; background: rgba(181,52,42,0.14); color: var(--red); border-radius: 1px;
+  font-size: 6px; right: 2px; bottom: 2px;
 }
 html[data-theme="receipt"] .board-legend i.d { background: var(--red); }
 html[data-theme="receipt"] .board-legend i.s { background: repeating-linear-gradient(135deg, rgba(20,17,13,.3) 0 1px, transparent 1px 4px); }
@@ -714,14 +714,14 @@ html[data-theme="receipt"] .link-box { border: 1px dashed var(--line-2); backgro
 html[data-theme="receipt"] .rcpt-wrap { position: relative; margin: 14px 0 4px; }
 html[data-theme="receipt"] .rcpt-wrap::before,
 html[data-theme="receipt"] .rcpt-wrap::after {
-  content: ""; position: absolute; left: 6px; right: 6px; height: 9px; background: var(--paper); z-index: 2;
-  -webkit-mask-image: conic-gradient(from 135deg at 50% 100%, #000 90deg, transparent 0);
-  -webkit-mask-size: 14px 9px; -webkit-mask-repeat: repeat-x;
-  mask-image: conic-gradient(from 135deg at 50% 100%, #000 90deg, transparent 0);
-  mask-size: 14px 9px; mask-repeat: repeat-x;
+  content: ""; position: absolute; left: 6px; right: 6px; height: 10px; background: var(--paper); z-index: 2;
+  -webkit-mask-image: conic-gradient(from 141deg at 50% 100%, #000 78deg, transparent 0);
+  -webkit-mask-size: 16px 10px; -webkit-mask-repeat: repeat-x;
+  mask-image: conic-gradient(from 141deg at 50% 100%, #000 78deg, transparent 0);
+  mask-size: 16px 10px; mask-repeat: repeat-x;
 }
-html[data-theme="receipt"] .rcpt-wrap::before { top: -9px; }
-html[data-theme="receipt"] .rcpt-wrap::after { bottom: -9px; transform: rotate(180deg); }
+html[data-theme="receipt"] .rcpt-wrap::before { top: -10px; }
+html[data-theme="receipt"] .rcpt-wrap::after { bottom: -10px; transform: rotate(180deg); }
 .rcpt-paper {
   position: relative; background: var(--paper); padding: 20px 16px 18px;
   box-shadow: var(--shadow);
@@ -790,11 +790,11 @@ html[data-theme="receipt"] .ticket-preview {
   background-size: 4px 4px;
 }
 html[data-theme="receipt"] .ticket-preview::before {
-  content: ""; position: absolute; top: -9px; left: 0; right: 0; height: 9px; background: var(--paper);
-  -webkit-mask-image: conic-gradient(from 135deg at 50% 100%, #000 90deg, transparent 0);
-  -webkit-mask-size: 14px 9px; -webkit-mask-repeat: repeat-x;
-  mask-image: conic-gradient(from 135deg at 50% 100%, #000 90deg, transparent 0);
-  mask-size: 14px 9px; mask-repeat: repeat-x;
+  content: ""; position: absolute; top: -10px; left: 0; right: 0; height: 10px; background: var(--paper);
+  -webkit-mask-image: conic-gradient(from 141deg at 50% 100%, #000 78deg, transparent 0);
+  -webkit-mask-size: 16px 10px; -webkit-mask-repeat: repeat-x;
+  mask-image: conic-gradient(from 141deg at 50% 100%, #000 78deg, transparent 0);
+  mask-size: 16px 10px; mask-repeat: repeat-x;
 }
 .tp-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .tp-tag {
@@ -1011,9 +1011,23 @@ html[data-theme="receipt"] .stat-row b { font-family: var(--mono); font-size: 13
 .stat-row span { display: block; font-size: 9px; color: var(--ink-3); margin-top: 3px; }
 html[data-theme="receipt"] .stat-row span { font-family: var(--mono); }
 
+
+/* ---------- 아이콘 ---------- */
+.ic { display: inline-block; vertical-align: -2px; flex: 0 0 auto; }
+.theme-sw .em { display: inline-flex; align-items: center; }
+.chip .ic { margin-right: 4px; }
+.seg button .ic { margin-right: 3px; vertical-align: -3px; }
+.big-btn .m .ic { vertical-align: -3px; }
+.preset-card .em .ic { color: var(--ink-2); }
+html[data-theme="photo"] .preset-card .em .ic { color: var(--lime); }
+html[data-theme="receipt"] .preset-card .em .ic { color: var(--red); }
+.pay-btn { letter-spacing: -0.01em; }
+html[data-theme="photo"] .mcell .cam { display: none; }
+.sp-ico .ic { color: inherit; }
 @media (max-width: 359px) {
   .hero-title { font-size: 29px; }
   .pot-amount { font-size: 35px; }
   .theme-sw button { padding: 0 6px; font-size: 9.5px; }
   .mosaic { gap: 4px; }
 }
+

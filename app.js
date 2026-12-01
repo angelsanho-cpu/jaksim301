@@ -82,6 +82,24 @@
     });
   }
 
+
+  /* ---------------- 아이콘 (이모지 대신 SVG) ---------------- */
+  var ICONS = {
+    camera: '<path d="M4 9h3.2L9 6.8h6L16.8 9H20v9.2H4z"/><circle cx="12" cy="13.2" r="3.1"/>',
+    receipt: '<path d="M6.5 3.2h11v17.6l-2.8-1.8-2.7 1.8-2.7-1.8-2.8 1.8z"/><path d="M9.4 8h5.2M9.4 11.6h5.2M9.4 15.2h3"/>',
+    check: '<path d="M5 12.6l4.4 4.4L19 6.8"/>',
+    users: '<circle cx="9" cy="9.2" r="3"/><path d="M3.2 20c0-3.2 2.6-5.8 5.8-5.8s5.8 2.6 5.8 5.8"/><circle cx="17.4" cy="10.6" r="2.2"/><path d="M15.6 20c0-2.2 1.4-3.9 3.3-4.3"/>',
+    heart: '<path d="M12 20.2S4.8 15.8 4.8 11A4.2 4.2 0 0112 8.4 4.2 4.2 0 0119.2 11c0 4.8-7.2 9.2-7.2 9.2z"/>',
+    flame: '<path d="M12 3.4c3 4 4.9 5.9 4.9 8.9a4.9 4.9 0 11-9.8 0c0-1.9.9-3.4 2.4-4.9.3 1.2 1 2 2 2.4-.3-2.1-.1-4 .5-6.4z"/>',
+    zap: '<path d="M13.2 2.6L5.6 13.8h5.4l-1 7.6 7.4-11.2h-5.2z"/>',
+    moon: '<path d="M20.2 14.6A8.6 8.6 0 019.4 3.8a8.6 8.6 0 1010.8 10.8z"/>',
+    clock: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.1 2"/>',
+    pen: '<path d="M4.5 19.5l1-4.2L15.8 5a2.1 2.1 0 013 3L8.7 18.5z"/><path d="M4.5 19.5l4.2-1"/>'
+  };
+  function ic(name, size) {
+    return '<svg class="ic" width="' + (size || 16) + '" height="' + (size || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+  }
+
   /* ---------------- 정의 ---------------- */
   var SUPA = {
     url: 'https://dvguhjohruxjlynysams.supabase.co',
@@ -93,19 +111,19 @@
 
   var PRESETS = {
     parent: {
-      key: 'parent', emoji: '👨‍👩‍👧', name: '부모·자녀', tag: '허락', short: '허락받고 싶은 게 있을 때',
+      key: 'parent', icon: 'users', emoji: '👨‍👩‍👧', name: '부모·자녀', tag: '허락', short: '허락받고 싶은 게 있을 때',
       examples: ['30일 춤 연습하고 오디션 지원', '강아지 입양 준비 30일', '시험 D-30 매일 6시간 순공'],
       roles: { challenger: '자녀', sponsor: '부모' },
       defNames: { challenger: '나', sponsor: '엄마' }
     },
     couple: {
-      key: 'couple', emoji: '💑', name: '연인·친구', tag: '내기', short: '같이 지킬 약속이 있을 때',
+      key: 'couple', icon: 'heart', emoji: '💑', name: '연인·친구', tag: '내기', short: '같이 지킬 약속이 있을 때',
       examples: ['야식 금지 30일', '커플 여행비 30일 모으기', '매일 30분 같이 운동'],
       roles: { challenger: '나', sponsor: '파트너' },
       defNames: { challenger: '나', sponsor: '너' }
     },
     dream: {
-      key: 'dream', emoji: '🔥', name: '나만의 목표', tag: '혼자', short: '혼자서도 끝까지 가고 싶을 때',
+      key: 'dream', icon: 'flame', emoji: '🔥', name: '나만의 목표', tag: '혼자', short: '혼자서도 끝까지 가고 싶을 때',
       examples: ['공시생 30일 출석', '다이어트 30일 식단', '매일 책 20쪽 읽기'],
       roles: { challenger: '나', sponsor: '응원단' },
       defNames: { challenger: '나', sponsor: '친구' }
@@ -185,7 +203,7 @@
       elapsed: elapsed, elapsedRaw: elapsedRaw, days: days,
       done: done, skipped: skipped, missed: Math.max(0, elapsedRaw - done - skipped),
       saved: saved, total: total, todayDay: todayDay,
-      dLabel: 'D+' + Math.max(0, Math.min(30, elapsedRaw)),
+      dLabel: 'D+' + Math.max(1, Math.min(30, elapsedRaw + 1)),
       onTrack: (done + remainingAfterToday) >= (cfg.passDays || 27),
       roles: (PRESETS[cfg.preset] || PRESETS.parent).roles
     };
@@ -488,8 +506,8 @@
   }
   function themeSwitch() {
     return '<div class="theme-sw" role="group" aria-label="테마 전환">' +
-      '<button class="' + (App.theme === 'photo' ? 'on' : '') + '" data-act="theme" data-theme="photo" aria-label="포토캘린더 테마"><span class="em">📸</span>포토</button>' +
-      '<button class="' + (App.theme === 'receipt' ? 'on' : '') + '" data-act="theme" data-theme="receipt" aria-label="영수증 테마"><span class="em">🧾</span>영수증</button>' +
+      '<button class="' + (App.theme === 'photo' ? 'on' : '') + '" data-act="theme" data-theme="photo" aria-label="포토캘린더 테마"><span class="em">' + ic('camera', 13) + '</span>포토</button>' +
+      '<button class="' + (App.theme === 'receipt' ? 'on' : '') + '" data-act="theme" data-theme="receipt" aria-label="영수증 테마"><span class="em">' + ic('receipt', 13) + '</span>영수증</button>' +
       '</div>';
   }
   function brand() {
@@ -525,7 +543,7 @@
     var presets = Object.keys(PRESETS).map(function (k, idx) {
       var p = PRESETS[k];
       return '<button class="preset-card" data-act="new-with" data-preset="' + k + '">' +
-        '<span class="em">' + p.emoji + '</span>' +
+        '<span class="em">' + ic(p.icon || 'check', 19) + '</span>' +
         '<span style="min-width:0"><b>' + p.name + '</b><span>' + esc(p.examples[0]) + '</span></span>' +
         '<span class="idx">0' + (idx + 1) + '</span>' +
       '</button>';
@@ -601,7 +619,7 @@
     var presets = Object.keys(PRESETS).map(function (k) {
       var pp = PRESETS[k];
       return '<button class="chip ' + (d.preset === k ? 'on' : '') + '" data-act="pick-preset" data-preset="' + k + '">' +
-        pp.emoji + ' ' + pp.name + '</button>';
+        ic(pp.icon || 'check', 14) + ' ' + pp.name + '</button>';
     }).join('');
 
     var amounts = AMOUNTS.map(function (a) {
@@ -632,9 +650,9 @@
       ticketPreview(d, { serial: 'DRAFT' }) +
       '<div class="theme-pick">' +
         '<button class="' + (App.theme === 'photo' ? 'on' : '') + '" data-act="pick-theme" data-theme="photo">' +
-          '<span class="sw p">📸</span><span><b>포토캘린더</b><em>딥블랙 사진 보드</em></span></button>' +
+          '<span class="sw p">' + ic('camera', 15) + '</span><span><b>포토캘린더</b><em>딥블랙 사진 보드</em></span></button>' +
         '<button class="' + (App.theme === 'receipt' ? 'on' : '') + '" data-act="pick-theme" data-theme="receipt">' +
-          '<span class="sw r">🧾</span><span><b>영수증·티켓</b><em>아날로그 도장</em></span></button>' +
+          '<span class="sw r">' + ic('receipt', 15) + '</span><span><b>영수증·티켓</b><em>아날로그 도장</em></span></button>' +
       '</div>' +
 
       '<div class="field">' +
@@ -658,8 +676,8 @@
       '<div class="field">' +
         '<label>매일 무엇으로 인증할까요?</label>' +
         '<div class="seg">' +
-          '<button class="' + (d.verify === 'photo' ? 'on' : '') + '" data-act="verify" data-verify="photo">📷 사진 1장</button>' +
-          '<button class="' + (d.verify === 'check' ? 'on' : '') + '" data-act="verify" data-verify="check">✓ 체크 1번</button>' +
+          '<button class="' + (d.verify === 'photo' ? 'on' : '') + '" data-act="verify" data-verify="photo">' + ic('camera', 15) + ' 사진 1장</button>' +
+          '<button class="' + (d.verify === 'check' ? 'on' : '') + '" data-act="verify" data-verify="check">' + ic('check', 15) + ' 체크 1번</button>' +
         '</div>' +
         '<p class="hint">사진은 480px로 줄여 저장하고, 계약한 두 사람만 볼 수 있어요.</p>' +
       '</div>' +
@@ -742,7 +760,6 @@
         }
         if (hasPhoto) body += '<span class="cam">▣</span>';
         else body += '<span class="check">✓</span>';
-        if (d.rec.check.memo) body += '<span class="memosnip">' + esc(d.rec.check.memo) + '</span>';
       } else if (isSkip) {
         cls += ' skip';
         if (isToday) cls += ' today';
@@ -830,7 +847,7 @@
     if (!received.length) return '';
     var n = received[received.length - 1];
     var who = n.from === 'sponsor' ? nameOf('sponsor') : nameOf('challenger');
-    return '<div class="nudge-banner"><span>🤙 <b>' + esc(who) + '</b>님이 찔렀어요' + (n.note ? ' · ' + esc(n.note) : '') + '</span><span class="ago">' + ago(n.t) + '</span></div>';
+    return '<div class="nudge-banner"><span>' + ic('zap', 14) + ' <b>' + esc(who) + '</b>의 찌르기' + (n.note ? ' · ' + esc(n.note) : '') + '</span><span class="ago">' + ago(n.t) + '</span></div>';
   }
 
   /* ---------------- 오늘 ---------------- */
@@ -855,12 +872,12 @@
         ? '인증하면 이 영수증에 ' + amt + '원이 한 줄 더 쌓입니다.'
         : (cfg.verify === 'photo' ? '찍어두면 30일 뒤에 한 장의 포토 보드가 됩니다.' : '오늘도 채우면 ' + amt + '원이 쌓여요.')) + '</p>' +
       '<button class="big-btn" data-act="check">' +
-        '<span class="m">' + (R ? '▣' : (cfg.verify === 'photo' ? '📷' : '✓')) + ' 오늘 ' + amt + '원 ' + (R ? '도장 찍기' : '채우기') + '</span>' +
+        '<span class="m">' + (R ? ic('receipt', 17) : (cfg.verify === 'photo' ? ic('camera', 18) : ic('check', 18))) + ' 오늘 ' + amt + '원 ' + (R ? '도장 찍기' : '채우기') + '</span>' +
         '<span class="s">' + (cfg.verify === 'photo' ? '사진 1장 · 5초' : '체크 1번 · 2초') + '</span>' +
       '</button>' +
       '<div class="tc-row">' +
         '<button class="skipbtn" data-act="skip">오늘은 건너뛰기</button>' +
-        '<button class="nudgebtn" data-act="nudge">🤙 찌르기</button>' +
+        '<button class="nudgebtn" data-act="nudge">' + ic('zap', 14) + ' 찌르기</button>' +
       '</div>' +
     '</section>';
   }
@@ -871,7 +888,7 @@
     var R = isR();
     return '<section class="card today-card done-today fade-up">' +
       (hasPhoto
-        ? '<div class="photo-hero" id="todayPhoto" data-date="' + t.date + '"><span class="glass">📷 오늘의 사진</span></div>'
+        ? '<div class="photo-hero" id="todayPhoto" data-date="' + t.date + '"><span class="glass">오늘의 사진</span></div>'
         : '') +
       '<span class="done-badge">' + (R ? '✓ 入金 완료 · ' + won(cfg.perDay) + '원' : '✓ 오늘 인증 완료') + '</span>' +
       (t.rec.check.memo
@@ -880,7 +897,7 @@
       '<div class="done-foot"><span class="plus">+' + won(cfg.perDay) + '원</span>' +
         '<span class="day">' + t.i + '일차 · ' + fmtMDDOW(t.date) + '</span></div>' +
       '<div class="tc-row" style="margin-top:10px">' +
-        '<button class="nudgebtn" data-act="nudge">🤙 ' + esc(nameOf('sponsor')) + ' 찌르기</button>' +
+        '<button class="nudgebtn" data-act="nudge">' + ic('zap', 14) + ' ' + esc(nameOf('sponsor')) + ' 찌르기</button>' +
         '<button class="skipbtn" data-act="undo">기록 취소</button>' +
       '</div>' +
     '</section>';
@@ -892,8 +909,8 @@
       '<p class="tc-kicker">' + (R ? 'SKIPPED · NO.' + pad(t.i) : '오늘은 쉬어가요') + '</p>' +
       '<p class="tc-title">' + (R ? '이 날은 건너뛰었습니다' : '오늘은 건너뛰었어요') + '</p>' +
       '<p class="tc-sub">30일 중 ' + (30 - rs.cfg.passDays) + '일까지는 괜찮아요. 그래도 채우고 싶다면 지금 눌러도 돼요.</p>' +
-      '<button class="big-btn" data-act="check"><span class="m">' + (R ? '▣' : '📷') + ' 오늘 ' + won(rs.cfg.perDay) + '원 채우기</span><span class="s">다시 시작해도 괜찮아요</span></button>' +
-      '<div class="tc-row"><button class="skipbtn" data-act="undo">건너뛰기 취소</button><button class="nudgebtn" data-act="nudge">🤙 찌르기</button></div>' +
+      '<button class="big-btn" data-act="check"><span class="m">' + (R ? ic('receipt', 17) : ic('camera', 18)) + ' 오늘 ' + won(rs.cfg.perDay) + '원 채우기</span><span class="s">다시 시작해도 괜찮아요</span></button>' +
+      '<div class="tc-row"><button class="skipbtn" data-act="undo">건너뛰기 취소</button><button class="nudgebtn" data-act="nudge">' + ic('zap', 14) + ' 찌르기</button></div>' +
     '</section>';
   }
 
@@ -910,8 +927,8 @@
         : '<p class="sp-status">아직 인증 전이에요</p><p class="sp-desc">' + esc(who) + '의 오늘 기록을 기다리는 중이에요.<br>찌르기 한 번이면 다시 떠올라요.</p>';
     return '<section class="card sp-card fade-up">' +
       '<p class="sp-kicker">' + esc(who) + '의 오늘 · ' + t.i + '일차 · ' + fmtMDDOW(t.date) + '</p>' +
-      '<div class="sp-ico">' + (isDone ? '🙌' : isSkip ? '🌙' : '⏳') + '</div>' + body +
-      '<button class="big-btn" style="margin-top:14px" data-act="nudge"><span class="m">🤙 ' + (isDone ? '칭찬 찌르기' : '찌르기 보내기') + '</span><span class="s">' + (isDone ? '오늘도 해냈어요' : '한 번만 살짝') + '</span></button>' +
+      '<div class="sp-ico">' + (isDone ? ic('check', 24) : isSkip ? ic('moon', 22) : ic('clock', 22)) + '</div>' + body +
+      '<button class="big-btn" style="margin-top:14px" data-act="nudge"><span class="m">' + ic('zap', 17) + ' ' + (isDone ? '칭찬 찌르기' : '찌르기 보내기') + '</span><span class="s">' + (isDone ? '오늘도 해냈어요' : '한 번만 살짝') + '</span></button>' +
       '<div class="tc-row"><button class="skipbtn" data-act="switch-to-challenger">인증하는 화면 보기</button></div>' +
       '<div class="sp-stats">' +
         '<div><b>' + rs.done + '일</b><span>인증</span></div>' +
@@ -943,8 +960,8 @@
     var successNow = rs.done >= cfg.passDays;
 
     var payButtons = '<div class="pay-row">' +
-      '<button class="pay-btn" data-act="pay" data-method="toss">💙 토스로 정산</button>' +
-      '<button class="pay-btn" data-act="pay" data-method="kakao">💛 카카오페이</button>' +
+      '<button class="pay-btn" data-act="pay" data-method="toss">토스로 정산</button>' +
+      '<button class="pay-btn" data-act="pay" data-method="kakao">카카오페이</button>' +
     '</div><p class="fineprint">앱은 돈을 보내지 않아요 · 두 분이 직접 주고받는 금액이에요</p>';
 
     if (isR()) {
@@ -1145,11 +1162,11 @@
     var hero = document.getElementById('todayPhoto');
     if (!hero) return;
     var src = photoSrc(rs.todayDay);
-    if (src) { hero.innerHTML = '<img src="' + src + '" alt="오늘 인증 사진"><span class="glass">📷 오늘의 사진</span>'; return; }
+    if (src) { hero.innerHTML = '<img src="' + src + '" alt="오늘 인증 사진"><span class="glass">오늘의 사진</span>'; return; }
     if (rs.todayDay.rec.check.hasPhoto) {
       Photos.get(rs.todayDay.date).then(function (p) {
         var el = document.getElementById('todayPhoto');
-        if (el && p) el.innerHTML = '<img src="' + p + '" alt="오늘 인증 사진"><span class="glass">📷 오늘의 사진</span>';
+        if (el && p) el.innerHTML = '<img src="' + p + '" alt="오늘 인증 사진"><span class="glass">오늘의 사진</span>';
       });
     }
   }
@@ -1164,7 +1181,7 @@
     if (App.lastNudgeId === null) { App.lastNudgeId = last.id; return; }
     App.lastNudgeId = last.id;
     var who = last.from === 'sponsor' ? nameOf('sponsor') : nameOf('challenger');
-    toast('🤙 ' + who + '님이 찔렀어요' + (last.note ? ' · ' + last.note : ''), true);
+    toast(who + '의 찌르기' + (last.note ? ' · ' + last.note : ''), true);
     try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
   }
 
@@ -1358,7 +1375,7 @@
       '<p class="slead">' + (needPhoto ? '사진 한 장을 남기면 ' + won(cfg.perDay) + '원이 쌓여요.' : '누르면 바로 ' + won(cfg.perDay) + '원이 쌓여요.') + '</p>' +
       '<label class="photo-drop" id="photoDrop">' +
         '<input type="file" accept="image/*" id="photoInput">' +
-        '<div class="pd-empty" id="pdEmpty"><span class="cam">📷</span><b>' + (needPhoto ? '사진 찍기 · 고르기' : '사진은 선택이에요') + '</b>' +
+        '<div class="pd-empty" id="pdEmpty"><span class="cam">' + ic('camera', 26) + '</span><b>' + (needPhoto ? '사진 찍기 · 고르기' : '사진은 선택이에요') + '</b>' +
         '<span>' + (needPhoto ? '오늘의 순간을 한 장' : '남기고 싶으면 한 장') + '</span></div>' +
       '</label>' +
       '<input class="memo-input" id="memoInput" maxlength="24" placeholder="한 줄 메모 (선택) · 예: 기본 스텝 30분">' +
@@ -1417,7 +1434,7 @@
       var src = photoSrc(d);
       html += (src
           ? '<div class="day-photo" id="dayPhoto"><img src="' + src + '" alt="인증 사진"></div>'
-          : (d.rec.check.hasPhoto ? '<div class="day-photo" id="dayPhoto"><span class="noimg">📷 불러오는 중…</span></div>'
+          : (d.rec.check.hasPhoto ? '<div class="day-photo" id="dayPhoto"><span class="noimg">불러오는 중…</span></div>'
             : '<div class="day-photo" style="min-height:90px"><span class="noimg">✓ 체크 인증</span></div>')) +
         '<p class="done-memo ' + (d.rec.check.memo ? '' : 'empty') + '" style="margin-top:12px">' +
           (d.rec.check.memo ? '“' + esc(d.rec.check.memo) + '”' : '한 줄 메모가 없어요') + '</p>' +
@@ -1467,10 +1484,10 @@
       '<div class="sheet-head"><h3>화면 바꾸기</h3><button class="x" data-act="close">✕</button></div>' +
       '<p class="slead">계약서에 적힌 두 사람의 화면을 오가며 볼 수 있어요.</p>' +
       '<button class="role-opt ' + (App.role === 'challenger' ? 'on' : '') + '" data-act="set-role" data-role="challenger">' +
-        '<span class="ro-ico">✍️</span><div><b>' + esc(nameOf('challenger')) + ' · 인증하는 사람</b><span>' + p.roles.challenger + ' · 을</span></div>' +
+        '<span class="ro-ico">을</span><div><b>' + esc(nameOf('challenger')) + ' · 인증하는 사람</b><span>' + p.roles.challenger + ' · 을</span></div>' +
         '<span style="margin-left:auto">' + (App.role === 'challenger' ? '✓' : '') + '</span></button>' +
       '<button class="role-opt ' + (App.role === 'sponsor' ? 'on' : '') + '" data-act="set-role" data-role="sponsor">' +
-        '<span class="ro-ico">👀</span><div><b>' + esc(nameOf('sponsor')) + ' · 확인하는 사람</b><span>' + p.roles.sponsor + ' · 갑</span></div>' +
+        '<span class="ro-ico">갑</span><div><b>' + esc(nameOf('sponsor')) + ' · 확인하는 사람</b><span>' + p.roles.sponsor + ' · 갑</span></div>' +
         '<span style="margin-left:auto">' + (App.role === 'sponsor' ? '✓' : '') + '</span></button>' +
       '<button class="gbtn" style="margin-top:14px" data-act="copy-invite">' + (App.role === 'sponsor' ? '내 화면 링크 복사' : '상대 초대 링크 복사') + '</button>'
     );
@@ -2085,7 +2102,7 @@
     App.nudgeCooldown = now;
     var note = App.role === 'sponsor' ? '오늘도 화이팅!' : '같이 가자!';
     Sync.send({ k: 'nudge', from: App.role, note: note });
-    toast('🤙 찌르기를 보냈어요', true);
+    toast('찌르기를 보냈어요', true);
     try { navigator.vibrate && navigator.vibrate(25); } catch (e) {}
     var st = App.st;
     if (st && st.nudges && st.nudges.length) App.lastNudgeId = st.nudges[st.nudges.length - 1].id;
@@ -2126,6 +2143,8 @@
       App.route = 'room';
       App.room = q.get('room');
       App.role = q.get('role') === 'sponsor' ? 'sponsor' : 'challenger';
+      var qTab = q.get('tab');
+      if (qTab === 'settle' || qTab === 'contract' || qTab === 'today') App.tab = qTab;
       if (!qt) {
         var cfgTheme = null;
         try {

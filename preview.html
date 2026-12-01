@@ -12,20 +12,22 @@
   .row { display: flex; gap: 18px; padding: 18px 24px 40px; overflow-x: auto; align-items: flex-start; }
   .phone { flex: 0 0 auto; }
   .phone .cap { font-size: 11px; color: #A7B0BF; margin-bottom: 8px; }
-  iframe { width: 390px; height: 844px; border: 0; border-radius: 22px; background: #07080B; box-shadow: 0 18px 40px rgba(0,0,0,.5); }
+  /* 390px 뷰포트: iframe 405px 중 오른쪽 스크롤바 15px을 잘라낸다 */
+  .clip { width: 390px; height: 844px; overflow: hidden; border-radius: 22px; background: #07080B; box-shadow: 0 18px 40px rgba(0,0,0,.5); }
+  iframe { width: 405px; height: 844px; border: 0; display: block; background: #07080B; }
   .note { padding: 0 24px 30px; font-size: 11px; color: #6B7280; }
 </style>
 </head>
 <body>
 <header>
   <h1>작심삼공일 v2 — 화면 검수</h1>
-  <p>390×844 모바일 뷰포트 · 📸 포토캘린더 / 🧾 영수증·티켓 / 새 계약서 / 정산 영수증</p>
+  <p>390×844 모바일 뷰포트 · 📸 포토캘린더 / 🧾 영수증·티켓 / 새 계약서 / 영수증 정산</p>
 </header>
 <div class="row">
-  <div class="phone"><div class="cap">📸 포토캘린더 · 오늘</div><iframe src="index.html?room=demo301&role=challenger&theme=photo" loading="lazy"></iframe></div>
-  <div class="phone"><div class="cap">🧾 영수증·티켓 · 오늘</div><iframe src="index.html?room=demo301&role=challenger&theme=receipt" loading="lazy"></iframe></div>
-  <div class="phone"><div class="cap">새 계약서</div><iframe src="index.html?new=1&theme=photo" loading="lazy"></iframe></div>
-  <div class="phone"><div class="cap">🧾 정산 영수증</div><iframe src="index.html?room=demo301&role=challenger&theme=receipt#settle" loading="lazy"></iframe></div>
+  <div class="phone"><div class="cap">📸 포토캘린더 · 오늘</div><div class="clip"><iframe src="index.html?room=demo301&role=challenger&theme=photo&pv=1" loading="lazy"></iframe></div></div>
+  <div class="phone"><div class="cap">🧾 영수증·티켓 · 오늘</div><div class="clip"><iframe src="index.html?room=demo301&role=challenger&theme=receipt&pv=1" loading="lazy"></iframe></div></div>
+  <div class="phone"><div class="cap">새 계약서</div><div class="clip"><iframe src="index.html?new=1&theme=photo&pv=1" loading="lazy"></iframe></div></div>
+  <div class="phone"><div class="cap">🧾 정산 영수증 (정산 탭에서 확인)</div><div class="clip"><iframe src="index.html?room=demo301&role=challenger&theme=receipt&tab=settle&pv=1" loading="lazy"></iframe></div></div>
 </div>
 <p class="note">※ 네 화면이 같은 데모 방(demo301)을 보고 있어, 한쪽에서 인증하면 다른 쪽에 4초 안에 반영됩니다.</p>
 </body>
