@@ -1,27 +1,42 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="photo">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FFF8F1">
+<meta name="theme-color" content="#07080B">
 <title>작심삼공일 · 30일 계약 로그</title>
-<meta name="description" content="작심삼일을 열 번 이어 한 달을 채우는 30일 계약서. 하루 5초 인증, 30칸 저금통, 30일 정산표와 증명서.">
+<meta name="description" content="작심삼일을 열 번 이어 한 달을 채우는 30일 계약서. 하루 5초 인증, 30칸 포토 보드 또는 스탬프 카드, 30일 정산표와 증명서.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="format-detection" content="telephone=no">
 <meta property="og:title" content="작심삼공일 — 30일 계약 로그">
 <meta property="og:description" content="하고 싶은 걸 허락받고, 지키고 싶은 걸 30일로 증명하는 계약서">
 <meta property="og:type" content="website">
 
+<script>
+  /* 첫 페인트 전에 테마 결정 (깜빡임 방지) */
+  (function () {
+    try {
+      var q = new URLSearchParams(location.search).get('theme');
+      var t = q || localStorage.getItem('jaksim301:theme');
+      if (t !== 'receipt' && t !== 'photo') t = 'photo';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) { document.documentElement.setAttribute('data-theme', 'photo'); }
+  })();
+</script>
+
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Nanum+Gothic+Coding:wght@400;700&display=swap">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="작심삼공일">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=10">
 <script>
   window.__errs = [];
   addEventListener('error', function (e) { window.__errs.push(String(e.message || e)); });
@@ -32,6 +47,6 @@
 <div id="app"></div>
 <div id="sheet" class="sheet" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
