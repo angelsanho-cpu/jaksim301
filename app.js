@@ -94,7 +94,9 @@
     zap: '<path d="M13.2 2.6L5.6 13.8h5.4l-1 7.6 7.4-11.2h-5.2z"/>',
     moon: '<path d="M20.2 14.6A8.6 8.6 0 019.4 3.8a8.6 8.6 0 1010.8 10.8z"/>',
     clock: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.1 2"/>',
-    pen: '<path d="M4.5 19.5l1-4.2L15.8 5a2.1 2.1 0 013 3L8.7 18.5z"/><path d="M4.5 19.5l4.2-1"/>'
+    pen: '<path d="M4.5 19.5l1-4.2L15.8 5a2.1 2.1 0 013 3L8.7 18.5z"/><path d="M4.5 19.5l4.2-1"/>',
+    back: '<path d="M14.5 5.5L8 12l6.5 6.5"/>',
+    arrow: '<path d="M4.5 12h15M13.5 6l6 6-6 6"/>'
   };
   function ic(name, size) {
     return '<svg class="ic" width="' + (size || 16) + '" height="' + (size || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
@@ -639,7 +641,7 @@
 
     return '<div class="app create fade-up">' +
       '<header class="topbar">' +
-        '<button class="icon-btn" data-act="home" aria-label="닫기">←</button>' +
+        '<button class="icon-btn" data-act="home" aria-label="닫기">' + ic('back', 18) + '</button>' +
         '<div class="brand" style="margin-left:2px"><span class="brand-name">새 계약서</span></div>' +
         '<div class="spacer"></div>' + themeSwitch() +
       '</header>' +
@@ -1075,7 +1077,7 @@
     var rs = roomState();
     if (!rs) {
       return '<div class="app">' +
-        '<header class="topbar"><button class="icon-btn" data-act="home">←</button>' + brand() + '<div class="spacer"></div>' + themeSwitch() + '</header>' +
+        '<header class="topbar"><button class="icon-btn" data-act="home" aria-label="홈">' + ic('back', 18) + '</button>' + brand() + '<div class="spacer"></div>' + themeSwitch() + '</header>' +
         (Sync.status === 'local'
           ? '<div class="card" style="margin-top:36px;text-align:center"><p style="font-size:14px;font-weight:800">계약서를 찾지 못했어요</p><p style="font-size:11.5px;color:var(--ink-2);margin-top:8px;line-height:1.7">방 번호가 맞는지 확인해 주세요.<br>새 계약서를 쓰면 바로 시작할 수 있어요.</p><button class="cta" style="margin-top:16px" data-act="new">새 계약서 쓰기</button></div>'
           : '<div class="card" style="margin-top:36px;text-align:center;color:var(--ink-3);font-size:12px">계약서를 불러오는 중…</div>') +
@@ -1085,7 +1087,7 @@
     var me = App.role;
     return '<div class="app room">' +
       '<header class="topbar sticky">' +
-        '<button class="icon-btn" data-act="home" aria-label="홈">←</button>' +
+        '<button class="icon-btn" data-act="home" aria-label="홈">' + ic('back', 18) + '</button>' +
         '<div class="room-name"><b>' + esc(rs.cfg.goal) + '</b><span>' + rs.dLabel + ' / 30 · ' + syncText() + '</span></div>' +
         themeSwitch() +
       '</header>' +
