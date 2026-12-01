@@ -491,15 +491,9 @@
     };
   }
 
-  function stepbar() {
-    var out = '';
-    for (var i = 0; i < 3; i++) out += '<i class="' + (i <= App.step ? 'on' : '') + '"></i>';
-    return '<div class="stepbar">' + out + '</div>';
-  }
-
   function createTop() {
     return '<header class="topbar">' +
-      '<button class="icon-btn" data-act="' + (App.step === 0 ? 'home' : 'prev') + '">←</button>' +
+      '<button class="icon-btn" data-act="home">←</button>' +
       '<div class="brand" style="margin-left:2px"><span class="brand-name">새 계약서</span></div>' +
       '<div class="spacer"></div>' +
       '<button class="tiny-link" data-act="home">닫기</button>' +
@@ -507,82 +501,40 @@
   }
 
   function renderCreate() {
-    var d = App.draft;
-    if (!d) {
-      var cards = Object.keys(PRESETS).map(function (k) {
-        var p = PRESETS[k];
-        return '<button class="preset-card" data-act="pick-preset" data-preset="' + k + '">' +
-          '<div class="pc-top"><span class="pc-emoji">' + p.emoji + '</span>' +
-            '<span class="pc-name">' + p.name + '</span><span class="pc-tag">' + p.tag + '</span></div>' +
-          '<div class="pc-ex">' + p.examples.slice(0, 2).map(function (e) { return '<span>' + esc(e) + '</span>'; }).join('') + '</div>' +
-        '</button>';
-      }).join('');
-      return '<div class="app create fade-up">' + createTop() + stepbar() +
-        '<h2>누구와의 계약인가요?</h2>' +
-        '<p class="lead">유형을 고르면 계약서 문장과 역할을 채워드려요.</p>' +
-        '<div class="preset-list">' + cards + '</div>' +
-        '<p class="fineprint" style="margin-top:22px">갑은 확인하고, 을은 증명합니다 · 돈은 두 사람이 직접 주고받아요</p>' +
-      '</div>';
-    }
+    var d = App.draft || (App.draft = newDraft('parent'));
+    var p = PRESETS[d.preset] || PRESETS.parent;
 
-    if (App.step === 1) return renderCreateTerms(d);
+    var presets = Object.keys(PRESETS).map(function (k) {
+      var pp = PRESETS[k];
+      var on = d.preset === k;
+      return '<button class="preset-card ' + (on ? 'sel' : '') + '" data-act="pick-preset" data-preset="' + k + '">' +
+        '<div class="pc-top"><span class="pc-emoji">' + pp.emoji + '</span><span class="pc-name">' + pp.name + '</span>' +
+          (on ? '<span class="pc-tag">선택</span>' : '<span class="pc-tag off">' + pp.tag + '</span>') + '</div>' +
+        '<div class="pc-ex"><span>' + esc(pp.examples[0]) + '</span></div>' +
+      '</button>';
+    }).join('');
 
-    /* step 2 — 서명 */
-    var p = PRESETS[d.preset];
-    var end = addDays(App.todayKey, 29);
-    return '<div class="app create fade-up">' + createTop() + stepbar() +
-      '<h2>마지막으로, 서명해요</h2>' +
-      '<p class="lead">서명하면 계약서 카드와 초대 링크가 만들어져요.</p>' +
-      '<div class="contract-mini" style="margin-top:16px">' +
-        '<div class="cm-head"><div class="doc-title" style="font-size:10.5px;letter-spacing:.22em;color:var(--ink-3);font-weight:900">30-DAY CONTRACT</div>' +
-          '<div class="stamp">30<br>DAYS</div></div>' +
-        '<div class="cm-title">' + esc(d.goal) + '</div>' +
-        '<div class="cm-rows">' +
-          '<div class="cm-row"><span>기간</span><b>' + fmtDot(App.todayKey) + ' ~ ' + fmtDot(end) + ' · 30일</b></div>' +
-          '<div class="cm-row"><span>매일 인증</span><b>' + (d.verify === 'photo' ? '사진 1장' : '체크 1번') + '</b></div>' +
-          '<div class="cm-row"><span>금액</span><b>하루 ' + won(d.perDay) + '원 × 30일 = ' + won(d.perDay * 30) + '원</b></div>' +
-          '<div class="cm-row"><span>성공 기준</span><b>30일 중 ' + d.passDays + '일</b></div>' +
-          '<div class="cm-row"><span>갑 · ' + p.roles.sponsor + '</span><b>' + esc(d.names.sponsor || p.defNames.sponsor) + '</b></div>' +
-          '<div class="cm-row"><span>을 · ' + p.roles.challenger + '</span><b>' + esc(d.names.challenger || p.defNames.challenger) + '</b></div>' +
-        '</div>' +
-        '<div class="cm-note">이 계약의 금액은 두 사람이 직접 주고받습니다. 작심삼공일은 금액을 보관하지 않고 기록과 계산만 합니다.</div>' +
-      '</div>' +
-      '<div class="sign-wrap">' +
-        '<label style="display:flex;align-items:baseline;justify-content:space-between;font-size:13.5px;font-weight:800;margin-bottom:10px">내 서명 <span class="counter" style="font-size:11.5px;color:var(--ink-3);font-weight:700">손가락으로 그려주세요</span></label>' +
-        '<div class="sign-box" id="signBox"><canvas id="sig"></canvas><div class="ph">여기에 서명</div></div>' +
-        '<div class="sign-tools"><span class="hint">서명은 계약서 카드에 그대로 들어가요.</span>' +
-          '<button class="linkbtn" data-act="sigclear" style="padding:6px 2px">지우기</button></div>' +
-      '</div>' +
-      '<div class="create-actions">' +
-        '<button class="cta" data-act="create">' + (App.creating ? '계약서 저장 중…' : '서명하고 계약서 만들기') + '</button>' +
-        '<button class="cta-ghost" data-act="create-nosig">서명 없이 시작하기</button>' +
-      '</div>' +
-      '<p class="fineprint">작심삼공일은 송금·예치를 하지 않습니다 · 정산표만 계산해 드려요</p>' +
-    '</div>';
-  }
-
-  function renderCreateTerms(d) {
-    var p = PRESETS[d.preset];
     var amounts = AMOUNTS.map(function (a) {
       return '<button class="chip-op ' + (!d.custom && d.perDay === a.v ? 'sel' : '') + '" data-act="amount" data-amt="' + a.v + '">' +
         '<b>' + a.label + '</b><span>' + a.sub + '</span></button>';
     }).join('');
+
     var passBtns = PASS_OPTS.map(function (o) {
       return '<button class="chip-op ' + (d.passDays === o.v ? 'sel' : '') + '" data-act="pass" data-pass="' + o.v + '">' +
         '<b>' + o.label + '</b><span>' + o.sub + '</span></button>';
     }).join('');
+
     var exChips = p.examples.map(function (e) {
       return '<button data-act="example" data-ex="' + esc(e) + '">' + esc(e) + '</button>';
     }).join('');
 
-    return '<div class="app create fade-up">' + createTop() + stepbar() +
-      '<h2>무엇을 30일 동안<br>증명할까요?</h2>' +
-      '<p class="lead">' + p.emoji + ' ' + p.name + ' · ' + p.short + '</p>' +
+    return '<div class="app create fade-up">' + createTop() +
+      '<h2>30일 계약서 쓰기</h2>' +
+      '<p class="lead">무엇을, 얼마로, 어떻게 증명할지만 정하면 돼요.<br>서명까지 30초면 충분해요.</p>' +
 
-      '<div class="field">' +
-        '<label>목표 <span class="counter" id="goalCount">' + d.goal.length + '/20</span></label>' +
-        '<input class="input" id="goalInput" maxlength="20" value="' + esc(d.goal) + '" placeholder="' + esc(p.examples[0]) + '">' +
-        '<div class="example-chips">' + exChips + '</div>' +
+      '<div class="field" style="margin-top:20px">' +
+        '<label>누구와의 계약인가요?</label>' +
+        '<div class="preset-list" style="margin-top:0">' + presets + '</div>' +
       '</div>' +
 
       '<div class="field">' +
@@ -592,6 +544,12 @@
         '</div>' +
         (d.custom ? '<input class="input" id="customAmt" type="number" inputmode="numeric" step="1000" min="1000" max="100000" value="' + (d.perDay || '') + '" placeholder="예: 30000" style="margin-top:10px">' : '') +
         '<div class="amount-line">하루 <b>' + won(d.perDay) + '원</b> × 30일 = <b>' + won(d.perDay * 30) + '원</b></div>' +
+      '</div>' +
+
+      '<div class="field">' +
+        '<label>무엇을 증명할까요? <span class="counter" id="goalCount">' + d.goal.length + '/20</span></label>' +
+        '<input class="input" id="goalInput" maxlength="20" value="' + esc(d.goal) + '" placeholder="' + esc(p.examples[0]) + '">' +
+        '<div class="example-chips">' + exChips + '</div>' +
       '</div>' +
 
       '<div class="field">' +
@@ -618,7 +576,18 @@
         '<p class="hint">왼쪽이 증명하는 사람(을), 오른쪽이 확인하는 사람(갑)이에요.</p>' +
       '</div>' +
 
-      '<div class="create-actions"><button class="cta" data-act="next">다음 · 서명하기</button></div>' +
+      '<div class="field">' +
+        '<label>서명 <span class="counter">손가락으로 그려주세요</span></label>' +
+        '<div class="sign-box" id="signBox"><canvas id="sig"></canvas><div class="ph">여기에 서명</div></div>' +
+        '<div class="sign-tools"><span class="hint">서명은 계약서 카드에 그대로 들어가요.</span>' +
+          '<button class="linkbtn" data-act="sigclear" style="padding:6px 2px">지우기</button></div>' +
+      '</div>' +
+
+      '<div class="create-actions">' +
+        '<button class="cta" data-act="create">' + (App.creating ? '계약서 저장 중…' : '서명하고 계약서 만들기') + '</button>' +
+        '<button class="cta-ghost" data-act="create-nosig">서명 없이 시작하기</button>' +
+      '</div>' +
+      '<p class="fineprint">작심삼공일은 송금·예치를 하지 않습니다 · 정산표만 계산해 드려요</p>' +
     '</div>';
   }
 
@@ -950,15 +919,23 @@
     var y = window.scrollY || 0;
     var app = document.getElementById('app');
     if (!app) return;
+    preserveSig();
     if (App.route === 'home') app.innerHTML = renderHome();
     else if (App.route === 'new') app.innerHTML = App.created ? renderCreated() : renderCreate();
     else app.innerHTML = renderRoom();
     window.scrollTo(0, y);
 
-    if (App.route === 'new' && App.step === 1 && !App.created) bindCreateInputs();
-    if (App.route === 'new' && App.step === 2 && !App.created) initSig();
+    if (App.route === 'new' && !App.created) { bindCreateInputs(); initSig(); }
     if (App.route === 'room' && App.tab === 'today') loadTodayPhoto();
     detectNudgeToast();
+  }
+
+  /* 다시 그리기 전에 서명을 캔버스에서 건져둔다 (칩 선택 시 서명이 날아가지 않게) */
+  function preserveSig() {
+    var c = document.getElementById('sig');
+    if (!c || !App.sigDrawn) return;
+    var t = trimSignature(c);
+    if (t) App.sigData = t;
   }
 
   function loadTodayPhoto() {
@@ -1053,7 +1030,15 @@
 
     if (App.sigData) {
       var img = new Image();
-      img.onload = function () { ctx.drawImage(img, 0, 0, W, H); };
+      img.onload = function () {
+        var iw = img.width || 360, ih = img.height || 80;
+        var sc = Math.min(W / iw, (H * 0.78) / ih);
+        var dw = iw * sc, dh = ih * sc;
+        ctx.drawImage(img, 12, (H - dh) / 2, dw, dh);
+        App.sigDrawn = true;
+        var b2 = document.getElementById('signBox');
+        if (b2) b2.classList.add('has-ink');
+      };
       img.src = App.sigData;
     }
   }
@@ -1551,20 +1536,25 @@
       case 'demo':
         location.href = location.pathname + '?room=demo301&role=challenger';
         break;
-      case 'pick-preset':
-        App.draft = newDraft(d.preset);
-        App.step = 1;
+      case 'pick-preset': {
+        var prevP = PRESETS[(App.draft && App.draft.preset) || 'parent'] || PRESETS.parent;
+        var nk = d.preset;
+        var dd0 = App.draft || (App.draft = newDraft(nk));
+        var wasDefaultGoal = !dd0.goal || dd0.goal === prevP.examples[0];
+        dd0.preset = nk;
+        if (wasDefaultGoal) dd0.goal = PRESETS[nk].examples[0];
+        if (!dd0.names.challenger || dd0.names.challenger === prevP.defNames.challenger) dd0.names.challenger = PRESETS[nk].defNames.challenger;
+        if (!dd0.names.sponsor || dd0.names.sponsor === prevP.defNames.sponsor) dd0.names.sponsor = PRESETS[nk].defNames.sponsor;
         render();
         window.scrollTo(0, 0);
         break;
+      }
       case 'prev':
-        if (App.step > 0) { App.step--; render(); window.scrollTo(0, 0); }
+        location.href = location.pathname;
         break;
       case 'next': {
-        var dd = App.draft;
-        if (!dd.goal || !dd.goal.trim()) { toast('목표를 적어주세요'); var g = document.getElementById('goalInput'); if (g) g.focus(); return; }
-        if (!dd.perDay || dd.perDay < 1000) { toast('하루 금액을 1,000원 이상으로 정해주세요'); return; }
-        App.step = 2; render(); window.scrollTo(0, 0);
+        var g0 = document.getElementById('goalInput');
+        if (g0) { g0.scrollIntoView({ behavior: 'smooth', block: 'center' }); g0.focus(); }
         break;
       }
       case 'amount':
@@ -1708,8 +1698,7 @@
       Sync.open(App.room);
     } else if (q.get('new') !== null) {
       App.route = 'new';
-      App.step = 0;
-      App.draft = null;
+      App.draft = newDraft('parent');
       render();
     } else {
       App.route = 'home';

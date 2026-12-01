@@ -211,6 +211,7 @@ h1, h2, h3, p { margin: 0; }
 .preset-card .pc-emoji { font-size: 25px; }
 .preset-card .pc-name { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
 .preset-card .pc-tag { margin-left: auto; font-size: 10.5px; color: var(--coral); font-weight: 800; background: var(--coral-soft); padding: 4px 8px; border-radius: 999px; }
+.preset-card .pc-tag.off { color: var(--ink-3); background: rgba(36, 27, 20, 0.05); }
 .preset-card .pc-ex { margin-top: 10px; font-size: 12.5px; color: var(--ink-3); line-height: 1.7; }
 .preset-card .pc-ex span { display: block; }
 .preset-card .pc-ex span::before { content: "· "; color: var(--coral); }
