@@ -30,5 +30,11 @@
   <div class="phone"><div class="cap">🧾 정산 영수증 (정산 탭에서 확인)</div><div class="clip"><iframe src="index.html?room=demo301&role=challenger&theme=receipt&tab=settle&pv=1" loading="lazy"></iframe></div></div>
 </div>
 <p class="note">※ 네 화면이 같은 데모 방(demo301)을 보고 있어, 한쪽에서 인증하면 다른 쪽에 4초 안에 반영됩니다.</p>
+<script>
+/* 검수용: iframe 캐시를 매번 비운다 */
+document.querySelectorAll('iframe').forEach(function (f) {
+  f.src = f.getAttribute('src') + '&cb=' + Date.now();
+});
+</script>
 </body>
 </html>
