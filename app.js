@@ -238,7 +238,7 @@
         var sgRole = op.role === 'sponsor' ? 'sponsor' : 'challenger';
         st.signs[sgRole] = { sig: op.sig || '', t: op.t };
       } else if (op.k === 'cheer') {
-        if (op.date) st.cheers[op.date] = { note: op.note || '', t: op.t, by: op.r || 'sponsor' };
+        if (op.date) st.cheers[op.date] = { note: op.note || '', t: op.t, by: op.r || op.by || 'sponsor' };
       } else if (op.k === 'received') {
         st.received = { t: op.t, amount: Number(op.amount) || 0 };
       } else if (op.k === 'reset') {
