@@ -95,6 +95,7 @@ GitHub Pages(`main` 브랜치 루트) — `angelsanho-cpu/jaksim301`.
 - `preview_v21_photo.png` — 390×844, 포토캘린더 · 오늘 (v2.1)
 - `preview_v21_receipt.png` — 390×844, 영수증·티켓 · 오늘 (v2.1)
 - `preview_v21_create.png` — 390×844, 새 계약서 (이름 칸 포함, v2.1)
+- `preview_v21_names.png` — 390×844, 새 계약서 · 두 사람의 이름 칸과 서명
 - `preview_v2_*.png` — v2 검수본(보관)
 - `preview.html` — 네 화면을 390px 프레임으로 나란히 보는 검수 페이지
 
