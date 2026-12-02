@@ -2609,5 +2609,30 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.__jaksim = { App: App, Sync: Sync, derive: derive, roomState: roomState, PRESETS: PRESETS, setTheme: setTheme, render: render };
+  /* TEMP-QA : 검증용 임시 정리 함수 (확인 후 삭제) */
+  async function qaClean() {
+    var url = SUPA.url + '/rest/v1/' + SUPA.table;
+    var goals = ['매일 책 20분 읽기', '영단어 20개 외우기', '방 정리 · 할 일 끝내기'];
+    var r = await fetch(url + '?select=id,ops', { headers: H(), cache: 'no-store' });
+    var rows = await r.json();
+    var mine = rows.filter(function (x) {
+      if (x.id === 'demo301') return false;
+      var cfg = (x.ops || []).filter(function (o) { return o.k === 'config'; })[0];
+      var g = cfg && cfg.v && cfg.v.goal;
+      return g && goals.indexOf(g) >= 0;
+    });
+    var out = [];
+    for (var i = 0; i < mine.length; i++) {
+      var rr = await fetch(url + '?id=eq.' + encodeURIComponent(mine[i].id), {
+        method: 'PATCH', headers: Object.assign({ Prefer: 'return=minimal' }, HJ()),
+        body: JSON.stringify({ ops: [], updated_at: new Date().toISOString() })
+      });
+      out.push(mine[i].id + ':' + (mine[i].ops || []).length + '->' + rr.status);
+    }
+    var d = await fetch(url + '?select=ops&id=eq.demo301', { headers: H(), cache: 'no-store' });
+    var dj = await d.json();
+    return { rows: rows.length, cleaned: out, demo: (dj[0] && dj[0].ops || []).length };
+  }
+
+  window.__jaksim = { App: App, Sync: Sync, derive: derive, roomState: roomState, PRESETS: PRESETS, setTheme: setTheme, render: render, qaClean: qaClean };
 })();
