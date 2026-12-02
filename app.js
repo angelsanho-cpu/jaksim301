@@ -1,5 +1,5 @@
 /* =========================================================================
-   작심삼공일 v2 — 30일 계약 로그
+   작심삼공일 v2.1 — 30일 계약 로그
    -------------------------------------------------------------------------
    · 두 가지 스킨 : photo(딥블랙 포토캘린더) / receipt(아날로그 영수증)
    · 이벤트 소싱 : 방 1개 = Supabase 행 1개(public.jaksim301_rooms) · ops 배열
@@ -116,19 +116,19 @@
       key: 'parent', icon: 'users', emoji: '👨‍👩‍👧', name: '부모·자녀', tag: '허락', short: '허락받고 싶은 게 있을 때',
       examples: ['30일 춤 연습하고 오디션 지원', '강아지 입양 준비 30일', '시험 D-30 매일 6시간 순공'],
       roles: { challenger: '자녀', sponsor: '부모' },
-      defNames: { challenger: '나', sponsor: '엄마' }
+      defNames: { challenger: '지우', sponsor: '엄마' }
     },
     couple: {
       key: 'couple', icon: 'heart', emoji: '💑', name: '연인·친구', tag: '내기', short: '같이 지킬 약속이 있을 때',
       examples: ['야식 금지 30일', '커플 여행비 30일 모으기', '매일 30분 같이 운동'],
-      roles: { challenger: '나', sponsor: '파트너' },
-      defNames: { challenger: '나', sponsor: '너' }
+      roles: { challenger: '', sponsor: '' },
+      defNames: { challenger: '민지', sponsor: '현우' }
     },
     dream: {
       key: 'dream', icon: 'flame', emoji: '🔥', name: '나만의 목표', tag: '혼자', short: '혼자서도 끝까지 가고 싶을 때',
       examples: ['공시생 30일 출석', '다이어트 30일 식단', '매일 책 20쪽 읽기'],
-      roles: { challenger: '나', sponsor: '응원단' },
-      defNames: { challenger: '나', sponsor: '친구' }
+      roles: { challenger: '혼자', sponsor: '' },
+      defNames: { challenger: '나', sponsor: '미래의 나' }
     }
   };
   var AMOUNTS = [
@@ -395,7 +395,7 @@
         preset: 'parent',
         goal: '30일 춤 연습 → 오디션 지원',
         perDay: 10000, days: 30, verify: 'photo', passDays: 27,
-        names: { challenger: '산호', sponsor: '엄마' },
+        names: { challenger: '지우', sponsor: '엄마' },
         start: start, createdAt: now - 13 * 864e5, demo: true, theme: 'photo'
       };
       var ops = [{ id: 'demo-cfg', t: now - 13 * 864e5, k: 'config', v: cfg }];
@@ -476,6 +476,31 @@
   function nameOf2(cfg, role) {
     var p = PRESETS[cfg.preset] || PRESETS.parent;
     return (cfg.names && cfg.names[role]) || p.defNames[role];
+  }
+
+  /* 역할 이름 — 도전자(인증하는 사람) / 응원자(확인하는 사람) */
+  var ROLE_ALIAS = {
+    challenger: 'challenger', challenge: 'challenger', a: 'challenger',
+    sponsor: 'sponsor', supporter: 'sponsor', partner: 'sponsor', cheer: 'sponsor', b: 'sponsor'
+  };
+  function normalizeRole(v) {
+    return ROLE_ALIAS[String(v == null ? '' : v).trim().toLowerCase()] || 'challenger';
+  }
+  function roleLabel(role) { return role === 'sponsor' ? '응원자' : '도전자'; }
+  function roleDesc(role) { return role === 'sponsor' ? '확인하는 사람' : '인증하는 사람'; }
+  function otherRole(role) { return role === 'sponsor' ? 'challenger' : 'sponsor'; }
+  /* 유형별 관계어(자녀·부모 등) — 없으면 빈 문자열 */
+  function relOf(p, role) {
+    p = p || PRESETS.parent;
+    return (p.roles && p.roles[role]) || '';
+  }
+  function roleNote(p, role) {
+    var r = relOf(p, role);
+    return r ? ' <em>' + esc(r) + '</em>' : '';
+  }
+  function relTail(p, role, sep) {
+    var r = relOf(p, role);
+    return r ? sep + r : '';
   }
 
   /* ---------------- 테마 ---------------- */
@@ -575,7 +600,7 @@
           '<li><span class="n">03</span><div><b>30일 뒤 정산.</b> 인증일수 × 하루 금액으로 정산표와 증명서가 자동으로 나옵니다.</div></li>' +
         '</ol>' +
       '</section>' +
-      '<p class="fineprint" style="margin-top:22px">작심삼공일 v2 · 두 가지 스킨 · 기록은 두 사람만 볼 수 있어요</p>' +
+      '<p class="fineprint" style="margin-top:22px">작심삼공일 v2.1 · 두 가지 스킨 · 기록은 두 사람만 볼 수 있어요</p>' +
     '</div>';
   }
 
@@ -598,7 +623,7 @@
       '</div>' +
       '<div class="tp-mini">' + mini + '</div>' +
       '<div class="tp-bottom">' +
-        '<div class="tp-names">을 <b id="tpChallenger">' + esc(names.challenger || p.defNames.challenger) + '</b><br>갑 <b id="tpSponsor">' + esc(names.sponsor || p.defNames.sponsor) + '</b></div>' +
+        '<div class="tp-names"><span class="tp-role">도전자</span> <b id="tpChallenger">' + esc(names.challenger || p.defNames.challenger) + '</b><br><span class="tp-role">응원자</span> <b id="tpSponsor">' + esc(names.sponsor || p.defNames.sponsor) + '</b></div>' +
         '<div class="tp-amount"><b id="tpAmount">' + won((cfg.perDay || 0) * 30) + '</b><span>최대 정산액</span></div>' +
       '</div>' +
     '</div>';
@@ -691,12 +716,14 @@
       '</div>' +
 
       '<div class="field">' +
-        '<label>두 사람의 이름</label>' +
-        '<div class="two-col">' +
-          '<input class="input" id="nameChallenger" maxlength="8" value="' + esc(d.names.challenger) + '" placeholder="을 · ' + p.roles.challenger + '">' +
-          '<input class="input" id="nameSponsor" maxlength="8" value="' + esc(d.names.sponsor) + '" placeholder="갑 · ' + p.roles.sponsor + '">' +
+        '<label>두 사람의 이름 <span class="counter">직접 정할 수 있어요</span></label>' +
+        '<div class="name-grid">' +
+          '<div class="name-cell"><span class="name-role">' + ic('flame', 12) + ' 도전자' + roleNote(p, 'challenger') + '</span>' +
+            '<input class="input" id="nameChallenger" maxlength="8" value="' + esc(d.names.challenger) + '" placeholder="예: ' + esc(p.defNames.challenger) + '" aria-label="도전자 이름"></div>' +
+          '<div class="name-cell"><span class="name-role">' + ic('heart', 12) + ' 응원자' + roleNote(p, 'sponsor') + '</span>' +
+            '<input class="input" id="nameSponsor" maxlength="8" value="' + esc(d.names.sponsor) + '" placeholder="예: ' + esc(p.defNames.sponsor) + '" aria-label="응원자 이름"></div>' +
         '</div>' +
-        '<p class="hint">왼쪽이 증명하는 사람(을), 오른쪽이 확인하는 사람(갑)이에요.</p>' +
+        '<p class="hint">도전자는 매일 인증하는 사람, 응원자는 확인하고 응원하는 사람이에요. 여기 적은 이름이 티켓·영수증·계약서·증명서에 그대로 표시됩니다.</p>' +
       '</div>' +
 
       '<div class="field">' +
@@ -737,7 +764,7 @@
         '<button class="ghost" data-act="enter-room">내 화면으로 들어가기</button>' +
       '</div>' +
       '<div class="link-box">' + esc(link) + '</div>' +
-      '<p class="fineprint">링크를 받은 사람은 확인하는 화면으로 들어옵니다 · 돈은 직접 주고받아요</p>' +
+      '<p class="fineprint">링크를 받은 사람은 응원자 화면으로 들어옵니다 · 돈은 직접 주고받아요</p>' +
     '</div>';
   }
 
@@ -828,8 +855,8 @@
       '</div>' +
       '<hr class="rc-hr">' +
       '<div class="rc-line"><span class="k">계약</span><span class="v" style="max-width:62%;text-align:right">' + esc(cfg.goal) + '</span></div>' +
-      '<div class="rc-line"><span class="k">을 · 인증자</span><span class="v">' + esc(nameOf('challenger')) + '</span></div>' +
-      '<div class="rc-line"><span class="k">갑 · 확인자</span><span class="v">' + esc(nameOf('sponsor')) + '</span></div>' +
+      '<div class="rc-line"><span class="k">도전자</span><span class="v">' + esc(nameOf('challenger')) + '</span></div>' +
+      '<div class="rc-line"><span class="k">응원자</span><span class="v">' + esc(nameOf('sponsor')) + '</span></div>' +
       '<div class="rc-line"><span class="k">1일 금액</span><span class="v">' + won(cfg.perDay) + '원</span></div>' +
       '<hr class="rc-hr">' +
       '<div class="rc-line"><span class="k">인증 ' + rs.done + '일</span><span class="v">' + won(rs.saved) + '</span></div>' +
@@ -931,7 +958,7 @@
       '<p class="sp-kicker">' + esc(who) + '의 오늘 · ' + t.i + '일차 · ' + fmtMDDOW(t.date) + '</p>' +
       '<div class="sp-ico">' + (isDone ? ic('check', 24) : isSkip ? ic('moon', 22) : ic('clock', 22)) + '</div>' + body +
       '<button class="big-btn" style="margin-top:14px" data-act="nudge"><span class="m">' + ic('zap', 17) + ' ' + (isDone ? '칭찬 찌르기' : '찌르기 보내기') + '</span><span class="s">' + (isDone ? '오늘도 해냈어요' : '한 번만 살짝') + '</span></button>' +
-      '<div class="tc-row"><button class="skipbtn" data-act="switch-to-challenger">인증하는 화면 보기</button></div>' +
+      '<div class="tc-row"><button class="skipbtn" data-act="switch-to-challenger">' + esc(who) + ' 화면 보기</button></div>' +
       '<div class="sp-stats">' +
         '<div><b>' + rs.done + '일</b><span>인증</span></div>' +
         '<div><b>' + rs.skipped + '일</b><span>건너뜀</span></div>' +
@@ -971,8 +998,8 @@
         '<div class="rcpt-wrap"><div class="rcpt-paper">' +
           '<div class="rc-head"><div class="rc-brand">SETTLEMENT</div><div class="rc-sub">30-DAY CONTRACT RECEIPT</div></div>' +
           '<div class="rc-meta">' +
-            '<div><span>FROM</span><span>' + esc(nameOf('sponsor')) + ' (갑)</span></div>' +
-            '<div><span>TO</span><span>' + esc(nameOf('challenger')) + ' (을)</span></div>' +
+            '<div><span>FROM</span><span>응원자 ' + esc(nameOf('sponsor')) + '</span></div>' +
+            '<div><span>TO</span><span>도전자 ' + esc(nameOf('challenger')) + '</span></div>' +
             '<div><span>PERIOD</span><span>' + fmtDot(rs.start) + ' — ' + fmtDot(rs.end) + '</span></div>' +
           '</div>' +
           '<hr class="rc-hr">' +
@@ -1043,8 +1070,8 @@
         '</div>' +
         '<h2 class="cc-title">' + esc(cfg.goal) + '</h2>' +
         '<div class="cc-parties">' +
-          '<span>갑 <b>' + esc(nameOf('sponsor')) + '</b> · ' + p.roles.sponsor + '</span>' +
-          '<span>을 <b>' + esc(nameOf('challenger')) + '</b> · ' + p.roles.challenger + '</span>' +
+          '<span>도전자 <b>' + esc(nameOf('challenger')) + '</b>' + relTail(p, 'challenger', ' · ') + '</span>' +
+          '<span>응원자 <b>' + esc(nameOf('sponsor')) + '</b>' + relTail(p, 'sponsor', ' · ') + '</span>' +
         '</div>' +
         '<div class="cc-clauses">' +
           '<div><em>1</em><span><b>기간</b> ' + fmtDot(rs.start) + ' — ' + fmtDot(rs.end) + ' (30일)</span></div>' +
@@ -1054,8 +1081,8 @@
         '</div>' +
         '<div class="cc-note">이 계약의 금액은 두 사람이 직접 주고받습니다. 작심삼공일은 금액을 보관하지 않고 기록과 계산만 합니다.</div>' +
         '<div class="cc-signs">' +
-          '<div class="cc-sign"><span>을 ' + esc(nameOf('challenger')) + '</span><div class="line">' + sig + '</div></div>' +
-          '<div class="cc-sign"><span>갑 ' + esc(nameOf('sponsor')) + '</span><div class="line"></div></div>' +
+          '<div class="cc-sign"><span>도전자 ' + esc(nameOf('challenger')) + '</span><div class="line">' + sig + '</div></div>' +
+          '<div class="cc-sign"><span>응원자 ' + esc(nameOf('sponsor')) + '</span><div class="line"></div></div>' +
         '</div>' +
       '</div>';
 
@@ -1063,12 +1090,12 @@
       (isR() ? '<div class="rcpt-wrap">' + card + '</div>' : card) +
       '<div class="contract-actions">' +
         '<button class="cta" data-act="copy-invite">' + (App.role === 'sponsor' ? '내 화면 링크 복사' : esc(nameOf('sponsor')) + '에게 초대 링크 보내기') + '</button>' +
-        '<button class="ghost" data-act="switch-role">' + (App.role === 'sponsor' ? '인증하는 화면으로 보기' : '확인하는 화면으로 보기') + '</button>' +
+        '<button class="ghost" data-act="switch-role">' + esc(nameOf(otherRole(App.role))) + ' 화면 보기</button>' +
         '<button class="ghost" data-act="save-contract">계약서 카드 이미지 저장</button>' +
         '<button class="ghost" data-act="new">새 계약 만들기</button>' +
       '</div>' +
       '<div class="link-box">' + esc(link) + '</div>' +
-      '<p class="fineprint">이 링크를 받은 사람은 ' + (App.role === 'sponsor' ? '인증하는' : '확인하는') + ' 화면으로 들어옵니다</p>' +
+      '<p class="fineprint">이 링크를 받은 사람은 ' + (App.role === 'sponsor' ? '도전자' : '응원자') + ' 화면으로 들어옵니다</p>' +
     '</div>';
   }
 
@@ -1092,8 +1119,8 @@
         themeSwitch() +
       '</header>' +
       '<div class="role-row">' +
-        '<button class="role-chip" data-act="role"><i>' + (me === 'sponsor' ? '갑' : '을') + '</i>' + esc(nameOf(me)) + ' · ' + (me === 'sponsor' ? '확인하는 사람' : '인증하는 사람') + '</button>' +
-        '<button class="switch" data-act="switch-role">화면 바꾸기 ⇄</button>' +
+        '<button class="role-chip" data-act="role" aria-label="역할 바꾸기"><i>' + roleLabel(me) + '</i>' + esc(nameOf(me)) + ' · ' + roleDesc(me) + '</button>' +
+        '<button class="switch" data-act="switch-role" aria-label="' + esc(nameOf(otherRole(me))) + ' 화면으로 전환">' + esc(nameOf(otherRole(me))) + ' 화면 ⇄</button>' +
       '</div>' +
       (App.tab === 'today'
         ? (isR() ? receiptToday(rs) : potBlock(rs) + photoBoardCard(rs)) +
@@ -1486,10 +1513,10 @@
       '<div class="sheet-head"><h3>화면 바꾸기</h3><button class="x" data-act="close">✕</button></div>' +
       '<p class="slead">계약서에 적힌 두 사람의 화면을 오가며 볼 수 있어요.</p>' +
       '<button class="role-opt ' + (App.role === 'challenger' ? 'on' : '') + '" data-act="set-role" data-role="challenger">' +
-        '<span class="ro-ico">을</span><div><b>' + esc(nameOf('challenger')) + ' · 인증하는 사람</b><span>' + p.roles.challenger + ' · 을</span></div>' +
+        '<span class="ro-ico">' + ic('flame', 16) + '</span><div><b>도전자 · ' + esc(nameOf('challenger')) + '</b><span>매일 인증하는 사람' + relTail(p, 'challenger', ' · ') + '</span></div>' +
         '<span style="margin-left:auto">' + (App.role === 'challenger' ? '✓' : '') + '</span></button>' +
       '<button class="role-opt ' + (App.role === 'sponsor' ? 'on' : '') + '" data-act="set-role" data-role="sponsor">' +
-        '<span class="ro-ico">갑</span><div><b>' + esc(nameOf('sponsor')) + ' · 확인하는 사람</b><span>' + p.roles.sponsor + ' · 갑</span></div>' +
+        '<span class="ro-ico">' + ic('heart', 16) + '</span><div><b>응원자 · ' + esc(nameOf('sponsor')) + '</b><span>확인하고 응원하는 사람' + relTail(p, 'sponsor', ' · ') + '</span></div>' +
         '<span style="margin-left:auto">' + (App.role === 'sponsor' ? '✓' : '') + '</span></button>' +
       '<button class="gbtn" style="margin-top:14px" data-act="copy-invite">' + (App.role === 'sponsor' ? '내 화면 링크 복사' : '상대 초대 링크 복사') + '</button>'
     );
@@ -1517,7 +1544,7 @@
     var who = role === 'sponsor' ? nameOf2(cfg, 'sponsor') : nameOf2(cfg, 'challenger');
     var msg = who + '님, 30일 계약서를 보냅니다.\n\n「' + cfg.goal + '」\n' +
       '30일 중 ' + cfg.passDays + '일 인증하면, 하루 ' + won(cfg.perDay) + '원씩 정산해요.\n\n' +
-      '아래 링크에서 ' + (role === 'sponsor' ? '확인하는' : '인증하는') + ' 화면으로 들어와 주세요.\n' + link;
+      '아래 링크에서 ' + roleLabel(role) + ' 화면으로 들어와 주세요.\n' + link;
     var ok = false;
     try { await navigator.clipboard.writeText(msg); ok = true; } catch (e) { ok = false; }
     if (!ok) {
@@ -1784,8 +1811,8 @@
 
       /* 서명 */
       x.textAlign = 'left'; x.fillStyle = '#717B8B'; x.font = '700 17px ' + MONO;
-      x.fillText('을 ' + nameOf2(cfg, 'challenger'), 90, H - 150);
-      x.fillText('갑 ' + nameOf2(cfg, 'sponsor'), 430, H - 150);
+      x.fillText('도전자 ' + nameOf2(cfg, 'challenger'), 90, H - 150);
+      x.fillText('응원자 ' + nameOf2(cfg, 'sponsor'), 430, H - 150);
       if (cfg.sig) {
         var sgi = await loadImg(cfg.sig);
         if (sgi) {
@@ -1834,14 +1861,14 @@
       var baseY = 300 + (Math.min(3, lines.length) - 1) * 66;
 
       x.textAlign = 'left'; x.fillStyle = '#5A5349'; x.font = '400 24px ' + MONO;
-      x.fillText('갑  ' + nameOf2(cfg, 'sponsor') + '   (' + P.roles.sponsor + ')', 120, baseY + 84);
-      x.fillText('을  ' + nameOf2(cfg, 'challenger') + '   (' + P.roles.challenger + ')', 120, baseY + 122);
+      x.fillText('도전자  ' + nameOf2(cfg, 'challenger') + (relOf(P, 'challenger') ? '   (' + relOf(P, 'challenger') + ')' : ''), 120, baseY + 84);
+      x.fillText('응원자  ' + nameOf2(cfg, 'sponsor') + (relOf(P, 'sponsor') ? '   (' + relOf(P, 'sponsor') + ')' : ''), 120, baseY + 122);
 
       var rows = [
         ['기간', fmtDot(cfg.start) + ' — ' + fmtDot(addDays(cfg.start, 29))],
         ['인증', (cfg.verify === 'photo' ? '사진 1장' : '체크 1번') + ' · 하루 ' + won(cfg.perDay) + '원'],
         ['성공', '30일 중 ' + cfg.passDays + '일 이상'],
-        ['정산', '인증일수 × ' + won(cfg.perDay) + '원 · 갑 → 을']
+        ['정산', '인증일수 × ' + won(cfg.perDay) + '원 · ' + nameOf2(cfg, 'sponsor') + ' → ' + nameOf2(cfg, 'challenger')]
       ];
       var ry = baseY + 200;
       rows.forEach(function (r) {
@@ -1861,8 +1888,8 @@
 
       var sy = H - 250;
       x.fillStyle = '#8B8376'; x.font = '400 20px ' + MONO;
-      x.fillText('을  ' + nameOf2(cfg, 'challenger'), 120, sy);
-      x.fillText('갑  ' + nameOf2(cfg, 'sponsor'), 580, sy);
+      x.fillText('도전자  ' + nameOf2(cfg, 'challenger'), 120, sy);
+      x.fillText('응원자  ' + nameOf2(cfg, 'sponsor'), 580, sy);
       if (cfg.sig) {
         var im = await loadImg(cfg.sig);
         if (im) { var sc = Math.min(230 / im.width, 70 / im.height); x.drawImage(im, 120, sy + 10, im.width * sc, im.height * sc); }
@@ -1892,8 +1919,8 @@
       var by = 220 + (Math.min(3, ls.length) - 1) * 72;
 
       x.fillStyle = '#A2AAB8'; x.font = '700 22px ' + MONO;
-      x.fillText('갑 ' + nameOf2(cfg, 'sponsor') + '  ·  ' + P.roles.sponsor, 90, by + 76);
-      x.fillText('을 ' + nameOf2(cfg, 'challenger') + '  ·  ' + P.roles.challenger, 90, by + 112);
+      x.fillText('도전자 ' + nameOf2(cfg, 'challenger') + relTail(P, 'challenger', '  ·  '), 90, by + 76);
+      x.fillText('응원자 ' + nameOf2(cfg, 'sponsor') + relTail(P, 'sponsor', '  ·  '), 90, by + 112);
 
       x.strokeStyle = 'rgba(255,255,255,0.10)'; x.lineWidth = 2;
       x.beginPath(); x.moveTo(90, by + 152); x.lineTo(W - 90, by + 152); x.stroke();
@@ -1902,7 +1929,7 @@
         ['01', '기간', fmtDot(cfg.start) + ' — ' + fmtDot(addDays(cfg.start, 29)) + ' · 30일'],
         ['02', '인증', (cfg.verify === 'photo' ? '사진 1장' : '체크 1번') + ' · 하루 ' + won(cfg.perDay) + '원'],
         ['03', '성공', '30일 중 ' + cfg.passDays + '일 이상'],
-        ['04', '정산', '인증일수 × ' + won(cfg.perDay) + '원 · 갑 → 을']
+        ['04', '정산', '인증일수 × ' + won(cfg.perDay) + '원 · ' + nameOf2(cfg, 'sponsor') + ' → ' + nameOf2(cfg, 'challenger')]
       ];
       var y2 = by + 226;
       rr2.forEach(function (r) {
@@ -1923,8 +1950,8 @@
 
       var sy3 = H - 236;
       x.fillStyle = '#8A94A6'; x.font = '700 18px ' + MONO;
-      x.fillText('을  ' + nameOf2(cfg, 'challenger'), 90, sy3);
-      x.fillText('갑  ' + nameOf2(cfg, 'sponsor'), 560, sy3);
+      x.fillText('도전자  ' + nameOf2(cfg, 'challenger'), 90, sy3);
+      x.fillText('응원자  ' + nameOf2(cfg, 'sponsor'), 560, sy3);
       if (cfg.sig) {
         var im2 = await loadImg(cfg.sig);
         if (im2) {
@@ -2081,7 +2108,7 @@
     var now = Date.now();
     if (now - App.nudgeCooldown < 15000) { toast('조금 뒤에 다시 보낼 수 있어요'); return; }
     App.nudgeCooldown = now;
-    var note = App.role === 'sponsor' ? '오늘도 화이팅!' : '같이 가자!';
+    var note = App.role === 'sponsor' ? nameOf('challenger') + ' 오늘도 화이팅!' : nameOf('sponsor') + ', 같이 가요!';
     Sync.send({ k: 'nudge', from: App.role, note: note });
     toast('찌르기를 보냈어요', true);
     try { navigator.vibrate && navigator.vibrate(25); } catch (e) {}
@@ -2123,7 +2150,7 @@
     if (q.get('room')) {
       App.route = 'room';
       App.room = q.get('room');
-      App.role = q.get('role') === 'sponsor' ? 'sponsor' : 'challenger';
+      App.role = normalizeRole(q.get('role'));
       var qTab = q.get('tab');
       if (qTab === 'settle' || qTab === 'contract' || qTab === 'today') App.tab = qTab;
       if (!qt) {
