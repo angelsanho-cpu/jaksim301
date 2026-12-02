@@ -1,5 +1,5 @@
 /* =========================================================================
-   작심삼공일 v2.2 — 부모 ↔ 자녀 30일 보상 계약
+   작심삼공일 v2.5 — 부모 ↔ 자녀 30일 보상 계약
    -------------------------------------------------------------------------
    · 두 가지 스킨 : photo(딥블랙 포토캘린더) / receipt(아날로그 영수증)
    · 이벤트 소싱 : 방 1개 = Supabase 행 1개 · ops 배열
@@ -56,7 +56,8 @@
     return Math.floor(s / 86400) + '일 전';
   }
 
-  /* 폰 사진 → 가로 480px · JPEG 0.72 (수십 KB) */
+  /* 폰 사진 → 가로 720px · JPEG (v2.5 : 화면은 선명하게, 전송은 가볍게)
+     결과가 150KB를 넘으면 화질을 한 단계 낮춰 다시 만든다 (서버 한 장 상한 300KB) */
   function compressImage(file, cb) {
     var reader = new FileReader();
     reader.onerror = function () { cb(null); };
@@ -65,7 +66,7 @@
       img.onerror = function () { cb(null); };
       img.onload = function () {
         try {
-          var MAX = 480;
+          var MAX = 720;
           var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
           if (!w || !h) { cb(null); return; }
           var sc = Math.min(1, MAX / Math.max(w, h));
@@ -75,12 +76,36 @@
           var ctx = cv.getContext('2d');
           ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
           ctx.drawImage(img, 0, 0, cw, ch);
-          cb(cv.toDataURL('image/jpeg', 0.72));
+          var out = cv.toDataURL('image/jpeg', 0.75);
+          if (out.length > 205000) out = cv.toDataURL('image/jpeg', 0.62);
+          if (out.length > 290000) out = cv.toDataURL('image/jpeg', 0.5);
+          cb(out);
         } catch (e) { cb(null); }
       };
       img.src = reader.result;
     };
     reader.readAsDataURL(file);
+  }
+  function dataSize(u) {
+    var s = String(u || '');
+    var i = s.indexOf(',');
+    var b = i >= 0 ? s.length - i - 1 : s.length;
+    var bytes = Math.floor(b * 3 / 4);
+    return bytes > 1024 ? Math.round(bytes / 1024) + 'KB' : bytes + 'B';
+  }
+
+  /* v2.5 : 오늘 남은 시간 (자정 마감) */
+  function msToMidnight() {
+    var n = new Date();
+    var m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1);
+    return Math.max(0, m.getTime() - n.getTime());
+  }
+  function fmtDur(ms) {
+    var t = Math.max(0, Math.floor(ms / 1000));
+    var h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60);
+    if (h > 0) return h + '시간 ' + m + '분';
+    if (m > 0) return m + '분';
+    return '1분 안';
   }
 
   function loadImg(src) {
@@ -118,7 +143,14 @@
     link: '<path d="M10.2 13.8a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1.2 1.2M13.8 10.2a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1.2-1.2"/>',
     image: '<rect x="3.8" y="4.8" width="16.4" height="14.4" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="M20.2 15.4l-4.6-4.6L5.6 19.2"/>',
     trash: '<path d="M4.8 7h14.4M9.6 7V4.8h4.8V7M6.6 7l.9 12.2h9l.9-12.2"/>',
-    sun: '<circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/>'
+    sun: '<circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/>',
+    medal: '<circle cx="12" cy="14.6" r="5.4"/><path d="M8.4 9.6L6 3.4h4.4L12 7l1.6-3.6H18l-2.4 6.2"/><path d="M12 12.2l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>',
+    spark: '<path d="M12 3.2l1.9 5.3 5.3 1.9-5.3 1.9L12 17.6l-1.9-5.3L4.8 10.4l5.3-1.9z"/><path d="M19.2 16.2l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/>',
+    share: '<circle cx="17.4" cy="6" r="2.6"/><circle cx="6.2" cy="12" r="2.6"/><circle cx="17.4" cy="18" r="2.6"/><path d="M8.6 10.8l6.4-3.4M8.6 13.2l6.4 3.4"/>',
+    save: '<path d="M12 4v10.4M7.6 10l4.4 4.4 4.4-4.4"/><path d="M4.8 17.4v1.8h14.4v-1.8"/>',
+    help: '<circle cx="12" cy="12" r="8.6"/><path d="M9.6 9.4a2.5 2.5 0 114.1 1.9c-.9.7-1.6 1.2-1.6 2.4"/><path d="M12 17.2h.01"/>',
+    home: '<path d="M4 10.4L12 4l8 6.4V20h-5.4v-5.4h-5.2V20H4z"/>',
+    chev: '<path d="M9 5.5l6.5 6.5L9 18.5"/>'
   };
   function ic(name, size) {
     return '<svg class="ic" width="' + (size || 16) + '" height="' + (size || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
@@ -179,6 +211,67 @@
       { goal: '운동 30분', emoji: '🏃', icon: 'flame', sub: '방학 체력' }
     ] }
   };
+  /* v2.5 : 연령 × 카테고리 추천 팩. 데이터만 바꾸면 화면이 따라온다. */
+  var AGE_KEYS = ['low', 'high', 'mid'];
+  var AGE_LABELS = { low: '초등 저학년', high: '초등 고학년', mid: '중학생' };
+  var PACK_CATS = [
+    { key: 'study', label: '공부', icon: 'book' },
+    { key: 'life', label: '생활습관', icon: 'broom' },
+    { key: 'health', label: '건강·운동', icon: 'flame' }
+  ];
+  var PACK_ITEMS = [
+    { cat: 'study', ages: ['low'], goal: '매일 책 20분 읽기', icon: 'book', sub: '독서 습관', perDay: 3000, passDays: 27 },
+    { cat: 'study', ages: ['low'], goal: '받아쓰기 10문제 연습', icon: 'pen', sub: '매일 저녁', perDay: 3000, passDays: 27 },
+    { cat: 'study', ages: ['low', 'high'], goal: '일기 3줄 쓰기', icon: 'pen', sub: '매일 밤', perDay: 3000, passDays: 27 },
+    { cat: 'study', ages: ['high'], goal: '수학 문제 10개 풀기', icon: 'check', sub: '매일 한 장', perDay: 5000, passDays: 27 },
+    { cat: 'study', ages: ['high'], goal: '영단어 20개 외우기', icon: 'type', sub: '매일 20개', perDay: 5000, passDays: 27 },
+    { cat: 'study', ages: ['mid'], goal: '영단어 30개 외우기', icon: 'type', sub: '하루 한 세트', perDay: 5000, passDays: 27 },
+    { cat: 'study', ages: ['mid'], goal: '오답노트 1페이지', icon: 'book', sub: '틀린 문제 다시', perDay: 5000, passDays: 27 },
+    { cat: 'life', ages: ['low'], goal: '장난감 정리하기', icon: 'broom', sub: '자기 전 5분', perDay: 3000, passDays: 25 },
+    { cat: 'life', ages: ['low'], goal: '스스로 가방 싸기', icon: 'check', sub: '전날 밤', perDay: 3000, passDays: 27 },
+    { cat: 'life', ages: ['low', 'high'], goal: '양치 3번 하기', icon: 'check', sub: '아침·점심·밤', perDay: 3000, passDays: 30 },
+    { cat: 'life', ages: ['high'], goal: '방 정리 10분', icon: 'broom', sub: '매일 한 번', perDay: 5000, passDays: 27 },
+    { cat: 'life', ages: ['high'], goal: '숙제 먼저 하기', icon: 'pen', sub: '저녁 전에', perDay: 5000, passDays: 27 },
+    { cat: 'life', ages: ['mid'], goal: '휴대폰 22시까지 넣기', icon: 'clock', sub: '잠들기 전', perDay: 5000, passDays: 27 },
+    { cat: 'life', ages: ['mid'], goal: '아침 스스로 일어나기', icon: 'clock', sub: '준비 10분', perDay: 5000, passDays: 27 },
+    { cat: 'health', ages: ['low'], goal: '줄넘기 100개', icon: 'flame', sub: '하루 5분', perDay: 3000, passDays: 27 },
+    { cat: 'health', ages: ['low', 'high'], goal: '물 1컵 3번 마시기', icon: 'sun', sub: '아침·점심·저녁', perDay: 3000, passDays: 30 },
+    { cat: 'health', ages: ['high'], goal: '줄넘기 300개', icon: 'flame', sub: '하루 10분', perDay: 5000, passDays: 27 },
+    { cat: 'health', ages: ['high'], goal: '운동 20분', icon: 'flame', sub: '방학 체력', perDay: 5000, passDays: 27 },
+    { cat: 'health', ages: ['mid'], goal: '달리기 20분', icon: 'flame', sub: '매일 저녁', perDay: 5000, passDays: 27 },
+    { cat: 'health', ages: ['mid'], goal: '23시 전에 자기', icon: 'moon', sub: '수면 습관', perDay: 5000, passDays: 27 }
+  ];
+  function packItems(cat, age) {
+    return PACK_ITEMS.filter(function (x) { return x.cat === cat && x.ages.indexOf(age) >= 0; }).slice(0, 3);
+  }
+
+  /* v2.5 : 마일스톤 배지 (3·7·15·21·30일) */
+  var MILESTONES = [
+    { d: 3, label: '3일', sub: '습관이 붙는 첫 고비', icon: 'spark' },
+    { d: 7, label: '7일', sub: '일주일을 채웠어요', icon: 'flame' },
+    { d: 15, label: '15일', sub: '절반을 넘었어요', icon: 'medal' },
+    { d: 21, label: '21일', sub: '3주 · 이제 습관이에요', icon: 'medal' },
+    { d: 30, label: '30일', sub: '30칸 완주', icon: 'medal' }
+  ];
+  /* v2.5 : 부모가 보내는 칭찬 스티커 */
+  var STICKERS = [
+    { k: 'best', label: '최고예요', short: '최고' },
+    { k: 'nice', label: '멋져요', short: '멋져' },
+    { k: 'thanks', label: '고마워요', short: '고마' }
+  ];
+  function stickerOf(k) {
+    for (var i = 0; i < STICKERS.length; i++) if (STICKERS[i].k === k) return STICKERS[i];
+    return null;
+  }
+  /* v2.5 : ?ref= 유입별 환영 문구 (약국·학원 등 오프라인 제휴) */
+  var REF_COPY = {
+    pharmacy: { t: '약국에서 받은 링크예요', d: '약사 선생님이 권한 30일 습관 계약 · 하루 5초면 돼요.' },
+    academy: { t: '학원에서 받은 링크예요', d: '선생님이 권한 30일 숙제·복습 약속 · 부모님이 보상해요.' },
+    school: { t: '학교에서 받은 링크예요', d: '우리 반 30일 약속 · 아이와 부모가 함께 채워요.' },
+    pwa: { t: '홈 화면에서 열었어요', d: '오늘 인증은 여기서 5초면 끝나요.' },
+    family: { t: '가족이 보낸 링크예요', d: '초대받은 화면에서 바로 시작할 수 있어요.' }
+  };
+
   function seasonKey() {
     var m = new Date().getMonth() + 1;
     if (m === 12 || m <= 2) return 'winter';
@@ -238,7 +331,7 @@
         var sgRole = op.role === 'sponsor' ? 'sponsor' : 'challenger';
         st.signs[sgRole] = { sig: op.sig || '', t: op.t };
       } else if (op.k === 'cheer') {
-        if (op.date) st.cheers[op.date] = { note: op.note || '', t: op.t, by: op.r || op.by || 'sponsor' };
+        if (op.date) st.cheers[op.date] = { note: op.note || '', st: op.st || '', t: op.t, by: op.r || op.by || 'sponsor' };
       } else if (op.k === 'received') {
         st.received = { t: op.t, amount: Number(op.amount) || 0 };
       } else if (op.k === 'reset') {
@@ -297,6 +390,24 @@
       for (var s = from; s < from + streak && s < days.length; s++) streakDates.push(days[s].date);
     }
 
+    /* v2.5 : 이번 주(오늘 포함 최근 7일, 시작 전·미래 제외) */
+    var weekDone = 0, weekTotal = 0;
+    for (var w = 0; w < days.length; w++) {
+      var wd = days[w], wDiff = diffDays(wd.date, today);
+      if (wDiff > 6 || wDiff < 0) continue;
+      weekTotal++;
+      if (wd.rec && wd.rec.check) weekDone++;
+    }
+    /* v2.5 : 마일스톤 배지 — 달성한 것과 다음 목표 */
+    var badges = MILESTONES.map(function (m) {
+      return { d: m.d, label: m.label, sub: m.sub, icon: m.icon, got: done >= m.d };
+    });
+    var nextBadge = null;
+    for (var b = 0; b < badges.length; b++) if (!badges[b].got) { nextBadge = badges[b]; break; }
+    /* v2.5 : 응원 하트·칭찬 스티커 집계 */
+    var cheerKeys = Object.keys(st.cheers || {}), stickerCount = 0;
+    for (var ck = 0; ck < cheerKeys.length; ck++) if (st.cheers[cheerKeys[ck]].st) stickerCount++;
+
     var total = cfg.perDay * 30;
     var saved = done * cfg.perDay;
     var daysAfterToday = Math.max(0, 30 - (elapsedRaw + 1));
@@ -321,6 +432,11 @@
       maxPossible: maxPossible, daysAfterToday: daysAfterToday,
       allowance: allowance, skipLeft: skipLeft,
       streak: streak, bestStreak: best, streakDates: streakDates,
+      weekDone: weekDone, weekTotal: weekTotal,
+      badges: badges, nextBadge: nextBadge, stickerCount: stickerCount,
+      round: Math.max(1, Number(cfg.round) || 1),
+      prevRounds: Array.isArray(cfg.prevRounds) ? cfg.prevRounds : [],
+      ref: cfg.ref || '',
       signs: st.signs || {}, cheers: st.cheers || {}, received: st.received || null,
       /* 보호자 동의 전에는 화면도 체크 인증으로 (카드 문구와 실제 인증이 같아야 한다) */
       verifyEff: (st.consent || (cfg.v23 ? null : { legacy: true })) ? cfg.verify : 'check',
@@ -844,6 +960,9 @@
         }
       }
       ops.push({ id: 'demo-nudge-1', t: now - 2 * 3600e3, k: 'nudge', from: 'sponsor', note: '오늘도 화이팅!' });
+      /* v2.5 : 데모에서도 칭찬 스티커가 보이게 */
+      ops.push({ id: 'demo-cheer-8', t: now - 4 * 864e5 + 7200e3, k: 'cheer', date: addDays(start, 7), note: '영상으로 폼 체크 멋졌어', st: 'best' });
+      ops.push({ id: 'demo-cheer-11', t: now - 1 * 864e5 + 5400e3, k: 'cheer', date: addDays(start, 10), note: '친구 앞에서도 잘 했어', st: 'thanks' });
       this.sendMany(ops);
     }
   };
@@ -919,15 +1038,34 @@
       var kept = false;
       try { await PhotoDB.put(k, dataUrl); kept = true; } catch (e) {}
       if (!kept) {
-        try { localStorage.setItem(k, dataUrl); }
+        try { localStorage.setItem(k, dataUrl); kept = true; }
         catch (e) {
           if (!photoStoreWarned) { photoStoreWarned = true; toast('사진을 기기에 저장하지 못했어요 · 서버에만 올려둘게요'); }
         }
       }
+      var sent = true;
       try {
-        if (Sync.room === 'demo301') return;
-        await Cloud.push(this.rowId(date), writeToken(Sync.room) || Sync.token, [{ id: 'ph-' + date, t: Date.now(), p: dataUrl }]);
-      } catch (e) {}
+        if (Sync.room === 'demo301') return { ok: kept, server: true };
+        sent = !!(await Cloud.push(this.rowId(date), writeToken(Sync.room) || Sync.token, [{ id: 'ph-' + date, t: Date.now(), p: dataUrl }]));
+      } catch (e) { sent = false; }
+      if (!sent) { this.pending[date] = dataUrl; }
+      return { ok: kept, server: sent };
+    },
+    /* 서버 전송에 실패한 사진은 연결이 돌아오면 다시 보낸다 */
+    pending: {},
+    retry: async function () {
+      var dates = Object.keys(this.pending || {});
+      if (!dates.length || Sync.room === 'demo301') return;
+      var left = {};
+      for (var i = 0; i < dates.length; i++) {
+        var d = dates[i], ok = false;
+        try {
+          ok = !!(await Cloud.push(this.rowId(d), writeToken(Sync.room) || Sync.token, [{ id: 'ph-' + d + '-' + Date.now().toString(36), t: Date.now(), p: this.pending[d] }]));
+        } catch (e) { ok = false; }
+        if (!ok) left[d] = this.pending[d];
+      }
+      this.pending = left;
+      if (!Object.keys(left).length && App.syncError === 'photo') { App.syncError = null; render(); }
     },
     forget: function (dates) {
       var self = this;
@@ -958,7 +1096,10 @@
     sigDrawn: false, sigData: null,
     roomSig: null, signSkipped: false,
     syncError: null, kakao: false, installEvent: null,
-    lastNudgeId: null, lastCheerId: null, nudgeCooldown: 0
+    lastNudgeId: null, lastCheerId: null, nudgeCooldown: 0,
+    /* v2.5 */
+    packCat: 'study', packAge: 'low', mineFilter: 'all', bannerClosed: false,
+    nudgeClosedId: null, pledgeStep: 1, pledgeAgree: false, cheerSticker: '', myLink: ''
   };
   var photoBusy = {};
   var themeLocked = false;
@@ -1086,27 +1227,101 @@
       localStorage.setItem('jaksim301:mine', JSON.stringify(list.slice(0, 6)));
     } catch (e) {}
   }
+  function forgetMine(id) {
+    try {
+      localStorage.setItem('jaksim301:mine', JSON.stringify(mineList().filter(function (x) { return x.id !== id; })));
+    } catch (e) {}
+  }
   function rememberRoom() {
     var rs = roomState(); if (!rs) return;
     rememberMine({
       id: App.room, goal: rs.cfg.goal, names: rs.cfg.names, start: rs.start,
       perDay: rs.cfg.perDay, passDays: rs.cfg.passDays, theme: rs.cfg.theme || App.theme,
-      role: ownRole(App.room) || App.role, done: rs.done, over: rs.over
+      role: ownRole(App.room) || App.role, done: rs.done, over: rs.over, round: rs.round
     });
+  }
+  /* 이 기기에 저장된 기록으로 계약 목록의 진행률·오늘 인증 여부를 계산 (v2.5) */
+  function mineStat(m) {
+    var out = {
+      done: Number(m.done) || 0, passDays: Number(m.passDays) || 27, start: m.start || '',
+      over: !!m.over, todayDone: false, round: Math.max(1, Number(m.round) || 1), known: false
+    };
+    if (!out.start) return out;
+    var ops = [];
+    try { ops = JSON.parse(localStorage.getItem('jaksim301:ops:' + m.id) || '[]'); } catch (e) { ops = []; }
+    if (!ops.length) return out;
+    var st = derive(ops);
+    if (!st.cfg || !st.cfg.start) return out;
+    var start = st.cfg.start, done = 0, todayDone = false;
+    for (var i = 1; i <= 30; i++) {
+      var dt = addDays(start, i - 1), r = st.rec[dt];
+      if (r && r.check) { done++; if (dt === App.todayKey) todayDone = true; }
+    }
+    out.done = done;
+    out.passDays = Number(st.cfg.passDays) || 27;
+    out.start = start;
+    out.over = diffDays(start, App.todayKey) >= 30;
+    out.todayDone = todayDone;
+    out.round = Math.max(1, Number(st.cfg.round) || 1);
+    out.known = true;
+    return out;
+  }
+  function mineDayLabel(m, s) {
+    var d = diffDays(s.start || App.todayKey, App.todayKey);
+    if (s.over) return '종료';
+    if (d < 0) return 'D-' + (-d);
+    if (d === 0) return '1일차';
+    return 'D+' + Math.min(30, d + 1);
   }
   function mineBlock() {
     var list = mineList();
     if (!list.length) return '';
-    var rows = list.map(function (m) {
-      var d = diffDays(m.start || App.todayKey, App.todayKey);
-      var lab = d >= 30 ? '종료' : (d <= 0 ? '1일차' : 'D+' + (d + 1));
-      return '<button class="mine-item" data-act="open-mine" data-room="' + esc(m.id) + '" data-role="' + esc(m.role || 'challenger') + '">' +
-        '<span class="mi-goal">' + esc(m.goal || '계약') + '</span>' +
-        '<span class="mi-sub">' + esc((m.names && m.names.challenger) || '') + ' · 하루 ' + won(m.perDay) + '원 · ' + lab + '</span>' +
+    var only = App.mineFilter || 'all';
+    var items = list.map(function (m) { return { m: m, s: mineStat(m) }; });
+    var running = items.filter(function (x) { return !x.s.over; }).length;
+    var ended = items.length - running;
+    var shown = items.filter(function (x) {
+      if (only === 'run') return !x.s.over;
+      if (only === 'end') return x.s.over;
+      return true;
+    });
+    var filter =
+      '<div class="mine-filter" role="group" aria-label="계약 목록 필터">' +
+        '<button class="' + (only === 'all' ? 'on' : '') + '" data-act="mine-filter" data-filter="all" aria-pressed="' + (only === 'all') + '">전체 ' + items.length + '</button>' +
+        '<button class="' + (only === 'run' ? 'on' : '') + '" data-act="mine-filter" data-filter="run" aria-pressed="' + (only === 'run') + '">진행 중 ' + running + '</button>' +
+        '<button class="' + (only === 'end' ? 'on' : '') + '" data-act="mine-filter" data-filter="end" aria-pressed="' + (only === 'end') + '">끝난 계약 ' + ended + '</button>' +
+      '</div>';
+    var rows = shown.map(function (x) {
+      var m = x.m, s = x.s;
+      var pct = Math.round((Math.min(s.done, 30) / 30) * 100);
+      var okToday = s.todayDone;
+      var todayTxt = s.over ? '계약 종료' : (okToday ? '오늘 인증 완료' : '오늘 아직이에요');
+      return '<button class="mine-item' + (s.over ? ' ended' : '') + '" data-act="open-mine" data-room="' + esc(m.id) + '" data-role="' + esc(m.role || 'challenger') + '">' +
+        '<span class="mi-top"><span class="mi-goal">' + esc(m.goal || '계약') + '</span><span class="mi-day">' + mineDayLabel(m, s) + '</span></span>' +
+        '<span class="mi-meta">' + esc((m.names && m.names.challenger) || '') + ' · 하루 ' + won(m.perDay) + '원' + (s.round > 1 ? ' · ' + s.round + '회차' : '') + '</span>' +
+        '<span class="mine-bar" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="' + Math.min(s.done, 30) + '" aria-label="' + esc(m.goal || '') + ' 진행률"><i style="width:' + pct + '%"></i></span>' +
+        '<span class="mi-foot"><span>' + s.done + ' / 30일 · 성공 ' + s.passDays + '일</span>' +
+          '<span class="mi-today ' + (s.over ? '' : okToday ? 'ok' : 'warn') + '">' + todayTxt + '</span></span>' +
         '<span class="mi-ar">' + ic('arrow', 14) + '</span></button>';
     }).join('');
-    return '<div class="section-h"><h3>내 계약서</h3><span>' + list.length + '개</span></div>' +
-      '<div class="mine-list">' + rows + '</div>';
+    return '<div class="section-h"><h3>내 계약서</h3>' +
+        '<button class="sh-link" data-act="mine-manage">정리</button></div>' +
+      filter +
+      '<div class="mine-list">' + (rows || '<p class="empty-note">여기엔 계약이 없어요.</p>') + '</div>';
+  }
+
+  /* v2.5 : 목록 정리 — 계약 기록은 지우지 않고 이 기기 목록에서만 숨긴다 */
+  function mineManageSheet() {
+    var list = mineList();
+    openSheet(
+      '<div class="sheet-head"><h3>내 계약서 정리</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+      '<p class="slead">이 기기 목록에서만 지워요. 계약서와 기록은 서버에 그대로 남고, 초대 링크로 다시 열 수 있어요.</p>' +
+      (list.length ? list.map(function (m) {
+        return '<div class="manage-row"><span><b>' + esc(m.goal || '계약') + '</b><em>' + esc((m.names && m.names.challenger) || '') + ' · ' + esc(m.id) + '</em></span>' +
+          '<button class="linkbtn danger" data-act="mine-forget" data-room="' + esc(m.id) + '">목록에서 지우기</button></div>';
+      }).join('') : '<p class="empty-note">정리할 계약이 없어요.</p>') +
+      '<button class="cta" data-act="close" style="margin-top:14px">알겠어요</button>'
+    );
   }
 
   /* ---------------- 홈 ---------------- */
@@ -1121,25 +1336,65 @@
       '<div class="hero-board">' + cells + '</div>';
   }
 
+  /* v2.5 : ?ref= 유입별 환영 배너 (약국·학원·학교 등 오프라인 제휴) */
+  function refBanner() {
+    var r = refTag();
+    if (!r || App.bannerClosed) return '';
+    var c = REF_COPY[r];
+    if (!c) return '';
+    return '<div class="ref-banner" role="status">' +
+      '<span class="rb-ico">' + ic('spark', 15) + '</span>' +
+      '<span class="rb-txt"><b>' + esc(c.t) + '</b><em>' + esc(c.d) + '</em></span>' +
+      '<button class="rb-x" data-act="banner-close" aria-label="배너 닫기">✕</button></div>';
+  }
+
+  /* v2.5 : 연령 × 카테고리 추천 팩 */
+  function packBlock() {
+    var cat = App.packCat || 'study';
+    var age = App.packAge || 'low';
+    var items = packItems(cat, age);
+    var ages = AGE_KEYS.map(function (k) {
+      return '<button class="chip sm ' + (age === k ? 'on' : '') + '" data-act="pack-age" data-age="' + k + '" aria-pressed="' + (age === k) + '">' + AGE_LABELS[k] + '</button>';
+    }).join('');
+    var cats = PACK_CATS.map(function (c) {
+      return '<button class="chip sm ' + (cat === c.key ? 'on' : '') + '" data-act="pack-cat" data-cat="' + c.key + '" aria-pressed="' + (cat === c.key) + '">' + ic(c.icon, 13) + ' ' + c.label + '</button>';
+    }).join('');
+    var cards = items.map(function (m) {
+      return '<button class="preset-card" data-act="new-with" data-goal="' + esc(m.goal) + '" data-amt="' + m.perDay + '" data-pass="' + m.passDays + '">' +
+        '<span class="em">' + ic(m.icon, 20) + '</span>' +
+        '<span style="min-width:0"><b>' + esc(m.goal) + '</b><span>' + esc(m.sub) + ' · 추천 하루 ' + won(m.perDay) + '원 · ' + m.passDays + '일</span></span>' +
+        '<span class="mi-ar">' + ic('chev', 14) + '</span></button>';
+    }).join('');
+    return '<div class="section-h"><h3>추천 팩</h3><span>' + AGE_LABELS[age] + ' · ' + (PACK_CATS.filter(function (c) { return c.key === cat; })[0] || {}).label + '</span></div>' +
+      '<div class="chips pack-chips" role="group" aria-label="아이 학년">' + ages + '</div>' +
+      '<div class="chips pack-chips" role="group" aria-label="약속 종류">' + cats + '</div>' +
+      '<div class="preset-list pack-list">' + cards +
+        '<button class="preset-card" data-act="new-with"><span class="em">' + ic('pen', 20) + '</span>' +
+          '<span style="min-width:0"><b>직접 정할게요</b><span>우리 아이에게 맞는 약속</span></span><span class="mi-ar">' + ic('chev', 14) + '</span></button>' +
+      '</div>';
+  }
+
+  /* v2.5 : 이번 달 시즌 추천 (방학·새 학기) */
+  function seasonBlock() {
+    var pack = SEASON_PACKS[seasonKey()];
+    if (!pack) return '';
+    var chips = pack.items.map(function (m) {
+      return '<button class="chip" data-act="new-with" data-goal="' + esc(m.goal) + '">' + ic(m.icon, 14) + ' ' + esc(m.goal) + '</button>';
+    }).join('');
+    return '<div class="section-h"><h3>' + esc(pack.label) + ' 추천</h3><span>이번 달</span></div>' +
+      '<div class="chips">' + chips + '</div>';
+  }
+
   function renderHome() {
     var T = isR();
     var pack = SEASON_PACKS[seasonKey()] || null;
-    var missions = missionsNow().map(function (m, idx) {
-      return '<button class="preset-card" data-act="new-with" data-goal="' + esc(m.goal) + '">' +
-        '<span class="em">' + ic(m.icon, 20) + '</span>' +
-        '<span style="min-width:0"><b>' + esc(m.goal) + '</b><span>' + esc(m.sub) + '</span></span>' +
-        '<span class="idx">0' + (idx + 1) + '</span>' +
-      '</button>';
-    }).join('') +
-      '<button class="preset-card" data-act="new-with">' +
-        '<span class="em">' + ic('pen', 20) + '</span>' +
-        '<span style="min-width:0"><b>직접 정할게요</b><span>우리 아이에게 맞는 약속</span></span>' +
-        '<span class="idx">04</span>' +
-      '</button>';
-
     return '<div class="app fade-up">' +
-      '<header class="topbar">' + brand() + '<div class="spacer"></div>' + themeSwitch() + '</header>' +
+      '<header class="topbar">' + brand() +
+        '<div class="spacer"></div>' +
+        '<button class="icon-btn" data-act="help" aria-label="사용법 보기">' + ic('help', 18) + '</button>' +
+        themeSwitch() + '</header>' +
       kakaoBar() +
+      refBanner() +
       '<section class="hero">' +
         '<span class="hero-eyebrow">부모 ↔ 자녀 · 30일 보상 계약</span>' +
         '<h1 class="hero-title">' + (T
@@ -1151,10 +1406,11 @@
         homeBoard() +
         '<button class="cta" data-act="new">부모·자녀 30일 계약서 쓰기 ' + ic('arrow', 17) + '</button>' +
         '<button class="ghost" data-act="demo">데모 방 구경하기</button>' +
+        '<button class="linkbtn help-link" data-act="help">처음이면 15초 사용법 보기</button>' +
         '<p class="fineprint">돈은 앱이 보관하지 않습니다 · 기록과 계산만 해요</p>' +
       '</section>' +
-      '<div class="section-h"><h3>' + (pack ? pack.label + ' 추천' : '이런 약속으로 시작해요') + '</h3><span>' + (pack ? '이번 달' : '3가지 중 하나') + '</span></div>' +
-      '<div class="preset-list">' + missions + '</div>' +
+      (pack ? seasonBlock() : '') +
+      packBlock() +
       mineBlock() +
       '<section class="how">' +
         '<h3>이렇게 진행돼요</h3>' +
@@ -1164,7 +1420,7 @@
           '<li><span class="n">03</span><div><b>30일 뒤 정산.</b> 인증일수 × 하루 금액으로 정산표가 나오고, 부모가 보상 도장을 찍습니다.</div></li>' +
         '</ol>' +
       '</section>' +
-      '<p class="fineprint" style="margin-top:22px">작심삼공일 v2.4.1 · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + '</p>' +
+      '<p class="fineprint" style="margin-top:22px">작심삼공일 v2.5 · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + '</p>' +
       installBar() +
     '</div>';
   }
@@ -1208,10 +1464,34 @@
       custom: false, theme: theme || App.theme, bonus: '',
       creator: 'sponsor', consent: false,
       allowAlbum: true,
+      round: 1, prevRounds: [],
       /* 밤 11시에 시작하면 1일차가 10분짜리가 된다 — 21시 이후엔 내일부터 */
       startTomorrow: hour >= 21 || hour < 5,
       names: { challenger: p.defNames.challenger, sponsor: p.defNames.sponsor }
     };
+  }
+
+  /* 약속 예시 : 시즌 팩 + 이 연령의 추천 팩 (금액·성공 기준도 같이 제안) */
+  function exampleItems() {
+    var out = [], seen = {};
+    var push = function (o) { if (o && o.goal && !seen[o.goal]) { seen[o.goal] = 1; out.push(o); } };
+    (missionsNow() || []).forEach(push);
+    var age = App.packAge || 'low';
+    packItems('study', age).forEach(push);
+    packItems('life', age).forEach(push);
+    return out.slice(0, 6);
+  }
+
+  /* v2.5 : 처음 계약 추천 조합 — 측정치가 아니라 우리가 권하는 기본값임을 문구에 밝힌다 */
+  function recommendBox(d) {
+    var recAmt = 5000, recPass = 27;
+    var diff = (Number(d.perDay) !== recAmt || Number(d.passDays) !== recPass);
+    return '<div class="rec-box">' +
+      '<p class="rec-t">' + ic('spark', 14) + ' 처음이면 이 조합을 권해요</p>' +
+      '<p class="rec-d">하루 <b>5,000원</b> · 30일 중 <b>27일</b>(3일 유예)<br>30일 최대 15만원 · 감기·시험 같은 날 3일은 쉬어도 성공</p>' +
+      (diff ? '<button class="linkbtn" data-act="rec-fill">추천값으로 맞추기</button>' : '') +
+      '<p class="rec-now">지금 정한 값 · 하루 ' + won(d.perDay) + '원 · 30일 최대 ' + won((d.perDay || 0) * 30) + '원 · 성공 기준 ' + d.passDays + '일</p>' +
+    '</div>';
   }
 
   function renderCreate() {
@@ -1229,8 +1509,10 @@
         o.label + '<small>' + o.sub + '</small></button>';
     }).join('');
 
-    var exChips = missionsNow().map(function (m) {
-      return '<button class="chip" data-act="example" data-ex="' + esc(m.goal) + '">' + ic(m.icon, 14) + ' ' + esc(m.goal) + '</button>';
+    var exChips = exampleItems().map(function (m) {
+      return '<button class="chip" data-act="example" data-ex="' + esc(m.goal) + '"' +
+        (m.perDay ? ' data-amt="' + m.perDay + '"' : '') + (m.passDays ? ' data-pass="' + m.passDays + '"' : '') + '>' +
+        ic(m.icon || 'book', 14) + ' ' + esc(m.goal) + '</button>';
     }).join('');
 
     var bonusChips = REWARD_BONUS.map(function (b) {
@@ -1252,6 +1534,7 @@
       '<div class="create-head">' +
         '<h2>부모·자녀 30일 보상 계약</h2>' +
         '<p>아이가 매일 인증하면, 부모가 보상을 주는 계약서예요.</p>' +
+        (d.round > 1 ? '<p class="round-note">' + ic('medal', 14) + ' 지난 30일을 이어받은 <b>' + d.round + '회차</b> 계약이에요' + (d.prevRounds && d.prevRounds.length ? ' · 지난번 ' + d.prevRounds[d.prevRounds.length - 1].done + '일' : '') + '</p>' : '') +
       '</div>' +
       ticketPreview(d, { serial: 'DRAFT' }) +
 
@@ -1303,6 +1586,7 @@
         '<div class="chips">' + passes + '</div>' +
         '<p class="hint">30일 중 ' + d.passDays + '일을 채우면 성공. 남은 ' + (30 - d.passDays) + '일은 숨 고르기예요.</p>' +
       '</div>' +
+      recommendBox(d) +
 
       /* ---- 2. 보상 ---- */
       stepHead(2, '보상', '하루 금액 + 완주 보너스') +
@@ -1423,6 +1707,7 @@
         cls += ' future';
       }
       body += (rs.cheers && rs.cheers[d.date] ? '<span class="hbadge" aria-hidden="true">' + ic('heart', 9) + '</span>' : '');
+      if (rs.cheers && rs.cheers[d.date] && rs.cheers[d.date].st) cls += ' st-' + rs.cheers[d.date].st;
       if (rs.streakDates && rs.streakDates.indexOf(d.date) >= 0) cls += ' run';
       body += '<span class="num">' + pad(d.i) + '</span>';
       return '<button class="' + cls + '" data-act="day" data-day="' + d.i + '" aria-label="' + d.i + '일차 ' + d.date + '">' + body + '</button>';
@@ -1433,7 +1718,7 @@
   function boardLegend(rs) {
     var cheerN = (rs && rs.cheerCount) || 0;
     return '<div class="board-legend"><span><i class="d"></i>인증</span><span><i class="s"></i>건너뜀</span><span><i class="t"></i>오늘</span>' +
-      (cheerN ? '<span class="lg-heart">' + ic('heart', 10) + ' 받은 하트 ' + rs.cheerCount + '개</span>' : '') +
+      (cheerN ? '<span class="lg-heart">' + ic('heart', 10) + ' 받은 하트 ' + rs.cheerCount + '개' + (rs.stickerCount ? ' · 스티커 ' + rs.stickerCount : '') + '</span>' : '') +
     '</div>';
   }
 
@@ -1506,8 +1791,24 @@
     var received = list.filter(function (n) { return n.from !== App.role && Date.now() - n.t < 12 * 3600e3; });
     if (!received.length) return '';
     var n = received[received.length - 1];
+    if (App.nudgeClosedId === n.id) return '';
     var who = n.from === 'sponsor' ? nameOf('sponsor') : nameOf('challenger');
-    return '<div class="nudge-banner"><span>' + ic('zap', 14) + ' <b>' + esc(who) + '</b>의 찌르기' + (n.note ? ' · ' + esc(n.note) : '') + '</span><span class="ago">' + ago(n.t) + '</span></div>';
+    var mine = canWrite() && !isPreview();
+    return '<div class="nudge-banner warm fade-up" role="status">' +
+      '<div class="nb-top"><span class="nb-ico">' + ic('zap', 14) + '</span>' +
+        '<b>' + esc(who) + '의 찌르기</b><span class="ago">' + ago(n.t) + '</span>' +
+        '<button class="nb-x" data-act="nudge-close" data-id="' + esc(n.id) + '" aria-label="알림 닫기">✕</button></div>' +
+      '<p class="nb-note">' + (n.note ? '“' + esc(n.note) + '”' : esc(josa(who, '이', '가')) + ' 오늘을 기다려요') + '</p>' +
+      (mine ? '<div class="nb-acts">' +
+        (App.role === 'challenger' && !rs.over && !rs.beforeStart
+          ? '<button class="gbtn sm" data-act="check">' + ic('check', 14) + ' 바로 인증하기</button>'
+          : '') +
+        (App.role === 'sponsor' && rs.todayDay && rs.todayDay.rec && rs.todayDay.rec.check
+          ? '<button class="gbtn sm" data-act="cheer-open" data-date="' + rs.today + '">' + ic('heart', 14) + ' 하트 보내기</button>'
+          : '') +
+        '<button class="gbtn sm" data-act="nudge-reply" data-to="' + esc(n.from) + '">' + ic('zap', 14) + ' 빠른 답장</button>' +
+      '</div>' : '') +
+    '</div>';
   }
 
   /* ---------------- 오늘 ---------------- */
@@ -1528,8 +1829,43 @@
     return '<div class="streak-row">' +
       (rs.streak ? '<span class="sf">' + ic('flame', 13) + ' ' + rs.streak + '일 연속</span>' : '') +
       (rs.bestStreak > rs.streak ? '<span>최고 ' + rs.bestStreak + '일</span>' : '') +
+      (rs.weekTotal ? '<span class="sw">이번 주 ' + rs.weekDone + '/' + rs.weekTotal + '</span>' : '') +
       '<span class="sg">' + rs.cfg.passDays + '일 중 ' + rs.done + '일</span>' +
     '</div>';
+  }
+
+  /* v2.5 : 자정까지 남은 시간 — 오늘 기록이 없을 때만 */
+  function countdownLine(rs) {
+    if (rs.over || rs.beforeStart) return '';
+    var t = rs.todayDay;
+    if (t && t.rec && (t.rec.check || t.rec.skip)) return '';
+    var ms = msToMidnight(), urgent = ms < 3600e3;
+    return '<p class="countdown' + (urgent ? ' urgent' : '') + '" data-countdown="1" aria-live="polite">' +
+      '<span class="cd-ico">' + ic('clock', 13) + '</span>' +
+      '<span class="cd-txt">' + (urgent ? '자정까지 ' + fmtDur(ms) : '오늘 인증 마감까지 ' + fmtDur(ms)) + '</span>' +
+      (ms < 600000 ? '<span class="cd-tip">자정이 지나면 오늘 기록이 사라져요</span>' : '') + '</p>';
+  }
+  function paintCountdown() {
+    var el = document.querySelector('[data-countdown] .cd-txt');
+    if (!el) return;
+    var ms = msToMidnight(), urgent = ms < 3600e3;
+    el.textContent = (urgent ? '자정까지 ' : '오늘 인증 마감까지 ') + fmtDur(ms);
+    var box = el.parentNode;
+    if (box && box.classList) box.classList.toggle('urgent', urgent);
+  }
+
+  /* v2.5 : 마일스톤 배지 — 3 · 7 · 15 · 21 · 30일 */
+  function milestoneRow(rs) {
+    var items = rs.badges.map(function (b) {
+      return '<div class="ms' + (b.got ? ' got' : '') + '" title="' + esc(b.sub) + '">' +
+        '<span class="ms-dot">' + (b.got ? ic('check', 12) : String(b.d)) + '</span>' +
+        '<span class="ms-l">' + b.label + '</span></div>';
+    }).join('');
+    return '<section class="card ms-card fade-up" aria-label="마일스톤 배지">' +
+      '<div class="ms-head"><b>마일스톤</b><span>' + rs.done + '/30일 · ' + (rs.nextBadge ? '다음 ' + rs.nextBadge.label + '일' : '모두 달성') + '</span></div>' +
+      '<div class="ms-row">' + items + '</div>' +
+      (rs.nextBadge && !rs.over ? '<p class="ms-tip">' + ic('spark', 12) + ' ' + rs.nextBadge.d + '일까지 ' + Math.max(0, rs.nextBadge.d - rs.done) + '일 남았어요 · ' + esc(rs.nextBadge.sub) + '</p>' : '') +
+    '</section>';
   }
 
   /* 계약 시작 전 (내일부터 시작 · 밤늦게 만든 계약) */
@@ -1597,6 +1933,7 @@
       '<p class="tc-sub">' + (R
         ? '인증하면 이 영수증에 ' + amt + '원이 한 줄 더 쌓입니다.'
         : sub) + '</p>' +
+      countdownLine(rs) +
       '<button class="big-btn" data-act="check">' +
         '<span class="m">' + (R ? ic('receipt', 17) : (eff === 'photo' ? ic('camera', 18) : ic('check', 18))) + ' 오늘 ' + amt + '원 ' + (R ? '도장 찍기' : '채우기') + '</span>' +
         '<span class="s">' + (R ? (eff === 'photo' ? '사진 1장 · 5초' : '체크 1번 · 2초') : btnSub) + '</span>' +
@@ -1612,6 +1949,8 @@
     var cfg = rs.cfg;
     var hasPhoto = !!(t.rec.check.hasPhoto || demoPhotoFor(t));
     var R = isR();
+    var ch = rs.cheers[t.date];
+    var stk = ch ? stickerOf(ch.st) : null;
     return '<section class="card today-card done-today fade-up">' +
       (hasPhoto
         ? '<div class="photo-hero" id="todayPhoto" data-date="' + t.date + '"><span class="glass">오늘의 사진</span></div>'
@@ -1620,7 +1959,12 @@
       (t.rec.check.memo
         ? '<p class="done-memo">“' + esc(t.rec.check.memo) + '”</p>'
         : '<p class="done-memo empty">' + (R ? '메모 없이 도장만 찍었어요' : '한 줄 메모는 없어도 괜찮아요') + '</p>') +
-      (rs.cheers[t.date] ? '<div class="cheer-line">' + ic('heart', 13) + ' ' + (rs.cheers[t.date].note ? '“' + esc(rs.cheers[t.date].note) + '”' : esc(josa(nameOf('sponsor'), '이', '가')) + ' 하트를 눌렀어요') + '</div>' : '') +
+      (ch
+        ? '<div class="cheer-line better">' + ic('heart', 13) +
+            (stk ? '<span class="stk st-' + stk.k + '">' + stk.label + '</span>' : '') +
+            (ch.note ? ' “' + esc(ch.note) + '”' : ' ' + esc(josa(nameOf('sponsor'), '이', '가')) + ' 하트를 눌렀어요') + '</div>'
+        : '') +
+      (stk ? '<p class="stk-note">' + esc(nameOf('sponsor')) + '의 칭찬 스티커가 붙었어요</p>' : '') +
       '<div class="done-foot"><span class="plus">+' + won(cfg.perDay) + '원</span>' +
         '<span class="day">' + t.i + '일차 · ' + fmtMDDOW(t.date) + '</span></div>' +
       '<div class="tc-row" style="margin-top:10px">' +
@@ -1656,11 +2000,16 @@
       : isSkip
         ? '<p class="sp-status">오늘은 건너뜀</p><p class="sp-desc">숨 고르는 날이에요.<br>찌르기로 살짝 응원해 주세요.</p>'
         : '<p class="sp-status">아직 인증 전이에요</p><p class="sp-desc">' + esc(who) + '의 오늘 기록을 기다리는 중이에요.<br>찌르기 한 번이면 다시 떠올라요.</p>';
+    var ch = rs.cheers[t.date];
+    var stk = ch ? stickerOf(ch.st) : null;
     return '<section class="card sp-card fade-up">' +
       streakRow(rs) +
       '<p class="sp-kicker">' + esc(who) + '의 오늘 · ' + t.i + '일차 · ' + fmtMDDOW(t.date) + '</p>' +
       '<div class="sp-ico">' + (isDone ? ic('check', 24) : isSkip ? ic('moon', 22) : ic('clock', 22)) + '</div>' + body +
-      (isDone ? '<button class="gbtn cheerbtn" data-act="cheer-open" data-date="' + t.date + '">' + ic('heart', 15) + ' 오늘 사진에 하트 · 한마디</button>' : '') +
+      (isDone && ch
+        ? '<div class="cheer-line better">' + ic('heart', 12) + (stk ? '<span class="stk st-' + stk.k + '">' + stk.label + '</span>' : '') + ' 내가 보낸 칭찬' + (ch.note ? ' · “' + esc(ch.note) + '”' : '') + '</div>'
+        : '') +
+      (isDone ? '<button class="gbtn cheerbtn" data-act="cheer-open" data-date="' + t.date + '">' + ic('heart', 15) + ' ' + (ch ? '칭찬 바꾸기' : '오늘 사진에 칭찬 남기기') + '</button>' : '') +
       '<button class="big-btn" style="margin-top:14px" data-act="nudge"><span class="m">' + ic('zap', 17) + ' ' + (isDone ? '칭찬 찌르기' : '찌르기 보내기') + '</span><span class="s">' + (isDone ? '오늘도 해냈어요' : '한 번만 살짝') + '</span></button>' +
       '<div class="tc-row"><button class="skipbtn" data-act="switch-to-challenger">' + ic('eye', 14) + ' ' + esc(who) + ' 화면 미리보기</button></div>' +
       '<div class="sp-stats">' +
@@ -1668,7 +2017,7 @@
         '<div><b>' + rs.skipped + '일</b><span>건너뜀</span></div>' +
         '<div><b>' + won(rs.saved) + '</b><span>쌓인 금액</span></div>' +
       '</div>' +
-      (rs.cheerCount ? '<p class="sp-cheer">' + ic('heart', 12) + ' 보낸 하트 ' + rs.cheerCount + '개</p>' : '') +
+      ((rs.cheerCount || 0) ? '<p class="sp-cheer">' + ic('heart', 12) + ' 보낸 하트 ' + rs.cheerCount + '개' + (rs.stickerCount ? ' · 스티커 ' + rs.stickerCount + '개' : '') + '</p>' : '') +
     '</section>';
   }
 
@@ -1717,6 +2066,25 @@
       body +
       '<button class="cta alt" data-act="next30">' + ic('flame', 17) + ' 다음 30일 이어가기</button>' +
       '<p class="rb-note sm">이름·금액·약속을 그대로 이어받아 새 계약서를 써요.</p>' +
+    '</section>';
+  }
+
+  /* v2.5 : 중간 자랑 카드 — 스토리·카톡 올리기 */
+  function shareBlock(rs) {
+    return '<section class="card share-card fade-up">' +
+      '<div class="share-head"><b>중간 자랑 카드</b><span>스토리·카톡용</span></div>' +
+      '<p class="share-d">지금까지 채운 ' + rs.done + '일과 쌓인 ' + won(rs.saved) + '원을 한 장으로 만들어요. 30일을 다 기다리지 않아도 자랑할 수 있어요.</p>' +
+      '<button class="cta alt" data-act="share-card">' + ic('share', 16) + ' 자랑 카드 공유하기</button>' +
+      '<button class="gbtn" data-act="share-card-save">' + ic('save', 15) + ' 이미지로 저장</button>' +
+    '</section>';
+  }
+  /* v2.5 : 기록 보관 — 계약이 끝난 뒤에도 부모가 남길 수 있게 */
+  function keepBlock(rs) {
+    return '<section class="card keep-card fade-up">' +
+      '<div class="share-head"><b>기록 보관</b><span>내 폰으로</span></div>' +
+      '<p class="share-d">계약 조건·날짜별 인증·메모·받은 칭찬을 파일로 저장해요. 사진은 들어가지 않아 가벼워요.</p>' +
+      '<button class="gbtn" data-act="export-json">' + ic('save', 15) + ' 내보내기 (JSON)</button>' +
+      '<button class="gbtn" data-act="export-text">' + ic('pen', 15) + ' 요약 복사 (텍스트)</button>' +
     '</section>';
   }
 
@@ -1784,6 +2152,9 @@
         '</div></div>' +
         rewardBlock(rs) +
         payBlock +
+        milestoneRow(rs) +
+        shareBlock(rs) +
+        keepBlock(rs) +
         '<div class="section-h"><h3>날짜별 기록</h3><span>' + rs.done + '건</span></div>' + timeline(rs) +
         '<div class="section-h"><h3>증명서</h3><span>1080×1920</span></div>' +
         '<button class="cta" data-act="cert">증명서 이미지 저장</button>' +
@@ -1813,6 +2184,9 @@
       '<div class="card ledger">' + rows + '</div>' +
       rewardBlock(rs) +
       payBlock +
+      milestoneRow(rs) +
+      shareBlock(rs) +
+      keepBlock(rs) +
       '<div class="section-h"><h3>30일 보드</h3><span>' + rs.done + '/30</span></div>' +
       '<div class="card board-card">' + mosaic(rs) + boardLegend(rs) + '</div>' +
       '<div class="section-h"><h3>데일리 로그</h3><span>' + rs.done + '건</span></div>' + timeline(rs) +
@@ -1840,6 +2214,7 @@
           '<span class="cc-seal">작심<br>삼공일</span>' +
         '</div>' +
         '<h2 class="cc-title">' + esc(cfg.goal) + '</h2>' +
+        (rs.round > 1 ? '<p class="cc-round">' + rs.round + '회차 계약' + (rs.prevRounds.length ? ' · 지난 ' + (rs.round - 1) + '회차 ' + rs.prevRounds[rs.prevRounds.length - 1].done + '일' : '') + '</p>' : '') +
         '<div class="cc-parties">' +
           '<span>도전자 <b>' + esc(nameOf('challenger')) + '</b>' + relTail(p, 'challenger', ' · ') + '</span>' +
           '<span>응원자 <b>' + esc(nameOf('sponsor')) + '</b>' + relTail(p, 'sponsor', ' · ') + '</span>' +
@@ -1869,6 +2244,7 @@
 
     return '<div class="fade-up">' +
       (isR() ? '<div class="rcpt-wrap">' + card + '</div>' : card) +
+      roundHistory(rs) +
       '<div class="contract-actions">' +
         (demo
           ? '<button class="cta" data-act="new">' + ic('pen', 17) + ' 우리 가족 계약서 쓰기</button>'
@@ -1884,6 +2260,9 @@
           ? '<button class="menu-item" data-act="sign-open"><span class="mi-ico">' + ic('pen', 18) + '</span><span class="mi-t">보호자 서명 추가</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>'
           : '') +
         '<button class="menu-item" data-act="save-contract"><span class="mi-ico">' + ic('image', 18) + '</span><span class="mi-t">계약서 카드 이미지 저장</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
+        '<button class="menu-item" data-act="my-link"><span class="mi-ico">' + ic('link', 18) + '</span><span class="mi-t">내 화면 링크 보관 · 카톡으로 보내기</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
+        '<button class="menu-item" data-act="export-json"><span class="mi-ico">' + ic('save', 18) + '</span><span class="mi-t">기록 내보내기 (보관용)</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
+        '<button class="menu-item" data-act="help"><span class="mi-ico">' + ic('help', 18) + '</span><span class="mi-t">' + roleLabel(App.role) + ' 15초 사용법</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
         ((demo || own) ? '<button class="menu-item" data-act="switch-role"><span class="mi-ico">' + ic('eye', 18) + '</span><span class="mi-t">' + esc(nameOf(otherRole(App.role))) + ' 화면 미리보기</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' : '') +
         (demo ? '' : '<button class="menu-item" data-act="new"><span class="mi-ico">' + ic('plus', 18) + '</span><span class="mi-t">새 계약 만들기</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>') +
         '<div class="menu-item static"><span class="mi-ico">' + (isR() ? ic('receipt', 18) : ic('camera', 18)) + '</span><span class="mi-t">화면 스타일</span>' + themeSwitch() + '</div>' +
@@ -1918,8 +2297,15 @@
     return '<div class="app room">' +
       '<header class="topbar sticky">' +
         '<button class="icon-btn" data-act="home" aria-label="홈">' + ic('back', 18) + '</button>' +
-        '<div class="room-name"><b>' + esc(rs.cfg.goal) + '</b><span>' + esc(nameOf(me)) + '의 화면 · ' + rs.dLabel + ' · ' + syncText() + '</span></div>' +
+        '<div class="room-name"><b>' + esc(rs.cfg.goal) + '</b><span>' + (rs.round > 1 ? rs.round + '회차 · ' : '') + esc(nameOf(me)) + '의 화면 · ' + rs.dLabel + ' · ' + syncText() + '</span></div>' +
+        '<button class="icon-btn" data-act="help" aria-label="사용법 보기">' + ic('help', 17) + '</button>' +
       '</header>' +
+      '<div class="room-tools">' +
+        '<button class="pill" data-act="my-link">' + ic('link', 13) + ' 내 링크 보관</button>' +
+        '<button class="pill" data-act="help">' + ic('help', 13) + ' 15초 사용법</button>' +
+        (rs.round > 1 ? '<span class="pill static">' + rs.round + '회차</span>' : '') +
+        (App.installEvent && !App.installClosed ? '<button class="pill" data-act="install-guide">' + ic('plus', 13) + ' 홈 화면 추가</button>' : '') +
+      '</div>' +
       (demo
         ? '<div class="role-row">' +
             '<span class="demo-tag">데모</span>' +
@@ -1936,7 +2322,7 @@
       (App.tab === 'today' ? consentBanner(rs) : '') +
       (App.tab === 'today' ? signPrompt(rs) : '') +
       (App.tab === 'today'
-        ? nudgeBanner(rs) + todayBlock(rs) +
+        ? nudgeBanner(rs) + todayBlock(rs) + milestoneRow(rs) +
           (isR() ? receiptToday(rs) : potBlock(rs) + photoBoardCard(rs))
         : App.tab === 'settle' ? settleSection(rs) : contractSection(rs)) +
       installBar() +
@@ -1980,7 +2366,7 @@
     window.scrollTo(0, y);
 
     if (App.route === 'new' && !App.created) { bindCreateInputs(); initSig(); }
-    if (App.route === 'room') { hydratePhotos(); hydrateTodayHero(); }
+    if (App.route === 'room') { hydratePhotos(); hydrateTodayHero(); paintCountdown(); }
     detectNudgeToast();
     detectCheerToast();
   }
@@ -2229,6 +2615,9 @@
       start: d.startTomorrow ? addDays(App.todayKey, 1) : App.todayKey, createdAt: Date.now(), sig: sig, sigBy: sig ? creator : '',
       allowAlbum: d.verify === 'photo' ? !!d.allowAlbum : false,
       theme: d.theme || App.theme,
+      round: Math.max(1, Number(d.round) || 1),
+      prevRounds: Array.isArray(d.prevRounds) ? d.prevRounds.slice(-4) : [],
+      ref: refTag() || '',
       v23: true, creator: creator, liveOnly: true,
       consent: creator === 'sponsor' ? { t: Date.now(), by: 'sponsor' } : null
     };
@@ -2259,7 +2648,7 @@
 
     App.creating = false;
     App.created = { id: id, cfg: cfg, ok: ok, tokens: tokens, own: creator };
-    rememberMine({ id: id, goal: cfg.goal, names: cfg.names, start: cfg.start, perDay: cfg.perDay, passDays: cfg.passDays, theme: cfg.theme, role: creator });
+    rememberMine({ id: id, goal: cfg.goal, names: cfg.names, start: cfg.start, perDay: cfg.perDay, passDays: cfg.passDays, theme: cfg.theme, role: creator, round: cfg.round });
     App.theme = cfg.theme;
     applyThemeDom();
     render();
@@ -2292,6 +2681,8 @@
       '<div class="sheet-head"><h3>' + (isR() ? 'TODAY · 도장 찍기' : '오늘의 인증') + '</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
       '<p class="slead">' + (needPhoto ? '사진 한 장을 남기면 ' + won(cfg.perDay) + '원이 쌓여요.' : '누르면 바로 ' + won(cfg.perDay) + '원이 쌓여요.') + '</p>' +
       (photoOk
+        ? '<div class="shot-guide">' + ic('camera', 14) + '<span><b>잘 나오게 찍는 법</b> 책 펼친 모습, 정리된 방, 숙제한 공책이 한눈에 보이게. 어두우면 조명을 켜 주세요.</span></div>' : '') +
+      (photoOk
         ? '<div class="photo-pick' + (allowAlbum ? '' : ' one') + '" id="photoPickWrap">' +
             '<label class="photo-drop" id="photoDrop">' +
               '<input type="file" accept="image/*" id="photoInput" capture="environment">' +
@@ -2311,7 +2702,7 @@
         : '<p class="soft-note">' + ic('shield', 14) + ' 보호자 동의 전이라 사진 없이 인증해요</p>') +
       '<input class="memo-input" id="memoInput" maxlength="24" placeholder="한 줄 메모 (선택) · 예: 기본 스텝 30분">' +
       '<button class="cta" id="submitCheck" data-act="submit-check">' + won(cfg.perDay) + '원 채우기</button>' +
-      '<p class="fineprint">사진은 480px로 줄여 저장되고, 계약한 두 사람만 볼 수 있어요' + (allowAlbum && photoOk ? ' · 앨범 선택 허용' : '') + '</p>'
+      '<p class="fineprint">사진은 가로 720px로 줄여 저장되고, 계약한 두 사람만 볼 수 있어요' + (allowAlbum && photoOk ? ' · 앨범 선택 허용' : '') + '</p>'
     );
     App.pendingPhoto = null;
     App.photoRequired = needPhoto;
@@ -2334,7 +2725,7 @@
           if (!wrap) return;
           wrap.innerHTML = '<label class="photo-drop" id="photoDrop">' +
             '<input type="file" accept="image/*" id="photoInput" capture="environment" style="display:none">' +
-            '<img src="' + dataUrl + '" alt="인증 사진"><span class="pd-change">다시 고르기</span></label>';
+            '<img src="' + dataUrl + '" alt="인증 사진"><span class="pd-change">다시 고르기 · ' + dataSize(dataUrl) + '</span></label>';
           wirePhotoInput();
         });
       });
@@ -2353,19 +2744,56 @@
     var btn = document.getElementById('submitCheck');
     if (btn) { btn.disabled = true; btn.textContent = '채우는 중…'; }
     var date = rs.todayDay ? rs.todayDay.date : App.todayKey;
-    if (App.pendingPhoto) await Photos.put(date, App.pendingPhoto);
+    var photoRes = null;
+    if (App.pendingPhoto) photoRes = await Photos.put(date, App.pendingPhoto);
     Sync.send({ k: 'check', date: date, memo: memo, hasPhoto: !!App.pendingPhoto });
     track('check');
     App.pendingPhoto = null;
     closeSheet();
     toast('+' + won(cfg.perDay) + '원 채웠어요', true);
+    if (photoRes && photoRes.server === false) {
+      App.syncError = 'photo';
+      toast('사진은 기기에 저장했어요 · 서버 전송은 연결되면 다시 시도해요');
+    }
     try { navigator.vibrate && navigator.vibrate([12, 40, 18]); } catch (e) {}
+    confetti(18);
     bumpCheckCount();
     var after = roomState();
     if (after && !after.over) {
-      var crossed = (beforeDone < cfg.passDays && after.done >= cfg.passDays) || (beforeDone < 30 && after.done >= 30);
-      if (crossed) setTimeout(function () { celebrate(after); }, 350);
+      var ms = null;
+      for (var mi = 0; mi < MILESTONES.length; mi++) {
+        if (after.done >= MILESTONES[mi].d && MILESTONES[mi].d < 30) ms = MILESTONES[mi];
+      }
+      var fresh = ms ? !milestoneSeen(App.room, ms.d) : false;
+      if (fresh) { setTimeout(function () { milestoneSheet(after, ms); }, 380); }
+      else {
+        var crossed = (beforeDone < cfg.passDays && after.done >= cfg.passDays) || (beforeDone < 30 && after.done >= 30);
+        if (crossed) setTimeout(function () { celebrate(after); }, 350);
+      }
     }
+  }
+
+  /* v2.5 : 마일스톤 1회 축하 */
+  function milestoneSeen(room, d) {
+    try { return !!localStorage.getItem('jaksim301:ms:' + room + ':' + d); } catch (e) { return true; }
+  }
+  function milestoneSheet(rs, m) {
+    if (!m) return;
+    try { localStorage.setItem('jaksim301:ms:' + App.room + ':' + m.d, '1'); } catch (e) {}
+    var badge = null;
+    for (var i = 0; i < MILESTONES.length; i++) if (MILESTONES[i].d === m.d) badge = MILESTONES[i];
+    openSheet(
+      '<div class="celebrate ms-celebrate">' +
+        '<div class="cb-seal">' + m.label + '</div>' +
+        '<h3>' + m.label + '일을 채웠어요</h3>' +
+        '<p>' + (badge ? esc(badge.sub) : '') + '<br>' + rs.done + '일 인증 · ' + won(rs.saved) + '원 · 다음은 ' + (rs.nextBadge ? rs.nextBadge.label + '일' : '완주') + '</p>' +
+        '<button class="cta" data-act="share-card">' + ic('share', 16) + ' 자랑 카드 만들기</button>' +
+        '<button class="gbtn" data-act="share-card-save">' + ic('save', 15) + ' 이미지로 저장</button>' +
+        '<button class="gbtn" data-act="close">계속 채우기</button>' +
+      '</div>'
+    );
+    confetti(34);
+    try { navigator.vibrate && navigator.vibrate([14, 50, 14, 50, 22]); } catch (e) {}
   }
 
   function bumpCheckCount() {
@@ -2392,9 +2820,9 @@
           (d.rec.check.memo ? '“' + esc(d.rec.check.memo) + '”' : '한 줄 메모가 없어요') + '</p>' +
         '<div class="done-foot"><span class="plus">+' + won(cfg.perDay) + '원</span><span class="day">' + (d.rec.check.hasPhoto || demoPhotoFor(d) ? '사진 인증' : '체크 인증') + '</span></div>' +
         (cheer
-          ? '<div class="cheer-done">' + ic('heart', 13) + ' ' + esc(nameOf('sponsor')) + (cheer.note ? ' · “' + esc(cheer.note) + '”' : ' 하트를 눌렀어요') + '</div>'
+          ? '<div class="cheer-done">' + ic('heart', 13) + ' ' + esc(nameOf('sponsor')) + (stickerOf(cheer.st) ? ' · ' + stickerOf(cheer.st).label : '') + (cheer.note ? ' · “' + esc(cheer.note) + '”' : ' 하트를 눌렀어요') + '</div>'
           : '') +
-        (canCheer ? '<button class="gbtn cheerbtn" data-act="cheer-open" data-date="' + d.date + '">' + ic('heart', 15) + ' 하트 · 한마디 보내기</button>' : '') +
+        (canCheer ? '<button class="gbtn cheerbtn" data-act="cheer-open" data-date="' + d.date + '">' + ic('heart', 15) + ' ' + (cheer ? '칭찬 바꾸기' : '칭찬 스티커 · 한마디') + '</button>' : '') +
         (d.date === rs.today && !rs.over ? '<button class="gbtn" data-act="undo">이 기록 취소하기</button>' : '');
       openSheet(html);
       if (!src && d.rec.check.hasPhoto) {
@@ -2453,27 +2881,61 @@
     );
   }
 
-  /* ---------------- 아이 서명(체결) ---------------- */
+  /* ---------------- 아이 서명(체결) — v2.5 : 3단계 약속 선서 ---------------- */
   function signSheet() {
     var rs = roomState(); if (!rs) return;
     var cfg = rs.cfg;
     var other = nameOf(otherRole(App.role));
+    var step = App.pledgeStep || 1;
+    var child = App.role === 'challenger';
+    var agree = !!App.pledgeAgree;
+    var dots = [1, 2, 3].map(function (n) { return '<span class="pd' + (step >= n ? ' on' : '') + '"></span>'; }).join('');
+
+    var body = '';
+    if (step === 1) {
+      body =
+        '<p class="pledge-k">' + esc(josa(other, '이', '가')) + ' 제안한 계약이에요</p>' +
+        '<p class="pledge-goal">' + esc(cfg.goal) + '</p>' +
+        '<div class="sign-sum">' +
+          '<div class="ss-row"><span>기간</span><b>' + fmtDot(rs.start) + ' — ' + fmtDot(rs.end) + ' · 30일</b></div>' +
+          '<div class="ss-row"><span>도전자</span><b>' + esc(nameOf('challenger')) + '</b></div>' +
+          '<div class="ss-row"><span>응원자</span><b>' + esc(nameOf('sponsor')) + '</b></div>' +
+        '</div>' +
+        '<p class="slead">' + (child ? '내가 매일 채우는 약속이에요. 읽고 맞으면 다음으로 넘어가요.' : '아이와 함께 지킬 계약이에요. 읽고 맞으면 다음으로 넘어가요.') + '</p>' +
+        '<button class="cta" data-act="pledge-next">약속 확인했어요</button>';
+    } else if (step === 2) {
+      body =
+        '<p class="pledge-k">보상과 성공 기준</p>' +
+        '<div class="sign-sum">' +
+          '<div class="ss-row"><span>하루 보상</span><b>' + won(cfg.perDay) + '원</b></div>' +
+          '<div class="ss-row"><span>성공 기준</span><b>30일 중 ' + cfg.passDays + '일</b></div>' +
+          '<div class="ss-row"><span>최대 금액</span><b>' + won(cfg.perDay * 30) + '원</b></div>' +
+          (cfg.bonus ? '<div class="ss-row"><span>완주 보너스</span><b>' + esc(cfg.bonus) + '</b></div>' : '') +
+        '</div>' +
+        '<button class="consent-row ' + (agree ? 'on' : '') + '" data-act="pledge-agree" role="checkbox" aria-checked="' + (agree ? 'true' : 'false') + '">' +
+          '<span class="cbox">' + (agree ? ic('check', 14) : '') + '</span>' +
+          '<span><b>' + (child ? '나는 30일 동안 매일 인증할게요' : '보호자로서 아이의 기록에 동의해요') + '</b>' +
+            '<em>' + (child ? '못 지키는 날은 유예 ' + (30 - cfg.passDays) + '일 안에서 건너뛸 수 있어요.' : '성공하면 약속한 보상을 주고, 아이의 사진·기록은 두 사람만 보게 해요.') + '</em></span>' +
+        '</button>' +
+        '<button class="cta' + (agree ? '' : ' dim') + '" data-act="pledge-next">' + (agree ? '서명하러 가기' : '위 내용에 동의해 주세요') + '</button>' +
+        '<button class="linkbtn" data-act="pledge-back" style="margin:6px auto 0;display:block">← 약속 다시 보기</button>';
+    } else {
+      body =
+        '<p class="pledge-k">마지막 · 서명</p>' +
+        '<p class="slead">' + (child ? '손가락으로 이름을 써 주세요. 서명하면 계약이 시작돼요.' : '손가락으로 서명해 주세요. 두 사람이 서명하면 계약이 완성돼요.') + '</p>' +
+        '<div class="sign-box" id="signBox2"><canvas id="sig2"></canvas><div class="ph">여기에 서명</div></div>' +
+        '<div class="sign-tools"><span class="hint">손가락으로 그려 주세요</span><button class="linkbtn" data-act="sigclear2">지우기</button></div>' +
+        '<button class="cta" data-act="sign-save">' + (child ? '서명하고 약속 시작' : '서명하고 계약 완성') + '</button>' +
+        '<button class="linkbtn" data-act="pledge-back" style="margin:6px auto 0;display:block">← 앞으로</button>';
+    }
+
     openSheet(
-      '<div class="sheet-head"><h3>' + esc(josa(other, '이', '가')) + ' 제안한 계약</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
-      '<div class="sign-sum">' +
-        '<div class="ss-row"><span>약속</span><b>' + esc(cfg.goal) + '</b></div>' +
-        '<div class="ss-row"><span>기간</span><b>' + fmtDot(rs.start) + ' — ' + fmtDot(rs.end) + ' · 30일</b></div>' +
-        '<div class="ss-row"><span>하루 보상</span><b>' + won(cfg.perDay) + '원</b></div>' +
-        '<div class="ss-row"><span>성공 기준</span><b>30일 중 ' + cfg.passDays + '일</b></div>' +
-        (cfg.bonus ? '<div class="ss-row"><span>완주 보너스</span><b>' + esc(cfg.bonus) + '</b></div>' : '') +
-      '</div>' +
-      '<p class="slead">읽어 보았으면 아래에 서명해 주세요. 두 사람이 서명하면 이 계약이 완성돼요.</p>' +
-      '<div class="sign-box" id="signBox2"><canvas id="sig2"></canvas><div class="ph">여기에 서명</div></div>' +
-      '<div class="sign-tools"><span class="hint">손가락으로 그려 주세요</span><button class="linkbtn" data-act="sigclear2">지우기</button></div>' +
-      '<button class="cta" data-act="sign-save">동의하고 서명하기</button>' +
-      '<button class="gbtn" data-act="sign-later">나중에 할게요</button>'
+      '<div class="sheet-head"><h3>계약 선서</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+      '<div class="pledge-bar" aria-label="선서 단계 ' + step + ' / 3">' + dots + '<span class="pledge-step">' + step + ' / 3</span></div>' +
+      body +
+      (step === 3 ? '' : '<button class="gbtn" data-act="sign-later">나중에 할게요</button>')
     );
-    initSig2();
+    if (step === 3) initSig2();
   }
 
   function initSig2() {
@@ -2528,20 +2990,28 @@
     );
   }
 
-  /* ---------------- 하트 · 응원 한마디 ---------------- */
+  /* ---------------- 하트 · 칭찬 스티커 (v2.5) ---------------- */
   function cheerSheet(date) {
     var rs = roomState(); if (!rs || !date) return;
     var who = nameOf('challenger');
     var day = diffDays(rs.start, date) + 1;
+    var cur = rs.cheers[date] || {};
+    var st = cur.st || '';
     openSheet(
-      '<div class="sheet-head"><h3>' + esc(who) + '의 ' + day + '일차 사진</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
-      '<p class="slead">하트와 한마디는 아이 화면에 바로 보여요.</p>' +
-      '<div class="chips">' + ['잘했어!', '오늘도 멋져', '내일도 같이 하자'].map(function (q) {
+      '<div class="sheet-head"><h3>' + esc(who) + '의 ' + day + '일차 사진 칭찬</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+      '<p class="slead">스티커와 한마디는 아이 화면에 바로 보여요. 하루에 하나만 남고, 다시 보내면 바뀝니다.</p>' +
+      '<div class="stk-row" role="group" aria-label="칭찬 스티커">' + STICKERS.map(function (s) {
+        return '<button class="stk-chip st-' + s.k + (st === s.k ? ' on' : '') + '" data-act="cheer-sticker" data-st="' + s.k + '" aria-pressed="' + (st === s.k) + '">' +
+          '<span class="stk-dot">' + ic('heart', 13) + '</span>' + s.label + '</button>';
+      }).join('') + '</div>' +
+      '<div class="chips" style="margin-top:10px">' + ['잘했어!', '오늘도 멋져', '내일도 같이 하자'].map(function (q) {
         return '<button class="chip" data-act="cheer-quick" data-note="' + esc(q) + '">' + esc(q) + '</button>';
       }).join('') + '</div>' +
-      '<input class="memo-input" id="cheerNote" maxlength="20" placeholder="한마디 (선택) · 20자까지">' +
-      '<button class="cta" data-act="cheer-save" data-date="' + date + '">' + ic('heart', 16) + ' 하트 보내기</button>'
+      '<input class="memo-input" id="cheerNote" maxlength="20" value="' + esc(cur.note || '') + '" placeholder="한마디 (선택) · 20자까지">' +
+      '<button class="cta" data-act="cheer-save" data-date="' + date + '">' + ic('heart', 16) + ' 칭찬 보내기</button>' +
+      (cur.t ? '<p class="fineprint">' + ago(cur.t) + '에 보낸 칭찬이 있어요 · 다시 보내면 바뀝니다</p>' : '')
     );
+    App.cheerSticker = st;
   }
 
   /* ---------------- 부분 보상 ---------------- */
@@ -2556,6 +3026,267 @@
       '<button class="cta" data-act="partial-save">지급 기록 남기기</button>' +
       '<p class="fineprint">정산 합계는 그대로 두고, 실제로 건넨 금액을 따로 남깁니다.</p>'
     );
+  }
+
+  /* ---------------- 회차 기록 (v2.5) ---------------- */
+  function roundHistory(rs) {
+    if (!rs.prevRounds || !rs.prevRounds.length) return '';
+    var rows = rs.prevRounds.slice().reverse().map(function (r, i) {
+      var pass = Number(r.passDays) || 27;
+      var ok = Number(r.done) >= pass;
+      return '<div class="rh-row"><span class="rh-n">' + (Number(r.round) || (rs.round - 1 - i)) + '회차</span>' +
+        '<span class="rh-goal">' + esc(r.goal || '지난 계약') + '</span>' +
+        '<span class="rh-d">' + (Number(r.done) || 0) + '/' + pass + '일 · ' + (ok ? '성공' : '미달') + '</span></div>';
+    }).join('');
+    return '<div class="section-h"><h3>회차 기록</h3><span>지금 ' + rs.round + '회차</span></div>' +
+      '<div class="card round-hist">' + rows + '</div>';
+  }
+
+  /* ---------------- 15초 사용법 · 링크 보관 (v2.5) ---------------- */
+  function helpSheet() {
+    var child = App.role === 'challenger';
+    var steps = child
+      ? [['link', '링크로 들어왔어요', '카톡으로 받은 링크를 열면 내 화면이에요. 계약서를 읽고 서명하면 시작돼요.'],
+         ['camera', '매일 5초', '오늘 탭의 큰 버튼 → 사진 한 장(또는 체크) → 메모 한 줄. 그게 오늘 인증이에요.'],
+         ['receipt', '30일 뒤', '정산 탭에서 30일 기록과 받을 금액을 볼 수 있어요. 부모님이 보상을 주면 도장이 찍혀요.']]
+      : [['pen', '계약서 30초', '약속·하루 금액·성공 기준을 정하고 서명해요. 만든 뒤 아이에게 링크를 보내면 시작돼요.'],
+         ['heart', '매일 저녁 30초', '아이 인증을 확인하고 하트·칭찬 스티커를 남겨요. 아직이면 찌르기 한 번.'],
+         ['gift', '30일 뒤 정산', '인증일수 × 하루 금액으로 정산하고 보상 도장을 찍어요. 못 채웠으면 부분 보상도 가능해요.']];
+    openSheet(
+      '<div class="sheet-head"><h3>' + (child ? '아이' : '부모') + ' 15초 사용법</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+      '<div class="help-steps">' + steps.map(function (s, i) {
+        return '<div class="hs-row"><span class="hs-n">' + (i + 1) + '</span><span class="hs-ico">' + ic(s[0], 16) + '</span>' +
+          '<div><b>' + s[1] + '</b><em>' + s[2] + '</em></div></div>';
+      }).join('') + '</div>' +
+      '<div class="help-lost">' + ic('link', 14) + '<div><b>링크를 잃어버렸다면</b>' +
+        '<em>① 받은 카톡 링크를 다시 열기 ② 계약서 탭 → 내 화면 링크를 카톡 ‘나에게 보내기’ ③ 홈 화면에 추가하면 다음부터 한 번에 열려요.</em></div></div>' +
+      '<button class="cta" data-act="my-link">' + ic('link', 16) + ' 내 링크 보관하기</button>' +
+      '<button class="gbtn" data-act="install-guide">' + ic('plus', 15) + ' 홈 화면에 추가하는 법</button>'
+    );
+  }
+
+  function installGuideSheet() {
+    openSheet(
+      '<div class="sheet-head"><h3>홈 화면에 추가 · 1분</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+      '<p class="slead">홈 화면에 두면 앱처럼 열리고, 링크를 잃어버려도 다시 찾기 쉬워요.</p>' +
+      '<div class="help-steps">' +
+        '<div class="hs-row"><span class="hs-ico">' + ic('home', 16) + '</span><div><b>Android · 크롬</b><em>오른쪽 위 ⋮ → ‘앱 설치’ 또는 ‘홈 화면에 추가’</em></div></div>' +
+        '<div class="hs-row"><span class="hs-ico">' + ic('share', 16) + '</span><div><b>iPhone · 사파리</b><em>아래 공유 버튼 → ‘홈 화면에 추가’</em></div></div>' +
+        '<div class="hs-row"><span class="hs-ico">' + ic('link', 16) + '</span><div><b>카카오톡 안에서 열렸다면</b><em>⋯ → ‘다른 브라우저로 열기’ 후 추가해 주세요</em></div></div>' +
+      '</div>' +
+      (App.installEvent ? '<button class="cta" data-act="install">지금 추가하기</button>' : '<p class="fineprint">이 브라우저에선 자동 설치 버튼이 없어요 · 위 순서대로 추가해 주세요</p>') +
+      '<button class="gbtn" data-act="close">닫기</button>'
+    );
+  }
+
+  /* 내(이 기기 역할)의 링크 — 카톡 ‘나에게 보내기’로 보관 */
+  function myLinkSheet() {
+    var rs = roomState(); if (!rs) return;
+    var own = ownRole(App.room) || App.role;
+    var link = inviteLink(App.room, own, App.theme);
+    App.myLink = link;
+    openSheet(
+      '<div class="sheet-head"><h3>' + roleLabel(own) + ' · 내 화면 링크</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+      '<p class="slead">카톡 ‘나에게 보내기’로 보내두면, 폰을 바꾸거나 브라우저 기록을 지워도 이 화면으로 돌아올 수 있어요.</p>' +
+      '<div class="link-box">' + esc(link) + '</div>' +
+      '<button class="cta" data-act="my-link-share">' + ic('share', 16) + ' 카톡 · 문자로 보내기</button>' +
+      '<button class="gbtn" data-act="my-link-copy">링크 복사</button>' +
+      '<button class="gbtn" data-act="install-guide">' + ic('plus', 15) + ' 홈 화면에 추가하는 법</button>' +
+      '<p class="fineprint">이 링크에는 내 초대 열쇠가 들어 있어요 · 다른 사람에게 보내면 그 사람이 내 화면을 쓸 수 있어요</p>'
+    );
+  }
+
+  /* ---------------- 보관용 내보내기 (v2.5) ---------------- */
+  function exportData() {
+    var rs = roomState(); if (!rs) return null;
+    var cfg = rs.cfg;
+    return {
+      app: '작심삼공일', version: '2.5', exportedAt: new Date().toISOString(),
+      room: App.room, round: rs.round, theme: App.theme,
+      contract: {
+        goal: cfg.goal, perDay: cfg.perDay, passDays: cfg.passDays, verify: cfg.verify,
+        bonus: cfg.bonus || '', start: rs.start, end: rs.end, names: cfg.names || {},
+        creator: cfg.creator || '', round: rs.round, prevRounds: rs.prevRounds || []
+      },
+      summary: {
+        done: rs.done, skipped: rs.skipped, missed: rs.missed, saved: rs.saved, total: rs.total,
+        success: rs.success, maxPossible: rs.maxPossible, streak: rs.bestStreak,
+        cheers: rs.cheerCount, stickers: rs.stickerCount
+      },
+      days: ((App.st && App.st.rec) ? Object.keys(App.st.rec).sort() : []).map(function (date) {
+        var r = App.st.rec[date];
+        return { date: date, check: !!(r && r.check), skip: !!(r && r.skip), memo: (r && r.check && r.check.memo) || '', photo: !!(r && r.check && r.check.hasPhoto) };
+      }),
+      cheers: rs.cheers || {},
+      reward: rs.reward || null,
+      received: rs.received || null,
+      signed: { challenger: !!(rs.signs && rs.signs.challenger), sponsor: !!(rs.signs && rs.signs.sponsor) },
+      notice: '사진 원본은 파일에 들어가지 않습니다. 작심삼공일은 금액을 보관·송금하지 않습니다.'
+    };
+  }
+
+  function exportJSON() {
+    var data = exportData(); if (!data) return;
+    try {
+      var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = '작심삼공일_' + String(data.contract.goal || '계약').replace(/[^\w가-힣]/g, '') + '_' + App.todayKey + '.json';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 2000);
+      toast('기록을 파일로 저장했어요', true);
+    } catch (e) { toast('이 브라우저에서는 파일 저장이 안 돼요 · 텍스트 복사를 이용해 주세요'); }
+  }
+
+  function exportText() {
+    var rs = roomState(); if (!rs) return;
+    var cfg = rs.cfg, d = exportData();
+    var lines = [
+      '작심삼공일 · 30일 계약 기록',
+      '약속: ' + cfg.goal,
+      '도전자 ' + nameOf('challenger') + ' · 응원자 ' + nameOf('sponsor'),
+      '기간: ' + fmtDot(rs.start) + ' — ' + fmtDot(rs.end) + ' (30일)' + (rs.round > 1 ? ' · ' + rs.round + '회차' : ''),
+      '인증 ' + rs.done + '일 · 건너뜀 ' + rs.skipped + '일 · 정산 ' + won(rs.saved) + '원 (성공 기준 ' + cfg.passDays + '일)',
+      ''
+    ];
+    (d.days || []).forEach(function (x) {
+      if (!x.check && !x.skip) return;
+      lines.push(fmtDot(x.date) + '  ' + (x.check ? '인증 +' + won(cfg.perDay) : '건너뜀') + (x.memo ? '  “' + x.memo + '”' : ''));
+    });
+    var text = lines.join('\n');
+    try {
+      navigator.clipboard.writeText(text).then(function () { toast('요약을 복사했어요', true); }, function () { toast('복사하지 못했어요'); });
+    } catch (e) { toast('복사하지 못했어요'); }
+  }
+
+  /* ---------------- 축하 confetti (v2.5) ---------------- */
+  function confetti(n) {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    } catch (e) {}
+    var layer = document.createElement('div');
+    layer.className = 'confetti-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    var colors = ['#C8FF00', '#3182F6', '#FFFFFF', '#FF7A59', '#9EC900'];
+    var count = n || 26;
+    for (var i = 0; i < count; i++) {
+      var p = document.createElement('i');
+      p.className = 'cf';
+      p.style.left = (6 + Math.random() * 88) + '%';
+      p.style.background = colors[i % colors.length];
+      p.style.animationDelay = (Math.random() * 0.18).toFixed(2) + 's';
+      p.style.animationDuration = (0.9 + Math.random() * 0.5).toFixed(2) + 's';
+      p.style.setProperty('--dx', (Math.random() * 60 - 30).toFixed(0) + 'px');
+      p.style.width = (5 + Math.random() * 5).toFixed(1) + 'px';
+      p.style.height = (8 + Math.random() * 8).toFixed(1) + 'px';
+      layer.appendChild(p);
+    }
+    document.body.appendChild(layer);
+    setTimeout(function () { try { layer.remove(); } catch (e) {} }, 1700);
+  }
+
+  /* ---------------- 중간 자랑 카드 PNG (v2.5) ---------------- */
+  async function makeProgressCard(share) {
+    var rs = roomState(); if (!rs) return;
+    var cfg = rs.cfg;
+    toast('자랑 카드를 그리는 중…');
+    try { await document.fonts.ready; } catch (e) {}
+    try { await qrReady(); } catch (e) {}
+    var imgs = await collectPhotos(rs);
+    var W = 1080, H = 1350;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    var R = isR();
+    var ink = R ? '#15120E' : '#F5F7FA';
+    var sub = R ? '#7A7164' : '#8A94A6';
+    var accent = R ? '#B5342A' : '#C8FF00';
+
+    if (R) {
+      x.fillStyle = '#E7E1D4'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#FBF8F0'; x.fillRect(54, 48, W - 108, H - 96);
+      x.fillStyle = '#FBF8F0';
+      for (var sx = 54; sx < W - 54; sx += 30) {
+        x.beginPath(); x.moveTo(sx, 48); x.lineTo(sx + 15, 22); x.lineTo(sx + 30, 48); x.fill();
+        x.beginPath(); x.moveTo(sx, H - 48); x.lineTo(sx + 15, H - 22); x.lineTo(sx + 30, H - 48); x.fill();
+      }
+    } else {
+      x.fillStyle = '#07080B'; x.fillRect(0, 0, W, H);
+      var g = x.createRadialGradient(900, 90, 20, 900, 90, 640);
+      g.addColorStop(0, 'rgba(49,130,246,0.32)'); g.addColorStop(1, 'rgba(49,130,246,0)');
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      var g2 = x.createRadialGradient(120, H - 80, 20, 120, H - 80, 560);
+      g2.addColorStop(0, 'rgba(200,255,0,0.14)'); g2.addColorStop(1, 'rgba(200,255,0,0)');
+      x.fillStyle = g2; x.fillRect(0, 0, W, H);
+    }
+
+    spaced(x, R ? 'JAKSIM 301' : '작심삼공일', W / 2, 148, R ? 10 : 12, '800 30px ' + (R ? MONO : FONT), accent);
+    x.textAlign = 'center';
+    x.fillStyle = sub; x.font = '700 19px ' + MONO;
+    x.fillText('30-DAY CONTRACT · ' + (rs.round > 1 ? rs.round + 'ROUND' : 'IN PROGRESS'), W / 2, 186);
+
+    x.fillStyle = ink; x.font = '900 54px ' + FONT;
+    var lines = wrapLines(x, cfg.goal, 860);
+    lines.slice(0, 2).forEach(function (l, i) { x.fillText(l, W / 2, 272 + i * 66); });
+    var ty = 272 + (Math.min(2, lines.length) - 1) * 66;
+
+    x.fillStyle = sub; x.font = '700 22px ' + FONT;
+    x.fillText(nameOf2(cfg, 'challenger') + '의 ' + (rs.done >= 1 ? '30일 중 ' + Math.min(30, rs.elapsed + 1) + '일째' : '시작하는 날'), W / 2, ty + 74);
+
+    /* 큰 숫자 */
+    var stats = [[rs.done + '일', '채운 날'], [won(rs.saved) + '원', '쌓인 금액'], [cfg.passDays + '일', '성공 기준']];
+    var sy = ty + 176;
+    stats.forEach(function (s, i) {
+      var cx = [W * 0.22, W * 0.5, W * 0.78][i];
+      x.fillStyle = i === 1 ? accent : ink; x.font = '900 46px ' + FONT;
+      x.fillText(s[0], cx, sy);
+      x.fillStyle = sub; x.font = '700 18px ' + FONT;
+      x.fillText(s[1], cx, sy + 30);
+    });
+
+    /* 30칸 (10×3) */
+    var cols = 10, cell = 88, gap = 8;
+    var gx = (W - (cols * cell + (cols - 1) * gap)) / 2;
+    var gy = sy + 74;
+    for (var k = 0; k < 30; k++) {
+      var dd = rs.days[k];
+      var X = gx + (k % cols) * (cell + gap), Y = gy + Math.floor(k / cols) * (cell + gap);
+      var done = dd.rec && dd.rec.check;
+      x.save();
+      roundRect(x, X, Y, cell, cell, R ? 6 : 14); x.clip();
+      if (done && imgs[dd.date]) drawCover(x, imgs[dd.date], X, Y, cell, cell);
+      else if (done) { x.fillStyle = R ? '#EDE6D7' : '#242B14'; x.fillRect(X, Y, cell, cell); x.fillStyle = accent; x.font = '900 30px ' + FONT; x.fillText('✓', X + cell / 2, Y + cell / 2 + 10); }
+      else { x.fillStyle = R ? '#F3EEE2' : '#12151B'; x.fillRect(X, Y, cell, cell); x.fillStyle = sub; x.font = '700 15px ' + MONO; x.fillText(pad(dd.i), X + cell / 2, Y + cell / 2 + 5); }
+      x.restore();
+      if (dd.date === rs.today) { x.strokeStyle = accent; x.lineWidth = 3; roundRect(x, X + 1.5, Y + 1.5, cell - 3, cell - 3, R ? 5 : 12); x.stroke(); }
+    }
+    var gyEnd = gy + 3 * (cell + gap) - gap;
+
+    /* 마일스톤 */
+    var msY = gyEnd + 62;
+    x.textAlign = 'left'; x.fillStyle = sub; x.font = '700 16px ' + MONO;
+    x.fillText('MILESTONES', 76, msY - 22);
+    rs.badges.forEach(function (b, i) {
+      var bx = 76 + i * 190;
+      x.beginPath(); x.arc(bx + 26, msY + 22, 22, 0, Math.PI * 2);
+      x.fillStyle = b.got ? accent : (R ? '#E4DCCA' : '#1B1F27'); x.fill();
+      x.textAlign = 'center'; x.fillStyle = b.got ? (R ? '#FBF8F0' : '#0A0B0E') : sub; x.font = '800 18px ' + MONO;
+      x.fillText(b.got ? '✓' : String(b.d), bx + 26, msY + 29);
+      x.textAlign = 'left'; x.fillStyle = b.got ? ink : sub; x.font = '700 17px ' + FONT;
+      x.fillText(b.label + '일', bx + 56, msY + 22);
+      x.fillStyle = sub; x.font = '600 13px ' + FONT;
+      x.fillText(b.got ? '달성' : '예정', bx + 56, msY + 42);
+    });
+
+    x.textAlign = 'center';
+    x.fillStyle = sub; x.font = '600 18px ' + FONT;
+    x.fillText(clipText(x, summaryLine(rs), 860), W / 2, msY + 96);
+    drawProofFooter(x, { W: W, y: H - 160, qr: 112, dark: !R, note: '받은 사람도 30일 계약서를 쓸 수 있어요' });
+
+    var fname = '작심삼공일_자랑_' + cfg.goal.replace(/[^\w가-힣]/g, '') + '_' + rs.done + '일.png';
+    track('share');
+    if (share) shareCanvas(c, fname);
+    else downloadCanvas(c, fname);
   }
 
   /* ---------------- 성공 기준 통과 축하 (하루 1번) ---------------- */
@@ -2582,8 +3313,10 @@
       ? '서버가 이 기록을 받지 않았어요 · 권한을 확인해 주세요'
       : App.syncError === 'dropped'
         ? '서버가 기록 일부를 받지 않았어요 · 상대 화면에는 안 보일 수 있어요'
-        : '서버에 저장하지 못했어요 · 지금은 이 기기에만 있어요';
-    var btn = App.syncError === 'dropped' ? '<button data-act="dismiss-fail">닫기</button>' : '<button data-act="retry-sync">다시</button>';
+        : App.syncError === 'photo'
+          ? '사진을 서버로 보내지 못했어요 · 연결되면 다시 시도할게요'
+          : '서버에 저장하지 못했어요 · 지금은 이 기기에만 있어요';
+    var btn = (App.syncError === 'dropped' || App.syncError === 'photo') ? '<button data-act="dismiss-fail">닫기</button>' : '<button data-act="retry-sync">다시</button>';
     return '<div class="fail-bar" role="alert"><span>' + ic('shield', 14) + ' ' + msg + '</span>' + btn + '</div>';
   }
   function kakaoBar() {
@@ -2624,12 +3357,18 @@
     var rs = roomState(); if (!rs) return;
     var c = rs.cfg;
     var pass = Number(passOverride) || c.passDays;
+    var hist = (rs.prevRounds || []).concat([{
+      round: rs.round || 1, done: rs.done, passDays: c.passDays, saved: rs.saved,
+      start: rs.start, end: rs.end, goal: c.goal, ok: rs.done >= c.passDays
+    }]).slice(-4);
     try {
       localStorage.setItem('jaksim301:next', JSON.stringify({
         preset: c.preset, goal: c.goal, perDay: c.perDay, verify: c.verify,
         passDays: clamp(pass, 1, 30), bonus: c.bonus || '', theme: c.theme || App.theme,
         allowAlbum: c.allowAlbum !== false,
-        names: c.names, sig: c.sig || null
+        names: c.names, sig: c.sig || null,
+        round: Math.max(1, (Number(c.round) || 1) + 1),
+        prevRounds: hist
       }));
     } catch (e) {}
     location.href = location.pathname + '?new=1&next=1&theme=' + App.theme;
@@ -3274,9 +4013,87 @@
       case 'new': location.href = location.pathname + '?new=1&theme=' + App.theme; break;
       case 'new-with': {
         var gp = d.goal ? '&goal=' + encodeURIComponent(d.goal) : '';
-        location.href = location.pathname + '?new=1&p=' + (d.preset || 'parent') + gp + '&theme=' + App.theme;
+        var ap = d.amt ? '&amt=' + Number(d.amt) : '';
+        var pp = d.pass ? '&pass=' + Number(d.pass) : '';
+        location.href = location.pathname + '?new=1&p=' + (d.preset || 'parent') + gp + ap + pp + '&theme=' + App.theme;
         break;
       }
+      case 'pack-age': App.packAge = AGE_KEYS.indexOf(d.age) >= 0 ? d.age : 'low'; render(); break;
+      case 'pack-cat': App.packCat = PACK_CATS.some(function (c) { return c.key === d.cat; }) ? d.cat : 'study'; render(); break;
+      case 'mine-filter': App.mineFilter = d.filter === 'run' || d.filter === 'end' ? d.filter : 'all'; render(); break;
+      case 'mine-manage': mineManageSheet(); break;
+      case 'mine-forget':
+        forgetMine(el.getAttribute('data-room'));
+        closeSheet();
+        render();
+        toast('이 기기 목록에서 지웠어요 · 계약 기록은 그대로예요');
+        break;
+      case 'banner-close': App.bannerClosed = true; render(); break;
+      case 'help': App.lastHelp = Date.now(); helpSheet(); break;
+      case 'install-guide': installGuideSheet(); break;
+      case 'my-link': myLinkSheet(); break;
+      case 'my-link-copy': {
+        var ml = App.myLink || '';
+        if (!ml) break;
+        try { await navigator.clipboard.writeText(ml); toast('내 링크를 복사했어요', true); }
+        catch (e) { toast('복사하지 못했어요 · 길게 눌러 복사해 주세요'); }
+        break;
+      }
+      case 'my-link-share': {
+        var ml2 = App.myLink || '';
+        if (!ml2) break;
+        if (navigator.share) {
+          try { await navigator.share({ title: '작심삼공일 · 내 화면 링크', text: '[작심삼공일] 내 화면 링크\n' + ml2 }); return; }
+          catch (e) { if (e && e.name === 'AbortError') return; }
+        }
+        try { await navigator.clipboard.writeText(ml2); toast('공유가 안 돼서 링크를 복사했어요', true); }
+        catch (e) { toast('링크를 길게 눌러 복사해 주세요'); }
+        break;
+      }
+      case 'export-json': exportJSON(); break;
+      case 'export-text': exportText(); break;
+      case 'share-card': makeProgressCard(true); break;
+      case 'share-card-save': makeProgressCard(false); break;
+      case 'cheer-sticker': {
+        var sk = el.getAttribute('data-st') || '';
+        App.cheerSticker = App.cheerSticker === sk ? '' : sk;
+        renderCheerStickerState();
+        break;
+      }
+      case 'nudge-close':
+        App.nudgeClosedId = el.getAttribute('data-id') || '';
+        render();
+        break;
+      case 'nudge-reply': {
+        var back = roomState();
+        var toFrom = el.getAttribute('data-to');
+        var txt = toFrom === 'sponsor' ? '네, 지금 할게요!' : '고마워요, 오늘도 할게요!';
+        Sync.send({ k: 'nudge', from: App.role, note: txt.slice(0, 20) });
+        toast('답장을 보냈어요 · ' + txt, true);
+        try { navigator.vibrate && navigator.vibrate(25); } catch (e) {}
+        var st2 = App.st;
+        if (st2 && st2.nudges && st2.nudges.length) App.lastNudgeId = st2.nudges[st2.nudges.length - 1].id;
+        render();
+        break;
+      }
+      case 'pledge-next':
+        if (App.pledgeStep === 2 && !App.pledgeAgree) { toast('동의에 체크해 주세요'); break; }
+        App.pledgeStep = Math.min(3, (App.pledgeStep || 1) + 1);
+        signSheet();
+        break;
+      case 'pledge-back':
+        App.pledgeStep = Math.max(1, (App.pledgeStep || 1) - 1);
+        signSheet();
+        break;
+      case 'pledge-agree':
+        App.pledgeAgree = !App.pledgeAgree;
+        signSheet();
+        break;
+      case 'rec-fill':
+        if (App.draft) { App.draft.perDay = 5000; App.draft.passDays = 27; App.draft.custom = false; }
+        render();
+        toast('추천 조합으로 맞췄어요 · 하루 5,000원 · 27일');
+        break;
       case 'demo':
         location.href = location.pathname + '?room=demo301&role=challenger&theme=' + App.theme;
         break;
@@ -3307,7 +4124,10 @@
       case 'verify': App.draft.verify = d.verify; render(); break;
       case 'pass': App.draft.passDays = Number(d.pass); render(); break;
       case 'example':
-        App.draft.goal = el.getAttribute('data-ex'); render();
+        App.draft.goal = el.getAttribute('data-ex');
+        if (el.getAttribute('data-amt')) { App.draft.perDay = Number(el.getAttribute('data-amt')); App.draft.custom = false; }
+        if (el.getAttribute('data-pass')) App.draft.passDays = Number(el.getAttribute('data-pass'));
+        render();
         break;
       case 'sigclear': {
         var sc = document.getElementById('sig');
@@ -3354,7 +4174,7 @@
         sendCheer(el.getAttribute('data-date'), ce ? ce.value : '');
         break;
       }
-      case 'sign-open': signSheet(); break;
+      case 'sign-open': App.pledgeStep = 1; App.pledgeAgree = false; signSheet(); break;
       case 'sign-later': App.signSkipped = true; closeSheet(); render(); break;
       case 'sign-save': saveSign(); break;
       case 'sigclear2': {
@@ -3529,12 +4349,22 @@
     if (st && st.nudges && st.nudges.length) App.lastNudgeId = st.nudges[st.nudges.length - 1].id;
   }
 
+  function renderCheerStickerState() {
+    $$('.stk-chip').forEach(function (b) {
+      var on = b.getAttribute('data-st') === App.cheerSticker;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
   function sendCheer(date, note) {
     if (!date) return;
-    Sync.send({ k: 'cheer', date: date, note: String(note || '').trim().slice(0, 20) });
+    var st = App.cheerSticker || '';
+    Sync.send({ k: 'cheer', date: date, note: String(note || '').trim().slice(0, 20), st: st });
     track('cheer');
+    App.cheerSticker = '';
     closeSheet();
-    toast('하트를 보냈어요', true);
+    toast(st ? stickerOf(st).label + ' · 칭찬을 보냈어요' : '하트를 보냈어요', true);
     try { navigator.vibrate && navigator.vibrate(25); } catch (e) {}
   }
 
@@ -3545,8 +4375,11 @@
     Sync.send({ k: 'sign', role: App.role, sig: sig });
     track('sign');
     App.signSkipped = false;
+    App.pledgeStep = 1;
+    App.pledgeAgree = false;
     closeSheet();
     toast('서명을 남겼어요 · 계약이 한 걸음 더 완성됐어요', true);
+    confetti(26);
     try { navigator.vibrate && navigator.vibrate([12, 40, 18]); } catch (e) {}
   }
 
@@ -3665,6 +4498,8 @@
               passDays: Number(nx.passDays) || 27,
               bonus: String(nx.bonus || '').slice(0, 14),
               allowAlbum: nx.allowAlbum !== false,
+              round: Math.max(1, Number(nx.round) || 1),
+              prevRounds: Array.isArray(nx.prevRounds) ? nx.prevRounds : [],
               names: {
                 challenger: (nx.names && nx.names.challenger) || '지우',
                 sponsor: (nx.names && nx.names.sponsor) || '엄마'
@@ -3677,6 +4512,9 @@
         } catch (e) {}
       }
       if (q.get('goal')) { App.draft.goal = String(q.get('goal')).slice(0, 20); }
+      if (q.get('amt')) App.draft.perDay = clamp(Number(q.get('amt')) || 5000, 1000, 100000);
+      if (q.get('pass')) App.draft.passDays = clamp(Number(q.get('pass')) || 27, 1, 30);
+      App.draft.custom = !AMOUNTS.some(function (a) { return a.v === App.draft.perDay; });
       render();
     } else {
       App.route = 'home';
@@ -3688,9 +4526,19 @@
       var t = todayKey();
       if (t !== App.todayKey) {
         App.todayKey = t;
-        if (App.route === 'room') { App.st = derive(Array.from(Sync.ops.values())); render(); }
+        App.signSkipped = false;
+        if (App.route === 'room') {
+          App.st = derive(Array.from(Sync.ops.values()));
+          render();
+          var rs0 = roomState();
+          toast('날짜가 바뀌었어요 · 오늘은 ' + (rs0 ? rs0.dLabel : '1일차') + '예요', true);
+        }
       }
+      paintCountdown();
+      if (App.route === 'room' && document.visibilityState === 'visible') Photos.retry();
     }, 30000);
+
+    if (App.route === 'room' && Sync.room) Photos.retry();
 
     /* 방을 지우고 홈으로 돌아올 때 안내 */
     try {
@@ -3703,7 +4551,7 @@
 
     /* 홈 화면 설치 · 오프라인 셸 (C25) */
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      try { navigator.serviceWorker.register('sw.js?v=26').catch(function () {}); } catch (e) {}
+      try { navigator.serviceWorker.register('sw.js?v=27').catch(function () {}); } catch (e) {}
     }
   }
 
@@ -3711,7 +4559,9 @@
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'visible') return;
     if (App.route === 'room' && Sync.room) Sync.pullOnce();
+    Photos.retry();
   });
+  window.addEventListener('online', function () { Photos.retry(); });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
