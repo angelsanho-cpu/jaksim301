@@ -1,14 +1,14 @@
 {
-  "name": "작심삼공일 — 30일 계약 로그",
+  "name": "작심삼공일 — 부모와 아이 30일 보상 계약",
   "short_name": "작심삼공일",
-  "description": "작심삼일을 열 번 이어 한 달을 채우는 30일 계약서",
+  "description": "부모와 아이가 30일 동안 지키는 보상 계약서",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FFF8F1",
-  "theme_color": "#FFF8F1",
+  "background_color": "#07080B",
+  "theme_color": "#07080B",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

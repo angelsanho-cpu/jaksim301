@@ -1,8 +1,10 @@
 /* =========================================================================
-   작심삼공일 v2.1 — 30일 계약 로그
+   작심삼공일 v2.2 — 부모 ↔ 자녀 30일 보상 계약
    -------------------------------------------------------------------------
    · 두 가지 스킨 : photo(딥블랙 포토캘린더) / receipt(아날로그 영수증)
-   · 이벤트 소싱 : 방 1개 = Supabase 행 1개(public.jaksim301_rooms) · ops 배열
+   · 이벤트 소싱 : 방 1개 = Supabase 행 1개 · ops 배열
+     - v2.2는 초대 토큰(RPC: public.jaksim_room) 우선, SQL 미적용이면
+       기존 표(public.jaksim301_rooms) REST로 자동 폴백한다.
    · 사진은 480px JPEG로 줄여 '사진 행'(room~p~날짜)에 따로 저장한다.
    · 데모 방(demo301)의 10일 인증은 demo/sample-*.jpg 정적 썸네일을 쓴다.
      (Supabase 폴링 부담 없음 · 어느 기기에서나 같은 화면)
@@ -111,10 +113,12 @@
   var H = function () { return { apikey: SUPA.key, Authorization: 'Bearer ' + SUPA.key }; };
   var HJ = function () { return { apikey: SUPA.key, Authorization: 'Bearer ' + SUPA.key, 'Content-Type': 'application/json' }; };
 
+  /* v2.2 타깃 : 부모 ↔ 자녀 30일 보상 계약.
+     couple·dream은 v2.1에 만든 방을 여는 호환용으로만 남긴다(새 계약 화면에는 안 나온다). */
   var PRESETS = {
     parent: {
-      key: 'parent', icon: 'users', emoji: '👨‍👩‍👧', name: '부모·자녀', tag: '허락', short: '허락받고 싶은 게 있을 때',
-      examples: ['30일 춤 연습하고 오디션 지원', '강아지 입양 준비 30일', '시험 D-30 매일 6시간 순공'],
+      key: 'parent', icon: 'users', emoji: '👨‍👩‍👧', name: '부모 ↔ 자녀', tag: '보상', short: '아이와 30일 보상 계약',
+      examples: ['매일 책 20분 읽기', '영단어 20개 외우기', '방 정리 · 할 일 끝내기'],
       roles: { challenger: '자녀', sponsor: '부모' },
       defNames: { challenger: '지우', sponsor: '엄마' }
     },
@@ -131,10 +135,18 @@
       defNames: { challenger: '나', sponsor: '미래의 나' }
     }
   };
+  /* 홈·새 계약서에 바로 띄우는 아이 미션 3가지 (직접 입력도 가능) */
+  var MISSIONS = [
+    { goal: '매일 책 20분 읽기', emoji: '📚', sub: '독서 습관' },
+    { goal: '영단어 20개 외우기', emoji: '🔤', sub: '매일 20개' },
+    { goal: '방 정리 · 할 일 끝내기', emoji: '🧹', sub: '스스로 하기' }
+  ];
+  /* 현금 말고도 고를 수 있는 보상 — 완주하면 한 번 더 */
+  var REWARD_BONUS = ['🎁 갖고 싶은 선물', '🎮 게임 30분', '🍗 치킨 한 마리', '🎡 놀이공원 하루'];
   var AMOUNTS = [
-    { v: 5000, label: '5,000원', sub: '총 15만' },
-    { v: 10000, label: '10,000원', sub: '총 30만' },
-    { v: 20000, label: '20,000원', sub: '총 60만' }
+    { v: 5000, label: '5천원', sub: '총 15만원' },
+    { v: 10000, label: '1만원', sub: '총 30만원' },
+    { v: 20000, label: '2만원', sub: '총 60만원' }
   ];
   var PASS_OPTS = [
     { v: 27, label: '27일', sub: '3일 유예' },
@@ -146,7 +158,7 @@
 
   /* ---------------- 상태 계산 (이벤트 소싱) ---------------- */
   function derive(ops) {
-    var st = { cfg: null, rec: {}, nudges: [] };
+    var st = { cfg: null, rec: {}, nudges: [], reward: null };
     var list = (ops || []).slice().sort(function (a, b) {
       return ((a.t || 0) - (b.t || 0)) || (String(a.id) < String(b.id) ? -1 : 1);
     });
@@ -164,6 +176,12 @@
         delete st.rec[op.date];
       } else if (op.k === 'nudge') {
         st.nudges.push({ id: op.id, from: op.from, t: op.t, note: op.note || '' });
+      } else if (op.k === 'reward') {
+        st.reward = { id: op.id, t: op.t, by: op.by || 'sponsor' };
+      } else if (op.k === 'reward-undo') {
+        st.reward = null;
+      } else if (op.k === 'reset') {
+        st.rec = {}; st.nudges = []; st.reward = null;
       }
     }
     return st;
@@ -205,47 +223,172 @@
       elapsed: elapsed, elapsedRaw: elapsedRaw, days: days,
       done: done, skipped: skipped, missed: Math.max(0, elapsedRaw - done - skipped),
       saved: saved, total: total, todayDay: todayDay,
+      bonus: cfg.bonus || '', reward: st.reward, success: done >= cfg.passDays,
+      over: elapsedRaw >= 30,
       dLabel: 'D+' + Math.max(1, Math.min(30, elapsedRaw + 1)),
       onTrack: (done + remainingAfterToday) >= (cfg.passDays || 27),
       roles: (PRESETS[cfg.preset] || PRESETS.parent).roles
     };
   }
 
+  /* ---------------- 초대 토큰 (방마다 도전자 c · 응원자 s) ---------------- */
+  var TOKEN_BYTES = 24;              /* 192비트 */
+  function b64url(bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function newToken() {
+    var a = new Uint8Array(TOKEN_BYTES);
+    var ok = false;
+    try { if (window.crypto && crypto.getRandomValues) { crypto.getRandomValues(a); ok = true; } } catch (e) {}
+    if (!ok) for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+    return b64url(a);
+  }
+  function tokenStore(room) {
+    try { return JSON.parse(localStorage.getItem('jaksim301:tk:' + room)) || {}; } catch (e) { return {}; }
+  }
+  function saveTokens(room, obj) {
+    try { localStorage.setItem('jaksim301:tk:' + room, JSON.stringify(obj)); } catch (e) {}
+  }
+  function exactToken(room, role) {
+    var t = tokenStore(room);
+    return t[normalizeRole(role)] || '';
+  }
+  function pickToken(room, role) {
+    var t = tokenStore(room);
+    var r = normalizeRole(role);
+    return t[r] || t[otherRole(r)] || '';
+  }
+  /* 초대 링크: 토큰은 ?room=...#k=... 해시로만 전달하고, 진입 즉시 주소창에서 지운다 */
+  function inviteLink(room, role, theme, tokens) {
+    var tok = tokens ? (tokens[normalizeRole(role)] || '') : exactToken(room, role);
+    return location.origin + location.pathname +
+      '?room=' + encodeURIComponent(room) + '&role=' + normalizeRole(role) +
+      '&theme=' + (theme || App.theme) + (tok ? '#k=' + tok : '');
+  }
+
   /* ---------------- Supabase ---------------- */
-  async function supaGetRow(id) {
-    var r = await fetch(SUPA.url + '/rest/v1/' + SUPA.table + '?select=ops&id=eq.' + encodeURIComponent(id), {
-      headers: H(), cache: 'no-store'
-    });
-    if (!r.ok) throw new Error('get ' + r.status);
-    var rows = await r.json();
-    return (Array.isArray(rows) && rows[0]) ? rows[0] : null;
-  }
-  async function supaUpsertOps(id, ops) {
-    var row = await supaGetRow(id);
-    if (row) {
-      var server = Array.isArray(row.ops) ? row.ops : [];
-      var seen = {};
-      server.forEach(function (o) { if (o && o.id) seen[o.id] = 1; });
-      var add = (ops || []).filter(function (o) { return o && o.id && !seen[o.id]; });
-      if (!add.length) return true;
-      var r = await fetch(SUPA.url + '/rest/v1/' + SUPA.table + '?id=eq.' + encodeURIComponent(id), {
-        method: 'PATCH',
-        headers: Object.assign({ Prefer: 'return=minimal' }, HJ()),
-        body: JSON.stringify({ ops: server.concat(add), updated_at: new Date().toISOString() })
+  /* RPC 호출 — SQL 미적용(함수 없음)과 토큰 거부를 구분해서 돌려준다 */
+  async function rpc(name, body) {
+    var r;
+    try {
+      r = await fetch(SUPA.url + '/rest/v1/rpc/' + name, {
+        method: 'POST', headers: HJ(), body: JSON.stringify(body), cache: 'no-store'
       });
-      return r.ok;
+    } catch (e) { return { ok: false, err: 'net' }; }
+    var txt = '';
+    try { txt = await r.text(); } catch (e) {}
+    var j = null;
+    if (txt) { try { j = JSON.parse(txt); } catch (e) {} }
+    if (r.status === 404) return { ok: false, err: 'nofunc' };
+    if (!r.ok) {
+      var msg = (j && (j.message || j.details || j.hint)) || txt || '';
+      if ((j && j.code === 'PGRST202') || /could not find the function|schema cache/i.test(msg)) return { ok: false, err: 'nofunc' };
+      if (r.status === 401 || r.status === 403) return { ok: false, err: 'denied' };
+      return { ok: false, err: 'http', status: r.status, body: j };
     }
-    var r2 = await fetch(SUPA.url + '/rest/v1/' + SUPA.table, {
-      method: 'POST',
-      headers: Object.assign({ Prefer: 'return=minimal' }, HJ()),
-      body: JSON.stringify({ id: id, ops: ops || [] })
-    });
-    return r2.ok;
+    if (!j || typeof j !== 'object') return { ok: false, err: 'bad' };
+    return j;
   }
+
+  /* 저장소 어댑터 — rpc(토큰 보호) 우선, SQL 미적용이면 기존 REST로 폴백 */
+  var Cloud = {
+    mode: 'unknown',                 /* unknown | rpc | rest */
+
+    async restGet(id) {
+      var r = await fetch(SUPA.url + '/rest/v1/' + SUPA.table + '?select=ops&id=eq.' + encodeURIComponent(id), {
+        headers: H(), cache: 'no-store'
+      });
+      if (!r.ok) throw new Error('get ' + r.status);
+      var rows = await r.json();
+      return (Array.isArray(rows) && rows[0]) ? rows[0] : null;
+    },
+
+    async restUpsert(id, ops) {
+      var row = await this.restGet(id);
+      if (row) {
+        var server = Array.isArray(row.ops) ? row.ops : [];
+        var seen = {};
+        server.forEach(function (o) { if (o && o.id) seen[o.id] = 1; });
+        var add = (ops || []).filter(function (o) { return o && o.id && !seen[o.id]; });
+        if (!add.length) return true;
+        var r = await fetch(SUPA.url + '/rest/v1/' + SUPA.table + '?id=eq.' + encodeURIComponent(id), {
+          method: 'PATCH',
+          headers: Object.assign({ Prefer: 'return=minimal' }, HJ()),
+          body: JSON.stringify({ ops: server.concat(add), updated_at: new Date().toISOString() })
+        });
+        return r.ok;
+      }
+      var r2 = await fetch(SUPA.url + '/rest/v1/' + SUPA.table, {
+        method: 'POST',
+        headers: Object.assign({ Prefer: 'return=minimal' }, HJ()),
+        body: JSON.stringify({ id: id, ops: ops || [] })
+      });
+      return r2.ok;
+    },
+
+    /* 한 방(또는 사진 행)의 ops 읽기. 토큰이 없거나 SQL 미적용이면 REST. */
+    async pull(room, token) {
+      if (!token || this.mode === 'rest') return this.restGet(room);
+      var prev = this.mode;
+      var res = await rpc('jaksim_pull', { p_room: room, p_token: token });
+      if (res.err === 'nofunc') { this.mode = 'rest'; return this.restGet(room); }
+      if (res.ok === true && Array.isArray(res.ops)) { this.mode = 'rpc'; return { ops: res.ops }; }
+      if (res.err === 'token') { this.mode = 'rpc'; var e = new Error('token'); e.code = 'token'; throw e; }
+      if (res.err === 'missing') {
+        /* SQL 적용 전에 만든 방(레거시 표)일 수 있으니 첫 시도에서만 REST를 확인 */
+        if (prev === 'unknown') {
+          var row = null;
+          try { row = await this.restGet(room); } catch (err) { row = null; }
+          if (row) { this.mode = 'rest'; return row; }
+        }
+        this.mode = 'rpc';
+        return null;
+      }
+      throw new Error('pull ' + (res.err || 'fail'));
+    },
+
+    async push(room, token, ops) {
+      if (!token || this.mode === 'rest') return this.restUpsert(room, ops);
+      var prev = this.mode;
+      var res = await rpc('jaksim_push', { p_room: room, p_token: token, p_ops: ops || [] });
+      if (res.err === 'nofunc') { this.mode = 'rest'; return this.restUpsert(room, ops); }
+      if (res.ok === true) { this.mode = 'rpc'; return true; }
+      if (res.err === 'token') { this.mode = 'rpc'; var e = new Error('token'); e.code = 'token'; throw e; }
+      if (res.err === 'missing' && prev === 'unknown') { this.mode = 'rest'; return this.restUpsert(room, ops); }
+      return false;
+    },
+
+    /* 방 생성 — RPC 성공 시 rpc 모드, 함수가 없으면 REST. exists면 새 번호로 재시도. */
+    async create(room, tokens, ops) {
+      var res = await rpc('jaksim_create_room', {
+        p_room: room, p_c: tokens.challenger, p_s: tokens.sponsor, p_ops: ops || []
+      });
+      if (res.err === 'nofunc') { this.mode = 'rest'; return { ok: await this.restUpsert(room, ops) }; }
+      if (res.ok === true) { this.mode = 'rpc'; return { ok: true }; }
+      if (res.err === 'exists') { this.mode = 'rpc'; return { ok: false, err: 'exists' }; }
+      return { ok: false, err: res.err || 'fail' };
+    },
+
+    async deleteRoom(room, token) {
+      if (!token) return { ok: false, err: 'notoken' };
+      var res = await rpc('jaksim_delete_room', { p_room: room, p_token: token });
+      if (res.err === 'nofunc') { this.mode = 'rest'; return { ok: false, err: 'nofunc' }; }
+      return res;
+    },
+
+    async deletePhotos(room, token) {
+      if (!token) return { ok: false, err: 'notoken' };
+      var res = await rpc('jaksim_delete_photos', { p_room: room, p_token: token });
+      if (res.err === 'nofunc') { this.mode = 'rest'; return { ok: false, err: 'nofunc' }; }
+      return res;
+    }
+  };
 
   /* ---------------- Sync ---------------- */
   var Sync = {
-    room: '', ops: new Map(), status: 'init', adapter: 'local',
+    room: '', ops: new Map(), status: 'init', adapter: 'local', token: '',
     bc: null, _timer: null, _pushing: false, _dirty: false, _lastErr: 0,
 
     storeKey: function () { return 'jaksim301:ops:' + this.room; },
@@ -273,6 +416,7 @@
     open: async function (room) {
       this.room = room;
       this.ops = new Map();
+      this.token = pickToken(room, App.role);
       this.load();
       if (typeof BroadcastChannel !== 'undefined') {
         try {
@@ -289,7 +433,7 @@
 
     startCloud: async function () {
       try {
-        var row = await supaGetRow(this.room);
+        var row = await Cloud.pull(this.room, this.token);
         if (row && Array.isArray(row.ops)) {
           row.ops.forEach(function (o) { Sync.add(o); });
           this.persist();
@@ -303,8 +447,16 @@
         if (this.room === 'demo301' && this.ops.size === 0) this.seedDemo();
         return;
       } catch (e) {
+        if (e && e.code === 'token') {
+          this.adapter = 'supabase';
+          this.status = 'denied';
+          render();
+          return;
+        }
         this.adapter = 'local';
         this.status = 'local';
+        /* 서버가 잠시 쉬어도 데모는 늘 보이게 — 데모 방은 기기에 시드 */
+        if (this.room === 'demo301' && this.ops.size === 0) this.seedDemo();
         render();
         setTimeout(function () { if (Sync.adapter === 'local') Sync.retry(); }, 5000);
       }
@@ -312,7 +464,7 @@
 
     retry: async function () {
       try {
-        var row = await supaGetRow(this.room);
+        var row = await Cloud.pull(this.room, this.token);
         if (row && Array.isArray(row.ops)) row.ops.forEach(function (o) { Sync.add(o); });
         this.adapter = 'supabase';
         this.status = 'live';
@@ -321,26 +473,44 @@
         render();
         this.poll();
         if (this.room === 'demo301' && this.ops.size === 0) this.seedDemo();
-      } catch (e) { this.status = 'local'; render(); }
+      } catch (e) {
+        if (e && e.code === 'token') { this.status = 'denied'; render(); return; }
+        this.status = 'local';
+        if (this.room === 'demo301' && this.ops.size === 0) this.seedDemo();
+        render();
+      }
     },
 
+    /* 화면이 보일 때만 돕니다 — 숨겨지면 요청을 멈추고, 돌아오면 pullOnce()로 즉시 한 번 */
     poll: async function () {
-      var self = this;
       if (this._polling) return;
       this._polling = true;
       while (this.room) {
-        try {
-          var row = await supaGetRow(this.room);
-          var n = 0;
-          if (row && Array.isArray(row.ops)) row.ops.forEach(function (o) { if (self.add(o)) n++; });
-          if (n) { this.persist(); this.changed(); }
-          if (this.status !== 'live') { this.status = 'live'; this.changed(); }
-        } catch (e) {
-          if (Date.now() - this._lastErr > 15000) { this._lastErr = Date.now(); if (this.status !== 'local') { this.status = 'local'; this.changed(); } }
-        }
+        if (document.visibilityState !== 'visible') { await sleep(1200); continue; }
+        await this.pullOnce();
         await sleep(4000);
       }
       this._polling = false;
+    },
+
+    pullOnce: async function () {
+      if (!this.room) return;
+      try {
+        var row = await Cloud.pull(this.room, this.token);
+        var n = 0;
+        if (row && Array.isArray(row.ops)) row.ops.forEach(function (o) { if (Sync.add(o)) n++; });
+        if (n) { this.persist(); this.changed(); }
+        if (this.status !== 'live') { this.status = 'live'; this.changed(); }
+      } catch (e) {
+        if (e && e.code === 'token') {
+          if (this.status !== 'denied') { this.status = 'denied'; this.changed(); }
+          return;
+        }
+        if (Date.now() - this._lastErr > 15000) {
+          this._lastErr = Date.now();
+          if (this.status !== 'local') { this.status = 'local'; this.changed(); }
+        }
+      }
     },
 
     push: async function () {
@@ -348,11 +518,12 @@
       if (this._pushing) { this._dirty = true; return; }
       this._pushing = true;
       try {
-        var ok = await supaUpsertOps(this.room, Array.from(this.ops.values()));
+        var ok = await Cloud.push(this.room, this.token, Array.from(this.ops.values()));
         if (ok) {
           if (this.adapter !== 'supabase') { this.adapter = 'supabase'; this.status = 'live'; render(); }
         } else if (this.status !== 'local') { this.status = 'local'; render(); }
       } catch (e) {
+        if (e && e.code === 'token') { this.status = 'denied'; render(); this._pushing = false; return; }
         if (this.status !== 'local') { this.status = 'local'; render(); }
       }
       this._pushing = false;
@@ -438,7 +609,7 @@
         if (raw) { this.cache[k] = raw; return raw; }
       } catch (e) {}
       try {
-        var row = await supaGetRow(this.rowId(date));
+        var row = await Cloud.pull(this.rowId(date), Sync.token);
         var p = row && Array.isArray(row.ops) && row.ops[0] && row.ops[0].p;
         if (p) { this.cache[k] = p; return p; }
       } catch (e) {}
@@ -449,8 +620,16 @@
       this.cache[k] = dataUrl;
       try { localStorage.setItem(k, dataUrl); } catch (e) {}
       try {
-        await supaUpsertOps(this.rowId(date), [{ id: 'ph-' + date, t: Date.now(), p: dataUrl }]);
+        await Cloud.push(this.rowId(date), Sync.token, [{ id: 'ph-' + date, t: Date.now(), p: dataUrl }]);
       } catch (e) {}
+    },
+    forget: function (dates) {
+      var self = this;
+      (dates || []).forEach(function (date) {
+        var k = self.key(date);
+        delete self.cache[k];
+        try { localStorage.removeItem(k); } catch (e) {}
+      });
     }
   };
 
@@ -567,41 +746,50 @@
 
   function renderHome() {
     var T = isR();
-    var presets = Object.keys(PRESETS).map(function (k, idx) {
-      var p = PRESETS[k];
-      return '<button class="preset-card" data-act="new-with" data-preset="' + k + '">' +
-        '<span class="em">' + ic(p.icon || 'check', 19) + '</span>' +
-        '<span style="min-width:0"><b>' + p.name + '</b><span>' + esc(p.examples[0]) + '</span></span>' +
+    var missions = MISSIONS.map(function (m, idx) {
+      return '<button class="preset-card" data-act="new-with" data-goal="' + esc(m.goal) + '">' +
+        '<span class="em">' + m.emoji + '</span>' +
+        '<span style="min-width:0"><b>' + esc(m.goal) + '</b><span>' + esc(m.sub) + '</span></span>' +
         '<span class="idx">0' + (idx + 1) + '</span>' +
       '</button>';
-    }).join('');
+    }).join('') +
+      '<button class="preset-card" data-act="new-with">' +
+        '<span class="em">✍️</span>' +
+        '<span style="min-width:0"><b>직접 정할게요</b><span>우리 아이에게 맞는 약속</span></span>' +
+        '<span class="idx">04</span>' +
+      '</button>';
 
     return '<div class="app fade-up">' +
       '<header class="topbar">' + brand() + '<div class="spacer"></div>' + themeSwitch() + '</header>' +
       '<section class="hero">' +
-        '<span class="hero-eyebrow">30-DAY CONTRACT</span>' +
+        '<span class="hero-eyebrow">부모 ↔ 자녀 · 30일 보상 계약</span>' +
         '<h1 class="hero-title">' + (T
           ? '작심삼일을 열 번,<br><em>영수증</em> 한 장이 됩니다'
-          : '작심삼일을 <em>열 번</em>,<br>한 달이 됩니다') + '</h1>' +
+          : '아이와 30일,<br><em>보상</em>으로 남는 약속') + '</h1>' +
         '<p class="hero-sub">' + (T
-          ? '매일 도장 하나. 30일 뒤엔 두 사람이 주고받은<br>약속이 종이 한 장으로 남습니다.'
-          : '하고 싶은 걸 허락받고, 지키고 싶은 걸<br>30일의 사진으로 증명하는 계약서') + '</p>' +
+          ? '매일 도장 하나. 30일 뒤엔 아이와 부모가<br>주고받은 약속이 종이 한 장으로 남습니다.'
+          : '매일 5초 인증. 30칸이 다 채워지면<br>부모가 아이에게 보상을 주는 계약서') + '</p>' +
         homeBoard() +
-        '<button class="cta" data-act="new">30일 계약서 쓰기 <span aria-hidden="true">↗</span></button>' +
+        '<button class="cta" data-act="new">부모·자녀 30일 계약서 쓰기 <span aria-hidden="true">↗</span></button>' +
         '<button class="ghost" data-act="demo">데모 방 구경하기</button>' +
         '<p class="fineprint">돈은 앱이 보관하지 않습니다 · 기록과 계산만 해요</p>' +
       '</section>' +
-      '<div class="preset-list">' + presets + '</div>' +
+      '<div class="section-h"><h3>이런 약속으로 시작해요</h3><span>3가지 중 하나</span></div>' +
+      '<div class="preset-list">' + missions + '</div>' +
       '<section class="how">' +
         '<h3>HOW IT WORKS</h3>' +
         '<ol>' +
-          '<li><span class="n">01</span><div><b>계약서 30초.</b> 유형·금액·성공 기준을 고르고 서명하면 약속 티켓이 나옵니다.</div></li>' +
+          '<li><span class="n">01</span><div><b>계약서 30초.</b> 아이와 지킬 것·하루 보상·완주 보너스를 정하고 서명하면 약속 티켓이 나옵니다.</div></li>' +
           '<li><span class="n">02</span><div><b>하루 5초 인증.</b> 사진 한 장 또는 체크 한 번. 30칸이 하나씩 채워집니다.</div></li>' +
-          '<li><span class="n">03</span><div><b>30일 뒤 정산.</b> 인증일수 × 하루 금액으로 정산표와 증명서가 자동으로 나옵니다.</div></li>' +
+          '<li><span class="n">03</span><div><b>30일 뒤 정산.</b> 인증일수 × 하루 금액으로 정산표가 나오고, 부모가 보상 도장을 찍습니다.</div></li>' +
         '</ol>' +
       '</section>' +
-      '<p class="fineprint" style="margin-top:22px">작심삼공일 v2.1 · 두 가지 스킨 · 기록은 두 사람만 볼 수 있어요</p>' +
+      '<p class="fineprint" style="margin-top:22px">작심삼공일 v2.2 · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + '</p>' +
     '</div>';
+  }
+
+  function privacyLink() {
+    return '<a class="flink" href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>';
   }
 
   /* ---------------- 약속 티켓 (미리보기) ---------------- */
@@ -621,10 +809,11 @@
         '<span id="tpPerDay">매일 ' + won(cfg.perDay) + '원</span>' +
         '<span id="tpPass">30일 중 ' + cfg.passDays + '일</span>' +
       '</div>' +
+      '<div class="tp-bonus" id="tpBonus"' + (cfg.bonus ? '' : ' hidden') + '>완주 보너스 · ' + esc(cfg.bonus || '') + '</div>' +
       '<div class="tp-mini">' + mini + '</div>' +
       '<div class="tp-bottom">' +
         '<div class="tp-names"><span class="tp-role">도전자</span> <b id="tpChallenger">' + esc(names.challenger || p.defNames.challenger) + '</b><br><span class="tp-role">응원자</span> <b id="tpSponsor">' + esc(names.sponsor || p.defNames.sponsor) + '</b></div>' +
-        '<div class="tp-amount"><b id="tpAmount">' + won((cfg.perDay || 0) * 30) + '</b><span>최대 정산액</span></div>' +
+        '<div class="tp-amount"><b id="tpAmount">' + won((cfg.perDay || 0) * 30) + '</b><span>30일 최대</span></div>' +
       '</div>' +
     '</div>';
   }
@@ -633,8 +822,8 @@
   function newDraft(key, theme) {
     var p = PRESETS[key] || PRESETS.parent;
     return {
-      preset: key, goal: p.examples[0], perDay: 10000, verify: 'photo', passDays: 27,
-      custom: false, theme: theme || App.theme,
+      preset: key, goal: p.examples[0], perDay: 5000, verify: 'photo', passDays: 27,
+      custom: false, theme: theme || App.theme, bonus: '',
       names: { challenger: p.defNames.challenger, sponsor: p.defNames.sponsor }
     };
   }
@@ -642,12 +831,6 @@
   function renderCreate() {
     var d = App.draft;
     var p = PRESETS[d.preset] || PRESETS.parent;
-
-    var presets = Object.keys(PRESETS).map(function (k) {
-      var pp = PRESETS[k];
-      return '<button class="chip ' + (d.preset === k ? 'on' : '') + '" data-act="pick-preset" data-preset="' + k + '">' +
-        ic(pp.icon || 'check', 14) + ' ' + pp.name + '</button>';
-    }).join('');
 
     var amounts = AMOUNTS.map(function (a) {
       return '<button class="chip ' + (!d.custom && d.perDay === a.v ? 'on' : '') + '" data-act="amount" data-amt="' + a.v + '">' +
@@ -660,9 +843,14 @@
         o.label + '<small>' + o.sub + '</small></button>';
     }).join('');
 
-    var exChips = p.examples.map(function (e) {
-      return '<button class="chip" data-act="example" data-ex="' + esc(e) + '">' + esc(e) + '</button>';
+    var exChips = MISSIONS.map(function (m) {
+      return '<button class="chip" data-act="example" data-ex="' + esc(m.goal) + '">' + m.emoji + ' ' + esc(m.goal) + '</button>';
     }).join('');
+
+    var bonusChips = REWARD_BONUS.map(function (b) {
+      return '<button class="chip ' + (d.bonus === b ? 'on' : '') + '" data-act="bonus" data-bonus="' + esc(b) + '">' + esc(b) + '</button>';
+    }).join('');
+    var bonusCustom = d.bonus && REWARD_BONUS.indexOf(d.bonus) < 0 ? d.bonus : '';
 
     return '<div class="app create fade-up">' +
       '<header class="topbar">' +
@@ -671,8 +859,8 @@
         '<div class="spacer"></div>' + themeSwitch() +
       '</header>' +
       '<div class="create-head">' +
-        '<h2>약속 티켓 만들기</h2>' +
-        '<p>무엇을, 얼마로, 어떻게 증명할지만 정하면 돼요.<br>위에서 고른 스킨대로 티켓이 바로 완성됩니다.</p>' +
+        '<h2>부모·자녀 30일 보상 계약</h2>' +
+        '<p>아이가 매일 인증하면, 부모가 보상을 주는 계약서예요.<br>지킬 것·하루 보상·완주 보너스만 정하면 돼요.</p>' +
       '</div>' +
       ticketPreview(d, { serial: 'DRAFT' }) +
       '<div class="theme-pick">' +
@@ -684,19 +872,29 @@
 
       '<div class="field">' +
         '<label>누구와의 약속인가요?</label>' +
-        '<div class="chips">' + presets + '</div>' +
+        '<div class="pair-card">' +
+          '<span class="pc-ico">' + ic('users', 22) + '</span>' +
+          '<div><b>부모 ↔ 자녀</b><span>아이가 인증하고, 부모가 보상을 줍니다</span></div>' +
+        '</div>' +
       '</div>' +
 
       '<div class="field">' +
-        '<label>하루에 쌓을 금액</label>' +
+        '<label>하루 보상 금액</label>' +
         '<div class="chips">' + amounts + '</div>' +
-        (d.custom ? '<input class="input" id="customAmt" type="number" inputmode="numeric" step="1000" min="1000" max="100000" value="' + (d.perDay || '') + '" placeholder="예: 30000">' : '') +
+        (d.custom ? '<input class="input" id="customAmt" type="number" inputmode="numeric" step="1000" min="1000" max="100000" value="' + (d.perDay || '') + '" placeholder="예: 3000">' : '') +
         '<div class="amount-line">하루 <b>' + won(d.perDay) + '원</b> × 30일 = <b>' + won(d.perDay * 30) + '원</b></div>' +
       '</div>' +
 
       '<div class="field">' +
-        '<label>무엇을 증명할까요? <span class="counter" id="goalCount">' + d.goal.length + '/20</span></label>' +
-        '<input class="input" id="goalInput" maxlength="20" value="' + esc(d.goal) + '" placeholder="' + esc(p.examples[0]) + '">' +
+        '<label>완주 보너스 <span class="counter">선택 · 현금 말고도</span></label>' +
+        '<div class="chips">' + bonusChips + '</div>' +
+        '<input class="input" id="bonusInput" maxlength="14" value="' + esc(bonusCustom) + '" placeholder="직접 입력 · 예: 자전거, 30분 게임">' +
+        '<p class="hint">30일 중 성공 기준을 채우면 한 번 더 주는 보상이에요. 없으면 비워두어도 됩니다.</p>' +
+      '</div>' +
+
+      '<div class="field">' +
+        '<label>아이와 지킬 약속 <span class="counter" id="goalCount">' + d.goal.length + '/20</span></label>' +
+        '<input class="input" id="goalInput" maxlength="20" value="' + esc(d.goal) + '" placeholder="예: 매일 책 20분 읽기">' +
         '<div class="chips" style="margin-top:8px">' + exChips + '</div>' +
       '</div>' +
 
@@ -718,12 +916,12 @@
       '<div class="field">' +
         '<label>두 사람의 이름 <span class="counter">직접 정할 수 있어요</span></label>' +
         '<div class="name-grid">' +
-          '<div class="name-cell"><span class="name-role">' + ic('flame', 12) + ' 도전자' + roleNote(p, 'challenger') + '</span>' +
-            '<input class="input" id="nameChallenger" maxlength="8" value="' + esc(d.names.challenger) + '" placeholder="예: ' + esc(p.defNames.challenger) + '" aria-label="도전자 이름"></div>' +
-          '<div class="name-cell"><span class="name-role">' + ic('heart', 12) + ' 응원자' + roleNote(p, 'sponsor') + '</span>' +
-            '<input class="input" id="nameSponsor" maxlength="8" value="' + esc(d.names.sponsor) + '" placeholder="예: ' + esc(p.defNames.sponsor) + '" aria-label="응원자 이름"></div>' +
+          '<div class="name-cell"><span class="name-role">' + ic('flame', 12) + ' 도전자 · 아이</span>' +
+            '<input class="input" id="nameChallenger" maxlength="8" value="' + esc(d.names.challenger) + '" placeholder="예: 지우" aria-label="도전자(아이) 이름"></div>' +
+          '<div class="name-cell"><span class="name-role">' + ic('heart', 12) + ' 응원자 · 엄마·아빠</span>' +
+            '<input class="input" id="nameSponsor" maxlength="8" value="' + esc(d.names.sponsor) + '" placeholder="예: 엄마" aria-label="응원자(부모) 이름"></div>' +
         '</div>' +
-        '<p class="hint">도전자는 매일 인증하는 사람, 응원자는 확인하고 응원하는 사람이에요. 여기 적은 이름이 티켓·영수증·계약서·증명서에 그대로 표시됩니다.</p>' +
+        '<p class="hint">아이 이름과 부모님 호칭을 그대로 적어주세요. 티켓·영수증·계약서·증명서에 이 이름으로 나옵니다.</p>' +
       '</div>' +
 
       '<div class="field">' +
@@ -737,7 +935,7 @@
         '<button class="cta" data-act="create">' + (App.creating ? '계약서 저장 중…' : '서명하고 계약 시작하기') + '</button>' +
         '<button class="ghost" data-act="create-nosig">서명 없이 시작하기</button>' +
       '</div>' +
-      '<p class="fineprint">작심삼공일은 송금·예치를 하지 않습니다 · 정산표만 계산해 드려요</p>' +
+      '<p class="fineprint">작심삼공일은 송금·예치를 하지 않습니다 · 정산표만 계산해 드려요 · ' + privacyLink() + '</p>' +
     '</div>';
   }
 
@@ -745,7 +943,7 @@
     var cr = App.created;
     if (!cr) return renderHome();
     var cfg = cr.cfg;
-    var link = location.origin + location.pathname + '?room=' + cr.id + '&role=sponsor&theme=' + (cfg.theme || App.theme);
+    var link = inviteLink(cr.id, 'sponsor', cfg.theme || App.theme, cr.tokens);
     return '<div class="app create fade-up">' +
       '<header class="topbar">' +
         brand() + '<div class="spacer"></div>' +
@@ -754,7 +952,7 @@
       '</header>' +
       '<div class="done-hero">' +
         '<div class="mark">✓</div>' +
-        '<h2>약속 티켓이 완성됐어요</h2>' +
+        '<h2>부모·자녀 계약서가 완성됐어요</h2>' +
         '<p>' + (cr.ok ? esc(nameOf2(cfg, 'sponsor')) + '에게 링크를 보내면 시작이에요.' : '지금은 이 기기에만 저장됐어요. 연결되면 자동으로 올라가요.') + '</p>' +
       '</div>' +
       ticketPreview(cfg, { serial: 'NO. 0301-NEW' }) +
@@ -764,7 +962,7 @@
         '<button class="ghost" data-act="enter-room">내 화면으로 들어가기</button>' +
       '</div>' +
       '<div class="link-box">' + esc(link) + '</div>' +
-      '<p class="fineprint">링크를 받은 사람은 응원자 화면으로 들어옵니다 · 돈은 직접 주고받아요</p>' +
+      '<p class="fineprint">링크를 받은 사람은 ' + esc(nameOf2(cfg, 'sponsor')) + ' 화면으로 들어옵니다 · 링크에 초대 열쇠가 들어 있어요</p>' +
     '</div>';
   }
 
@@ -813,6 +1011,7 @@
   /* ---------------- 방 : 공통 ---------------- */
   function syncText() {
     if (Sync.status === 'live') return '실시간 공유';
+    if (Sync.status === 'denied') return '초대 열쇠 확인 필요';
     if (Sync.status === 'local') return '기기에 저장';
     return '연결 중';
   }
@@ -983,6 +1182,29 @@
     return rows ? '<div class="timeline">' + rows + '</div>' : '<p class="empty-note">아직 기록이 없어요.</p>';
   }
 
+  /* 완주 후 흐름 : 보상 지급 도장 + 다음 30일 이어가기 */
+  function rewardBlock(rs) {
+    var paid = rs.reward;
+    var who = nameOf('sponsor');
+    var body;
+    if (paid) {
+      body = '<div class="paid-stamp"><b>보상 지급 완료</b><span>' + fmtDot(dateKey(new Date(paid.t || Date.now()))) + ' · ' + roleLabel(paid.by) + '</span></div>' +
+        '<p class="rb-note">' + esc(who) + '가 보상을 건넸어요. 이 도장은 정산에 그대로 남습니다. <button class="linkbtn" data-act="reward-undo">도장 취소</button></p>';
+    } else if (rs.success) {
+      body = '<p class="rb-note">성공 기준 ' + rs.cfg.passDays + '일을 넘었어요. 보상을 건넸다면 도장을 찍어주세요.</p>' +
+        '<button class="stamp-btn" data-act="reward">🎁 보상 지급 완료 도장</button>';
+    } else {
+      body = '<p class="rb-note">성공 기준 ' + rs.cfg.passDays + '일을 채우면 보상 도장을 찍을 수 있어요. 지금 ' + rs.done + '일.</p>';
+    }
+    return '<section class="card reward-card fade-up">' +
+      '<div class="rb-head"><p class="set-label">완주 보상</p>' +
+        (rs.bonus ? '<span class="rb-bonus">' + esc(rs.bonus) + '</span>' : '<span class="rb-bonus none">보너스 없음</span>') + '</div>' +
+      body +
+      '<button class="cta alt" data-act="next30">🔥 다음 30일 이어가기</button>' +
+      '<p class="rb-note sm">이름·금액·약속을 그대로 이어받아 새 계약서를 써요.</p>' +
+    '</section>';
+  }
+
   function settleSection(rs) {
     var cfg = rs.cfg;
     var need = Math.max(0, cfg.passDays - rs.done);
@@ -1019,6 +1241,7 @@
           '<div class="barcode"></div><div class="barcode-num">301 SETTLE ' + rs.done + ' 30</div>' +
           '<div class="rc-note">이 영수증은 정산 안내용입니다 · 실제 송금은 두 분이 직접</div>' +
         '</div></div>' +
+        rewardBlock(rs) +
         payButtons +
         '<div class="section-h"><h3>DAILY LOG</h3><span>' + rs.done + '건</span></div>' + timeline(rs) +
         '<div class="section-h"><h3>PROOF</h3><span>1080×1920</span></div>' +
@@ -1045,6 +1268,7 @@
         '<span class="pass-badge">' + (successNow ? '✓ 성공 기준을 넘었어요' : (rs.onTrack ? '이 속도면 성공 기준에 닿아요' : '조금 더 채워야 해요')) + '</span>' +
       '</section>' +
       '<div class="card ledger">' + rows + '</div>' +
+      rewardBlock(rs) +
       payButtons +
       '<div class="section-h"><h3>30일 보드</h3><span>' + rs.done + '/30</span></div>' +
       '<div class="card board-card">' + mosaic(rs) + boardLegend() + '</div>' +
@@ -1059,7 +1283,7 @@
   function contractSection(rs) {
     var cfg = rs.cfg;
     var p = PRESETS[cfg.preset] || PRESETS.parent;
-    var link = location.origin + location.pathname + '?room=' + App.room + '&role=' + (App.role === 'sponsor' ? 'challenger' : 'sponsor') + '&theme=' + (cfg.theme || App.theme);
+    var link = inviteLink(App.room, otherRole(App.role), cfg.theme || App.theme);
     var sig = cfg.sig ? '<img src="' + cfg.sig + '" alt="서명">' : '';
 
     var card =
@@ -1078,6 +1302,7 @@
           '<div><em>2</em><span><b>매일 인증</b> ' + (cfg.verify === 'photo' ? '사진 1장' : '체크 1번') + ' · 하루 ' + won(cfg.perDay) + '원</span></div>' +
           '<div><em>3</em><span><b>성공 기준</b> 30일 중 ' + cfg.passDays + '일 이상</span></div>' +
           '<div><em>4</em><span><b>정산</b> 인증일수 × ' + won(cfg.perDay) + '원, ' + esc(nameOf('sponsor')) + ' → ' + esc(nameOf('challenger')) + '</span></div>' +
+          (cfg.bonus ? '<div><em>5</em><span><b>완주 보너스</b> ' + esc(cfg.bonus) + '</span></div>' : '') +
         '</div>' +
         '<div class="cc-note">이 계약의 금액은 두 사람이 직접 주고받습니다. 작심삼공일은 금액을 보관하지 않고 기록과 계산만 합니다.</div>' +
         '<div class="cc-signs">' +
@@ -1095,7 +1320,8 @@
         '<button class="ghost" data-act="new">새 계약 만들기</button>' +
       '</div>' +
       '<div class="link-box">' + esc(link) + '</div>' +
-      '<p class="fineprint">이 링크를 받은 사람은 ' + (App.role === 'sponsor' ? '도전자' : '응원자') + ' 화면으로 들어옵니다</p>' +
+      '<p class="fineprint">이 링크를 받은 사람은 ' + (App.role === 'sponsor' ? '도전자' : '응원자') + ' 화면으로 들어옵니다 · 링크에 초대 열쇠가 들어 있어요</p>' +
+      '<p class="fineprint" style="margin-top:10px">' + privacyLink() + ' · <button class="linkbtn" data-act="reset-room">기록 삭제 / 방 초기화</button></p>' +
     '</div>';
   }
 
@@ -1105,7 +1331,9 @@
     if (!rs) {
       return '<div class="app">' +
         '<header class="topbar"><button class="icon-btn" data-act="home" aria-label="홈">' + ic('back', 18) + '</button>' + brand() + '<div class="spacer"></div>' + themeSwitch() + '</header>' +
-        (Sync.status === 'local'
+        (Sync.status === 'denied'
+          ? '<div class="card" style="margin-top:36px;text-align:center"><p style="font-size:14px;font-weight:800">초대 열쇠가 맞지 않아요</p><p style="font-size:11.5px;color:var(--ink-2);margin-top:8px;line-height:1.7">이 계약은 초대받은 두 사람만 열 수 있어요.<br>보낸 사람에게 링크를 다시 받아 주세요.</p><button class="cta" style="margin-top:16px" data-act="home">홈으로</button></div>'
+          : Sync.status === 'local'
           ? '<div class="card" style="margin-top:36px;text-align:center"><p style="font-size:14px;font-weight:800">계약서를 찾지 못했어요</p><p style="font-size:11.5px;color:var(--ink-2);margin-top:8px;line-height:1.7">방 번호가 맞는지 확인해 주세요.<br>새 계약서를 쓰면 바로 시작할 수 있어요.</p><button class="cta" style="margin-top:16px" data-act="new">새 계약서 쓰기</button></div>'
           : '<div class="card" style="margin-top:36px;text-align:center;color:var(--ink-3);font-size:12px">계약서를 불러오는 중…</div>') +
         '</div>';
@@ -1122,6 +1350,7 @@
         '<button class="role-chip" data-act="role" aria-label="역할 바꾸기"><i>' + roleLabel(me) + '</i>' + esc(nameOf(me)) + ' · ' + roleDesc(me) + '</button>' +
         '<button class="switch" data-act="switch-role" aria-label="' + esc(nameOf(otherRole(me))) + ' 화면으로 전환">' + esc(nameOf(otherRole(me))) + ' 화면 ⇄</button>' +
       '</div>' +
+      (Sync.status === 'denied' ? '<div class="denied-bar">초대 열쇠가 맞지 않아요 · 이 기기에 저장된 기록만 보입니다</div>' : '') +
       (App.tab === 'today'
         ? (isR() ? receiptToday(rs) : potBlock(rs) + photoBoardCard(rs)) +
           nudgeBanner(rs) + todayBlock(rs)
@@ -1218,12 +1447,17 @@
   function patchPreview() {
     var d = App.draft; if (!d) return;
     var t = document.getElementById('tpTitle');
-    if (t) t.innerHTML = (d.goal || '').trim() ? esc(d.goal) : '<span style="color:var(--ink-3)">무엇을 증명할까요?</span>';
+    if (t) t.innerHTML = (d.goal || '').trim() ? esc(d.goal) : '<span style="color:var(--ink-3)">아이와 지킬 약속</span>';
     var a = document.getElementById('tpAmount'); if (a) a.textContent = won(d.perDay * 30);
     var pd = document.getElementById('tpPerDay'); if (pd) pd.textContent = '매일 ' + won(d.perDay) + '원';
     var ps = document.getElementById('tpPass'); if (ps) ps.textContent = '30일 중 ' + d.passDays + '일';
     var n1 = document.getElementById('tpChallenger'); if (n1) n1.textContent = d.names.challenger || '';
     var n2 = document.getElementById('tpSponsor'); if (n2) n2.textContent = d.names.sponsor || '';
+    var b = document.getElementById('tpBonus');
+    if (b) {
+      if (d.bonus) { b.hidden = false; b.textContent = '완주 보너스 · ' + d.bonus; }
+      else { b.hidden = true; b.textContent = ''; }
+    }
   }
 
   function bindCreateInputs() {
@@ -1247,6 +1481,12 @@
     if (me) me.addEventListener('input', function () { d.names.challenger = me.value.slice(0, 8); patchPreview(); });
     var you = document.getElementById('nameSponsor');
     if (you) you.addEventListener('input', function () { d.names.sponsor = you.value.slice(0, 8); patchPreview(); });
+    var bi = document.getElementById('bonusInput');
+    if (bi) bi.addEventListener('input', function () {
+      d.bonus = bi.value.trim().slice(0, 14);
+      $$('.chip[data-act="bonus"]').forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-bonus') === d.bonus); });
+      patchPreview();
+    });
   }
 
   /* ---------------- 서명 ---------------- */
@@ -1341,8 +1581,8 @@
     if (App.creating) return;
     var d = App.draft;
     if (!d) return;
-    if (!d.goal || !d.goal.trim()) { toast('목표를 먼저 적어주세요'); return; }
-    if (!d.perDay || d.perDay < 1000) { toast('하루 금액을 1,000원 이상으로 정해주세요'); return; }
+    if (!d.goal || !d.goal.trim()) { toast('아이와 지킬 약속을 먼저 적어주세요'); return; }
+    if (!d.perDay || d.perDay < 1000) { toast('하루 보상 금액을 1,000원 이상으로 정해주세요'); return; }
 
     var sig = null;
     if (useSig) {
@@ -1353,33 +1593,49 @@
     App.sigData = sig;
 
     App.creating = true; render();
+    var tokens = { challenger: newToken(), sponsor: newToken() };
     var id = 'c' + Math.random().toString(36).slice(2, 8);
     var cfg = {
       preset: d.preset,
       goal: d.goal.trim().slice(0, 20),
       perDay: d.perDay, days: 30, verify: d.verify, passDays: d.passDays,
+      bonus: (d.bonus || '').trim().slice(0, 14),
       names: {
         challenger: (d.names.challenger || '').trim() || PRESETS[d.preset].defNames.challenger,
         sponsor: (d.names.sponsor || '').trim() || PRESETS[d.preset].defNames.sponsor
       },
       start: App.todayKey, createdAt: Date.now(), sig: sig, theme: d.theme || App.theme
     };
+    var op = { id: 'cfg-' + id, t: Date.now(), k: 'config', v: cfg };
+    /* 방 번호가 중복됐으면 새 번호로 최대 3번까지 */
+    var ok = false;
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        var res = await Cloud.create(id, tokens, [op]);
+        if (res.ok) { ok = true; break; }
+        if (res.err === 'exists') {
+          id = 'c' + Math.random().toString(36).slice(2, 8);
+          op = { id: 'cfg-' + id, t: op.t, k: 'config', v: cfg };
+          continue;
+        }
+        break;
+      } catch (e) { break; }
+    }
     Sync.room = id;
     Sync.ops = new Map();
     Sync.bc = null;
-    var op = { id: 'cfg-' + id, t: Date.now(), k: 'config', v: cfg };
+    Sync.token = tokens.challenger;
     Sync.add(op);
     Sync.persist();
-    var ok = false;
-    try { ok = await supaUpsertOps(id, [op]); } catch (e) { ok = false; }
+    saveTokens(id, tokens);
 
     App.creating = false;
-    App.created = { id: id, cfg: cfg, ok: ok };
+    App.created = { id: id, cfg: cfg, ok: ok, tokens: tokens };
     App.theme = cfg.theme;
     applyThemeDom();
     render();
     window.scrollTo(0, 0);
-    toast('약속 티켓이 만들어졌어요', true);
+    toast('부모·자녀 계약서가 만들어졌어요', true);
   }
 
   /* ---------------- 시트 ---------------- */
@@ -1522,6 +1778,58 @@
     );
   }
 
+  /* ---------------- 완주 후 이어가기 · 기록 삭제 ---------------- */
+  function startNext() {
+    var rs = roomState(); if (!rs) return;
+    var c = rs.cfg;
+    try {
+      localStorage.setItem('jaksim301:next', JSON.stringify({
+        preset: c.preset, goal: c.goal, perDay: c.perDay, verify: c.verify,
+        passDays: c.passDays, bonus: c.bonus || '', theme: c.theme || App.theme,
+        names: c.names, sig: c.sig || null
+      }));
+    } catch (e) {}
+    location.href = location.pathname + '?new=1&next=1&theme=' + App.theme;
+  }
+
+  function flash(msg) { try { sessionStorage.setItem('jaksim301:flash', msg); } catch (e) {} }
+
+  function resetSheet() {
+    openSheet(
+      '<div class="sheet-head"><h3>기록 삭제 / 방 초기화</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+      '<p class="slead">무엇을 지울지 골라주세요. 한 번 지우면 되둘릴 수 없어요.</p>' +
+      '<button class="gbtn danger" data-act="reset-records"><b>인증 기록만 지우기</b><span>사진·메모·도장을 지우고 같은 계약을 다시 시작</span></button>' +
+      '<button class="gbtn danger" data-act="delete-room"><b>방 삭제 (계약까지)</b><span>이 계약과 모든 기록을 지우고 나가기</span></button>' +
+      '<p class="fineprint">' + privacyLink() + '에서 보관·삭제를 같이 확인해 주세요.</p>'
+    );
+  }
+
+  async function resetRecords() {
+    var rs = roomState(); if (!rs) return;
+    var dates = rs.days.map(function (d) { return d.date; });
+    closeSheet();
+    Sync.send({ k: 'reset' });
+    Photos.forget(dates);
+    var res = await Cloud.deletePhotos(App.room, Sync.token);
+    if (res && res.ok) toast('기록을 지웠어 \u00b7 처음부터 다시 채울 수 있어요', true);
+    else toast('기록을 지웠어요 \u00b7 서버 사진 원본은 남아 있을 수 있어요', true);
+  }
+
+  async function deleteRoom() {
+    if (!App.room || App.route !== 'room') { closeSheet(); return; }
+    var room = App.room;
+    var rs = roomState();
+    var dates = rs ? rs.days.map(function (d) { return d.date; }) : [];
+    var tok = pickToken(room, App.role);
+    closeSheet();
+    var res = await Cloud.deleteRoom(room, tok);
+    try { localStorage.removeItem('jaksim301:ops:' + room); } catch (e) {}
+    try { localStorage.removeItem('jaksim301:tk:' + room); } catch (e) {}
+    Photos.forget(dates);
+    flash(res && res.ok ? '방을 삭제했어요' : '이 기기에서 방을 지웠어요 · 서버 기록은 남아 있어요');
+    location.href = location.pathname + '?theme=' + App.theme;
+  }
+
   /* ---------------- 토스트 ---------------- */
   var toastTimer = null;
   function toast(msg, big) {
@@ -1540,7 +1848,7 @@
     var roomId = App.route === 'new' && App.created ? App.created.id : App.room;
     var cfg = App.route === 'new' && App.created ? App.created.cfg : (rs && rs.cfg);
     if (!roomId || !cfg) return;
-    var link = location.origin + location.pathname + '?room=' + roomId + '&role=' + role + '&theme=' + (cfg.theme || App.theme);
+    var link = inviteLink(roomId, role, cfg.theme || App.theme, App.route === 'new' && App.created ? App.created.tokens : null);
     var who = role === 'sponsor' ? nameOf2(cfg, 'sponsor') : nameOf2(cfg, 'challenger');
     var msg = who + '님, 30일 계약서를 보냅니다.\n\n「' + cfg.goal + '」\n' +
       '30일 중 ' + cfg.passDays + '일 인증하면, 하루 ' + won(cfg.perDay) + '원씩 정산해요.\n\n' +
@@ -1624,12 +1932,58 @@
     return out;
   }
 
+  /* 서비스 QR — 같은 오리진 정적 파일(qr-home.png)이라 canvas가 오염되지 않는다 */
+  var QR_IMG = null, QR_LOAD = null;
+  function qrReady() {
+    if (!QR_LOAD) {
+      QR_LOAD = loadImg('qr-home.png').then(function (im) { QR_IMG = im; return im; });
+    }
+    return QR_LOAD;
+  }
+  /* 증명서·계약서 하단 띠 : 워터마크 + 서비스 URL QR */
+  function drawProofFooter(x, opt) {
+    opt = opt || {};
+    var W = opt.W || 1080;
+    var y = opt.y || (W - 180);
+    var qs = opt.qr || 110;
+    var pad = 9;
+    var dark = !!opt.dark;
+    var ink = dark ? '#F5F7FA' : '#15120E';
+    var sub = dark ? '#8A94A6' : '#8B8376';
+    var line = dark ? 'rgba(255,255,255,0.14)' : '#C9C0AE';
+
+    x.strokeStyle = line; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(64, y - 20); x.lineTo(W - 64, y - 20); x.stroke();
+
+    var qx = W - 64 - qs, qy = y;
+    x.fillStyle = '#FFFFFF';
+    roundRect(x, qx - pad, qy - pad, qs + pad * 2, qs + pad * 2, 10); x.fill();
+    if (QR_IMG) {
+      x.drawImage(QR_IMG, qx, qy, qs, qs);
+    } else {
+      x.fillStyle = dark ? '#3B434F' : '#B6AD9C';
+      x.font = '700 12px ' + MONO; x.textAlign = 'center';
+      x.fillText('QR', qx + qs / 2, qy + qs / 2); x.textAlign = 'left';
+    }
+    x.textAlign = 'center'; x.fillStyle = sub; x.font = '600 10px ' + FONT;
+    x.fillText('찍으면 30일 계약서가 열려요', qx + qs / 2, qy + qs + pad + 16);
+    x.textAlign = 'left';
+
+    x.fillStyle = ink; x.font = '800 21px ' + FONT;
+    x.fillText('작심삼공일 · 30일 약속 계약서', 64, y + Math.round(qs * 0.42));
+    x.fillStyle = sub; x.font = '600 14px ' + MONO;
+    x.fillText('angelsanho-cpu.github.io/jaksim301', 64, y + Math.round(qs * 0.42) + 26);
+    x.fillStyle = sub; x.font = '500 13px ' + FONT;
+    x.fillText(opt.note || '부모와 아이가 30일 동안 지키는 보상 계약', 64, y + Math.round(qs * 0.42) + 50);
+  }
+
   /* ---------------- 증명서 PNG ---------------- */
   async function makeCertificate() {
     var rs = roomState(); if (!rs) return;
     var cfg = rs.cfg;
     toast('증명서를 그리는 중…');
     try { await document.fonts.ready; } catch (e) {}
+    try { await qrReady(); } catch (e) {}
     var imgs = await collectPhotos(rs);
     var W = 1080, H = 1920;
     var c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -1705,7 +2059,7 @@
       x.fillText(won(rs.saved) + '원', W - 150, iy + 60);
 
       x.save();
-      x.translate(W - 200, iy + 186); x.rotate(-0.14);
+      x.translate(W - 200, iy + 150); x.rotate(-0.14);
       x.strokeStyle = 'rgba(181,52,42,0.8)'; x.lineWidth = 5;
       x.beginPath(); x.arc(0, 0, 64, 0, Math.PI * 2); x.stroke();
       x.fillStyle = 'rgba(181,52,42,0.9)'; x.textAlign = 'center';
@@ -1713,13 +2067,14 @@
       x.font = '400 12px ' + MONO; x.fillText(rs.done >= cfg.passDays ? 'PASSED' : 'ON GOING', 0, 22);
       x.restore();
 
-      var by = H - 196;
+      var by = H - 380;
       for (var q = 0; q < 110; q++) {
         var ww = (q % 3 === 0) ? 5 : (q % 4 === 0 ? 3 : 7);
         if (q % 5 !== 0) { x.fillStyle = '#15120E'; x.fillRect(150 + q * ((W - 300) / 110), by, ww, 50); }
       }
       x.textAlign = 'center'; x.fillStyle = '#8B8376'; x.font = '400 16px ' + MONO;
-      x.fillText('301 ' + rs.done + ' 30   ' + fmtDot(rs.start).replace(/\./g, ''), W / 2, by + 78);
+      x.fillText('301 ' + rs.done + ' 30   ' + fmtDot(rs.start).replace(/\./g, ''), W / 2, by + 64);
+      drawProofFooter(x, { W: W, y: H - 280, qr: 130, dark: false, note: '받은 사람도 30일 계약서를 쓸 수 있어요' });
 
     } else {
       /* --- 포토 보드 증명서 --- */
@@ -1794,14 +2149,10 @@
       });
 
       x.fillStyle = '#8A94A6'; x.font = '700 20px ' + FONT; x.textAlign = 'center';
-      var sl = wrapLines(x, summaryLine(rs), 820);
-      sl.slice(0, 2).forEach(function (line, idx) { x.fillText(line, W / 2, sy2 + 92 + idx * 32); });
+      x.fillText(clipText(x, summaryLine(rs), 820), W / 2, sy2 + 84);
 
-      x.fillStyle = '#4B5464'; x.font = '700 15px ' + MONO;
-      x.fillText('JAKSIM 301 — 30 DAYS, ONE BOARD', W / 2, H - 96);
-
-      /* 씰 */
-      x.save(); x.translate(W - 150, H - 250); x.rotate(-0.12);
+      /* 씰 — 오른쪽 여백 */
+      x.save(); x.translate(W - 104, gy2 + 120); x.rotate(-0.12);
       x.strokeStyle = 'rgba(200,255,0,0.8)'; x.lineWidth = 3;
       x.beginPath(); x.arc(0, 0, 62, 0, Math.PI * 2); x.stroke();
       x.fillStyle = '#C8FF00'; x.textAlign = 'center';
@@ -1810,18 +2161,19 @@
       x.restore();
 
       /* 서명 */
-      x.textAlign = 'left'; x.fillStyle = '#717B8B'; x.font = '700 17px ' + MONO;
-      x.fillText('도전자 ' + nameOf2(cfg, 'challenger'), 90, H - 150);
-      x.fillText('응원자 ' + nameOf2(cfg, 'sponsor'), 430, H - 150);
+      x.textAlign = 'left'; x.fillStyle = '#717B8B'; x.font = '700 16px ' + MONO;
+      x.fillText('도전자 ' + nameOf2(cfg, 'challenger'), 90, H - 302);
+      x.fillText('응원자 ' + nameOf2(cfg, 'sponsor'), 430, H - 302);
       if (cfg.sig) {
         var sgi = await loadImg(cfg.sig);
         if (sgi) {
-          var sc2 = Math.min(220 / sgi.width, 54 / sgi.height);
+          var sc2 = Math.min(220 / sgi.width, 40 / sgi.height);
           x.save(); x.filter = 'invert(1)'; x.globalAlpha = 0.9;
-          x.drawImage(sgi, 90, H - 138, sgi.width * sc2, sgi.height * sc2);
+          x.drawImage(sgi, 90, H - 292, sgi.width * sc2, sgi.height * sc2);
           x.restore();
         }
       }
+      drawProofFooter(x, { W: W, y: H - 248, qr: 190, dark: true });
     }
 
     downloadCanvas(c, '작심삼공일_증명서_' + cfg.goal.replace(/[^\w가-힣]/g, '') + '.png');
@@ -1833,6 +2185,7 @@
     if (!cfg) return;
     toast('계약서 카드를 그리는 중…');
     try { await document.fonts.ready; } catch (e) {}
+    try { await qrReady(); } catch (e) {}
     var W = 1080, H = 1350;
     var c = document.createElement('canvas'); c.width = W; c.height = H;
     var x = c.getContext('2d');
@@ -1886,7 +2239,7 @@
       wrapLines(x, '이 계약의 금액은 두 사람이 직접 주고받습니다. 작심삼공일은 금액을 보관하지 않습니다.', W - 300)
         .forEach(function (l, i) { x.fillText(l, 150, ry + 42 + i * 28); });
 
-      var sy = H - 250;
+      var sy = H - 380;
       x.fillStyle = '#8B8376'; x.font = '400 20px ' + MONO;
       x.fillText('도전자  ' + nameOf2(cfg, 'challenger'), 120, sy);
       x.fillText('응원자  ' + nameOf2(cfg, 'sponsor'), 580, sy);
@@ -1897,8 +2250,7 @@
       x.strokeStyle = '#B6AD9C'; x.lineWidth = 2;
       x.beginPath(); x.moveTo(120, sy + 90); x.lineTo(430, sy + 90); x.stroke();
       x.beginPath(); x.moveTo(580, sy + 90); x.lineTo(890, sy + 90); x.stroke();
-      x.textAlign = 'center'; x.fillStyle = '#A69D8C'; x.font = '400 17px ' + MONO;
-      x.fillText('301  ' + fmtDot(cfg.start).replace(/\./g, '') + '  30', W / 2, H - 96);
+      drawProofFooter(x, { W: W, y: H - 246, qr: 132, dark: false });
     } else {
       x.fillStyle = '#07080B'; x.fillRect(0, 0, W, H);
       var g = x.createRadialGradient(940, 80, 10, 940, 80, 700);
@@ -1948,7 +2300,7 @@
       wrapLines(x, '돈은 앱이 보관하지 않습니다. 두 사람이 직접 주고받고, 작심삼공일은 기록과 계산만 합니다.', W - 240)
         .forEach(function (l, i) { x.fillText(l, 120, y2 + 44 + i * 30); });
 
-      var sy3 = H - 236;
+      var sy3 = H - 380;
       x.fillStyle = '#8A94A6'; x.font = '700 18px ' + MONO;
       x.fillText('도전자  ' + nameOf2(cfg, 'challenger'), 90, sy3);
       x.fillText('응원자  ' + nameOf2(cfg, 'sponsor'), 560, sy3);
@@ -1964,11 +2316,9 @@
       x.strokeStyle = 'rgba(255,255,255,0.18)'; x.lineWidth = 1.5;
       x.beginPath(); x.moveTo(90, sy3 + 86); x.lineTo(430, sy3 + 86); x.stroke();
       x.beginPath(); x.moveTo(560, sy3 + 86); x.lineTo(900, sy3 + 86); x.stroke();
+      drawProofFooter(x, { W: W, y: H - 246, qr: 132, dark: true });
 
-      x.textAlign = 'center'; x.fillStyle = '#3B434F'; x.font = '700 16px ' + MONO;
-      x.fillText('JAKSIM 301 — 30 DAYS, ONE PROMISE', W / 2, H - 84);
-
-      x.save(); x.translate(W - 168, 1040); x.rotate(-0.12);
+      x.save(); x.translate(W - 120, 1040); x.rotate(-0.12);
       x.strokeStyle = 'rgba(200,255,0,0.75)'; x.lineWidth = 3;
       x.beginPath(); x.arc(0, 0, 58, 0, Math.PI * 2); x.stroke();
       x.fillStyle = '#C8FF00'; x.textAlign = 'center'; x.font = '900 20px ' + FONT;
@@ -1994,9 +2344,11 @@
     switch (name) {
       case 'home': location.href = location.pathname + '?theme=' + App.theme; break;
       case 'new': location.href = location.pathname + '?new=1&theme=' + App.theme; break;
-      case 'new-with':
-        location.href = location.pathname + '?new=1&p=' + (d.preset || 'parent') + '&theme=' + App.theme;
+      case 'new-with': {
+        var gp = d.goal ? '&goal=' + encodeURIComponent(d.goal) : '';
+        location.href = location.pathname + '?new=1&p=' + (d.preset || 'parent') + gp + '&theme=' + App.theme;
         break;
+      }
       case 'demo':
         location.href = location.pathname + '?room=demo301&role=challenger&theme=' + App.theme;
         break;
@@ -2084,7 +2436,24 @@
         setTimeout(function () { toast('앱이 없다면 스토어에서 설치해 주세요'); }, 1200);
         break;
       }
+      case 'bonus':
+        App.draft.bonus = (App.draft.bonus === d.bonus) ? '' : d.bonus;
+        render();
+        break;
       case 'cert': makeCertificate(); break;
+      case 'reward':
+        Sync.send({ k: 'reward', by: App.role });
+        toast('보상 지급 완료 도장을 찍었어요', true);
+        try { navigator.vibrate && navigator.vibrate([12, 40, 18]); } catch (e) {}
+        break;
+      case 'reward-undo':
+        Sync.send({ k: 'reward-undo' });
+        toast('보상 도장을 취소했어요');
+        break;
+      case 'next30': startNext(); break;
+      case 'reset-room': resetSheet(); break;
+      case 'reset-records': resetRecords(); break;
+      case 'delete-room': deleteRoom(); break;
     }
   }
 
@@ -2151,6 +2520,20 @@
       App.route = 'room';
       App.room = q.get('room');
       App.role = normalizeRole(q.get('role'));
+      /* 초대 열쇠: ?room=…#k=… → 방별로 저장한 뒤 주소창에서 지운다 */
+      var hashTok = null;
+      try {
+        var mk = /(?:^#|&)k=([A-Za-z0-9_-]{16,200})/.exec(location.hash || '');
+        if (mk) hashTok = mk[1];
+      } catch (e) {}
+      if (hashTok) {
+        var tks = tokenStore(App.room);
+        tks[App.role] = hashTok;
+        saveTokens(App.room, tks);
+      }
+      if (location.hash) {
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      }
       var qTab = q.get('tab');
       if (qTab === 'settle' || qTab === 'contract' || qTab === 'today') App.tab = qTab;
       if (!qt) {
@@ -2170,6 +2553,29 @@
       App.route = 'new';
       var key = PRESETS[q.get('p')] ? q.get('p') : 'parent';
       App.draft = newDraft(key);
+      if (q.get('next')) {
+        try {
+          var nx = JSON.parse(localStorage.getItem('jaksim301:next') || 'null');
+          if (nx && nx.goal) {
+            App.draft = Object.assign(App.draft, {
+              preset: PRESETS[nx.preset] ? nx.preset : 'parent',
+              goal: String(nx.goal).slice(0, 20),
+              perDay: clamp(Number(nx.perDay) || 5000, 1000, 100000),
+              verify: nx.verify === 'check' ? 'check' : 'photo',
+              passDays: Number(nx.passDays) || 27,
+              bonus: String(nx.bonus || '').slice(0, 14),
+              names: {
+                challenger: (nx.names && nx.names.challenger) || '지우',
+                sponsor: (nx.names && nx.names.sponsor) || '엄마'
+              }
+            });
+            App.draft.custom = !AMOUNTS.some(function (a) { return a.v === App.draft.perDay; });
+            if (nx.sig) { App.sigData = nx.sig; App.sigDrawn = true; }
+          }
+          localStorage.removeItem('jaksim301:next');
+        } catch (e) {}
+      }
+      if (q.get('goal')) { App.draft.goal = String(q.get('goal')).slice(0, 20); }
       render();
     } else {
       App.route = 'home';
@@ -2183,7 +2589,22 @@
         if (App.route === 'room') { App.st = derive(Array.from(Sync.ops.values())); render(); }
       }
     }, 30000);
+
+    /* 방을 지우고 홈으로 돌아올 때 안내 */
+    try {
+      var fl = sessionStorage.getItem('jaksim301:flash');
+      if (fl) {
+        sessionStorage.removeItem('jaksim301:flash');
+        setTimeout(function () { toast(fl, true); }, 350);
+      }
+    } catch (e) {}
   }
+
+  /* 화면이 돌아오면 폴링을 기다리지 않고 즉시 한 번 동기화 */
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') return;
+    if (App.route === 'room' && Sync.room) Sync.pullOnce();
+  });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
