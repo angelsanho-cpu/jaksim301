@@ -9,11 +9,11 @@ node 가 없는 환경에서도 돌도록 Python Playwright 로 썼다. 스크�
 · 목 서버는 supabase/jaksim301_v24_secure.sql 의 jaksim_push 규칙(역할·승인 전 조건·항목 범위)을 그대로 옮겨
   앱이 서버 규칙과 함께 동작하는지 본다.
 """
-import json, os, re, subprocess, sys, time, threading, http.server, socketserver, functools
+import json, os, re, sys, time, threading, http.server, socketserver, functools
 from playwright.sync_api import sync_playwright
 
-REPO = '/workspace/jaksim301'
-OUT = '/workspace/reports/jaksim-v26'
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.normpath(os.path.join(REPO, '..', 'reports', 'jaksim-v26'))
 PORT = 8771
 LIVE = os.environ.get('JAKSIM_LIVE') == '1'
 BASE = 'https://angelsanho-cpu.github.io/jaksim301/index.html' if LIVE else f'http://127.0.0.1:{PORT}/index.html'
