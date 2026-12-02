@@ -20,7 +20,8 @@ img { display: block; }
   --print: "IBM Plex Mono", "Pretendard Variable", "Pretendard", -apple-system, "Apple SD Gothic Neo",
     "Noto Sans KR", ui-monospace, "SF Mono", Menlo, monospace;
   /* 타입 스케일 */
-  --fs-xs: 12.5px; --fs-s: 13px; --fs-m: 14px; --fs-b: 15px; --fs-l: 17px; --fs-xl: 22px;
+  /* v2.5.1 : 가장 작은 글자도 13px 아래로 내려가지 않는다 (본문 13 · 설명 13~13.5 · 작은 라벨 13.5) */
+  --fs-xs: 13px; --fs-s: 13.5px; --fs-m: 14px; --fs-b: 15px; --fs-l: 17px; --fs-xl: 22px;
 }
 
 /* =========================  THEME A · PHOTO  ========================= */
