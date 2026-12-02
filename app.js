@@ -455,6 +455,8 @@
         }
         this.adapter = 'local';
         this.status = 'local';
+        /* 서버가 잠시 쉬어도 데모는 늘 보이게 — 데모 방은 기기에 시드 */
+        if (this.room === 'demo301' && this.ops.size === 0) this.seedDemo();
         render();
         setTimeout(function () { if (Sync.adapter === 'local') Sync.retry(); }, 5000);
       }
@@ -473,7 +475,9 @@
         if (this.room === 'demo301' && this.ops.size === 0) this.seedDemo();
       } catch (e) {
         if (e && e.code === 'token') { this.status = 'denied'; render(); return; }
-        this.status = 'local'; render();
+        this.status = 'local';
+        if (this.room === 'demo301' && this.ops.size === 0) this.seedDemo();
+        render();
       }
     },
 
