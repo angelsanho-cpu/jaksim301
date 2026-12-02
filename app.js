@@ -1,5 +1,5 @@
 /* =========================================================================
-   작심삼공일 v2.5 — 부모 ↔ 자녀 30일 보상 계약
+   작심삼공일 v2.5.1 — 부모 ↔ 자녀 30일 보상 계약
    -------------------------------------------------------------------------
    · 두 가지 스킨 : photo(딥블랙 포토캘린더) / receipt(아날로그 영수증)
    · 이벤트 소싱 : 방 1개 = Supabase 행 1개 · ops 배열
@@ -246,12 +246,13 @@
   }
 
   /* v2.5 : 마일스톤 배지 (3·7·15·21·30일) */
+  /* sub = 배지를 받은 뒤에 보이는 말 · hint = 아직 받기 전 「다음 목표」 안내 (v2.5.1: 달성 전에 "넘었어요"가 뜨지 않게 분리) */
   var MILESTONES = [
-    { d: 3, label: '3일', sub: '습관이 붙는 첫 고비', icon: 'spark' },
-    { d: 7, label: '7일', sub: '일주일을 채웠어요', icon: 'flame' },
-    { d: 15, label: '15일', sub: '절반을 넘었어요', icon: 'medal' },
-    { d: 21, label: '21일', sub: '3주 · 이제 습관이에요', icon: 'medal' },
-    { d: 30, label: '30일', sub: '30칸 완주', icon: 'medal' }
+    { d: 3, label: '3일', sub: '습관이 붙는 첫 고비', hint: '첫 고비, 3일만 넘기면 붙어요', icon: 'spark' },
+    { d: 7, label: '7일', sub: '일주일을 채웠어요', hint: '일주일을 채우면 첫 배지가 와요', icon: 'flame' },
+    { d: 15, label: '15일', sub: '절반을 넘었어요', hint: '30일의 절반, 여기가 고비예요', icon: 'medal' },
+    { d: 21, label: '21일', sub: '3주 · 이제 습관이에요', hint: '3주를 채우면 습관이 돼요', icon: 'medal' },
+    { d: 30, label: '30일', sub: '30칸 완주', hint: '마지막 칸, 완주까지 한 걸음', icon: 'medal' }
   ];
   /* v2.5 : 부모가 보내는 칭찬 스티커 */
   var STICKERS = [
@@ -400,7 +401,7 @@
     }
     /* v2.5 : 마일스톤 배지 — 달성한 것과 다음 목표 */
     var badges = MILESTONES.map(function (m) {
-      return { d: m.d, label: m.label, sub: m.sub, icon: m.icon, got: done >= m.d };
+      return { d: m.d, label: m.label, sub: m.sub, hint: m.hint || m.sub, icon: m.icon, got: done >= m.d };
     });
     var nextBadge = null;
     for (var b = 0; b < badges.length; b++) if (!badges[b].got) { nextBadge = badges[b]; break; }
@@ -1420,7 +1421,7 @@
           '<li><span class="n">03</span><div><b>30일 뒤 정산.</b> 인증일수 × 하루 금액으로 정산표가 나오고, 부모가 보상 도장을 찍습니다.</div></li>' +
         '</ol>' +
       '</section>' +
-      '<p class="fineprint" style="margin-top:22px">작심삼공일 v2.5 · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + '</p>' +
+      '<p class="fineprint" style="margin-top:22px">작심삼공일 v2.5.1 · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + '</p>' +
       installBar() +
     '</div>';
   }
@@ -1862,9 +1863,9 @@
         '<span class="ms-l">' + b.label + '</span></div>';
     }).join('');
     return '<section class="card ms-card fade-up" aria-label="마일스톤 배지">' +
-      '<div class="ms-head"><b>마일스톤</b><span>' + rs.done + '/30일 · ' + (rs.nextBadge ? '다음 ' + rs.nextBadge.label + '일' : '모두 달성') + '</span></div>' +
+      '<div class="ms-head"><b>마일스톤</b><span>' + rs.done + '/30일 · ' + (rs.nextBadge ? '다음 ' + rs.nextBadge.label : '모두 달성') + '</span></div>' +
       '<div class="ms-row">' + items + '</div>' +
-      (rs.nextBadge && !rs.over ? '<p class="ms-tip">' + ic('spark', 12) + ' ' + rs.nextBadge.d + '일까지 ' + Math.max(0, rs.nextBadge.d - rs.done) + '일 남았어요 · ' + esc(rs.nextBadge.sub) + '</p>' : '') +
+      (rs.nextBadge && !rs.over ? '<p class="ms-tip">' + ic('spark', 12) + '<span>' + rs.nextBadge.d + '일까지 ' + Math.max(0, rs.nextBadge.d - rs.done) + '일 남았어요 · ' + esc(rs.nextBadge.hint || rs.nextBadge.sub) + '</span></p>' : '') +
     '</section>';
   }
 
@@ -2083,8 +2084,8 @@
     return '<section class="card keep-card fade-up">' +
       '<div class="share-head"><b>기록 보관</b><span>내 폰으로</span></div>' +
       '<p class="share-d">계약 조건·날짜별 인증·메모·받은 칭찬을 파일로 저장해요. 사진은 들어가지 않아 가벼워요.</p>' +
-      '<button class="gbtn" data-act="export-json">' + ic('save', 15) + ' 내보내기 (JSON)</button>' +
-      '<button class="gbtn" data-act="export-text">' + ic('pen', 15) + ' 요약 복사 (텍스트)</button>' +
+      '<button class="gbtn" data-act="export-json">' + ic('save', 15) + ' 기록 파일 저장</button>' +
+      '<button class="gbtn" data-act="export-text">' + ic('pen', 15) + ' 요약 글 복사</button>' +
     '</section>';
   }
 
@@ -2261,7 +2262,7 @@
           : '') +
         '<button class="menu-item" data-act="save-contract"><span class="mi-ico">' + ic('image', 18) + '</span><span class="mi-t">계약서 카드 이미지 저장</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
         '<button class="menu-item" data-act="my-link"><span class="mi-ico">' + ic('link', 18) + '</span><span class="mi-t">내 화면 링크 보관 · 카톡으로 보내기</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
-        '<button class="menu-item" data-act="export-json"><span class="mi-ico">' + ic('save', 18) + '</span><span class="mi-t">기록 내보내기 (보관용)</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
+        '<button class="menu-item" data-act="export-json"><span class="mi-ico">' + ic('save', 18) + '</span><span class="mi-t">기록 파일로 저장</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
         '<button class="menu-item" data-act="help"><span class="mi-ico">' + ic('help', 18) + '</span><span class="mi-t">' + roleLabel(App.role) + ' 15초 사용법</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
         ((demo || own) ? '<button class="menu-item" data-act="switch-role"><span class="mi-ico">' + ic('eye', 18) + '</span><span class="mi-t">' + esc(nameOf(otherRole(App.role))) + ' 화면 미리보기</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' : '') +
         (demo ? '' : '<button class="menu-item" data-act="new"><span class="mi-ico">' + ic('plus', 18) + '</span><span class="mi-t">새 계약 만들기</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>') +
@@ -2786,7 +2787,7 @@
       '<div class="celebrate ms-celebrate">' +
         '<div class="cb-seal">' + m.label + '</div>' +
         '<h3>' + m.label + '일을 채웠어요</h3>' +
-        '<p>' + (badge ? esc(badge.sub) : '') + '<br>' + rs.done + '일 인증 · ' + won(rs.saved) + '원 · 다음은 ' + (rs.nextBadge ? rs.nextBadge.label + '일' : '완주') + '</p>' +
+        '<p>' + (badge ? esc(badge.sub) : '') + '<br>' + rs.done + '일 인증 · ' + won(rs.saved) + '원 · 다음은 ' + (rs.nextBadge ? rs.nextBadge.label : '완주') + '</p>' +
         '<button class="cta" data-act="share-card">' + ic('share', 16) + ' 자랑 카드 만들기</button>' +
         '<button class="gbtn" data-act="share-card-save">' + ic('save', 15) + ' 이미지로 저장</button>' +
         '<button class="gbtn" data-act="close">계속 채우기</button>' +
@@ -3101,7 +3102,7 @@
     var rs = roomState(); if (!rs) return null;
     var cfg = rs.cfg;
     return {
-      app: '작심삼공일', version: '2.5', exportedAt: new Date().toISOString(),
+      app: '작심삼공일', version: '2.5.1', exportedAt: new Date().toISOString(),
       room: App.room, round: rs.round, theme: App.theme,
       contract: {
         goal: cfg.goal, perDay: cfg.perDay, passDays: cfg.passDays, verify: cfg.verify,
@@ -4551,7 +4552,7 @@
 
     /* 홈 화면 설치 · 오프라인 셸 (C25) */
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      try { navigator.serviceWorker.register('sw.js?v=27').catch(function () {}); } catch (e) {}
+      try { navigator.serviceWorker.register('sw.js?v=28').catch(function () {}); } catch (e) {}
     }
   }
 
