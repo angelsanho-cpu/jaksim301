@@ -11,6 +11,9 @@
 -- · portal_*, ansim_ping_* 등 다른 표는 건드리지 않습니다.
 --
 -- v2.4.1 (2026-12-03): 정규식의 백슬래시 두 개(\\d)를 하나(\d)로 수정 — 수정 전에는 인증·사진이 전부 거절됐음
+-- v2.6   (2026-12-03): 승인 전 조건 수정 제안·수락 이벤트(amend_propose · amend_accept · amend_reject) 추가
+--          · 서명·동의가 끝나거나 인증이 시작되기 전에만 받는다 (그 뒤에는 서버가 거절)
+--          · 수정 항목은 약속·하루 금액·성공 기준·완주 보너스·한마디만, 값 범위를 서버가 다시 검사
 --
 -- v2.3 대비 바뀐 점
 --   1) 이벤트 종류 추가
@@ -228,6 +231,11 @@ declare
   v_photos  int;
   v_dropped int := 0;
   v_trimmed boolean := false;
+  v_amend   jsonb;
+  v_amend_n int;
+  v_prop    jsonb;
+  v_ref     text;
+  v_signed  int;
 begin
   if p_room is null or p_token is null or p_ops is null
      or length(p_room) < 4 or length(p_room) > 64 then
@@ -336,8 +344,10 @@ begin
 
     v_k := v_o->>'k';
     if not (
-         (v_role = 'challenger' and v_k in ('check', 'skip', 'undo', 'nudge', 'sign', 'received'))
-      or (v_role = 'sponsor'    and v_k in ('reward', 'reward-undo', 'consent', 'reset', 'nudge', 'sign', 'cheer'))
+         (v_role = 'challenger' and v_k in ('check', 'skip', 'undo', 'nudge', 'sign', 'received',
+                                            'amend_propose', 'amend_accept', 'amend_reject'))
+      or (v_role = 'sponsor'    and v_k in ('reward', 'reward-undo', 'consent', 'reset', 'nudge', 'sign', 'cheer',
+                                            'amend_propose', 'amend_accept', 'amend_reject'))
     ) then
       v_dropped := v_dropped + 1; continue;
     end if;
@@ -364,6 +374,65 @@ begin
         v_dropped := v_dropped + 1; continue;
       end if;
       -- 하루에 하나만 (같은 날짜의 이전 cheer 는 앱이 덮어써서 화면에 마지막만 보인다)
+    end if;
+
+    if v_k in ('amend_propose', 'amend_accept', 'amend_reject') then
+      -- (a) 승인 전에만 : 인증 기록이 없고, 두 사람 서명이 다 차지 않았을 때
+      select count(distinct e->>'role') into v_signed
+        from jsonb_array_elements(v_ops) e where e->>'k' = 'sign';
+      if exists (select 1 from jsonb_array_elements(v_ops) e where e->>'k' in ('check', 'skip'))
+         or coalesce(v_signed, 0) >= 2 then
+        v_dropped := v_dropped + 1; continue;
+      end if;
+
+      if v_k = 'amend_propose' then
+        -- (b) 제안 개수 상한 (같은 방에서 12번까지)
+        select count(*) into v_amend_n from jsonb_array_elements(v_ops) e where e->>'k' = 'amend_propose';
+        if coalesce(v_amend_n, 0) >= 12 then v_dropped := v_dropped + 1; continue; end if;
+        v_amend := v_o->'v';
+        if v_amend is null or jsonb_typeof(v_amend) <> 'object'
+           or length(coalesce(v_amend->>'goal', '')) not between 1 and 40
+           or length(coalesce(v_amend->>'bonus', '')) > 30
+           or length(coalesce(v_amend->>'note', '')) > 60 then
+          v_dropped := v_dropped + 1; continue;
+        end if;
+        if coalesce(v_amend->>'perDay', '') !~ '^[0-9]{1,6}$'
+           or coalesce(v_amend->>'passDays', '') !~ '^[0-9]{1,2}$' then
+          v_dropped := v_dropped + 1; continue;
+        end if;
+        if (v_amend->>'perDay')::int not between 1000 and 100000
+           or (v_amend->>'passDays')::int not between 1 and 30 then
+          v_dropped := v_dropped + 1; continue;
+        end if;
+        -- (c) 정해진 다섯 항목만 남긴다 (모르는 키는 버림)
+        v_o := v_o || jsonb_build_object('by', v_role);
+        v_o := jsonb_set(v_o, '{v}', jsonb_build_object(
+          'goal', (v_amend->>'goal'),
+          'perDay', (v_amend->>'perDay')::int,
+          'passDays', (v_amend->>'passDays')::int,
+          'bonus', coalesce(v_amend->>'bonus', ''),
+          'note', coalesce(v_amend->>'note', '')
+        ));
+      else
+        -- (d) 답 : 아직 답이 없는 제안에만, 수락은 제안한 사람이 아닌 쪽만
+        v_ref := v_o->>'ref';
+        if v_ref is null or length(v_ref) not between 1 and 64 then
+          v_dropped := v_dropped + 1; continue;
+        end if;
+        select e into v_prop
+          from jsonb_array_elements(v_ops) e
+         where e->>'k' = 'amend_propose' and e->>'id' = v_ref
+         limit 1;
+        if v_prop is null then v_dropped := v_dropped + 1; continue; end if;
+        if exists (select 1 from jsonb_array_elements(v_ops) e
+                    where e->>'k' in ('amend_accept', 'amend_reject') and e->>'ref' = v_ref) then
+          v_dropped := v_dropped + 1; continue;
+        end if;
+        if v_k = 'amend_accept' and coalesce(v_prop->>'by', v_prop->>'r', '') = v_role then
+          v_dropped := v_dropped + 1; continue;
+        end if;
+        v_o := v_o || jsonb_build_object('ref', v_ref, 'by', v_role);
+      end if;
     end if;
 
     if v_k = 'nudge' then
@@ -543,7 +612,8 @@ begin
   if p_ev is null or p_ev not in (
     'home_view', 'demo_open', 'create_start', 'room_create', 'invite_copy', 'invite_open',
     'check', 'consent', 'reward', 'next30', 'cert_save', 'card_save',
-    'sign', 'cheer', 'received', 'partial', 'share'
+    'sign', 'cheer', 'received', 'partial', 'share',
+    'amend_propose', 'amend_accept'
   ) then
     return jsonb_build_object('ok', false);
   end if;

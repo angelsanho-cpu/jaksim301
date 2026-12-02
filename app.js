@@ -1,5 +1,5 @@
 /* =========================================================================
-   작심삼공일 v2.5.1 — 부모 ↔ 자녀 30일 보상 계약
+   작심삼공일 v2.6 — 부모 ↔ 자녀 30일 보상 계약 · 승인 전 조건 수정 제안
    -------------------------------------------------------------------------
    · 두 가지 스킨 : photo(딥블랙 포토캘린더) / receipt(아날로그 영수증)
    · 이벤트 소싱 : 방 1개 = Supabase 행 1개 · ops 배열
@@ -301,7 +301,9 @@
 
   /* ---------------- 상태 계산 (이벤트 소싱) ---------------- */
   function derive(ops) {
-    var st = { cfg: null, rec: {}, nudges: [], reward: null, consent: null, signs: {}, cheers: {}, received: null };
+    var st = { cfg: null, rec: {}, nudges: [], reward: null, consent: null, signs: {}, cheers: {}, received: null,
+      amends: [], amendPending: null, amendApplied: null, amendAccepted: 0 };
+    var decs = {};                 /* v2.6 : 수정 제안에 대한 답(수락/거절) — 제안보다 늦게 정렬돼도 붙는다 */
     var list = (ops || []).slice().sort(function (a, b) {
       return ((a.t || 0) - (b.t || 0)) || (String(a.id) < String(b.id) ? -1 : 1);
     });
@@ -335,11 +337,36 @@
         if (op.date) st.cheers[op.date] = { note: op.note || '', st: op.st || '', t: op.t, by: op.r || op.by || 'sponsor' };
       } else if (op.k === 'received') {
         st.received = { t: op.t, amount: Number(op.amount) || 0 };
+      } else if (op.k === 'amend_propose') {
+        var av = (op.v && typeof op.v === 'object') ? op.v : {};
+        st.amends.push({
+          id: op.id, t: op.t || 0, by: op.r || op.by || '',
+          v: av, note: String(av.note || '').slice(0, 40), dec: null
+        });
+      } else if (op.k === 'amend_accept' || op.k === 'amend_reject') {
+        var ref = String(op.ref || op.rid || '');
+        if (ref && !decs[ref]) {
+          decs[ref] = { kind: op.k === 'amend_accept' ? 'accept' : 'reject', by: op.r || op.by || '', t: op.t || 0 };
+        }
       } else if (op.k === 'reset') {
         st.rec = {}; st.nudges = []; st.reward = null; st.cheers = {};
       }
     }
     if (!st.consent && st.cfg && st.cfg.consent) st.consent = st.cfg.consent;
+    /* v2.6 : 제안과 답을 짝지어 '대기 중'과 '반영된 조건'을 만든다 */
+    var pend = null, applied = null;
+    for (var aa = 0; aa < st.amends.length; aa++) {
+      var ap = st.amends[aa];
+      if (decs[ap.id]) ap.dec = decs[ap.id];
+      if (!ap.dec) {
+        if (!pend || ap.t > pend.t) pend = ap;
+      } else if (ap.dec.kind === 'accept' && ap.v) {
+        if (!applied || ap.dec.t >= applied.dec.t) applied = ap;
+        st.amendAccepted++;
+      }
+    }
+    st.amendPending = pend;
+    st.amendApplied = applied ? applied.v : null;
     return st;
   }
 
@@ -347,6 +374,17 @@
     var st = App.st;
     if (!st || !st.cfg) return null;
     var cfg = st.cfg;
+    /* v2.6 : 승인 전에 두 사람이 합의한 조건 수정은 두 기기 모두 같은 값으로 덮어쓴다 */
+    var amApplied = st.amendApplied || null;
+    if (amApplied) {
+      cfg = Object.assign({}, cfg);
+      if (amApplied.goal) cfg.goal = String(amApplied.goal).slice(0, 20);
+      var amPer = Number(amApplied.perDay);
+      if (amPer >= 1000) cfg.perDay = clamp(amPer, 1000, 100000);
+      var amPass = Number(amApplied.passDays);
+      if (amPass >= 1 && amPass <= 30) cfg.passDays = amPass;
+      if (typeof amApplied.bonus === 'string') cfg.bonus = amApplied.bonus.slice(0, 14);
+    }
     var passDays = cfg.passDays || 27;
     var today = App.todayKey;
     var start = cfg.start || today;
@@ -439,10 +477,25 @@
       prevRounds: Array.isArray(cfg.prevRounds) ? cfg.prevRounds : [],
       ref: cfg.ref || '',
       signs: st.signs || {}, cheers: st.cheers || {}, received: st.received || null,
+      amend: amendStateOf(st, cfg),
       /* 보호자 동의 전에는 화면도 체크 인증으로 (카드 문구와 실제 인증이 같아야 한다) */
       verifyEff: (st.consent || (cfg.v23 ? null : { legacy: true })) ? cfg.verify : 'check',
       cheerCount: Object.keys(st.cheers || {}).length,
       roles: (PRESETS[cfg.preset] || PRESETS.parent).roles
+    };
+  }
+
+  /* v2.6 : 승인(서명·동의) 전 조건 수정 — 계약 카드와 같은 기준으로 서명 상태를 본다 */
+  function amendStateOf(st, cfg) {
+    var sigC = (cfg.sigBy === 'challenger' && cfg.sig) ? cfg.sig : ((st.signs && st.signs.challenger && st.signs.challenger.sig) || '');
+    var sigS = (cfg.sigBy === 'sponsor' && cfg.sig) ? cfg.sig : ((st.signs && st.signs.sponsor && st.signs.sponsor.sig) || '');
+    var anyRecord = Object.keys(st.rec || {}).length > 0;
+    var signedUp = (!!sigC && !!sigS) || (!!st.consent && !!sigC);
+    return {
+      list: st.amends || [], pending: st.amendPending || null, applied: st.amendApplied || null,
+      accepted: st.amendAccepted || 0,
+      locked: anyRecord || signedUp,
+      lockWhy: anyRecord ? 'record' : (signedUp ? 'signed' : '')
     };
   }
 
@@ -1100,7 +1153,9 @@
     lastNudgeId: null, lastCheerId: null, nudgeCooldown: 0,
     /* v2.5 */
     packCat: 'study', packAge: 'low', mineFilter: 'all', bannerClosed: false,
-    nudgeClosedId: null, pledgeStep: 1, pledgeAgree: false, cheerSticker: '', myLink: ''
+    nudgeClosedId: null, pledgeStep: 1, pledgeAgree: false, cheerSticker: '', myLink: '',
+    /* v2.6 */
+    amendDraft: null, lastAmendId: null
   };
   var photoBusy = {};
   var themeLocked = false;
@@ -1421,7 +1476,7 @@
           '<li><span class="n">03</span><div><b>30일 뒤 정산.</b> 인증일수 × 하루 금액으로 정산표가 나오고, 부모가 보상 도장을 찍습니다.</div></li>' +
         '</ol>' +
       '</section>' +
-      '<p class="fineprint" style="margin-top:22px">작심삼공일 v2.5.1 · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + '</p>' +
+      '<p class="fineprint" style="margin-top:22px">작심삼공일 v2.6 · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + '</p>' +
       installBar() +
     '</div>';
   }
@@ -2233,6 +2288,7 @@
           '<div class="cc-sign"><span>응원자 ' + esc(nameOf('sponsor')) + '</span><div class="line">' + sigImg(sigS) + '</div></div>' +
         '</div>' +
         '<p class="cc-sigline">' + (bothSigned ? ic('check', 12) + ' 두 사람 서명 완료' : '서명한 사람: ' + esc(sigC ? nameOf('challenger') : sigS ? nameOf('sponsor') : '아직 없음')) + '</p>' +
+        (rs.amend && rs.amend.accepted ? '<p class="cc-amendline">' + ic('pen', 12) + ' 조건 수정 ' + rs.amend.accepted + '회 반영됨</p>' : '') +
       '</div>';
 
     var own = ownRole(App.room);
@@ -2245,6 +2301,7 @@
 
     return '<div class="fade-up">' +
       (isR() ? '<div class="rcpt-wrap">' + card + '</div>' : card) +
+      amendBlock(rs) +
       roundHistory(rs) +
       '<div class="contract-actions">' +
         (demo
@@ -2275,6 +2332,146 @@
       (!isSponsorMe ? '<p class="fineprint">기록 삭제는 ' + esc(nameOf('sponsor')) + '(보호자) 화면에서 할 수 있어요</p>' : '') +
       '<p class="fineprint">' + privacyLink() + '</p>' +
     '</div>';
+  }
+
+  /* ---------------- v2.6 : 승인 전 조건 수정 제안 ---------------- */
+  /* 비교표 — 지금 계약값 vs 제안값 (바뀐 항목만) */
+  function amendRows(rs, v) {
+    var cfg = rs.cfg;
+    var rows = [];
+    function add(k, a, b) {
+      rows.push('<div class="amend-row"><span class="ar-k">' + k + '</span>' +
+        '<span class="ar-o">' + a + '</span><span class="ar-ar">' + ic('arrow', 12) + '</span>' +
+        '<span class="ar-n">' + b + '</span></div>');
+    }
+    if (v.goal && String(v.goal) !== cfg.goal) add('약속', esc(cfg.goal), '<b>' + esc(String(v.goal)) + '</b>');
+    if (Number(v.perDay) >= 1000 && Number(v.perDay) !== cfg.perDay) add('하루 보상', won(cfg.perDay) + '원', '<b>' + won(Number(v.perDay)) + '원</b>');
+    if (Number(v.passDays) && Number(v.passDays) !== cfg.passDays) add('성공 기준', '30일 중 ' + cfg.passDays + '일', '<b>30일 중 ' + Number(v.passDays) + '일</b>');
+    if (typeof v.bonus === 'string' && v.bonus !== (cfg.bonus || '')) add('완주 보너스', esc(cfg.bonus || '없음'), '<b>' + esc(v.bonus || '없음') + '</b>');
+    if (!rows.length) return '';
+    return '<div class="amend-rows">' +
+      '<div class="amend-row is-head"><span class="ar-k"></span><span class="ar-o">지금</span><span class="ar-ar"></span><span class="ar-n">바꿀 값</span></div>' +
+      rows.join('') + '</div>';
+  }
+
+  function amendCard(rs, opts) {
+    var am = rs.amend;
+    if (!am) return '';
+    var pend = am.pending;
+    if (pend) {
+      if (pend.by === App.role) {
+        return '<section class="card amend-card is-mine fade-up">' +
+          '<p class="ac-k">' + ic('pen', 14) + ' 내가 보낸 수정 제안</p>' +
+          '<p class="ac-t">' + esc(nameOf(otherRole(App.role))) + '의 확인을 기다리고 있어요</p>' +
+          (pend.note ? '<p class="ac-note">“' + esc(pend.note) + '”</p>' : '') +
+          amendRows(rs, pend.v) +
+          (canWrite() ? '<button class="ghost amend-cancel" data-act="amend-cancel">제안 취소</button>' : '') +
+          '<p class="ac-hint">상대가 수락하면 두 사람 화면의 계약 조건이 함께 바뀌어요.</p>' +
+        '</section>';
+      }
+      var who = pend.by ? nameOf(pend.by) : '상대';
+      return '<section class="card amend-card fade-up">' +
+        '<p class="ac-k">' + ic('pen', 14) + ' 계약 수정 제안</p>' +
+        '<p class="ac-t">💬 ' + esc(josa(who, '이', '가')) + ' 계약 수정을 제안했어요</p>' +
+        (pend.note ? '<p class="ac-note">“' + esc(pend.note) + '”</p>' : '') +
+        amendRows(rs, pend.v) +
+        (canWrite()
+          ? '<div class="amend-acts">' +
+              '<button class="cta" data-act="amend-accept">' + ic('check', 16) + ' 좋아요, 바꿀게요</button>' +
+              '<button class="ghost" data-act="amend-reject">↩️ 원래대로</button>' +
+            '</div>'
+          : '<p class="ac-hint">미리보기 화면이에요 · 내 화면에서 답할 수 있어요</p>') +
+      '</section>';
+    }
+    if (opts && opts.compact) return '';
+    if (am.locked) {
+      return '<div class="soft-note amend-lock">' + ic('shield', 13) + ' ' +
+        (am.lockWhy === 'record' ? '인증이 시작되어' : '두 사람 서명·동의가 끝나서') +
+        ' 조건 수정이 잠겼어요</div>';
+    }
+    if (!canWrite()) return '';
+    return '<section class="amend-open-card fade-up">' +
+      '<button class="amend-btn" data-act="amend-open">' + ic('pen', 16) + ' 조건 수정 제안하기</button>' +
+      '<p class="ac-hint">서명이 끝나기 전에는 두 사람이 약속·금액·성공 기준을 함께 고칠 수 있어요.</p>' +
+    '</section>';
+  }
+
+  /* 계약서 탭 — 대기 중 제안 · 제안 버튼 · 잠금 안내를 계약 카드 아래에 */
+  function amendBlock(rs) {
+    return amendCard(rs);
+  }
+
+  /* 오늘 탭 — 상대가 보낸 제안만 위에 띄운다 */
+  function amendToday(rs) {
+    return amendCard(rs, { compact: true });
+  }
+
+  function amendSheet(rs) {
+    var d = App.amendDraft;
+    if (!d) return;
+    var amtChips = AMOUNTS.map(function (a) {
+      return '<button class="chip ' + (d.perDay === a.v ? 'on' : '') + '" data-act="amend-amt" data-amt="' + a.v + '">' +
+        a.label + '<small>' + a.sub + '</small></button>';
+    }).join('');
+    var passChips = PASS_OPTS.map(function (o) {
+      return '<button class="chip ' + (d.passDays === o.v ? 'on' : '') + '" data-act="amend-pass" data-pass="' + o.v + '">' +
+        o.label + '<small>' + o.sub + '</small></button>';
+    }).join('');
+    openSheet(
+      '<div class="sheet-head"><h3>조건 수정 제안</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+      '<p class="slead">보내면 상대가 수락할 때까지 계약 조건은 그대로예요.</p>' +
+      '<div class="field"><label for="amGoal">약속 <span class="counter" id="amGoalCount">' + d.goal.length + '/20</span></label>' +
+        '<input class="input" id="amGoal" maxlength="20" value="' + esc(d.goal) + '" placeholder="예: 매일 책 20분 읽기"></div>' +
+      '<div class="field"><label>하루 보상 금액</label><div class="chips">' + amtChips + '</div>' +
+        '<input class="input" id="amAmt" type="number" inputmode="numeric" step="1000" min="1000" max="100000" value="' + (d.perDay || '') + '" aria-label="하루 금액 직접 입력" style="margin-top:8px">' +
+        '<div class="amount-line" id="amAmountLine">하루 <b>' + won(d.perDay) + '원</b> × 30일 = <b>' + won((d.perDay || 0) * 30) + '원</b></div></div>' +
+      '<div class="field"><label>성공 기준</label><div class="chips">' + passChips + '</div>' +
+        '<p class="hint" id="amPassHint">30일 중 ' + d.passDays + '일을 채우면 성공. 남은 ' + (30 - d.passDays) + '일은 숨 고르기예요.</p></div>' +
+      '<div class="field"><label for="amBonus">완주 보너스 <span class="counter">선택</span></label>' +
+        '<input class="input" id="amBonus" maxlength="14" value="' + esc(d.bonus || '') + '" placeholder="비워도 괜찮아요 · 예: 치킨 한 마리"></div>' +
+      '<div class="field"><label for="amNote">제안 한마디 <span class="counter">선택</span></label>' +
+        '<input class="input" id="amNote" maxlength="40" value="' + esc(d.note || '') + '" placeholder="예: 하루 30분으로 줄이면 어때?"></div>' +
+      '<button class="cta amend-send" data-act="amend-send">' + ic('pen', 16) + ' 이 내용으로 제안하기</button>' +
+      '<p class="fineprint">상대가 수락하면 계약서의 약속·금액이 바로 바뀌어요. 기간(30일)과 시작일은 그대로예요.</p>'
+    );
+    bindAmendInputs();
+  }
+
+  function openAmendSheet() {
+    var rs = roomState();
+    if (!rs) return;
+    amendSheet(rs);
+  }
+
+  function bindAmendInputs() {
+    var d = App.amendDraft; if (!d) return;
+    var g = document.getElementById('amGoal');
+    if (g) g.addEventListener('input', function () {
+      d.goal = g.value.slice(0, 20);
+      var c = document.getElementById('amGoalCount'); if (c) c.textContent = d.goal.length + '/20';
+    });
+    var a = document.getElementById('amAmt');
+    if (a) a.addEventListener('input', function () {
+      var v = parseInt(String(a.value).replace(/[^0-9]/g, ''), 10);
+      d.perDay = isNaN(v) ? 0 : clamp(v, 1000, 100000);
+      var line = document.getElementById('amAmountLine');
+      if (line) line.innerHTML = '하루 <b>' + won(d.perDay) + '원</b> × 30일 = <b>' + won(d.perDay * 30) + '원</b>';
+      $$('.chip[data-act="amend-amt"]').forEach(function (el) { el.classList.toggle('on', Number(el.getAttribute('data-amt')) === d.perDay); });
+    });
+    var b = document.getElementById('amBonus');
+    if (b) b.addEventListener('input', function () { d.bonus = b.value.slice(0, 14); });
+    var n = document.getElementById('amNote');
+    if (n) n.addEventListener('input', function () { d.note = n.value.slice(0, 40); });
+  }
+
+  function detectAmendToast() {
+    if (!App.st || App.route !== 'room') return;
+    var pend = App.st.amendPending;
+    if (!pend || pend.by === App.role) return;
+    if (App.lastAmendId === pend.id) return;
+    if (App.lastAmendId === null) { App.lastAmendId = pend.id; return; }
+    App.lastAmendId = pend.id;
+    toast('💬 ' + nameOf(pend.by) + '가 계약 수정을 제안했어요 · 계약서 탭에서 확인', true);
   }
 
   /* ---------------- 방 전체 ---------------- */
@@ -2322,6 +2519,7 @@
       (Sync.status === 'denied' ? '<div class="denied-bar">초대 열쇠가 맞지 않아요 · 이 기기에 저장된 기록만 보입니다</div>' : '') +
       (App.tab === 'today' ? consentBanner(rs) : '') +
       (App.tab === 'today' ? signPrompt(rs) : '') +
+      (App.tab === 'today' ? amendToday(rs) : '') +
       (App.tab === 'today'
         ? nudgeBanner(rs) + todayBlock(rs) + milestoneRow(rs) +
           (isR() ? receiptToday(rs) : potBlock(rs) + photoBoardCard(rs))
@@ -2370,6 +2568,7 @@
     if (App.route === 'room') { hydratePhotos(); hydrateTodayHero(); paintCountdown(); }
     detectNudgeToast();
     detectCheerToast();
+    detectAmendToast();
   }
 
   function preserveSig() {
@@ -3102,7 +3301,7 @@
     var rs = roomState(); if (!rs) return null;
     var cfg = rs.cfg;
     return {
-      app: '작심삼공일', version: '2.5.1', exportedAt: new Date().toISOString(),
+      app: '작심삼공일', version: '2.6', exportedAt: new Date().toISOString(),
       room: App.room, round: rs.round, theme: App.theme,
       contract: {
         goal: cfg.goal, perDay: cfg.perDay, passDays: cfg.passDays, verify: cfg.verify,
@@ -3979,6 +4178,7 @@
     nudge: '*', 'nudge-send': '*', reward: 'sponsor', 'reward-undo': 'sponsor', consent: 'sponsor',
     cheer: 'sponsor', 'cheer-save': 'sponsor', partial: 'sponsor', 'partial-save': 'sponsor',
     received: 'challenger', 'sign-save': '*',
+    'amend-send': '*', 'amend-accept': '*', 'amend-reject': '*', 'amend-cancel': '*',
     'reset-room': 'sponsor', 'reset-records': 'sponsor', 'delete-room': 'sponsor' };
 
   async function act(name, el) {
@@ -4003,6 +4203,78 @@
         track('consent');
         toast('동의를 남겼어요 · 이제 사진 인증을 할 수 있어요', true);
         break;
+      /* v2.6 : 승인 전 조건 수정 제안 */
+      case 'amend-open': {
+        var rsAm = roomState();
+        if (!rsAm || !rsAm.amend) break;
+        if (rsAm.amend.locked) { toast('계약이 확정되어 조건을 바꿀 수 없어요'); break; }
+        if (rsAm.amend.pending) { toast('보낸 제안에 먼저 답해 주세요'); break; }
+        App.amendDraft = {
+          goal: rsAm.cfg.goal, perDay: rsAm.cfg.perDay, passDays: rsAm.cfg.passDays,
+          bonus: rsAm.cfg.bonus || '', note: ''
+        };
+        openAmendSheet();
+        break;
+      }
+      case 'amend-amt': {
+        var dAm = App.amendDraft; if (!dAm) break;
+        var amt = Number(d.amt);
+        if (amt >= 1000) { dAm.perDay = clamp(amt, 1000, 100000); openAmendSheet(); }
+        break;
+      }
+      case 'amend-pass': {
+        var dAp = App.amendDraft; if (!dAp) break;
+        var ps = Number(d.pass);
+        if (ps >= 1 && ps <= 30) { dAp.passDays = ps; openAmendSheet(); }
+        break;
+      }
+      case 'amend-send': {
+        var dAs = App.amendDraft, rsAs = roomState();
+        if (!dAs || !rsAs) break;
+        var gAs = String(dAs.goal || '').trim().slice(0, 20);
+        if (!gAs) { toast('아이와 지킬 약속을 적어 주세요'); break; }
+        if (!(dAs.perDay >= 1000)) { toast('하루 보상 금액은 1,000원 이상으로 정해 주세요'); break; }
+        var vAs = {
+          goal: gAs, perDay: clamp(Number(dAs.perDay) || 0, 1000, 100000),
+          passDays: clamp(Number(dAs.passDays) || 27, 1, 30),
+          bonus: String(dAs.bonus || '').trim().slice(0, 14),
+          note: String(dAs.note || '').trim().slice(0, 40)
+        };
+        var sameAs = vAs.goal === rsAs.cfg.goal && vAs.perDay === rsAs.cfg.perDay &&
+          vAs.passDays === rsAs.cfg.passDays && (vAs.bonus || '') === (rsAs.cfg.bonus || '');
+        if (sameAs) { toast('바꿀 값을 하나 이상 골라 주세요'); break; }
+        Sync.send({ k: 'amend_propose', by: App.role, v: vAs });
+        App.amendDraft = null;
+        closeSheet();
+        track('amend_propose');
+        toast('수정 제안을 보냈어요 · 상대가 수락하면 바뀌어요', true);
+        break;
+      }
+      case 'amend-accept': {
+        var rsAc = roomState();
+        var pAc = rsAc && rsAc.amend && rsAc.amend.pending;
+        if (!pAc || pAc.by === App.role) break;
+        Sync.send({ k: 'amend_accept', ref: pAc.id, by: App.role });
+        track('amend_accept');
+        toast('조건을 바꿨어요 · 계약서에 바로 반영됐어요', true);
+        break;
+      }
+      case 'amend-reject': {
+        var rsRj = roomState();
+        var pRj = rsRj && rsRj.amend && rsRj.amend.pending;
+        if (!pRj || pRj.by === App.role) break;
+        Sync.send({ k: 'amend_reject', ref: pRj.id, by: App.role });
+        toast('원래 조건 그대로 두었어요');
+        break;
+      }
+      case 'amend-cancel': {
+        var rsCn = roomState();
+        var pCn = rsCn && rsCn.amend && rsCn.amend.pending;
+        if (!pCn || pCn.by !== App.role) break;
+        Sync.send({ k: 'amend_reject', ref: pCn.id, by: App.role });
+        toast('수정 제안을 취소했어요');
+        break;
+      }
       case 'preview-exit': {
         var own = ownRole(App.room) || 'challenger';
         App.role = own;
@@ -4552,7 +4824,7 @@
 
     /* 홈 화면 설치 · 오프라인 셸 (C25) */
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      try { navigator.serviceWorker.register('sw.js?v=28').catch(function () {}); } catch (e) {}
+      try { navigator.serviceWorker.register('sw.js?v=29').catch(function () {}); } catch (e) {}
     }
   }
 

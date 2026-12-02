@@ -1875,3 +1875,71 @@ html[data-theme="receipt"] .mcell.st-thanks .hbadge { background: var(--red); co
 
 /* v2.5 : 아직 누를 수 없는 단계는 흐리게 (누르면 안내) */
 .cta.dim { opacity: 0.5; }
+
+/* =====================================================================
+   v2.6 — 승인 전 조건 수정 제안 · 수락 (부모·아이 양쪽)
+   ===================================================================== */
+.amend-card { margin-top: 14px; }
+.amend-card .ac-k {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 700; color: var(--ink-3);
+}
+html[data-theme="photo"] .amend-card .ac-k { color: var(--lime); }
+.amend-card .ac-t {
+  margin-top: 8px; font-size: 16px; font-weight: 700; line-height: 1.45;
+  letter-spacing: -0.02em; word-break: keep-all;
+}
+.amend-card .ac-note {
+  margin-top: 8px; padding: 9px 12px; border-radius: 10px;
+  font-size: 13.5px; line-height: 1.55; color: var(--ink-2);
+  background: var(--chip); word-break: keep-all;
+}
+html[data-theme="receipt"] .amend-card .ac-note { background: transparent; border: 1px dashed var(--line-2); border-radius: 2px; }
+.amend-card .ac-hint { margin-top: 10px; font-size: 13px; line-height: 1.55; color: var(--ink-3); word-break: keep-all; }
+.amend-card.is-mine { border-style: dashed; }
+
+/* 지금 값 → 바꿀 값 */
+.amend-rows { margin-top: 12px; border-top: 1px solid var(--line); }
+html[data-theme="receipt"] .amend-rows { border-top: 1px dashed var(--line-2); }
+.amend-row {
+  display: grid; grid-template-columns: 74px 1fr 18px 1fr; align-items: center; gap: 4px;
+  padding: 9px 0; border-bottom: 1px solid var(--line);
+  font-size: 13.5px; line-height: 1.45; word-break: keep-all;
+}
+html[data-theme="receipt"] .amend-row { border-bottom: 1px dashed var(--line); }
+.amend-row:last-child { border-bottom: 0; }
+.amend-row .ar-k { font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.amend-row .ar-o { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--line-2); }
+.amend-row .ar-ar { color: var(--ink-3); display: inline-flex; justify-content: center; }
+.amend-row .ar-n { color: var(--ink); }
+.amend-row .ar-n b { font-weight: 700; }
+.amend-row.is-head { padding: 6px 0; }
+.amend-row.is-head .ar-o, .amend-row.is-head .ar-n {
+  font-size: 13px; font-weight: 600; color: var(--ink-3); text-decoration: none;
+}
+.amend-acts { margin-top: 14px; display: grid; gap: 8px; }
+.amend-acts .ghost { margin-top: 0; }
+.amend-card .amend-cancel { margin-top: 14px; }
+.amend-card .cta { font-size: 15px; height: 52px; }
+
+/* 제안하기 버튼 */
+.amend-open-card { margin-top: 14px; }
+.amend-btn {
+  width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 16px; border: 1.5px dashed var(--line-2);
+  font-size: 15px; font-weight: 700; color: var(--ink);
+}
+html[data-theme="photo"] .amend-btn { border-color: rgba(200, 255, 0, 0.45); color: var(--lime); }
+html[data-theme="receipt"] .amend-btn { border-radius: 3px; color: var(--ink); }
+.amend-open-card .ac-hint { margin-top: 9px; font-size: 13px; line-height: 1.55; color: var(--ink-3); text-align: center; word-break: keep-all; }
+.amend-lock { margin-top: 12px; }
+
+/* 계약 카드의 '조건 수정 N회 반영됨' */
+.cc-amendline {
+  display: flex; align-items: center; gap: 5px; margin-top: 8px;
+  font-size: 13px; font-weight: 600; color: var(--ink-3);
+}
+
+/* 제안 시트 */
+.amend-send { margin-top: 22px; }
+#sheet .amount-line { margin-top: 8px; }

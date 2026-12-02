@@ -1,12 +1,12 @@
-/* 작심삼공일 v2.5.1 — 오프라인 셸 + 홈 화면 설치(PWA)
+/* 작심삼공일 v2.6 — 오프라인 셸 + 홈 화면 설치(PWA)
    · 정적 파일만 캐시한다. Supabase(/rest/v1/) 응답은 절대 캐시하지 않는다.
    · 앱 버전을 올릴 때 CACHE 이름과 index.html 의 ?v= 를 함께 올린다. */
-var CACHE = 'jaksim301-v251-28';
+var CACHE = 'jaksim301-v26-29';
 var ASSETS = [
   './',
   './index.html',
-  './app.js?v=28',
-  './style.css?v=28',
+  './app.js?v=29',
+  './style.css?v=29',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
