@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /*?room=
+Disallow: /privacy.html
+Sitemap: https://angelsanho-cpu.github.io/jaksim301/sitemap.xml

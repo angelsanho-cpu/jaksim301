@@ -3,7 +3,7 @@
   "short_name": "작심삼공일",
   "description": "부모와 아이가 30일 동안 지키는 보상 계약서",
   "lang": "ko",
-  "start_url": "./",
+  "start_url": "./?ref=pwa",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -13,5 +13,19 @@
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "오늘 인증",
+      "short_name": "오늘",
+      "url": "./?last=1&ref=pwa",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "새 계약서",
+      "short_name": "새 계약",
+      "url": "./?new=1&ref=pwa",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }

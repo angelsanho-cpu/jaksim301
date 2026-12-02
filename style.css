@@ -1390,3 +1390,180 @@ html[data-theme="receipt"] .sheet-head h3 { font-family: var(--font); font-size:
 html[data-theme="receipt"] .toast { font-family: var(--font); font-size: 13px; }
 
 .toast { width: max-content; max-width: min(86vw, 360px); text-align: center; word-break: keep-all; }
+
+/* =====================================================================
+   v2.4 — 계약 종료·아이 서명·하트·부분 보상·내 계약서·설치 배너
+   ===================================================================== */
+
+/* --- 오늘 카드 : 연속 기록 --- */
+.streak-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: -2px 0 10px; font-size: 11px; font-weight: 700; color: var(--ink-3);
+}
+.streak-row .sf { display: inline-flex; align-items: center; gap: 3px; color: var(--lime); }
+html[data-theme="receipt"] .streak-row .sf { color: var(--red); }
+.streak-row .sg { margin-left: auto; font-family: var(--mono); }
+
+/* --- 건너뛰기 유예 --- */
+.tc-row .skip-note {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; color: var(--ink-3); padding: 0 6px; line-height: 1.4;
+}
+.tc-row .skipbtn em { font-style: normal; color: var(--ink-3); font-weight: 600; margin-left: 4px; }
+
+/* --- 계약 종료 카드 --- */
+.ended-card { margin-top: 4px; }
+.ended-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.ended-stats > div { background: var(--chip); border-radius: 12px; padding: 10px 8px; text-align: center; }
+.ended-stats b { display: block; font-size: 14px; font-weight: 800; }
+.ended-stats span { display: block; margin-top: 3px; font-size: 11px; color: var(--ink-3); font-weight: 600; }
+.ended-acts { display: grid; gap: 8px; margin-top: 14px; }
+html[data-theme="receipt"] .ended-stats > div { border: 1px dashed var(--line-2); background: transparent; border-radius: 2px; }
+
+/* --- 30칸 : 하트·연속 밑줄 --- */
+.mcell .hbadge {
+  position: absolute; left: 4px; bottom: 4px; width: 15px; height: 15px; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(181,52,42,0.92); color: #fff;
+}
+.mcell .hbadge .ic { width: 9px; height: 9px; }
+.mcell.run { border-bottom: 2px solid rgba(200,255,0,0.6); }
+html[data-theme="receipt"] .mcell.run { border-bottom: 2px solid var(--red); }
+.board-legend .lg-heart { margin-left: auto; color: var(--ink-2); }
+html[data-theme="receipt"] .board-legend .lg-heart { font-family: var(--mono); }
+
+/* --- 하트 · 응원 --- */
+.cheerbtn { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; }
+.cheer-line, .cheer-done {
+  display: flex; align-items: center; gap: 6px; margin-top: 10px;
+  padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: 600;
+  background: rgba(181,52,42,0.12); color: var(--ink-2);
+}
+.cheer-line .ic, .cheer-done .ic { color: #E4594A; flex: 0 0 auto; }
+html[data-theme="receipt"] .cheer-line,
+html[data-theme="receipt"] .cheer-done { border: 1px dashed var(--line-2); border-radius: 2px; background: transparent; }
+.sp-cheer { display: flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 11px; color: var(--ink-3); font-weight: 600; }
+
+/* --- 정산 : 아이 화면(받는 사람) --- */
+.receive-box {
+  margin-top: 4px; padding: 16px; border-radius: 16px; text-align: center;
+  background: var(--chip); border: 1px solid var(--line);
+}
+.receive-box .rb-k { font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.receive-amt { margin-top: 4px; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+.receive-amt small { font-size: 14px; font-weight: 700; margin-left: 2px; color: var(--ink-2); }
+.receive-done { margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--ink-2); display: inline-flex; align-items: center; gap: 5px; }
+.receive-box .cta { margin-top: 12px; }
+html[data-theme="receipt"] .receive-box { border-radius: 2px; border-style: dashed; background: transparent; }
+
+/* --- 정산 : 성공 불가 안내 --- */
+.warn-card { margin-top: 4px; border-color: rgba(255,122,89,0.42); }
+html[data-theme="photo"] .warn-card { background: rgba(255,122,89,0.07); }
+.warn-t { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; }
+html[data-theme="photo"] .warn-t { color: #FFB39F; }
+html[data-theme="receipt"] .warn-t { color: var(--red); }
+.warn-d { margin-top: 7px; font-size: 12.5px; line-height: 1.65; color: var(--ink-2); word-break: keep-all; }
+.warn-acts { display: grid; gap: 7px; margin-top: 12px; }
+.warn-acts .gbtn { border: 1px solid var(--line-2); border-radius: 12px; height: 44px; font-size: 13px; font-weight: 700; }
+html[data-theme="receipt"] .warn-acts .gbtn { border-radius: 2px; border-style: dashed; }
+
+/* --- 부분 보상 --- */
+.pay-split {
+  display: flex; justify-content: space-between; gap: 10px; margin: 10px 0 2px;
+  padding: 9px 12px; border-radius: 10px; background: var(--chip);
+  font-size: 12px; font-weight: 700; color: var(--ink-2);
+}
+html[data-theme="receipt"] .pay-split { border: 1px dashed var(--line-2); border-radius: 2px; background: transparent; }
+.reward-card .gbtn { margin-top: 10px; }
+html[data-theme="photo"] .pass-badge.ok { color: var(--lime); }
+html[data-theme="photo"] .pass-badge.bad { background: rgba(255,122,89,0.16); color: #FFB39F; }
+html[data-theme="receipt"] .pass-badge.bad { border-color: var(--red); color: var(--red); background: transparent; }
+
+/* --- 아 서명(체결) --- */
+.sign-sum {
+  margin-top: 12px; border-radius: 12px; border: 1px solid var(--line); overflow: hidden;
+}
+.sign-sum .ss-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px; font-size: 12px; border-top: 1px solid var(--line);
+}
+.sign-sum .ss-row:first-child { border-top: 0; }
+.sign-sum .ss-row span { color: var(--ink-3); font-weight: 600; flex: 0 0 auto; }
+.sign-sum .ss-row b { font-size: 13px; font-weight: 700; text-align: right; word-break: keep-all; }
+html[data-theme="receipt"] .sign-sum { border-radius: 2px; border-style: dashed; }
+html[data-theme="receipt"] .sign-sum .ss-row { border-top-style: dashed; }
+.cc-sigline {
+  display: flex; align-items: center; gap: 5px; justify-content: flex-end;
+  margin-top: 8px; font-size: 11px; font-weight: 600; color: var(--ink-3);
+}
+.cc-sign .sig-empty { font-size: 11px; color: var(--ink-3); position: absolute; left: 0; bottom: 8px; }
+.sign-note { margin: 0 0 10px; }
+
+/* --- 상태 띠 : 저장 실패 · 카톡 · 설치 --- */
+.fail-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 4px 0 10px; padding: 10px 12px; border-radius: 12px;
+  background: rgba(255,122,89,0.16); border: 1px solid rgba(255,122,89,0.4);
+  font-size: 12px; font-weight: 600; color: var(--ink); line-height: 1.45;
+}
+.fail-bar span { display: inline-flex; align-items: center; gap: 6px; }
+.fail-bar button { flex: 0 0 auto; padding: 6px 11px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 700; }
+html[data-theme="receipt"] .fail-bar { border-radius: 2px; border-style: dashed; background: transparent; color: var(--red); }
+html[data-theme="receipt"] .fail-bar button { border-radius: 2px; }
+.kakao-bar {
+  margin: 2px 0 10px; padding: 9px 11px; border-radius: 10px;
+  background: rgba(254,229,0,0.12); color: var(--ink-2);
+  font-size: 11.5px; line-height: 1.5; font-weight: 600;
+  display: flex; align-items: flex-start; gap: 6px;
+}
+.kakao-bar .ic { flex: 0 0 auto; margin-top: 1px; }
+.install-bar {
+  display: flex; align-items: center; gap: 8px; margin: 16px 0 0;
+  padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line);
+  font-size: 12px; font-weight: 600; color: var(--ink-2);
+}
+.install-bar span { display: inline-flex; align-items: center; gap: 5px; flex: 1 1 auto; min-width: 0; }
+.install-bar .ib-add { flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 700; }
+.install-bar .ib-x { flex: 0 0 auto; color: var(--ink-3); font-size: 12px; padding: 4px; }
+html[data-theme="receipt"] .install-bar { border-radius: 2px; border-style: dashed; }
+html[data-theme="receipt"] .install-bar .ib-add { border-radius: 2px; }
+
+/* --- 내 계약서 목록 --- */
+.mine-list { display: grid; gap: 7px; }
+.mine-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line);
+}
+.mine-item .mi-goal { flex: 1 1 auto; font-size: 14px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mine-item .mi-sub { font-size: 11px; color: var(--ink-3); font-weight: 600; white-space: nowrap; }
+.mine-item .mi-ar { color: var(--ink-3); flex: 0 0 auto; }
+html[data-theme="receipt"] .mine-item { border-radius: 2px; border-style: dashed; background: transparent; }
+
+/* --- 축하 시트 --- */
+.celebrate { text-align: center; padding: 4px 2px 2px; }
+.cb-seal {
+  width: 76px; height: 76px; margin: 6px auto 12px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 26px; font-weight: 800;
+  border: 3px solid var(--lime); color: var(--lime);
+}
+html[data-theme="receipt"] .cb-seal { border-color: var(--red); color: var(--red); }
+.celebrate h3 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.celebrate p { margin-top: 7px; font-size: 13px; line-height: 1.65; color: var(--ink-2); }
+.celebrate .cta { margin-top: 16px; }
+.celebrate .gbtn { width: 100%; margin-top: 8px; }
+
+/* --- 사진 두 버튼 (카메라 / 앨범) --- */
+.photo-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.photo-pick.one { grid-template-columns: 1fr; }
+.photo-pick .photo-drop { min-height: 116px; }
+.photo-pick .photo-drop.sub { border-style: solid; }
+.photo-pick .pd-empty { padding: 14px 8px; }
+.photo-pick .photo-drop img { max-height: 220px; }
+
+/* --- 미리보기 바 버튼 두 개 --- */
+.preview-bar .pb-acts { display: inline-flex; gap: 6px; flex: 0 0 auto; }
+
+/* --- 계약서 작성 : 작은 동의 행 --- */
+.consent-row.tiny { margin-top: 10px; padding: 11px; align-items: center; }
+.consent-row.tiny b { font-size: 12.5px; }
+.consent-row.tiny em { font-size: 11.5px; margin-top: 2px; }
+.consent-row.tiny .cbox { width: 20px; height: 20px; }
