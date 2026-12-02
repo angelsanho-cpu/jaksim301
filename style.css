@@ -1059,3 +1059,79 @@ html[data-theme="photo"] .mcell .cam { display: none; }
   .mosaic { gap: 4px; }
 }
 
+
+
+/* =========================  v2.2  부모 ↔ 자녀 보상 계약  ========================= */
+.flink { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--line-2); }
+.flink:active { opacity: .7; }
+.fineprint .linkbtn { font-size: inherit; padding: 0; color: var(--ink-2); }
+
+/* 약속 티켓 : 완주 보너스 한 줄 */
+.tp-bonus[hidden] { display: none; }
+.tp-bonus {
+  margin-top: 8px; display: inline-block;
+  font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 8px;
+  color: var(--ink); background: var(--chip); border: 1px solid var(--line-2);
+}
+html[data-theme="photo"] .tp-bonus { color: var(--lime); border-color: rgba(200,255,0,.35); }
+html[data-theme="receipt"] .tp-bonus { font-family: var(--mono); font-size: 10px; border-radius: 2px; border-style: dashed; }
+
+/* 새 계약서 : 고정 관계 카드 */
+.pair-card {
+  margin-top: 9px; display: flex; align-items: center; gap: 12px;
+  padding: 14px 15px; border-radius: 16px;
+  background: var(--card-2); border: 1px solid var(--line-2);
+}
+html[data-theme="receipt"] .pair-card { background: var(--paper-2); border-radius: 3px; border-style: dashed; }
+.pair-card .pc-ico { font-size: 22px; line-height: 1; }
+.pair-card b { display: block; font-size: 14px; font-weight: 900; letter-spacing: -.02em; }
+.pair-card span { display: block; margin-top: 3px; font-size: 11px; color: var(--ink-3); }
+
+/* 정산 : 완주 보상 카드 */
+.reward-card { margin-top: 12px; }
+.rb-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rb-bonus {
+  font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px;
+  color: var(--ink); background: var(--chip); border: 1px solid var(--line-2);
+}
+.rb-bonus.none { color: var(--ink-3); font-weight: 600; }
+html[data-theme="receipt"] .rb-bonus { border-radius: 2px; border-style: dashed; font-family: var(--mono); font-size: 10px; }
+.rb-note { margin-top: 10px; font-size: 12px; line-height: 1.6; color: var(--ink-2); word-break: keep-all; }
+.rb-note.sm { font-size: 11px; color: var(--ink-3); text-align: center; }
+.rb-note .linkbtn { font-size: 11.5px; padding: 0 2px; }
+.stamp-btn {
+  width: 100%; margin-top: 12px; height: 52px; border-radius: 14px;
+  font-size: 14.5px; font-weight: 900; letter-spacing: -.01em;
+  border: 2px dashed var(--line-2); color: var(--ink);
+}
+html[data-theme="photo"] .stamp-btn { border-color: rgba(200,255,0,.45); color: var(--lime); background: rgba(200,255,0,.06); }
+html[data-theme="receipt"] .stamp-btn { color: var(--red); border-color: rgba(181,52,42,.45); font-family: var(--mono); border-radius: 2px; }
+.stamp-btn:active { transform: scale(.985); }
+.paid-stamp {
+  margin: 16px auto 6px; width: 168px; height: 168px; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  text-align: center; transform: rotate(-9deg);
+  border: 3px double currentColor; color: var(--red); opacity: .88;
+}
+html[data-theme="photo"] .paid-stamp { color: var(--lime); opacity: 1; }
+.paid-stamp b { font-size: 17px; font-weight: 900; letter-spacing: -.02em; line-height: 1.25; }
+.paid-stamp span { font-size: 10px; font-family: var(--mono); letter-spacing: .02em; }
+.cta.alt { margin-top: 12px; }
+html[data-theme="photo"] .cta.alt { background: transparent; color: var(--lime); border: 1.5px solid rgba(200,255,0,.5); box-shadow: none; }
+html[data-theme="receipt"] .cta.alt { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); box-shadow: none; }
+
+/* 시트 : 기록 삭제 / 방 초기화 */
+.gbtn.danger { text-align: left; display: block; margin-top: 8px; }
+.gbtn.danger b { display: block; font-size: 13px; font-weight: 900; }
+html[data-theme="photo"] .gbtn.danger b { color: var(--warn); }
+html[data-theme="receipt"] .gbtn.danger b { color: var(--red); }
+.gbtn.danger span { display: block; margin-top: 3px; font-size: 11px; color: var(--ink-3); line-height: 1.5; }
+
+/* 초대 열쇠가 맞지 않을 때 */
+.denied-bar {
+  margin: 10px 0 0; padding: 10px 12px; border-radius: 12px;
+  font-size: 11.5px; font-weight: 700; line-height: 1.5;
+  color: var(--ink); background: rgba(255, 122, 89, .12);
+  border: 1px solid rgba(255, 122, 89, .35);
+}
+html[data-theme="receipt"] .denied-bar { background: rgba(181,52,42,.07); border-color: rgba(181,52,42,.3); border-radius: 2px; font-family: var(--mono); font-size: 10.5px; }
