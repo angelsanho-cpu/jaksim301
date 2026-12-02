@@ -26,7 +26,8 @@
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var clamp = function (n, a, b) { return Math.max(a, Math.min(b, n)); };
   var FONT = '"Pretendard Variable", "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
-  var MONO = '"IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, "SF Mono", Menlo, monospace';
+  /* 영문·숫자만 고정폭, 한글은 Pretendard로 떨어지게 (나눔고딕코딩 제거) */
+  var MONO = '"IBM Plex Mono", "Pretendard Variable", "Pretendard", -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", ui-monospace, monospace';
 
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -98,7 +99,18 @@
     clock: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.1 2"/>',
     pen: '<path d="M4.5 19.5l1-4.2L15.8 5a2.1 2.1 0 013 3L8.7 18.5z"/><path d="M4.5 19.5l4.2-1"/>',
     back: '<path d="M14.5 5.5L8 12l6.5 6.5"/>',
-    arrow: '<path d="M4.5 12h15M13.5 6l6 6-6 6"/>'
+    arrow: '<path d="M4.5 12h15M13.5 6l6 6-6 6"/>',
+    gift: '<path d="M4.2 10h15.6v3H4.2zM5.6 13v7h12.8v-7M12 10v10"/><path d="M12 10c-1.6-3.6-5.6-4-5.6-1.6 0 1.6 2.8 1.6 5.6 1.6zM12 10c1.6-3.6 5.6-4 5.6-1.6 0 1.6-2.8 1.6-5.6 1.6z"/>',
+    book: '<path d="M12 6.4C10.2 5 7.6 4.6 4.4 4.8v13.6c3.2-.2 5.8.2 7.6 1.6 1.8-1.4 4.4-1.8 7.6-1.6V4.8c-3.2-.2-5.8.2-7.6 1.6zM12 6.4V20"/>',
+    type: '<path d="M4.6 18.4L9 6h1.2l4.4 12.4M6.2 14h6.8M16.4 12.2c.6-.8 1.5-1.2 2.4-1.2 1.4 0 2.2.9 2.2 2.3v5.1M21 15.6c-2.6 0-4.6.4-4.6 1.6 0 .8.7 1.3 1.6 1.3 1.6 0 3-1 3-2.9"/>',
+    broom: '<path d="M15.8 3.6l-4.2 8.2M8.4 11.2l6.4 3.2-1.6 6.4c-3.2-.6-6.4-2.2-8.6-4.6l2-1.4-1-1.8 2.8-1.8z"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    shield: '<path d="M12 3.4l7 2.6v5.4c0 4.4-3 7.8-7 9.2-4-1.4-7-4.8-7-9.2V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/>',
+    eye: '<path d="M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.8"/>',
+    link: '<path d="M10.2 13.8a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1.2 1.2M13.8 10.2a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1.2-1.2"/>',
+    image: '<rect x="3.8" y="4.8" width="16.4" height="14.4" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="M20.2 15.4l-4.6-4.6L5.6 19.2"/>',
+    trash: '<path d="M4.8 7h14.4M9.6 7V4.8h4.8V7M6.6 7l.9 12.2h9l.9-12.2"/>',
+    sun: '<circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/>'
   };
   function ic(name, size) {
     return '<svg class="ic" width="' + (size || 16) + '" height="' + (size || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
@@ -137,9 +149,9 @@
   };
   /* 홈·새 계약서에 바로 띄우는 아이 미션 3가지 (직접 입력도 가능) */
   var MISSIONS = [
-    { goal: '매일 책 20분 읽기', emoji: '📚', sub: '독서 습관' },
-    { goal: '영단어 20개 외우기', emoji: '🔤', sub: '매일 20개' },
-    { goal: '방 정리 · 할 일 끝내기', emoji: '🧹', sub: '스스로 하기' }
+    { goal: '매일 책 20분 읽기', emoji: '📚', icon: 'book', sub: '독서 습관' },
+    { goal: '영단어 20개 외우기', emoji: '🔤', icon: 'type', sub: '매일 20개' },
+    { goal: '방 정리 · 할 일 끝내기', emoji: '🧹', icon: 'broom', sub: '스스로 하기' }
   ];
   /* 현금 말고도 고를 수 있는 보상 — 완주하면 한 번 더 */
   var REWARD_BONUS = ['🎁 갖고 싶은 선물', '🎮 게임 30분', '🍗 치킨 한 마리', '🎡 놀이공원 하루'];
@@ -158,7 +170,7 @@
 
   /* ---------------- 상태 계산 (이벤트 소싱) ---------------- */
   function derive(ops) {
-    var st = { cfg: null, rec: {}, nudges: [], reward: null };
+    var st = { cfg: null, rec: {}, nudges: [], reward: null, consent: null };
     var list = (ops || []).slice().sort(function (a, b) {
       return ((a.t || 0) - (b.t || 0)) || (String(a.id) < String(b.id) ? -1 : 1);
     });
@@ -180,10 +192,13 @@
         st.reward = { id: op.id, t: op.t, by: op.by || 'sponsor' };
       } else if (op.k === 'reward-undo') {
         st.reward = null;
+      } else if (op.k === 'consent') {
+        st.consent = { t: op.t, by: 'sponsor' };
       } else if (op.k === 'reset') {
         st.rec = {}; st.nudges = []; st.reward = null;
       }
     }
+    if (!st.consent && st.cfg && st.cfg.consent) st.consent = st.cfg.consent;
     return st;
   }
 
@@ -224,6 +239,8 @@
       done: done, skipped: skipped, missed: Math.max(0, elapsedRaw - done - skipped),
       saved: saved, total: total, todayDay: todayDay,
       bonus: cfg.bonus || '', reward: st.reward, success: done >= cfg.passDays,
+      /* v2.3 이전 계약(동의 기록 없음)은 그대로 사진 허용 */
+      consent: st.consent || (cfg.v23 ? null : { legacy: true }),
       over: elapsedRaw >= 30,
       dLabel: 'D+' + Math.max(1, Math.min(30, elapsedRaw + 1)),
       onTrack: (done + remainingAfterToday) >= (cfg.passDays || 27),
@@ -259,6 +276,32 @@
     var t = tokenStore(room);
     var r = normalizeRole(role);
     return t[r] || t[otherRole(r)] || '';
+  }
+  /* 이 기기의 '내 역할' — 처음 만든 사람 또는 초대 링크로 들어온 역할.
+     쓰기는 이 역할의 토큰으로만 한다 (상대 화면은 미리보기). */
+  function ownRole(room) {
+    var t = tokenStore(room);
+    if (t.own === 'challenger' || t.own === 'sponsor') return t.own;
+    if (t.challenger && !t.sponsor) return 'challenger';
+    if (t.sponsor && !t.challenger) return 'sponsor';
+    if (t.challenger) return 'challenger';
+    return '';
+  }
+  function writeToken(room) {
+    var own = ownRole(room);
+    return own ? exactToken(room, own) : '';
+  }
+  /* 지금 보는 화면에서 기록할 수 있나? */
+  function canWrite() {
+    if (App.room === 'demo301') return true;              /* 데모는 이 기기에서만 */
+    var own = ownRole(App.room);
+    if (!own) return Cloud.mode !== 'rpc';               /* 토큰 없는 예전 방(REST) */
+    return App.role === own;
+  }
+  function isPreview() {
+    if (App.room === 'demo301') return false;
+    var own = ownRole(App.room);
+    return !!own && App.role !== own;
   }
   /* 초대 링크: 토큰은 ?room=...#k=... 해시로만 전달하고, 진입 즉시 주소창에서 지운다 */
   function inviteLink(room, role, theme, tokens) {
@@ -335,7 +378,19 @@
       var res = await rpc('jaksim_pull', { p_room: room, p_token: token });
       if (res.err === 'nofunc') { this.mode = 'rest'; return this.restGet(room); }
       if (res.ok === true && Array.isArray(res.ops)) { this.mode = 'rpc'; return { ops: res.ops }; }
-      if (res.err === 'token') { this.mode = 'rpc'; var e = new Error('token'); e.code = 'token'; throw e; }
+      if (res.err === 'token' || res.err === 'denied') { this.mode = 'rpc'; var e = new Error('token'); e.code = 'token'; throw e; }
+      if (res.err === 'unclaimed') {
+        /* 예전 표에서 옮겨 온 방 — 처음 만든 기기(토큰 2개)가 되찾는다 */
+        this.mode = 'rpc';
+        var base = String(room).split('~')[0];
+        var tk = tokenStore(base);
+        if (tk.challenger && tk.sponsor && !this._claimed) {
+          this._claimed = true;
+          var cl = await rpc('jaksim_claim', { p_room: base, p_c: tk.challenger, p_s: tk.sponsor });
+          if (cl && cl.ok) return this.pull(room, token);
+        }
+        var u = new Error('unclaimed'); u.code = 'unclaimed'; throw u;
+      }
       if (res.err === 'missing') {
         /* SQL 적용 전에 만든 방(레거시 표)일 수 있으니 첫 시도에서만 REST를 확인 */
         if (prev === 'unknown') {
@@ -355,7 +410,8 @@
       var res = await rpc('jaksim_push', { p_room: room, p_token: token, p_ops: ops || [] });
       if (res.err === 'nofunc') { this.mode = 'rest'; return this.restUpsert(room, ops); }
       if (res.ok === true) { this.mode = 'rpc'; return true; }
-      if (res.err === 'token') { this.mode = 'rpc'; var e = new Error('token'); e.code = 'token'; throw e; }
+      if (res.err === 'role') { this.mode = 'rpc'; return true; }   /* 역할에 맞지 않는 쓰기는 서버가 거절 — 다시 보내지 않음 */
+      if (res.err === 'token' || res.err === 'denied') { this.mode = 'rpc'; var e = new Error('token'); e.code = 'token'; throw e; }
       if (res.err === 'missing' && prev === 'unknown') { this.mode = 'rest'; return this.restUpsert(room, ops); }
       return false;
     },
@@ -368,6 +424,7 @@
       if (res.err === 'nofunc') { this.mode = 'rest'; return { ok: await this.restUpsert(room, ops) }; }
       if (res.ok === true) { this.mode = 'rpc'; return { ok: true }; }
       if (res.err === 'exists') { this.mode = 'rpc'; return { ok: false, err: 'exists' }; }
+      this.lastErr = res.err || '';
       return { ok: false, err: res.err || 'fail' };
     },
 
@@ -386,9 +443,23 @@
     }
   };
 
+  /* 익명 통계 — 날짜·이벤트·유입경로별 횟수만 (개인정보 없음, 실패해도 무시) */
+  function refTag() {
+    try {
+      var r = new URLSearchParams(location.search).get('ref');
+      if (r && /^[a-z0-9_-]{1,16}$/.test(r)) { sessionStorage.setItem('jaksim301:ref', r); return r; }
+      return sessionStorage.getItem('jaksim301:ref') || '';
+    } catch (e) { return ''; }
+  }
+  function track(ev) {
+    if (Cloud.mode === 'rest') return;
+    try { rpc('jaksim_track', { p_ev: ev, p_ref: refTag() }); } catch (e) {}
+  }
+
   /* ---------------- Sync ---------------- */
   var Sync = {
     room: '', ops: new Map(), status: 'init', adapter: 'local', token: '',
+    known: new Set(),                /* 서버에 이미 있는 이벤트 id — 새것만 나눠 보낸다 */
     bc: null, _timer: null, _pushing: false, _dirty: false, _lastErr: 0,
 
     storeKey: function () { return 'jaksim301:ops:' + this.room; },
@@ -416,6 +487,7 @@
     open: async function (room) {
       this.room = room;
       this.ops = new Map();
+      this.known = new Set();
       this.token = pickToken(room, App.role);
       this.load();
       if (typeof BroadcastChannel !== 'undefined') {
@@ -435,7 +507,7 @@
       try {
         var row = await Cloud.pull(this.room, this.token);
         if (row && Array.isArray(row.ops)) {
-          row.ops.forEach(function (o) { Sync.add(o); });
+          row.ops.forEach(function (o) { Sync.add(o); if (o && o.id) Sync.known.add(o.id); });
           this.persist();
         }
         this.adapter = 'supabase';
@@ -447,9 +519,9 @@
         if (this.room === 'demo301' && this.ops.size === 0) this.seedDemo();
         return;
       } catch (e) {
-        if (e && e.code === 'token') {
+        if (e && (e.code === 'token' || e.code === 'unclaimed')) {
           this.adapter = 'supabase';
-          this.status = 'denied';
+          this.status = e.code === 'unclaimed' ? 'unclaimed' : 'denied';
           render();
           return;
         }
@@ -465,7 +537,7 @@
     retry: async function () {
       try {
         var row = await Cloud.pull(this.room, this.token);
-        if (row && Array.isArray(row.ops)) row.ops.forEach(function (o) { Sync.add(o); });
+        if (row && Array.isArray(row.ops)) row.ops.forEach(function (o) { Sync.add(o); if (o && o.id) Sync.known.add(o.id); });
         this.adapter = 'supabase';
         this.status = 'live';
         App.st = derive(Array.from(this.ops.values()));
@@ -474,7 +546,7 @@
         this.poll();
         if (this.room === 'demo301' && this.ops.size === 0) this.seedDemo();
       } catch (e) {
-        if (e && e.code === 'token') { this.status = 'denied'; render(); return; }
+        if (e && (e.code === 'token' || e.code === 'unclaimed')) { this.status = e.code === 'unclaimed' ? 'unclaimed' : 'denied'; render(); return; }
         this.status = 'local';
         if (this.room === 'demo301' && this.ops.size === 0) this.seedDemo();
         render();
@@ -498,12 +570,13 @@
       try {
         var row = await Cloud.pull(this.room, this.token);
         var n = 0;
-        if (row && Array.isArray(row.ops)) row.ops.forEach(function (o) { if (Sync.add(o)) n++; });
+        if (row && Array.isArray(row.ops)) row.ops.forEach(function (o) { if (o && o.id) Sync.known.add(o.id); if (Sync.add(o)) n++; });
         if (n) { this.persist(); this.changed(); }
         if (this.status !== 'live') { this.status = 'live'; this.changed(); }
       } catch (e) {
-        if (e && e.code === 'token') {
-          if (this.status !== 'denied') { this.status = 'denied'; this.changed(); }
+        if (e && (e.code === 'token' || e.code === 'unclaimed')) {
+          var stt = e.code === 'unclaimed' ? 'unclaimed' : 'denied';
+          if (this.status !== stt) { this.status = stt; this.changed(); }
           return;
         }
         if (Date.now() - this._lastErr > 15000) {
@@ -515,10 +588,19 @@
 
     push: async function () {
       if (this.adapter !== 'supabase' && this.adapter !== 'local') return;
+      if (this.room === 'demo301') return;                 /* 데모 기록은 이 기기에만 */
       if (this._pushing) { this._dirty = true; return; }
       this._pushing = true;
       try {
-        var ok = await Cloud.push(this.room, this.token, Array.from(this.ops.values()));
+        var self = this;
+        var pending = Array.from(this.ops.values()).filter(function (o) { return o && o.id && !self.known.has(o.id); });
+        var tok = writeToken(this.room) || this.token;
+        var ok = true;
+        for (var i = 0; i < pending.length && ok; i += 40) {
+          var chunk = pending.slice(i, i + 40);
+          ok = await Cloud.push(this.room, tok, chunk);
+          if (ok) chunk.forEach(function (o) { self.known.add(o.id); });
+        }
         if (ok) {
           if (this.adapter !== 'supabase') { this.adapter = 'supabase'; this.status = 'live'; render(); }
         } else if (this.status !== 'local') { this.status = 'local'; render(); }
@@ -620,7 +702,8 @@
       this.cache[k] = dataUrl;
       try { localStorage.setItem(k, dataUrl); } catch (e) {}
       try {
-        await Cloud.push(this.rowId(date), Sync.token, [{ id: 'ph-' + date, t: Date.now(), p: dataUrl }]);
+        if (Sync.room === 'demo301') return;
+        await Cloud.push(this.rowId(date), writeToken(Sync.room) || Sync.token, [{ id: 'ph-' + date, t: Date.now(), p: dataUrl }]);
       } catch (e) {}
     },
     forget: function (dates) {
@@ -740,7 +823,7 @@
       var cls = 'hb' + (n ? ' on' : '') + (i === 13 ? ' today' : '');
       cells += '<div class="' + cls + '">' + (n ? '<img src="demo/sample-' + n + '.jpg" alt="" loading="lazy">' : (i === 13 ? '<span class="hb-today">13</span>' : '')) + '</div>';
     }
-    return '<div class="hero-board-cap"><span>' + (isR() ? 'STAMP CARD · 30' : '30일 포토 보드') + '</span><span>' + (isR() ? '10 / 30' : 'DEMO 10 / 30') + '</span></div>' +
+    return '<div class="hero-board-cap"><span>' + (isR() ? '30일 도장 카드' : '30일 포토 보드') + '</span><span>예시 · 10 / 30</span></div>' +
       '<div class="hero-board">' + cells + '</div>';
   }
 
@@ -748,13 +831,13 @@
     var T = isR();
     var missions = MISSIONS.map(function (m, idx) {
       return '<button class="preset-card" data-act="new-with" data-goal="' + esc(m.goal) + '">' +
-        '<span class="em">' + m.emoji + '</span>' +
+        '<span class="em">' + ic(m.icon, 20) + '</span>' +
         '<span style="min-width:0"><b>' + esc(m.goal) + '</b><span>' + esc(m.sub) + '</span></span>' +
         '<span class="idx">0' + (idx + 1) + '</span>' +
       '</button>';
     }).join('') +
       '<button class="preset-card" data-act="new-with">' +
-        '<span class="em">✍️</span>' +
+        '<span class="em">' + ic('pen', 20) + '</span>' +
         '<span style="min-width:0"><b>직접 정할게요</b><span>우리 아이에게 맞는 약속</span></span>' +
         '<span class="idx">04</span>' +
       '</button>';
@@ -770,21 +853,21 @@
           ? '매일 도장 하나. 30일 뒤엔 아이와 부모가<br>주고받은 약속이 종이 한 장으로 남습니다.'
           : '매일 5초 인증. 30칸이 다 채워지면<br>부모가 아이에게 보상을 주는 계약서') + '</p>' +
         homeBoard() +
-        '<button class="cta" data-act="new">부모·자녀 30일 계약서 쓰기 <span aria-hidden="true">↗</span></button>' +
+        '<button class="cta" data-act="new">부모·자녀 30일 계약서 쓰기 ' + ic('arrow', 17) + '</button>' +
         '<button class="ghost" data-act="demo">데모 방 구경하기</button>' +
         '<p class="fineprint">돈은 앱이 보관하지 않습니다 · 기록과 계산만 해요</p>' +
       '</section>' +
       '<div class="section-h"><h3>이런 약속으로 시작해요</h3><span>3가지 중 하나</span></div>' +
       '<div class="preset-list">' + missions + '</div>' +
       '<section class="how">' +
-        '<h3>HOW IT WORKS</h3>' +
+        '<h3>이렇게 진행돼요</h3>' +
         '<ol>' +
           '<li><span class="n">01</span><div><b>계약서 30초.</b> 아이와 지킬 것·하루 보상·완주 보너스를 정하고 서명하면 약속 티켓이 나옵니다.</div></li>' +
           '<li><span class="n">02</span><div><b>하루 5초 인증.</b> 사진 한 장 또는 체크 한 번. 30칸이 하나씩 채워집니다.</div></li>' +
           '<li><span class="n">03</span><div><b>30일 뒤 정산.</b> 인증일수 × 하루 금액으로 정산표가 나오고, 부모가 보상 도장을 찍습니다.</div></li>' +
         '</ol>' +
       '</section>' +
-      '<p class="fineprint" style="margin-top:22px">작심삼공일 v2.2 · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + '</p>' +
+      '<p class="fineprint" style="margin-top:22px">작심삼공일 v2.3 · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + '</p>' +
     '</div>';
   }
 
@@ -824,6 +907,7 @@
     return {
       preset: key, goal: p.examples[0], perDay: 5000, verify: 'photo', passDays: 27,
       custom: false, theme: theme || App.theme, bonus: '',
+      creator: 'sponsor', consent: false,
       names: { challenger: p.defNames.challenger, sponsor: p.defNames.sponsor }
     };
   }
@@ -844,7 +928,7 @@
     }).join('');
 
     var exChips = MISSIONS.map(function (m) {
-      return '<button class="chip" data-act="example" data-ex="' + esc(m.goal) + '">' + m.emoji + ' ' + esc(m.goal) + '</button>';
+      return '<button class="chip" data-act="example" data-ex="' + esc(m.goal) + '">' + ic(m.icon, 14) + ' ' + esc(m.goal) + '</button>';
     }).join('');
 
     var bonusChips = REWARD_BONUS.map(function (b) {
@@ -852,48 +936,36 @@
     }).join('');
     var bonusCustom = d.bonus && REWARD_BONUS.indexOf(d.bonus) < 0 ? d.bonus : '';
 
+    var parentFirst = d.creator !== 'challenger';
+    var stepHead = function (n, t, sub) {
+      return '<div class="step-h"><span class="step-n">' + n + '</span><h3>' + t + '</h3>' + (sub ? '<span class="step-sub">' + sub + '</span>' : '') + '</div>';
+    };
+
     return '<div class="app create fade-up">' +
       '<header class="topbar">' +
         '<button class="icon-btn" data-act="home" aria-label="닫기">' + ic('back', 18) + '</button>' +
         '<div class="brand" style="margin-left:2px"><span class="brand-name">새 계약서</span></div>' +
-        '<div class="spacer"></div>' + themeSwitch() +
+        '<div class="spacer"></div>' +
       '</header>' +
       '<div class="create-head">' +
         '<h2>부모·자녀 30일 보상 계약</h2>' +
-        '<p>아이가 매일 인증하면, 부모가 보상을 주는 계약서예요.<br>지킬 것·하루 보상·완주 보너스만 정하면 돼요.</p>' +
+        '<p>아이가 매일 인증하면, 부모가 보상을 주는 계약서예요.</p>' +
       '</div>' +
       ticketPreview(d, { serial: 'DRAFT' }) +
-      '<div class="theme-pick">' +
-        '<button class="' + (App.theme === 'photo' ? 'on' : '') + '" data-act="pick-theme" data-theme="photo">' +
-          '<span class="sw p">' + ic('camera', 15) + '</span><span><b>포토캘린더</b><em>딥블랙 사진 보드</em></span></button>' +
-        '<button class="' + (App.theme === 'receipt' ? 'on' : '') + '" data-act="pick-theme" data-theme="receipt">' +
-          '<span class="sw r">' + ic('receipt', 15) + '</span><span><b>영수증·티켓</b><em>아날로그 도장</em></span></button>' +
-      '</div>' +
 
+      /* ---- 1. 약속 ---- */
+      stepHead(1, '약속', '무엇을, 어떻게') +
       '<div class="field">' +
-        '<label>누구와의 약속인가요?</label>' +
-        '<div class="pair-card">' +
-          '<span class="pc-ico">' + ic('users', 22) + '</span>' +
-          '<div><b>부모 ↔ 자녀</b><span>아이가 인증하고, 부모가 보상을 줍니다</span></div>' +
+        '<label>지금 누가 쓰고 있나요?</label>' +
+        '<div class="seg">' +
+          '<button class="' + (parentFirst ? 'on' : '') + '" data-act="creator" data-who="sponsor">' + ic('heart', 15) + ' 부모예요</button>' +
+          '<button class="' + (!parentFirst ? 'on' : '') + '" data-act="creator" data-who="challenger">' + ic('flame', 15) + ' 아이예요</button>' +
         '</div>' +
+        '<p class="hint">' + (parentFirst ? '다 만들면 아이에게 보낼 링크가 나와요.' : '다 만들면 부모님께 보낼 링크가 나와요.') + '</p>' +
       '</div>' +
 
       '<div class="field">' +
-        '<label>하루 보상 금액</label>' +
-        '<div class="chips">' + amounts + '</div>' +
-        (d.custom ? '<input class="input" id="customAmt" type="number" inputmode="numeric" step="1000" min="1000" max="100000" value="' + (d.perDay || '') + '" placeholder="예: 3000">' : '') +
-        '<div class="amount-line">하루 <b>' + won(d.perDay) + '원</b> × 30일 = <b>' + won(d.perDay * 30) + '원</b></div>' +
-      '</div>' +
-
-      '<div class="field">' +
-        '<label>완주 보너스 <span class="counter">선택 · 현금 말고도</span></label>' +
-        '<div class="chips">' + bonusChips + '</div>' +
-        '<input class="input" id="bonusInput" maxlength="14" value="' + esc(bonusCustom) + '" placeholder="직접 입력 · 예: 자전거, 30분 게임">' +
-        '<p class="hint">30일 중 성공 기준을 채우면 한 번 더 주는 보상이에요. 없으면 비워두어도 됩니다.</p>' +
-      '</div>' +
-
-      '<div class="field">' +
-        '<label>아이와 지킬 약속 <span class="counter" id="goalCount">' + d.goal.length + '/20</span></label>' +
+        '<label for="goalInput">아이와 지킬 약속 <span class="counter" id="goalCount">' + d.goal.length + '/20</span></label>' +
         '<input class="input" id="goalInput" maxlength="20" value="' + esc(d.goal) + '" placeholder="예: 매일 책 20분 읽기">' +
         '<div class="chips" style="margin-top:8px">' + exChips + '</div>' +
       '</div>' +
@@ -904,7 +976,7 @@
           '<button class="' + (d.verify === 'photo' ? 'on' : '') + '" data-act="verify" data-verify="photo">' + ic('camera', 15) + ' 사진 1장</button>' +
           '<button class="' + (d.verify === 'check' ? 'on' : '') + '" data-act="verify" data-verify="check">' + ic('check', 15) + ' 체크 1번</button>' +
         '</div>' +
-        '<p class="hint">사진은 480px로 줄여 저장하고, 계약한 두 사람만 볼 수 있어요.</p>' +
+        '<p class="hint">' + (d.verify === 'photo' ? '그 자리에서 카메라로 찍어요. 계약한 두 사람만 볼 수 있어요.' : '버튼 한 번으로 인증해요. 사진은 남기지 않아요.') + '</p>' +
       '</div>' +
 
       '<div class="field">' +
@@ -913,29 +985,62 @@
         '<p class="hint">30일 중 ' + d.passDays + '일을 채우면 성공. 남은 ' + (30 - d.passDays) + '일은 숨 고르기예요.</p>' +
       '</div>' +
 
+      /* ---- 2. 보상 ---- */
+      stepHead(2, '보상', '하루 금액 + 완주 보너스') +
       '<div class="field">' +
-        '<label>두 사람의 이름 <span class="counter">직접 정할 수 있어요</span></label>' +
-        '<div class="name-grid">' +
-          '<div class="name-cell"><span class="name-role">' + ic('flame', 12) + ' 도전자 · 아이</span>' +
-            '<input class="input" id="nameChallenger" maxlength="8" value="' + esc(d.names.challenger) + '" placeholder="예: 지우" aria-label="도전자(아이) 이름"></div>' +
-          '<div class="name-cell"><span class="name-role">' + ic('heart', 12) + ' 응원자 · 엄마·아빠</span>' +
-            '<input class="input" id="nameSponsor" maxlength="8" value="' + esc(d.names.sponsor) + '" placeholder="예: 엄마" aria-label="응원자(부모) 이름"></div>' +
-        '</div>' +
-        '<p class="hint">아이 이름과 부모님 호칭을 그대로 적어주세요. 티켓·영수증·계약서·증명서에 이 이름으로 나옵니다.</p>' +
+        '<label>하루 보상 금액</label>' +
+        '<div class="chips">' + amounts + '</div>' +
+        (d.custom ? '<input class="input" id="customAmt" type="number" inputmode="numeric" step="1000" min="1000" max="100000" value="' + (d.perDay || '') + '" placeholder="예: 3000" aria-label="하루 금액 직접 입력">' : '') +
+        '<div class="amount-line">하루 <b>' + won(d.perDay) + '원</b> × 30일 = <b>' + won(d.perDay * 30) + '원</b></div>' +
       '</div>' +
 
       '<div class="field">' +
-        '<label>서명 <span class="counter">손가락으로 그려주세요</span></label>' +
+        '<label for="bonusInput">완주 보너스 <span class="counter">선택</span></label>' +
+        '<div class="chips">' + bonusChips + '</div>' +
+        '<input class="input" id="bonusInput" maxlength="14" value="' + esc(bonusCustom) + '" placeholder="직접 입력 · 예: 자전거, 30분 게임">' +
+        '<p class="hint">성공 기준을 채우면 한 번 더 주는 보상이에요. 없으면 비워 두세요.</p>' +
+      '</div>' +
+
+      /* ---- 3. 이름 · 서명 ---- */
+      stepHead(3, '이름 · 서명', '계약서에 그대로 남아요') +
+      '<div class="field">' +
+        '<div class="name-grid">' +
+          '<div class="name-cell"><span class="name-role">도전자 · 아이</span>' +
+            '<input class="input" id="nameChallenger" maxlength="8" value="' + esc(d.names.challenger) + '" placeholder="예: 지우" aria-label="도전자(아이) 이름"></div>' +
+          '<div class="name-cell"><span class="name-role">응원자 · 부모</span>' +
+            '<input class="input" id="nameSponsor" maxlength="8" value="' + esc(d.names.sponsor) + '" placeholder="예: 엄마" aria-label="응원자(부모) 이름"></div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="field">' +
+        '<label>화면 스타일</label>' +
+        '<div class="theme-pick">' +
+          '<button class="' + (App.theme === 'photo' ? 'on' : '') + '" data-act="pick-theme" data-theme="photo">' +
+            '<span class="sw p">' + ic('camera', 15) + '</span><span><b>포토캘린더</b><em>사진으로 채우는 보드</em></span></button>' +
+          '<button class="' + (App.theme === 'receipt' ? 'on' : '') + '" data-act="pick-theme" data-theme="receipt">' +
+            '<span class="sw r">' + ic('receipt', 15) + '</span><span><b>영수증</b><em>도장으로 채우는 종이</em></span></button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="field">' +
+        '<label>서명 <span class="counter">손가락으로</span></label>' +
         '<div class="sign-box" id="signBox"><canvas id="sig"></canvas><div class="ph">여기에 서명</div></div>' +
-        '<div class="sign-tools"><span class="hint">서명은 계약서 카드에 그대로 들어가요.</span>' +
+        '<div class="sign-tools"><span class="hint">' + (parentFirst ? '부모님 서명이 계약서에 들어가요.' : '아이 서명이 계약서에 들어가요.') + '</span>' +
           '<button class="linkbtn" data-act="sigclear">지우기</button></div>' +
       '</div>' +
+
+      (parentFirst
+        ? '<button class="consent-row ' + (d.consent ? 'on' : '') + '" data-act="consent-toggle" role="checkbox" aria-checked="' + (d.consent ? 'true' : 'false') + '">' +
+            '<span class="cbox">' + (d.consent ? ic('check', 14) : '') + '</span>' +
+            '<span><b>보호자로서 동의해요</b><em>아이의 이름·인증 사진·메모를 이 계약에 기록하는 데 동의합니다. 만 14세 미만 아이는 보호자 동의가 꼭 필요해요.</em></span>' +
+          '</button>'
+        : '<p class="hint consent-wait">' + ic('shield', 14) + ' 부모님이 링크를 열고 동의하면 사진을 올릴 수 있어요. 그 전에는 체크로 인증해요.</p>') +
 
       '<div class="create-actions">' +
         '<button class="cta" data-act="create">' + (App.creating ? '계약서 저장 중…' : '서명하고 계약 시작하기') + '</button>' +
         '<button class="ghost" data-act="create-nosig">서명 없이 시작하기</button>' +
       '</div>' +
-      '<p class="fineprint">작심삼공일은 송금·예치를 하지 않습니다 · 정산표만 계산해 드려요 · ' + privacyLink() + '</p>' +
+      '<p class="fineprint">작심삼공일은 송금·예치를 하지 않습니다 · ' + privacyLink() + '</p>' +
     '</div>';
   }
 
@@ -943,26 +1048,25 @@
     var cr = App.created;
     if (!cr) return renderHome();
     var cfg = cr.cfg;
-    var link = inviteLink(cr.id, 'sponsor', cfg.theme || App.theme, cr.tokens);
+    var other = otherRole(cr.own || 'challenger');
+    var otherName = nameOf2(cfg, other);
+    var link = inviteLink(cr.id, other, cfg.theme || App.theme, cr.tokens);
     return '<div class="app create fade-up">' +
-      '<header class="topbar">' +
-        brand() + '<div class="spacer"></div>' +
+      '<header class="topbar">' + brand() + '<div class="spacer"></div>' +
         '<button class="tiny-link" data-act="home">홈</button>' +
-        themeSwitch() +
       '</header>' +
       '<div class="done-hero">' +
-        '<div class="mark">✓</div>' +
-        '<h2>부모·자녀 계약서가 완성됐어요</h2>' +
-        '<p>' + (cr.ok ? esc(nameOf2(cfg, 'sponsor')) + '에게 링크를 보내면 시작이에요.' : '지금은 이 기기에만 저장됐어요. 연결되면 자동으로 올라가요.') + '</p>' +
+        '<div class="mark">' + ic('check', 26) + '</div>' +
+        '<h2>계약서가 완성됐어요</h2>' +
+        '<p>' + (cr.ok ? esc(otherName) + '에게 링크를 보내면 시작이에요.' : '지금은 이 기기에만 저장됐어요. 연결되면 자동으로 올라가요.') + '</p>' +
       '</div>' +
       ticketPreview(cfg, { serial: 'NO. 0301-NEW' }) +
       '<div class="contract-actions">' +
-        '<button class="cta" data-act="copy-invite">초대 링크 복사</button>' +
-        '<button class="ghost" data-act="save-contract">계약서 카드 이미지 저장</button>' +
+        '<button class="cta" data-act="copy-invite">' + esc(otherName) + '에게 보낼 링크 복사</button>' +
         '<button class="ghost" data-act="enter-room">내 화면으로 들어가기</button>' +
       '</div>' +
       '<div class="link-box">' + esc(link) + '</div>' +
-      '<p class="fineprint">링크를 받은 사람은 ' + esc(nameOf2(cfg, 'sponsor')) + ' 화면으로 들어옵니다 · 링크에 초대 열쇠가 들어 있어요</p>' +
+      '<p class="fineprint">링크에 초대 열쇠가 들어 있어요 · ' + esc(otherName) + '에게만 보내 주세요</p>' +
     '</div>';
   }
 
@@ -1012,6 +1116,7 @@
   function syncText() {
     if (Sync.status === 'live') return '실시간 공유';
     if (Sync.status === 'denied') return '초대 열쇠 확인 필요';
+    if (Sync.status === 'unclaimed') return '처음 만든 기기에서 열어 주세요';
     if (Sync.status === 'local') return '기기에 저장';
     return '연결 중';
   }
@@ -1032,7 +1137,7 @@
 
   function photoBoardCard(rs) {
     return '<section class="card board-card fade-up">' +
-      '<div class="board-top"><span class="t">' + (isR() ? 'STAMP CARD' : '포토 보드') + '</span><span class="c">' + rs.done + ' / 30</span></div>' +
+      '<div class="board-top"><span class="t">' + (isR() ? '도장 카드' : '포토 보드') + '</span><span class="c">' + rs.done + ' / 30</span></div>' +
       mosaic(rs) +
       boardLegend() +
     '</section>';
@@ -1061,7 +1166,7 @@
       '<div class="rc-line"><span class="k">인증 ' + rs.done + '일</span><span class="v">' + won(rs.saved) + '</span></div>' +
       '<div class="rc-line"><span class="k">남은 ' + remaining + '일</span><span class="v">최대 ' + won(remaining * cfg.perDay) + '</span></div>' +
       '<div class="rc-total"><span class="k">적립 합계</span><span class="v">' + won(rs.saved) + '<small>원</small></span></div>' +
-      '<div class="board-top" style="margin-top:16px"><span class="t">STAMP CARD</span><span class="c">' + rs.done + ' / 30</span></div>' +
+      '<div class="board-top" style="margin-top:16px"><span class="t">도장 카드</span><span class="c">' + rs.done + ' / 30</span></div>' +
       mosaic(rs) +
       '<div class="barcode"></div>' +
       '<div class="barcode-num">301 ' + no.replace('-', ' ') + ' 30</div>' +
@@ -1157,7 +1262,7 @@
       '<p class="sp-kicker">' + esc(who) + '의 오늘 · ' + t.i + '일차 · ' + fmtMDDOW(t.date) + '</p>' +
       '<div class="sp-ico">' + (isDone ? ic('check', 24) : isSkip ? ic('moon', 22) : ic('clock', 22)) + '</div>' + body +
       '<button class="big-btn" style="margin-top:14px" data-act="nudge"><span class="m">' + ic('zap', 17) + ' ' + (isDone ? '칭찬 찌르기' : '찌르기 보내기') + '</span><span class="s">' + (isDone ? '오늘도 해냈어요' : '한 번만 살짝') + '</span></button>' +
-      '<div class="tc-row"><button class="skipbtn" data-act="switch-to-challenger">' + esc(who) + ' 화면 보기</button></div>' +
+      '<div class="tc-row"><button class="skipbtn" data-act="switch-to-challenger">' + ic('eye', 14) + ' ' + esc(who) + ' 화면 미리보기</button></div>' +
       '<div class="sp-stats">' +
         '<div><b>' + rs.done + '일</b><span>인증</span></div>' +
         '<div><b>' + rs.skipped + '일</b><span>건너뜀</span></div>' +
@@ -1189,10 +1294,12 @@
     var body;
     if (paid) {
       body = '<div class="paid-stamp"><b>보상 지급 완료</b><span>' + fmtDot(dateKey(new Date(paid.t || Date.now()))) + ' · ' + roleLabel(paid.by) + '</span></div>' +
-        '<p class="rb-note">' + esc(who) + '가 보상을 건넸어요. 이 도장은 정산에 그대로 남습니다. <button class="linkbtn" data-act="reward-undo">도장 취소</button></p>';
+        '<p class="rb-note">' + esc(who) + '가 보상을 건넸어요. 이 도장은 정산에 그대로 남습니다.' + (App.role === 'sponsor' ? ' <button class="linkbtn" data-act="reward-undo">도장 취소</button>' : '') + '</p>';
     } else if (rs.success) {
-      body = '<p class="rb-note">성공 기준 ' + rs.cfg.passDays + '일을 넘었어요. 보상을 건넸다면 도장을 찍어주세요.</p>' +
-        '<button class="stamp-btn" data-act="reward">🎁 보상 지급 완료 도장</button>';
+      body = App.role === 'sponsor'
+        ? '<p class="rb-note">성공 기준 ' + rs.cfg.passDays + '일을 넘었어요. 보상을 건넸다면 도장을 찍어주세요.</p>' +
+          '<button class="stamp-btn" data-act="reward">' + ic('gift', 17) + ' 보상 지급 완료 도장</button>'
+        : '<p class="rb-note">성공 기준 ' + rs.cfg.passDays + '일을 넘었어요. ' + esc(who) + '가 보상을 건네면 도장이 찍혀요.</p>';
     } else {
       body = '<p class="rb-note">성공 기준 ' + rs.cfg.passDays + '일을 채우면 보상 도장을 찍을 수 있어요. 지금 ' + rs.done + '일.</p>';
     }
@@ -1200,7 +1307,7 @@
       '<div class="rb-head"><p class="set-label">완주 보상</p>' +
         (rs.bonus ? '<span class="rb-bonus">' + esc(rs.bonus) + '</span>' : '<span class="rb-bonus none">보너스 없음</span>') + '</div>' +
       body +
-      '<button class="cta alt" data-act="next30">🔥 다음 30일 이어가기</button>' +
+      '<button class="cta alt" data-act="next30">' + ic('flame', 17) + ' 다음 30일 이어가기</button>' +
       '<p class="rb-note sm">이름·금액·약속을 그대로 이어받아 새 계약서를 써요.</p>' +
     '</section>';
   }
@@ -1231,11 +1338,11 @@
           '<div class="rc-line"><span class="k">인증 ' + rs.done + '일 × ' + won(cfg.perDay) + '</span><span class="v">' + won(rs.saved) + '</span></div>' +
           '<div class="rc-line"><span class="k">미인증 · 건너뜀 ' + (rs.skipped + rs.missed) + '일</span><span class="v">—</span></div>' +
           '<div class="rc-total"><span class="k">정산 예정</span><span class="v">' + won(rs.saved) + '<small>원</small></span></div>' +
-          '<div style="margin-top:12px;font-family:var(--mono);font-size:10px;line-height:1.9">' +
+          '<div class="rc-sub-lines">' +
             '<div class="rc-line" style="padding:2px;">성공 기준 <b>' + cfg.passDays + '일</b></div>' +
             '<div class="rc-line" style="padding:2px;">현재 <b>' + (successNow ? '기준 통과' : (rs.onTrack ? '페이스 정상' : '조금 더 필요')) + '</b></div>' +
           '</div>' +
-          '<div class="board-top" style="margin-top:14px"><span class="t">STAMP CARD · 30</span><span class="c">' + rs.done + ' / 30</span></div>' +
+          '<div class="board-top" style="margin-top:14px"><span class="t">도장 카드</span><span class="c">' + rs.done + ' / 30</span></div>' +
           mosaic(rs) +
           '<div class="rc-stamp"><b>' + (successNow ? '성공' : '진행중') + '</b><span>' + (successNow ? 'PASSED' : 'ON TRACK') + '</span></div>' +
           '<div class="barcode"></div><div class="barcode-num">301 SETTLE ' + rs.done + ' 30</div>' +
@@ -1243,8 +1350,8 @@
         '</div></div>' +
         rewardBlock(rs) +
         payButtons +
-        '<div class="section-h"><h3>DAILY LOG</h3><span>' + rs.done + '건</span></div>' + timeline(rs) +
-        '<div class="section-h"><h3>PROOF</h3><span>1080×1920</span></div>' +
+        '<div class="section-h"><h3>날짜별 기록</h3><span>' + rs.done + '건</span></div>' + timeline(rs) +
+        '<div class="section-h"><h3>증명서</h3><span>1080×1920</span></div>' +
         '<button class="cta" data-act="cert">증명서 이미지 저장</button>' +
         '<p class="fineprint">스토리·카톡에 그대로 올릴 수 있어요</p>' +
       '</div>';
@@ -1283,7 +1390,6 @@
   function contractSection(rs) {
     var cfg = rs.cfg;
     var p = PRESETS[cfg.preset] || PRESETS.parent;
-    var link = inviteLink(App.room, otherRole(App.role), cfg.theme || App.theme);
     var sig = cfg.sig ? '<img src="' + cfg.sig + '" alt="서명">' : '';
 
     var card =
@@ -1306,22 +1412,39 @@
         '</div>' +
         '<div class="cc-note">이 계약의 금액은 두 사람이 직접 주고받습니다. 작심삼공일은 금액을 보관하지 않고 기록과 계산만 합니다.</div>' +
         '<div class="cc-signs">' +
-          '<div class="cc-sign"><span>도전자 ' + esc(nameOf('challenger')) + '</span><div class="line">' + sig + '</div></div>' +
-          '<div class="cc-sign"><span>응원자 ' + esc(nameOf('sponsor')) + '</span><div class="line"></div></div>' +
+          '<div class="cc-sign"><span>도전자 ' + esc(nameOf('challenger')) + '</span><div class="line">' + (cfg.sigBy !== 'sponsor' ? sig : '') + '</div></div>' +
+          '<div class="cc-sign"><span>응원자 ' + esc(nameOf('sponsor')) + '</span><div class="line">' + (cfg.sigBy === 'sponsor' ? sig : '') + '</div></div>' +
         '</div>' +
       '</div>';
+
+    var own = ownRole(App.room);
+    var demo = App.room === 'demo301';
+    var target = otherRole(own || App.role);
+    var hasOtherKey = !!exactToken(App.room, target);
+    var inviteLabel = hasOtherKey ? esc(nameOf(target)) + '에게 초대 링크 보내기' : '내 화면 링크 복사 (다른 기기용)';
+    var isSponsorMe = demo || (own === 'sponsor' && App.role === 'sponsor');
+    var unsafe = !demo && Cloud.mode === 'rest';
 
     return '<div class="fade-up">' +
       (isR() ? '<div class="rcpt-wrap">' + card + '</div>' : card) +
       '<div class="contract-actions">' +
-        '<button class="cta" data-act="copy-invite">' + (App.role === 'sponsor' ? '내 화면 링크 복사' : esc(nameOf('sponsor')) + '에게 초대 링크 보내기') + '</button>' +
-        '<button class="ghost" data-act="switch-role">' + esc(nameOf(otherRole(App.role))) + ' 화면 보기</button>' +
-        '<button class="ghost" data-act="save-contract">계약서 카드 이미지 저장</button>' +
-        '<button class="ghost" data-act="new">새 계약 만들기</button>' +
+        (demo
+          ? '<button class="cta" data-act="new">' + ic('pen', 17) + ' 우리 가족 계약서 쓰기</button>'
+          : '<button class="cta" data-act="copy-invite">' + ic('link', 17) + ' ' + inviteLabel + '</button>') +
       '</div>' +
-      '<div class="link-box">' + esc(link) + '</div>' +
-      '<p class="fineprint">이 링크를 받은 사람은 ' + (App.role === 'sponsor' ? '도전자' : '응원자') + ' 화면으로 들어옵니다 · 링크에 초대 열쇠가 들어 있어요</p>' +
-      '<p class="fineprint" style="margin-top:10px">' + privacyLink() + ' · <button class="linkbtn" data-act="reset-room">기록 삭제 / 방 초기화</button></p>' +
+      (demo ? '<p class="fineprint">데모 방의 기록은 이 기기에만 남아요</p>' : '<p class="fineprint">링크에 초대 열쇠가 들어 있어요 · 받을 사람에게만 보내 주세요</p>') +
+      '<div class="menu-list">' +
+        '<button class="menu-item" data-act="save-contract"><span class="mi-ico">' + ic('image', 18) + '</span><span class="mi-t">계약서 카드 이미지 저장</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
+        ((demo || own) ? '<button class="menu-item" data-act="switch-role"><span class="mi-ico">' + ic('eye', 18) + '</span><span class="mi-t">' + esc(nameOf(otherRole(App.role))) + ' 화면 미리보기</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' : '') +
+        (demo ? '' : '<button class="menu-item" data-act="new"><span class="mi-ico">' + ic('plus', 18) + '</span><span class="mi-t">새 계약 만들기</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>') +
+        '<div class="menu-item static"><span class="mi-ico">' + (isR() ? ic('receipt', 18) : ic('camera', 18)) + '</span><span class="mi-t">화면 스타일</span>' + themeSwitch() + '</div>' +
+        (isSponsorMe
+          ? '<button class="menu-item danger" data-act="reset-room"><span class="mi-ico">' + ic('trash', 18) + '</span><span class="mi-t">기록 삭제 · 방 초기화</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>'
+          : '') +
+      '</div>' +
+      (unsafe ? '<p class="warn-note">' + ic('shield', 14) + ' 서버 보호 설정이 아직 적용되지 않은 방이에요. 링크 없이도 기록이 보일 수 있어요.</p>' : '') +
+      (!isSponsorMe ? '<p class="fineprint">기록 삭제는 ' + esc(nameOf('sponsor')) + '(보호자) 화면에서 할 수 있어요</p>' : '') +
+      '<p class="fineprint">' + privacyLink() + '</p>' +
     '</div>';
   }
 
@@ -1330,41 +1453,64 @@
     var rs = roomState();
     if (!rs) {
       return '<div class="app">' +
-        '<header class="topbar"><button class="icon-btn" data-act="home" aria-label="홈">' + ic('back', 18) + '</button>' + brand() + '<div class="spacer"></div>' + themeSwitch() + '</header>' +
-        (Sync.status === 'denied'
-          ? '<div class="card" style="margin-top:36px;text-align:center"><p style="font-size:14px;font-weight:800">초대 열쇠가 맞지 않아요</p><p style="font-size:11.5px;color:var(--ink-2);margin-top:8px;line-height:1.7">이 계약은 초대받은 두 사람만 열 수 있어요.<br>보낸 사람에게 링크를 다시 받아 주세요.</p><button class="cta" style="margin-top:16px" data-act="home">홈으로</button></div>'
+        '<header class="topbar"><button class="icon-btn" data-act="home" aria-label="홈">' + ic('back', 18) + '</button>' + brand() + '<div class="spacer"></div></header>' +
+        (Sync.status === 'unclaimed'
+          ? '<div class="card notice-card"><p class="nc-t">처음 만든 기기에서 한 번 열어 주세요</p><p class="nc-d">보안 설정이 바뀌어서, 이 계약서를 만든 기기에서 한 번 열면<br>다시 두 사람이 함께 쓸 수 있어요.</p><button class="cta" data-act="home">홈으로</button></div>'
+          : Sync.status === 'denied'
+          ? '<div class="card notice-card"><p class="nc-t">이 링크로는 열 수 없어요</p><p class="nc-d">이 계약은 초대받은 두 사람만 열 수 있어요.<br>보낸 사람에게 링크를 다시 받아 주세요.</p><button class="cta" data-act="home">홈으로</button></div>'
           : Sync.status === 'local'
-          ? '<div class="card" style="margin-top:36px;text-align:center"><p style="font-size:14px;font-weight:800">계약서를 찾지 못했어요</p><p style="font-size:11.5px;color:var(--ink-2);margin-top:8px;line-height:1.7">방 번호가 맞는지 확인해 주세요.<br>새 계약서를 쓰면 바로 시작할 수 있어요.</p><button class="cta" style="margin-top:16px" data-act="new">새 계약서 쓰기</button></div>'
-          : '<div class="card" style="margin-top:36px;text-align:center;color:var(--ink-3);font-size:12px">계약서를 불러오는 중…</div>') +
+          ? '<div class="card notice-card"><p class="nc-t">계약서를 찾지 못했어요</p><p class="nc-d">링크가 맞는지 확인해 주세요.<br>새 계약서를 쓰면 바로 시작할 수 있어요.</p><button class="cta" data-act="new">새 계약서 쓰기</button></div>'
+          : '<div class="card notice-card loading"><p class="nc-d">계약서를 불러오는 중…</p></div>') +
         '</div>';
     }
 
     var me = App.role;
+    var demo = App.room === 'demo301';
     return '<div class="app room">' +
       '<header class="topbar sticky">' +
         '<button class="icon-btn" data-act="home" aria-label="홈">' + ic('back', 18) + '</button>' +
-        '<div class="room-name"><b>' + esc(rs.cfg.goal) + '</b><span>' + rs.dLabel + ' / 30 · ' + syncText() + '</span></div>' +
-        themeSwitch() +
+        '<div class="room-name"><b>' + esc(rs.cfg.goal) + '</b><span>' + esc(nameOf(me)) + '의 화면 · ' + rs.dLabel + ' · ' + syncText() + '</span></div>' +
       '</header>' +
-      '<div class="role-row">' +
-        '<button class="role-chip" data-act="role" aria-label="역할 바꾸기"><i>' + roleLabel(me) + '</i>' + esc(nameOf(me)) + ' · ' + roleDesc(me) + '</button>' +
-        '<button class="switch" data-act="switch-role" aria-label="' + esc(nameOf(otherRole(me))) + ' 화면으로 전환">' + esc(nameOf(otherRole(me))) + ' 화면 ⇄</button>' +
-      '</div>' +
+      (demo
+        ? '<div class="role-row">' +
+            '<span class="demo-tag">데모</span>' +
+            '<button class="switch" data-act="switch-role" aria-label="' + esc(nameOf(otherRole(me))) + ' 화면으로 전환">' + ic('eye', 14) + ' ' + esc(nameOf(otherRole(me))) + ' 화면 보기</button>' +
+          '</div>'
+        : '') +
+      (isPreview()
+        ? '<div class="preview-bar"><span>' + ic('eye', 14) + ' ' + esc(nameOf(me)) + ' 화면 미리보기</span><button data-act="preview-exit">내 화면으로</button></div>'
+        : '') +
       (Sync.status === 'denied' ? '<div class="denied-bar">초대 열쇠가 맞지 않아요 · 이 기기에 저장된 기록만 보입니다</div>' : '') +
+      (App.tab === 'today' ? consentBanner(rs) : '') +
       (App.tab === 'today'
-        ? (isR() ? receiptToday(rs) : potBlock(rs) + photoBoardCard(rs)) +
-          nudgeBanner(rs) + todayBlock(rs)
+        ? nudgeBanner(rs) + todayBlock(rs) +
+          (isR() ? receiptToday(rs) : potBlock(rs) + photoBoardCard(rs))
         : App.tab === 'settle' ? settleSection(rs) : contractSection(rs)) +
       tabbar() +
     '</div>';
   }
 
   function tabbar() {
-    var tabs = [['today', '◉', '오늘'], ['settle', '▤', '정산'], ['contract', '✎', '계약서']];
+    var tabs = [['today', 'sun', '오늘'], ['settle', 'receipt', '정산'], ['contract', 'pen', '계약서']];
     return '<nav class="tabbar"><div class="inner">' + tabs.map(function (t) {
-      return '<button class="' + (App.tab === t[0] ? 'on' : '') + '" data-act="tab" data-tab="' + t[0] + '">' +
-        '<span class="ti">' + t[1] + '</span>' + t[2] + '</button>';
+      var on = App.tab === t[0];
+      return '<button class="' + (on ? 'on' : '') + '" data-act="tab" data-tab="' + t[0] + '"' + (on ? ' aria-current="page"' : '') + '>' +
+        '<span class="ti">' + ic(t[1], 22) + '</span>' + t[2] + '</button>';
     }).join('') + '</div></nav>';
+  }
+
+  /* 보호자 동의 — 아이가 만든 v2.3 계약은 부모가 링크를 열고 동의해야 사진 인증이 열린다 */
+  function consentBanner(rs) {
+    if (rs.consent || App.room === 'demo301') return '';
+    if (App.role === 'sponsor' && canWrite()) {
+      return '<section class="card consent-card fade-up">' +
+        '<p class="cc-k">' + ic('shield', 15) + ' 보호자 동의</p>' +
+        '<p class="cc-t">' + esc(nameOf('challenger')) + '의 인증 사진을 기록해도 될까요?</p>' +
+        '<p class="cc-d">이름·인증 사진·메모가 이 계약에만 저장되고, 두 사람만 볼 수 있어요. 언제든 계약서 탭에서 지울 수 있어요.</p>' +
+        '<button class="cta" data-act="consent">동의하고 시작하기</button>' +
+      '</section>';
+    }
+    return '<div class="soft-note">' + ic('shield', 14) + ' ' + esc(nameOf('sponsor')) + '의 동의 전이라 오늘은 체크로 인증해요</div>';
   }
 
   /* ---------------- 렌더 ---------------- */
@@ -1583,6 +1729,8 @@
     if (!d) return;
     if (!d.goal || !d.goal.trim()) { toast('아이와 지킬 약속을 먼저 적어주세요'); return; }
     if (!d.perDay || d.perDay < 1000) { toast('하루 보상 금액을 1,000원 이상으로 정해주세요'); return; }
+    var creator = d.creator === 'challenger' ? 'challenger' : 'sponsor';
+    if (creator === 'sponsor' && !d.consent) { toast('보호자 동의에 체크해 주세요'); return; }
 
     var sig = null;
     if (useSig) {
@@ -1604,7 +1752,10 @@
         challenger: (d.names.challenger || '').trim() || PRESETS[d.preset].defNames.challenger,
         sponsor: (d.names.sponsor || '').trim() || PRESETS[d.preset].defNames.sponsor
       },
-      start: App.todayKey, createdAt: Date.now(), sig: sig, theme: d.theme || App.theme
+      start: App.todayKey, createdAt: Date.now(), sig: sig, sigBy: sig ? creator : '',
+      theme: d.theme || App.theme,
+      v23: true, creator: creator, liveOnly: true,
+      consent: creator === 'sponsor' ? { t: Date.now(), by: 'sponsor' } : null
     };
     var op = { id: 'cfg-' + id, t: Date.now(), k: 'config', v: cfg };
     /* 방 번호가 중복됐으면 새 번호로 최대 3번까지 */
@@ -1621,16 +1772,18 @@
         break;
       } catch (e) { break; }
     }
+    if (!ok && Cloud.lastErr === 'slow_down') toast('잠시 뒤에 다시 만들어 주세요 · 지금은 이 기기에만 저장해요');
     Sync.room = id;
     Sync.ops = new Map();
     Sync.bc = null;
-    Sync.token = tokens.challenger;
+    Sync.token = tokens[creator];
     Sync.add(op);
     Sync.persist();
-    saveTokens(id, tokens);
+    saveTokens(id, { challenger: tokens.challenger, sponsor: tokens.sponsor, own: creator });
+    if (ok) track('room_create');
 
     App.creating = false;
-    App.created = { id: id, cfg: cfg, ok: ok, tokens: tokens };
+    App.created = { id: id, cfg: cfg, ok: ok, tokens: tokens, own: creator };
     App.theme = cfg.theme;
     applyThemeDom();
     render();
@@ -1654,20 +1807,25 @@
   function checkSheet() {
     var rs = roomState(); if (!rs) return;
     var cfg = rs.cfg;
-    var needPhoto = cfg.verify === 'photo';
+    var photoOk = !!rs.consent;                          /* 보호자 동의 전에는 사진을 받지 않는다 */
+    var needPhoto = cfg.verify === 'photo' && photoOk;
+    var cap = cfg.liveOnly ? ' capture="environment"' : '';
     openSheet(
       '<div class="sheet-head"><h3>' + (isR() ? 'TODAY · 도장 찍기' : '오늘의 인증') + '</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
       '<p class="slead">' + (needPhoto ? '사진 한 장을 남기면 ' + won(cfg.perDay) + '원이 쌓여요.' : '누르면 바로 ' + won(cfg.perDay) + '원이 쌓여요.') + '</p>' +
-      '<label class="photo-drop" id="photoDrop">' +
-        '<input type="file" accept="image/*" id="photoInput">' +
-        '<div class="pd-empty" id="pdEmpty"><span class="cam">' + ic('camera', 26) + '</span><b>' + (needPhoto ? '사진 찍기 · 고르기' : '사진은 선택이에요') + '</b>' +
-        '<span>' + (needPhoto ? '오늘의 순간을 한 장' : '남기고 싶으면 한 장') + '</span></div>' +
-      '</label>' +
+      (photoOk
+        ? '<label class="photo-drop" id="photoDrop">' +
+            '<input type="file" accept="image/*" id="photoInput"' + cap + '>' +
+            '<div class="pd-empty" id="pdEmpty"><span class="cam">' + ic('camera', 26) + '</span><b>' + (needPhoto ? (cfg.liveOnly ? '카메라로 찍기' : '사진 찍기 · 고르기') : '사진은 선택이에요') + '</b>' +
+            '<span>' + (needPhoto ? '지금 이 순간을 한 장' : '남기고 싶으면 한 장') + '</span></div>' +
+          '</label>'
+        : '<p class="soft-note">' + ic('shield', 14) + ' 보호자 동의 전이라 사진 없이 인증해요</p>') +
       '<input class="memo-input" id="memoInput" maxlength="24" placeholder="한 줄 메모 (선택) · 예: 기본 스텝 30분">' +
       '<button class="cta" id="submitCheck" data-act="submit-check">' + won(cfg.perDay) + '원 채우기</button>' +
       '<p class="fineprint">사진은 480px로 줄여 저장되고, 계약한 두 사람만 볼 수 있어요</p>'
     );
     App.pendingPhoto = null;
+    App.photoRequired = needPhoto;
     wirePhotoInput();
   }
 
@@ -1683,7 +1841,8 @@
         App.pendingPhoto = dataUrl;
         var drop = document.getElementById('photoDrop');
         if (!drop) return;
-        drop.innerHTML = '<input type="file" accept="image/*" id="photoInput" style="display:none">' +
+        var capAttr = (App.st && App.st.cfg && App.st.cfg.liveOnly) ? ' capture="environment"' : '';
+        drop.innerHTML = '<input type="file" accept="image/*" id="photoInput" style="display:none"' + capAttr + '>' +
           '<img src="' + dataUrl + '" alt="인증 사진"><span class="pd-change">다시 고르기</span>';
         wirePhotoInput();
       });
@@ -1695,12 +1854,13 @@
     var cfg = rs.cfg;
     var memoEl = document.getElementById('memoInput');
     var memo = memoEl ? memoEl.value.trim().slice(0, 24) : '';
-    if (cfg.verify === 'photo' && !App.pendingPhoto) { toast('사진을 한 장 올려주세요'); return; }
+    if (App.photoRequired && !App.pendingPhoto) { toast('사진을 한 장 올려주세요'); return; }
     var btn = document.getElementById('submitCheck');
     if (btn) { btn.disabled = true; btn.textContent = '채우는 중…'; }
     var date = rs.todayDay.date;
     if (App.pendingPhoto) await Photos.put(date, App.pendingPhoto);
     Sync.send({ k: 'check', date: date, memo: memo, hasPhoto: !!App.pendingPhoto });
+    track('check');
     App.pendingPhoto = null;
     closeSheet();
     toast('+' + won(cfg.perDay) + '원 채웠어요', true);
@@ -1844,15 +2004,21 @@
   /* ---------------- 초대 링크 ---------------- */
   async function copyInvite() {
     var rs = roomState();
-    var role = App.route === 'new' ? 'sponsor' : (App.role === 'sponsor' ? 'challenger' : 'sponsor');
     var roomId = App.route === 'new' && App.created ? App.created.id : App.room;
+    var own = App.route === 'new' && App.created ? App.created.own : (ownRole(App.room) || App.role);
+    var role = otherRole(own);
+    /* 상대 열쇠가 이 기기에 없으면(초대받아 들어온 기기) 내 링크를 복사 — 다른 기기로 옮길 때 */
+    var selfLink = App.route !== 'new' && !exactToken(roomId, role) && !!exactToken(roomId, own);
+    if (selfLink) role = own;
     var cfg = App.route === 'new' && App.created ? App.created.cfg : (rs && rs.cfg);
     if (!roomId || !cfg) return;
     var link = inviteLink(roomId, role, cfg.theme || App.theme, App.route === 'new' && App.created ? App.created.tokens : null);
     var who = role === 'sponsor' ? nameOf2(cfg, 'sponsor') : nameOf2(cfg, 'challenger');
-    var msg = who + '님, 30일 계약서를 보냅니다.\n\n「' + cfg.goal + '」\n' +
-      '30일 중 ' + cfg.passDays + '일 인증하면, 하루 ' + won(cfg.perDay) + '원씩 정산해요.\n\n' +
-      '아래 링크에서 ' + roleLabel(role) + ' 화면으로 들어와 주세요.\n' + link;
+    var msg = selfLink
+      ? '[작심삼공일] ' + who + '의 화면 링크 (다른 기기에서 열 때)\n' + link
+      : who + '에게 30일 계약서를 보냅니다.\n\n「' + cfg.goal + '」\n' +
+        '30일 중 ' + cfg.passDays + '일 인증하면, 하루 ' + won(cfg.perDay) + '원씩 정산해요.\n\n' +
+        '아래 링크에서 ' + roleLabel(role) + ' 화면으로 들어와 주세요.\n' + link;
     var ok = false;
     try { await navigator.clipboard.writeText(msg); ok = true; } catch (e) { ok = false; }
     if (!ok) {
@@ -1863,7 +2029,7 @@
         ok = true;
       } catch (e) { ok = false; }
     }
-    if (ok) toast('초대 문구와 링크를 복사했어요', true);
+    if (ok) { toast(selfLink ? '내 화면 링크를 복사했어요' : '초대 문구와 링크를 복사했어요', true); if (!selfLink) track('invite_copy'); }
     else openSheet('<div class="sheet-head"><h3>초대 링크</h3><button class="x" data-act="close">✕</button></div><div class="invite-msg">' + esc(msg) + '</div>');
   }
 
@@ -2169,7 +2335,7 @@
         if (sgi) {
           var sc2 = Math.min(220 / sgi.width, 40 / sgi.height);
           x.save(); x.filter = 'invert(1)'; x.globalAlpha = 0.9;
-          x.drawImage(sgi, 90, H - 292, sgi.width * sc2, sgi.height * sc2);
+          x.drawImage(sgi, cfg.sigBy === 'sponsor' ? 430 : 90, H - 292, sgi.width * sc2, sgi.height * sc2);
           x.restore();
         }
       }
@@ -2245,7 +2411,7 @@
       x.fillText('응원자  ' + nameOf2(cfg, 'sponsor'), 580, sy);
       if (cfg.sig) {
         var im = await loadImg(cfg.sig);
-        if (im) { var sc = Math.min(230 / im.width, 70 / im.height); x.drawImage(im, 120, sy + 10, im.width * sc, im.height * sc); }
+        if (im) { var sc = Math.min(230 / im.width, 70 / im.height); x.drawImage(im, cfg.sigBy === 'sponsor' ? 580 : 120, sy + 10, im.width * sc, im.height * sc); }
       }
       x.strokeStyle = '#B6AD9C'; x.lineWidth = 2;
       x.beginPath(); x.moveTo(120, sy + 90); x.lineTo(430, sy + 90); x.stroke();
@@ -2309,7 +2475,7 @@
         if (im2) {
           var sc3 = Math.min(240 / im2.width, 60 / im2.height);
           x.save(); x.filter = 'invert(1)'; x.globalAlpha = 0.92;
-          x.drawImage(im2, 90, sy3 + 10, im2.width * sc3, im2.height * sc3);
+          x.drawImage(im2, cfg.sigBy === 'sponsor' ? 560 : 90, sy3 + 10, im2.width * sc3, im2.height * sc3);
           x.restore();
         }
       }
@@ -2339,9 +2505,40 @@
   }
 
   /* ---------------- 액션 ---------------- */
+  /* 기록을 남기는 행동 — 미리보기(상대 화면)에서는 막고, 역할에 맞는지 확인 */
+  var WRITE_ACTS = { check: 'challenger', 'submit-check': 'challenger', skip: 'challenger', undo: 'challenger',
+    nudge: '*', reward: 'sponsor', 'reward-undo': 'sponsor', consent: 'sponsor',
+    'reset-room': 'sponsor', 'reset-records': 'sponsor', 'delete-room': 'sponsor' };
+
   async function act(name, el) {
     var d = el ? el.dataset : {};
+    if (App.route === 'room' && WRITE_ACTS[name]) {
+      if (!canWrite()) { toast('미리보기 화면이에요 · 내 화면에서만 기록할 수 있어요'); return; }
+      var need = WRITE_ACTS[name];
+      if (need !== '*' && App.room !== 'demo301' && App.role !== need) {
+        toast(need === 'sponsor' ? '응원자(보호자) 화면에서 할 수 있어요' : '도전자 화면에서 할 수 있어요');
+        return;
+      }
+    }
     switch (name) {
+      case 'creator':
+        if (App.draft) { App.draft.creator = d.who === 'challenger' ? 'challenger' : 'sponsor'; render(); }
+        break;
+      case 'consent-toggle':
+        if (App.draft) { App.draft.consent = !App.draft.consent; render(); }
+        break;
+      case 'consent':
+        Sync.send({ k: 'consent' });
+        track('consent');
+        toast('동의를 남겼어요 · 이제 사진 인증을 할 수 있어요', true);
+        break;
+      case 'preview-exit': {
+        var own = ownRole(App.room) || 'challenger';
+        App.role = own;
+        try { history.replaceState(null, '', location.pathname + '?room=' + App.room + '&role=' + own + '&theme=' + App.theme); } catch (e) {}
+        render(); window.scrollTo(0, 0);
+        break;
+      }
       case 'home': location.href = location.pathname + '?theme=' + App.theme; break;
       case 'new': location.href = location.pathname + '?new=1&theme=' + App.theme; break;
       case 'new-with': {
@@ -2395,9 +2592,9 @@
       case 'create': createContract(true); break;
       case 'create-nosig': createContract(false); break;
       case 'copy-invite': copyInvite(); break;
-      case 'save-contract': makeContractCard(); break;
+      case 'save-contract': track('card_save'); makeContractCard(); break;
       case 'enter-room':
-        if (App.created) location.href = location.pathname + '?room=' + App.created.id + '&role=challenger&theme=' + App.theme;
+        if (App.created) location.href = location.pathname + '?room=' + App.created.id + '&role=' + (App.created.own || 'challenger') + '&theme=' + App.theme;
         break;
       case 'tab': App.tab = d.tab; render(); window.scrollTo(0, 0); break;
       case 'day': daySheet(Number(d.day)); break;
@@ -2440,9 +2637,10 @@
         App.draft.bonus = (App.draft.bonus === d.bonus) ? '' : d.bonus;
         render();
         break;
-      case 'cert': makeCertificate(); break;
+      case 'cert': track('cert_save'); makeCertificate(); break;
       case 'reward':
         Sync.send({ k: 'reward', by: App.role });
+        track('reward');
         toast('보상 지급 완료 도장을 찍었어요', true);
         try { navigator.vibrate && navigator.vibrate([12, 40, 18]); } catch (e) {}
         break;
@@ -2450,7 +2648,7 @@
         Sync.send({ k: 'reward-undo' });
         toast('보상 도장을 취소했어요');
         break;
-      case 'next30': startNext(); break;
+      case 'next30': track('next30'); startNext(); break;
       case 'reset-room': resetSheet(); break;
       case 'reset-records': resetRecords(); break;
       case 'delete-room': deleteRoom(); break;
@@ -2501,6 +2699,15 @@
   });
 
   /* ---------------- 시작 ---------------- */
+  /* 방·계약서 화면은 검색에 나오지 않게 (홈만 색인) */
+  function noIndex() {
+    try {
+      var m = document.querySelector('meta[name="robots"]');
+      if (!m) { m = document.createElement('meta'); m.setAttribute('name', 'robots'); document.head.appendChild(m); }
+      m.setAttribute('content', 'noindex, nofollow');
+    } catch (e) {}
+  }
+
   function boot() {
     var q = new URLSearchParams(location.search);
     var qt = q.get('theme');
@@ -2528,9 +2735,17 @@
       } catch (e) {}
       if (hashTok) {
         var tks = tokenStore(App.room);
+        var fresh = tks[App.role] !== hashTok;
         tks[App.role] = hashTok;
+        tks.own = App.role;                 /* 초대 링크로 들어온 역할 = 이 기기의 내 역할 */
         saveTokens(App.room, tks);
+        if (fresh) track('invite_open');
+      } else if (App.room !== 'demo301' && !q.get('role')) {
+        var ownR = ownRole(App.room);
+        if (ownR) App.role = ownR;
       }
+      if (App.room === 'demo301') track('demo_open');
+      noIndex();
       if (location.hash) {
         try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
       }
@@ -2551,6 +2766,8 @@
       Sync.open(App.room);
     } else if (q.get('new') !== null) {
       App.route = 'new';
+      noIndex();
+      track('create_start');
       var key = PRESETS[q.get('p')] ? q.get('p') : 'parent';
       App.draft = newDraft(key);
       if (q.get('next')) {
@@ -2579,6 +2796,7 @@
       render();
     } else {
       App.route = 'home';
+      track('home_view');
       render();
     }
 
