@@ -517,7 +517,12 @@
       var prev = this.mode;
       var res = await rpc('jaksim_push', { p_room: room, p_token: token, p_ops: ops || [] });
       if (res.err === 'nofunc') { this.mode = 'rest'; return this.restUpsert(room, ops); }
-      if (res.ok === true) { this.mode = 'rpc'; return true; }
+      if (res.ok === true) {
+        this.mode = 'rpc';
+        /* 서버가 일부를 걸러 냈으면(역할·기간 밖 등) 다시 보내지는 않되 화면에 알린다 */
+        if (res.dropped > 0) this.lastDropped = (this.lastDropped || 0) + res.dropped;
+        return true;
+      }
       if (res.err === 'role') { this.mode = 'rpc'; this.lastPushErr = 'role'; return false; }  /* 서버가 거절한 쓰기는 화면에 알린다 */
       if (res.err === 'token' || res.err === 'denied') { this.mode = 'rpc'; var e = new Error('token'); e.code = 'token'; throw e; }
       if (res.err === 'missing' && prev === 'unknown') { this.mode = 'rest'; return this.restUpsert(room, ops); }
@@ -568,9 +573,15 @@
     } catch (e) { return ''; }
   }
   function track(ev) {
-    /* SQL 적용 전에는 함수가 없어 404만 남기므로 부르지 않는다 (첫 RPC가 성공한 뒤부터) */
-    if (Cloud.mode !== 'rpc') return;
-    try { rpc('jaksim_track', { p_ev: ev, p_ref: refTag() }); } catch (e) {}
+    /* 예전 방식(REST) 방이거나, 이번 세션에서 통계 함수가 없다고 확인됐으면 부르지 않는다.
+       (v2.4는 첫 RPC 성공 뒤에만 불러서 홈 방문·초대 열기 같은 퍼널 첫 단계가 늘 빠졌다) */
+    if (Cloud.mode === 'rest') return;
+    try { if (sessionStorage.getItem('jaksim301:trk') === 'off') return; } catch (e) {}
+    try {
+      rpc('jaksim_track', { p_ev: ev, p_ref: refTag() }).then(function (r) {
+        if (r && r.err === 'nofunc') { try { sessionStorage.setItem('jaksim301:trk', 'off'); } catch (e) {} }
+      });
+    } catch (e) {}
   }
 
   /* ---------------- Sync ---------------- */
@@ -749,12 +760,15 @@
         var tok = writeToken(this.room) || this.token;
         var ok = true;
         var chunk = [];
+        Cloud.lastDropped = 0;
         for (var i = 0; i < pending.length && ok; i += 40) {
           chunk = pending.slice(i, i + 40);
           ok = await Cloud.push(this.room, tok, chunk);
           if (ok) chunk.forEach(function (o) { self.known.add(o.id); });
         }
-        if (ok) {
+        if (ok && Cloud.lastDropped) {
+          this.fail('dropped');
+        } else if (ok) {
           this.clearFail();
           if (this.adapter !== 'supabase') { this.adapter = 'supabase'; this.status = 'live'; render(); }
         } else {
@@ -1001,6 +1015,8 @@
   /* ---------------- 테마 ---------------- */
   /* 방 화면은 방 설정을 따른다. 이 기기에서 직접 고른 경우만 그 방에만 고정 */
   function adoptRoomTheme() {
+    /* 데모 방은 홈에서 고른 테마(주소의 ?theme=)를 그대로 보여 준다 — 영수증 데모가 포토로 바뀌던 문제 */
+    if (App.room === 'demo301' && App.urlTheme) return;
     var t = App.st && App.st.cfg && App.st.cfg.theme;
     var mine = null;
     try { mine = localStorage.getItem(roomThemeKey(App.room)); } catch (e) {}
@@ -1148,7 +1164,7 @@
           '<li><span class="n">03</span><div><b>30일 뒤 정산.</b> 인증일수 × 하루 금액으로 정산표가 나오고, 부모가 보상 도장을 찍습니다.</div></li>' +
         '</ol>' +
       '</section>' +
-      '<p class="fineprint" style="margin-top:22px">작심삼공일 v2.4 · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + '</p>' +
+      '<p class="fineprint" style="margin-top:22px">작심삼공일 v2.4.1 · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + '</p>' +
       installBar() +
     '</div>';
   }
@@ -2564,8 +2580,11 @@
     if (!App.syncError) return '';
     var msg = App.syncError === 'role'
       ? '서버가 이 기록을 받지 않았어요 · 권한을 확인해 주세요'
-      : '서버에 저장하지 못했어요 · 지금은 이 기기에만 있어요';
-    return '<div class="fail-bar" role="alert"><span>' + ic('shield', 14) + ' ' + msg + '</span><button data-act="retry-sync">다시</button></div>';
+      : App.syncError === 'dropped'
+        ? '서버가 기록 일부를 받지 않았어요 · 상대 화면에는 안 보일 수 있어요'
+        : '서버에 저장하지 못했어요 · 지금은 이 기기에만 있어요';
+    var btn = App.syncError === 'dropped' ? '<button data-act="dismiss-fail">닫기</button>' : '<button data-act="retry-sync">다시</button>';
+    return '<div class="fail-bar" role="alert"><span>' + ic('shield', 14) + ' ' + msg + '</span>' + btn + '</div>';
   }
   function kakaoBar() {
     if (!App.kakao) return '';
@@ -3351,6 +3370,7 @@
         var rrs = roomState();
         Sync.send({ k: 'received', amount: rrs ? rrs.saved : 0 });
         toast('받았다고 표시했어요', true);
+        track('received');
         break;
       }
       case 'partial': partialSheet(); break;
@@ -3365,6 +3385,11 @@
         toast('부분 보상을 기록했어요', true);
         break;
       }
+      case 'dismiss-fail':
+        App.syncError = null;
+        if (Sync.status === 'error') Sync.status = 'live';
+        render();
+        break;
       case 'retry-sync': {
         App.syncError = null;
         if (Sync.status === 'error') Sync.status = 'local';
@@ -3564,6 +3589,7 @@
     var inRoom = !!q.get('room');
     if (qt === 'photo' || qt === 'receipt') {
       App.theme = qt;
+      App.urlTheme = qt;
       /* 초대 링크의 테마는 첫 진입 기본값일 뿐 — 방 설정이 이긴다 */
       if (!inRoom) { themeLocked = true; try { localStorage.setItem('jaksim301:theme', qt); } catch (e) {} }
     } else {
@@ -3677,7 +3703,7 @@
 
     /* 홈 화면 설치 · 오프라인 셸 (C25) */
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      try { navigator.serviceWorker.register('sw.js?v=25').catch(function () {}); } catch (e) {}
+      try { navigator.serviceWorker.register('sw.js?v=26').catch(function () {}); } catch (e) {}
     }
   }
 

@@ -10,6 +10,8 @@
 --   프로젝트: gamsung-portal (앱의 SUPA.url 과 같은 프로젝트)
 -- · portal_*, ansim_ping_* 등 다른 표는 건드리지 않습니다.
 --
+-- v2.4.1 (2026-12-03): 정규식의 백슬래시 두 개(\\d)를 하나(\d)로 수정 — 수정 전에는 인증·사진이 전부 거절됐음
+--
 -- v2.3 대비 바뀐 점
 --   1) 이벤트 종류 추가
 --        도전자(아이)  : check · skip · undo · nudge · sign · received
@@ -252,7 +254,7 @@ begin
     if v_role <> 'challenger' then
       return jsonb_build_object('ok', false, 'err', 'role');
     end if;
-    if p_room !~ ('^' || v_base || '~p~\\d{4}-\\d{2}-\\d{2}$') then
+    if p_room !~ ('^' || v_base || '~p~\d{4}-\d{2}-\d{2}$') then
       return jsonb_build_object('ok', false, 'err', 'bad_room');
     end if;
     if jsonb_array_length(p_ops) <> 1 or octet_length(p_ops::text) > 300000 then
@@ -343,7 +345,7 @@ begin
     -- 날짜가 있는 기록은 계약 기간(30일) 안이어야 한다
     if v_k in ('check', 'skip', 'undo') then
       v_date := v_o->>'date';
-      if v_date is null or v_date !~ '^\\d{4}-\\d{2}-\\d{2}$' then
+      if v_date is null or v_date !~ '^\d{4}-\d{2}-\d{2}$' then
         v_dropped := v_dropped + 1; continue;
       end if;
       begin
@@ -358,7 +360,7 @@ begin
 
     if v_k = 'cheer' then
       v_date := v_o->>'date';
-      if v_date is null or v_date !~ '^\\d{4}-\\d{2}-\\d{2}$' then
+      if v_date is null or v_date !~ '^\d{4}-\d{2}-\d{2}$' then
         v_dropped := v_dropped + 1; continue;
       end if;
       -- 하루에 하나만 (같은 날짜의 이전 cheer 는 앱이 덮어써서 화면에 마지막만 보인다)
@@ -513,7 +515,7 @@ declare
   v_n    int;
 begin
   if p_room is null or p_token is null or p_date is null
-     or length(p_room) > 64 or p_date !~ '^\\d{4}-\\d{2}-\\d{2}$' then
+     or length(p_room) > 64 or p_date !~ '^\d{4}-\d{2}-\d{2}$' then
     return jsonb_build_object('ok', false, 'err', 'denied');
   end if;
   v_base := split_part(p_room, '~', 1);

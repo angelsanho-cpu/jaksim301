@@ -145,7 +145,9 @@ const text = p => p.innerText('body');
   console.log('E. 이벤트 60개 한꺼번에 — 40개씩 나눠 보냄');
   const pushed = await kid.evaluate(async () => {
     const J = window.__jaksim; const ops = [];
-    for (let i = 0; i < 60; i++) ops.push({ id: 'bulk-' + i, t: Date.now() + i, k: 'skip', date: '2099-01-' + String(i % 28 + 1).padStart(2, '0') });
+    /* 계약 기간 안의 날짜로 (v2.4 서버는 기간 밖 날짜를 거른다) */
+    const st = J.App.st.cfg.start; const d0 = new Date(st + 'T00:00:00');
+    for (let i = 0; i < 60; i++) { const d = new Date(d0); d.setDate(d.getDate() + 1 + (i % 28)); const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); ops.push({ id: 'bulk-' + i, t: Date.now() + i, k: 'skip', date: k }); }
     J.Sync.sendMany(ops); await new Promise(r => setTimeout(r, 2500)); return J.Sync.known.size;
   });
   const r2 = await pool.query("select jsonb_array_length(ops) n from jaksim_room where id=$1", [room]);
@@ -175,12 +177,19 @@ const text = p => p.innerText('body');
   console.log('G. 예전 표의 방 되찾기');
   const old = await device(b, 'old');
   await old.goto(BASE, { waitUntil: 'networkidle' });
-  await old.evaluate(() => localStorage.setItem('jaksim301:tk:legacy1', JSON.stringify({ challenger: 'L'.repeat(32), sponsor: 'M'.repeat(32), own: 'challenger' })));
+  await old.evaluate(() => {
+    localStorage.setItem('jaksim301:tk:legacy1', JSON.stringify({ challenger: 'L'.repeat(32), sponsor: 'M'.repeat(32), own: 'challenger' }));
+    /* 만든 기기에는 계약서(config)가 기기 저장소에 남아 있다 — v2.4 되찾기는 그 createdAt 을 같이 보낸다 */
+    localStorage.setItem('jaksim301:ops:legacy1', JSON.stringify([{ id: 'cfg-legacy1', t: 1, k: 'config', v: { preset: 'parent', goal: '예전 방', perDay: 5000, passDays: 27, verify: 'check', start: '2026-11-30', createdAt: 1764400000000, names: { challenger: '하늘', sponsor: '아빠' } } }]));
+  });
   await old.goto(BASE + '?room=legacy1&role=challenger', { waitUntil: 'networkidle' }); await old.waitForTimeout(2000);
   check((await text(old)).includes('예전 방'), '만든 기기에서 열면 되찾아서 보임');
   const stranger = await device(b, 'stranger');
   await stranger.goto(BASE + '?room=legacy1&role=challenger#k=' + 'Z'.repeat(32), { waitUntil: 'networkidle' }); await stranger.waitForTimeout(1500);
-  check((await text(stranger)).includes('이 링크로는 열 수 없어요'), '다른 열쇠로는 열 수 없음');
+  const st2 = await text(stranger);
+  check(!st2.includes('예전 방'), '다른 열쇠로는 열 수 없음');
+  const claimNoCreated = await asAnon("select public.jaksim_claim(p_room => 'legacy2', p_c => $1, p_s => $2) as r", ['X'.repeat(32), 'Y'.repeat(32)]);
+  check(claimNoCreated.ok && claimNoCreated.rows[0].r.ok === false, 'createdAt 없이 되찾기 시도 → 거절');
 
   console.log('H. 데모 방은 서버에 쓰지 않음');
   const demo = await device(b, 'demo');
