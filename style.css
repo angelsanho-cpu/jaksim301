@@ -435,9 +435,9 @@ html[data-theme="receipt"] .board-top .t { font-family: var(--mono); font-size: 
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .mcell.future { background: #14171D; }
-.mcell.future .num { color: #3B434F; }
+.mcell.future .num { color: #5A6371; }
 .mcell.miss { background: #14171D; }
-.mcell.miss .num { color: #3B434F; }
+.mcell.miss .num { color: #5A6371; }
 .mcell.miss::after {
   content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 1px;
   background: #39404C; transform: translate(-50%, -50%) rotate(-45deg);
@@ -1185,7 +1185,7 @@ html[data-theme="receipt"] .done-foot .plus { color: var(--ink); }
 /* --- 30칸: 아직 오지 않은 날은 가볍게 --- */
 .mcell .num { font-size: 11px; font-weight: 600; left: 6px; top: 5px; }
 html[data-theme="photo"] .mcell.future { background: rgba(255,255,255,0.025); border-color: transparent; }
-html[data-theme="photo"] .mcell.future .num { color: #4A5260; }
+html[data-theme="photo"] .mcell.future .num { color: #6B7484; }
 html[data-theme="photo"] .mcell.miss { background: rgba(255,255,255,0.04); border-color: transparent; }
 html[data-theme="photo"] .mcell.miss .num { color: #5C6573; }
 html[data-theme="photo"] .mcell.skip { border-color: transparent; }
