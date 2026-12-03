@@ -3370,14 +3370,17 @@
   }
   function openSheet(html) {
     var s = document.getElementById('sheet');
+    var wasHidden = s.hidden;
     /* 이전 시트를 닫을 때 초점을 돌려줄 곳을 기억 (이미 열려 있으면 유지) */
-    if (s.hidden) App.sheetReturn = document.activeElement;
+    if (wasHidden) App.sheetReturn = document.activeElement;
     s.innerHTML = '<div class="sheet-panel" role="dialog" aria-modal="true" aria-label="대화상자"><div class="sheet-grab"></div>' + html + '</div>';
     s.hidden = false;
-    /* v2.8 : 고정하기 전에 스크롤 위치를 먼저 기억 (고정하면 0이 된다) */
-    var sheetY = window.scrollY || 0;
-    document.body.classList.add('sheet-lock');
-    document.body.style.top = (-sheetY) + 'px';
+    /* v2.8 : 고정하기 전에 스크롤 위치를 먼저 기억. 이미 열린 시트를 다시 그릴 때는 건드리지 않는다. */
+    if (wasHidden) {
+      var sheetY = window.scrollY || 0;
+      document.body.classList.add('sheet-lock');
+      document.body.style.top = (-sheetY) + 'px';
+    }
     s.onkeydown = function (e) {
       if (e.key !== 'Tab') return;
       var f = sheetFocusables(s);
