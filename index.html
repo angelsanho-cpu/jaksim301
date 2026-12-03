@@ -6,12 +6,12 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#07080B">
 <title>작심삼공일 · 부모와 아이 30일 보상 계약</title>
-<meta name="description" content="부모와 아이가 30일 동안 지키는 보상 계약서. 하루 5초 인증, 30칸 보드, 3·7·15·30일 마일스톤 배지, 부모의 칭찬 스티커, 정산표·보상 도장·증명서·자랑 카드.">
+<meta name="description" content="부모와 아이가 30일 동안 지키는 보상 계약서. 하루 5초 인증, 30칸 보드, 3·7·15·30일 배지, 부모의 칭찬 스티커, 정산표·보상 도장·증명서·자랑 카드. 회원가입·광고·결제 없이 링크로 시작.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://angelsanho-cpu.github.io/jaksim301/">
 <meta name="format-detection" content="telephone=no">
 <meta property="og:title" content="작심삼공일 — 부모와 아이 30일 보상 계약">
-<meta property="og:description" content="30일 동안 지키면, 보상이 쌓입니다. 아이가 인증하고 부모가 칭찬·보상하는 계약서. 3·7·15·30일 배지와 자랑 카드까지.">
+<meta property="og:description" content="30일 동안 지키면, 보상이 쌓입니다. 아이가 인증하고 부모가 칭찬·보상하는 계약서. 3·7·15·30일 배지·정산표·증명서·자랑 카드. 회원가입 없이 무료.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://angelsanho-cpu.github.io/jaksim301/">
 <meta property="og:image" content="https://angelsanho-cpu.github.io/jaksim301/og-image.png">
@@ -57,17 +57,33 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="preload" as="script" href="app.js?v=31">
+<link rel="stylesheet" href="style.css?v=31">
 <script>
   window.__errs = [];
   addEventListener('error', function (e) { window.__errs.push(String(e.message || e)); });
   addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + String((e.reason && e.reason.message) || e.reason)); });
+</script>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type":"Question","name":"돈은 앱이 보내 주나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 작심삼공일은 인증 기록과 정산 금액만 계산하고, 실제 송금은 부모와 아이가 직접 합니다. 앱은 금액을 보관하지 않습니다."}},
+      {"@type":"Question","name":"아이가 초대 링크를 잃어버리면?","acceptedAnswer":{"@type":"Answer","text":"계약서 탭의 내 링크 보관에서 내 화면 링크를 다시 복사해 카카오톡 나에게 보내기로 두면 됩니다. 홈 화면에 추가하면 다음부터 한 번에 열립니다."}},
+      {"@type":"Question","name":"아이폰에서도 알림이 오나요?","acceptedAnswer":{"@type":"Answer","text":"홈 화면에 추가한 앱(iOS 16.4 이상)에서 기기 알림을 켤 수 있고, 캘린더에 알림 넣기를 쓰면 앱이 꺼져 있어도 울립니다."}},
+      {"@type":"Question","name":"사진은 누가 볼 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"그 계약서의 초대 열쇠를 가진 두 사람만 볼 수 있습니다. 기록을 취소하거나 방을 삭제하면 서버의 사진도 함께 지워집니다."}},
+      {"@type":"Question","name":"하루를 놓치면 처음부터 다시 하나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 성공 기준 27일·25일·30일 중 고를 수 있고, 남은 유예 일수 안에서 오늘은 건너뛰기를 쓸 수 있습니다."}},
+      {"@type":"Question","name":"회원가입이나 결제가 필요한가요?","acceptedAnswer":{"@type":"Answer","text":"없습니다. 이름·전화번호·이메일 없이 링크로만 시작하고 현재 무료이며 광고도 없습니다."}}
+    ]
+  }
 </script>
 </head>
 <body>
 <div id="app"></div>
 <div id="sheet" class="sheet" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=30"></script>
+<script src="app.js?v=31"></script>
 </body>
 </html>

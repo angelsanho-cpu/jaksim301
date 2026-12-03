@@ -96,7 +96,7 @@ declare
   v_c text;
   v_s text;
 begin
-  if p_base is null or p_token is null or length(p_token) < 24 or length(p_token) > 64 then
+  if p_base is null or p_token is null or p_token !~ '^[A-Za-z0-9_-]{24,64}$' then
     return null;
   end if;
   select c_token, s_token into v_c, v_s from public.jaksim_room where id = p_base;
@@ -144,7 +144,8 @@ declare
   v_ops  jsonb;
   v_unclaimed boolean;
 begin
-  if p_room is null or p_token is null or length(p_room) < 4 or length(p_room) > 64 then
+  if p_room is null or p_token is null
+     or p_room !~ '^[a-z0-9]{4,64}(~p~[0-9]{4}-[0-9]{2}-[0-9]{2})?$' then
     return jsonb_build_object('ok', false, 'err', 'denied');
   end if;
   v_base := split_part(p_room, '~', 1);
@@ -180,7 +181,8 @@ declare
   v_now  bigint := floor(extract(epoch from clock_timestamp()) * 1000)::bigint;
   v_unclaimed boolean;
 begin
-  if p_room is null or p_token is null or length(p_room) < 4 or length(p_room) > 64 then
+  if p_room is null or p_token is null
+     or p_room !~ '^[a-z0-9]{4,64}(~p~[0-9]{4}-[0-9]{2}-[0-9]{2})?$' then
     return jsonb_build_object('ok', false, 'err', 'denied');
   end if;
   v_base := split_part(p_room, '~', 1);
@@ -556,6 +558,11 @@ begin
      or p_c !~ '^[A-Za-z0-9_-]{24,64}$' or p_s !~ '^[A-Za-z0-9_-]{24,64}$' or p_c = p_s then
     return jsonb_build_object('ok', false, 'err', 'bad_token');
   end if;
+  if p_room is null or p_room !~ '^[a-z0-9]{4,64}$'
+     or p_c is null or p_s is null
+     or p_c !~ '^[A-Za-z0-9_-]{24,64}$' or p_s !~ '^[A-Za-z0-9_-]{24,64}$' then
+    return jsonb_build_object('ok', false, 'err', 'denied');
+  end if;
   if p_ops is null or jsonb_typeof(p_ops) <> 'array' or jsonb_array_length(p_ops) > 40 then
     return jsonb_build_object('ok', false, 'err', 'shape');
   end if;
@@ -597,7 +604,7 @@ declare
   v_base text;
   v_n    int;
 begin
-  if p_room is null or p_token is null or length(p_room) > 64 then
+  if p_room is null or p_token is null or p_room !~ '^[a-z0-9]{4,64}$' then
     return jsonb_build_object('ok', false, 'err', 'denied');
   end if;
   v_base := split_part(p_room, '~', 1);
@@ -620,7 +627,7 @@ declare
   v_base text;
   v_n    int;
 begin
-  if p_room is null or p_token is null or length(p_room) > 64 then
+  if p_room is null or p_token is null or p_room !~ '^[a-z0-9]{4,64}$' then
     return jsonb_build_object('ok', false, 'err', 'denied');
   end if;
   v_base := split_part(p_room, '~', 1);
@@ -669,16 +676,24 @@ set search_path = public
 as $$
 declare
   v_ref text := coalesce(p_ref, '');
+  v_key text;
+  v_n   int;
 begin
   if p_ev is null or p_ev not in (
     'home_view', 'demo_open', 'create_start', 'room_create', 'invite_copy', 'invite_open',
     'check', 'consent', 'reward', 'next30', 'cert_save', 'card_save',
     'sign', 'cheer', 'received', 'partial', 'share',
-    'amend_propose', 'amend_accept'
+    'amend_propose', 'amend_accept', 'export_csv', 'print_contract', 'faq_open'
   ) then
     return jsonb_build_object('ok', false);
   end if;
   if v_ref !~ '^[a-z0-9_-]{0,16}$' then v_ref := 'other'; end if;
+  /* v2.8 : 통계 요청 남용 방지 — IP당 시간당 600회 */
+  v_key := 't:' || md5(public.jaksim__ip());
+  delete from public.jaksim_rate where at < now() - interval '1 day';
+  select count(*) into v_n from public.jaksim_rate where k = v_key and at > now() - interval '1 hour';
+  if v_n >= 600 then return jsonb_build_object('ok', false, 'err', 'slow_down'); end if;
+  insert into public.jaksim_rate (k) values (v_key);
   insert into public.jaksim_stat (day, ev, ref, n)
   values ((now() at time zone 'Asia/Seoul')::date, p_ev, v_ref, 1)
   on conflict (day, ev, ref) do update set n = public.jaksim_stat.n + 1;

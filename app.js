@@ -1,5 +1,5 @@
 /* =========================================================================
-   작심삼공일 v2.6 — 부모 ↔ 자녀 30일 보상 계약 · 승인 전 조건 수정 제안
+   작심삼공일 v2.8 — 부모 ↔ 자녀 30일 보상 계약 · 접근성·인쇄·수익 퍼널 보완
    -------------------------------------------------------------------------
    · 두 가지 스킨 : photo(딥블랙 포토캘린더) / receipt(아날로그 영수증)
    · 이벤트 소싱 : 방 1개 = Supabase 행 1개 · ops 배열
@@ -1339,7 +1339,13 @@
       var v = this.get(App.room) || {};
       var time = (v.time || '20:00').split(':');
       var from = rs.beforeStart ? rs.start : App.todayKey;
-      var left = Math.max(1, diffDays(from, rs.end) + 1);
+      /* v2.8 : 정한 시각이 이미 지났으면 오늘 일정은 넣지 않고 내일부터 (지난 일정이 생기던 문제) */
+      if (!rs.beforeStart && from === App.todayKey) {
+        var nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+        if (nowMin >= (+time[0]) * 60 + (+time[1])) from = addDays(from, 1);
+      }
+      var left = diffDays(from, rs.end) + 1;
+      if (left <= 0) { toast('남은 기간이 없어 알림을 넣을 수 없어요'); return; }
       var d = parseKey(from);
       var dt = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(+time[0]) + pad(+time[1]) + '00';
       var now = new Date(), stamp = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + 'T' + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + '00Z';
@@ -1392,8 +1398,8 @@
       '<p class="slead">' + (App.role === 'sponsor'
         ? '정한 시각까지 ' + esc(nameOf('challenger')) + '의 인증이 없으면 알려 드려요.'
         : '매일 정한 시각에 오늘 인증을 알려 드려요. 이미 인증했으면 울리지 않아요.') + '</p>' +
-      '<div class="field" style="margin-top:6px"><label>알림 시각</label><div class="chips">' + chips + '</div>' +
-        '<input class="input" type="time" id="remindTime" value="' + esc(v.time) + '" aria-label="알림 시각 직접 입력"></div>' +
+      '<div class="field" style="margin-top:6px"><label for="remindTime">알림 시각</label><div class="chips">' + chips + '</div>' +
+        '<input class="input" type="time" id="remindTime" step="300" value="' + esc(v.time) + '" aria-label="알림 시각 직접 입력 (5분 단위)"></div>' +
       '<div class="remind-opt">' +
         '<b>' + ic('calendar', 16) + ' 캘린더 알림 <em>가장 확실해요</em></b>' +
         '<span>휴대폰 캘린더에 남은 ' + Math.max(1, diffDays(rs.beforeStart ? rs.start : App.todayKey, rs.end) + 1) + '일치 알림을 넣어요. 앱이 꺼져 있어도 울려요.</span>' +
@@ -1570,7 +1576,8 @@
     packCat: 'study', packAge: 'low', mineFilter: 'all', bannerClosed: false,
     nudgeClosedId: null, pledgeStep: 1, pledgeAgree: false, cheerSticker: '', myLink: '',
     /* v2.6 */
-    amendDraft: null, lastAmendId: null
+    amendDraft: null, lastAmendId: null,
+    /* v2.8 */ updateReady: false, sheetReturn: null
   };
   var photoBusy = {};
   var themeLocked = false;
@@ -1771,7 +1778,7 @@
         '<span class="mi-top"><span class="mi-goal">' + esc(m.goal || '계약') + '</span><span class="mi-day">' + mineDayLabel(m, s) + '</span></span>' +
         '<span class="mi-meta">' + esc((m.names && m.names.challenger) || '') + ' · 하루 ' + won(m.perDay) + '원' + (s.round > 1 ? ' · ' + s.round + '회차' : '') + '</span>' +
         '<span class="mine-bar" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="' + Math.min(s.done, 30) + '" aria-label="' + esc(m.goal || '') + ' 진행률"><i style="width:' + pct + '%"></i></span>' +
-        '<span class="mi-foot"><span>' + s.done + ' / 30일 · 성공 ' + s.passDays + '일</span>' +
+        '<span class="mi-foot"><span>' + s.done + ' / 30일 · ' + (s.done >= s.passDays ? '성공 기준 통과' : '성공까지 ' + (s.passDays - s.done) + '일') + '</span>' +
           '<span class="mi-today ' + (s.over ? '' : okToday ? 'ok' : 'warn') + '">' + todayTxt + '</span></span>' +
         '<span class="mi-ar">' + ic('arrow', 14) + '</span></button>';
     }).join('');
@@ -1860,6 +1867,7 @@
     var T = isR();
     var pack = SEASON_PACKS[seasonKey()] || null;
     return '<div class="app fade-up">' +
+      (App.updateReady ? updateBar() : '') +
       '<header class="topbar">' + brand() +
         '<div class="spacer"></div>' +
         '<button class="icon-btn" data-act="help" aria-label="사용법 보기">' + ic('help', 18) + '</button>' +
@@ -1884,6 +1892,12 @@
       '</section>' +
       (pack ? seasonBlock() : '') +
       packBlock() +
+      '<section class="trust-box" aria-label="작심삼공일이 지키는 것">' +
+        '<h3>부모가 먼저 확인하는 3가지</h3>' +
+        '<div class="trust-row">' + ic('shield', 16) + '<div><b>돈은 앱이 만지지 않아요</b><span>정산표와 보상 도장만 남기고, 송금은 부모와 아이가 직접 해요.</span></div></div>' +
+        '<div class="trust-row">' + ic('key', 16) + '<div><b>초대받은 두 사람만</b><span>계약서마다 다른 열쇠를 써요. 링크를 받은 사람만 사진과 기록을 볼 수 있어요.</span></div></div>' +
+        '<div class="trust-row">' + ic('trash', 16) + '<div><b>언제든 지울 수 있어요</b><span>계약서 탭에서 기록만 지우거나, 사진까지 계약 전체를 삭제할 수 있어요.</span></div></div>' +
+      '</section>' +
       '<section class="how">' +
         '<h3>이렇게 진행돼요</h3>' +
         '<ol>' +
@@ -1892,13 +1906,32 @@
           '<li><span class="n">03</span><div><b>30일 뒤 정산.</b> 인증일수 × 하루 금액으로 정산표가 나오고, 부모가 보상 도장을 찍습니다.</div></li>' +
         '</ol>' +
       '</section>' +
-      '<p class="fineprint" style="margin-top:22px">작심삼공일 v2.7 · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + '</p>' +
+      '<section class="faq" aria-labelledby="faqTitle">' +
+        '<h3 id="faqTitle">자주 묻는 질문</h3>' +
+        '<details><summary>돈은 앱이 보내 주나요?</summary><p>아니요. 작심삼공일은 인증 기록과 정산 금액만 계산해요. 실제 송금은 부모와 아이가 직접 하고, 앱은 금액을 보관하지 않아요.</p></details>' +
+        '<details><summary>아이가 초대 링크를 잃어버리면?</summary><p>계약서 탭의 ‘내 링크 보관’에서 내 화면 링크를 다시 복사해 카카오톡 ‘나에게 보내기’로 두면 돼요. 홈 화면에 추가해 두면 다음부터 한 번에 열려요.</p></details>' +
+        '<details><summary>아이폰에서도 알림이 오나요?</summary><p>홈 화면에 추가한 앱(iOS 16.4 이상)에서 기기 알림을 켤 수 있어요. 가장 확실한 방법은 알림 설정에서 ‘캘린더에 알림 넣기’를 눌러 휴대폰 캘린더에 넣는 거예요.</p></details>' +
+        '<details><summary>사진은 누가 볼 수 있나요?</summary><p>그 계약서의 초대 열쇠를 가진 두 사람만 볼 수 있어요. 기록을 취소하거나 계약서 탭에서 방을 삭제하면 서버의 사진도 함께 지워요.</p></details>' +
+        '<details><summary>하루를 놓치면 처음부터 다시 하나요?</summary><p>아니요. 성공 기준을 30일 중 27일·25일·30일에서 고를 수 있어요. 남은 유예 일수 안에서 ‘오늘은 건너뛰기’를 쓸 수 있고, 연속 기록과 배지는 따로 남아요.</p></details>' +
+        '<details><summary>회원가입이나 결제가 필요한가요?</summary><p>없어요. 이름·전화번호·이메일 없이 링크로만 시작하고, 지금은 무료예요. 앱에는 광고도 넣지 않았어요.</p></details>' +
+      '</section>' +
+      '<p class="trust-line">' + ic('shield', 13) + ' 회원가입 없음 · 광고·결제 없음 · 초대받은 두 사람만 볼 수 있어요</p>' +
+      '<p class="fineprint" style="margin-top:18px">작심삼공일 v2.8 · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + ' · ' + termsLink() + '</p>' +
       installBar() +
     '</div>';
   }
 
   function privacyLink() {
     return '<a class="flink" href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>';
+  }
+  function termsLink() {
+    return '<a class="flink" href="terms.html" target="_blank" rel="noopener">이용약관</a>';
+  }
+  /* v2.8 : 새 버전이 준비되면 새로고침 안내 (서비스 워커가 조용히 바뀌던 문제) */
+  function updateBar() {
+    return '<div class="update-bar" role="status">' + ic('spark', 14) +
+      '<span>새 버전이 준비됐어요</span>' +
+      '<button data-act="reload-app">새로고침</button></div>';
   }
 
   /* ---------------- 약속 티켓 (미리보기) ---------------- */
@@ -2006,7 +2039,7 @@
       '<div class="create-head">' +
         '<h2>부모·자녀 30일 보상 계약</h2>' +
         '<p>아이가 매일 인증하면, 부모가 보상을 주는 계약서예요.</p>' +
-        (d.round > 1 ? '<p class="round-note">' + ic('medal', 14) + ' 지난 30일을 이어받은 <b>' + d.round + '회차</b> 계약이에요' + (d.prevRounds && d.prevRounds.length ? ' · 지난번 ' + d.prevRounds[d.prevRounds.length - 1].done + '일' : '') + '</p>' : '') +
+        (d.round > 1 ? '<p class="round-note">' + ic('medal', 14) + ' 지난 30일을 이어받은 <b>' + d.round + '회차</b> 계약이에요' + (d.prevRounds && d.prevRounds.length ? ' · 지난번 ' + d.prevRounds[d.prevRounds.length - 1].done + '일 ' + (Number(d.prevRounds[d.prevRounds.length - 1].done) >= Number(d.prevRounds[d.prevRounds.length - 1].passDays || 27) ? '성공' : '미달') : '') + '</p>' : '') +
       '</div>' +
       ticketPreview(d, { serial: 'DRAFT' }) +
 
@@ -2521,10 +2554,17 @@
       .slice().reverse().map(function (d) {
         var isCheck = d.rec && d.rec.check;
         var dt = parseKey(d.date);
+        var meta = '';
+        if (isCheck) {
+          var at = d.rec.check.t ? new Date(d.rec.check.t) : null;
+          meta = (d.rec.check.hasPhoto ? (d.rec.check.src === 'album' ? '앨범 사진' : '사진') : '체크')
+            + (at ? ' · ' + pad(at.getHours()) + ':' + pad(at.getMinutes()) : '');
+        }
         return '<div class="tl-item">' +
           '<div class="tl-date"><b>' + pad(dt.getDate()) + '</b>' + (dt.getMonth() + 1) + '월</div>' +
           '<div class="tl-body"><b>' + (isCheck ? '인증' : '건너뜀') + ' · ' + DOW[dt.getDay()] + '요일</b>' +
-            '<span>' + (isCheck ? esc(d.rec.check.memo || '메모 없음') : '쉬어간 날') + '</span></div>' +
+            '<span>' + (isCheck ? esc(d.rec.check.memo || '메모 없음') : '쉬어간 날') + '</span>' +
+            (meta ? '<em class="tl-meta">' + meta + '</em>' : '') + '</div>' +
           '<div class="tl-amt ' + (isCheck ? 'plus' : '') + '">' + (isCheck ? '+' + won(rs.cfg.perDay) : '—') + '</div>' +
         '</div>';
       }).join('');
@@ -2574,6 +2614,7 @@
       '<p class="share-d">지금까지 채운 ' + rs.done + '일과 쌓인 ' + won(rs.saved) + '원을 한 장으로 만들어요. 30일을 다 기다리지 않아도 자랑할 수 있어요.</p>' +
       '<button class="cta alt" data-act="share-card">' + ic('share', 16) + ' 자랑 카드 공유하기</button>' +
       '<button class="gbtn" data-act="share-card-save">' + ic('save', 15) + ' 이미지로 저장</button>' +
+      ((rs.over || rs.success) ? '<button class="gbtn" data-act="share-app">' + ic('users', 15) + ' 친구 부모에게도 알려주기</button>' : '') +
     '</section>';
   }
   /* v2.5 : 기록 보관 — 계약이 끝난 뒤에도 부모가 남길 수 있게 */
@@ -2581,7 +2622,8 @@
     return '<section class="card keep-card fade-up">' +
       '<div class="share-head"><b>기록 보관</b><span>내 폰으로</span></div>' +
       '<p class="share-d">계약 조건·날짜별 인증·메모·받은 칭찬을 파일로 저장해요. 사진은 들어가지 않아 가벼워요.</p>' +
-      '<button class="gbtn" data-act="export-json">' + ic('save', 15) + ' 기록 파일 저장</button>' +
+      '<button class="gbtn" data-act="export-json">' + ic('save', 15) + ' 기록 파일 저장 (JSON)</button>' +
+      '<button class="gbtn" data-act="export-csv">' + ic('receipt', 15) + ' 엑셀·스프레드시트용 저장 (CSV)</button>' +
       '<button class="gbtn" data-act="export-text">' + ic('pen', 15) + ' 요약 글 복사</button>' +
     '</section>';
   }
@@ -2622,8 +2664,12 @@
         '</section>'
       : '';
 
+    var weekNote = '<div class="week-note">' + ic('flame', 14) +
+      '<span>이번 주 <b>' + rs.weekDone + '/' + rs.weekTotal + '일</b> 인증' +
+      (rs.bestStreak ? ' · 최고 <b>' + rs.bestStreak + '일</b> 연속' : '') + '</span></div>';
+
     if (isR()) {
-      return '<div class="fade-up">' + impossibleCard +
+      return '<div class="fade-up">' + impossibleCard + weekNote +
         '<div class="rcpt-wrap"><div class="rcpt-paper">' +
           '<div class="rc-head"><div class="rc-brand">SETTLEMENT</div><div class="rc-sub">30-DAY CONTRACT RECEIPT</div></div>' +
           '<div class="rc-meta">' +
@@ -2672,7 +2718,7 @@
     }).join('');
 
     return '<div class="fade-up">' +
-      impossibleCard +
+      impossibleCard + weekNote +
       '<section class="card settle-top glow-card">' +
         '<p class="set-label">30일 정산 예정</p>' +
         '<p class="set-amount">' + won(rs.saved) + '<small>원</small></p>' +
@@ -2723,6 +2769,7 @@
           '<div><em>3</em><span><b>성공 기준</b> 30일 중 ' + cfg.passDays + '일 이상</span></div>' +
           '<div><em>4</em><span><b>정산</b> 인증일수 × ' + won(cfg.perDay) + '원, ' + esc(nameOf('sponsor')) + ' → ' + esc(nameOf('challenger')) + '</span></div>' +
           (cfg.bonus ? '<div><em>5</em><span><b>완주 보너스</b> ' + esc(cfg.bonus) + '</span></div>' : '') +
+          '<div><em>6</em><span><b>기록·사진</b> 두 사람만 열람 · 언제든 계약서 탭에서 기록과 사진을 지울 수 있음</span></div>' +
         '</div>' +
         '<div class="cc-note">이 계약의 금액은 두 사람이 직접 주고받습니다. 작심삼공일은 금액을 보관하지 않고 기록과 계산만 합니다.</div>' +
         '<div class="cc-signs">' +
@@ -2749,6 +2796,7 @@
         (demo
           ? '<button class="cta" data-act="new">' + ic('pen', 17) + ' 우리 가족 계약서 쓰기</button>'
           : '<button class="cta" data-act="copy-invite">' + ic('link', 17) + ' ' + inviteLabel + '</button>') +
+        '<button class="gbtn" data-act="print-contract">' + ic('save', 15) + ' 계약서 인쇄 · PDF로 저장</button>' +
         (demo ? '' : '<button class="ghost" data-act="share-invite">' + ic('link', 15) + ' 카카오톡으로 보내기</button>') +
       '</div>' +
       (demo ? '<p class="fineprint">데모 방의 기록은 이 기기에만 남아요</p>' : '<p class="fineprint">링크에 초대 열쇠가 들어 있어요 · 받을 사람에게만 보내 주세요</p>') +
@@ -2937,6 +2985,8 @@
     var me = App.role;
     var demo = App.room === 'demo301';
     return '<div class="app room">' +
+      '<h1 class="sr-only">' + esc(rs.cfg.goal) + ' · 부모와 아이 30일 보상 계약</h1>' +
+      (App.updateReady ? updateBar() : '') +
       '<header class="topbar sticky">' +
         '<button class="icon-btn" data-act="home" aria-label="홈">' + ic('back', 18) + '</button>' +
         '<div class="room-name"><b>' + esc(rs.cfg.goal) + '</b><span>' + (rs.round > 1 ? rs.round + '회차 · ' : '') + esc(nameOf(me)) + '의 화면 · ' + rs.dLabel + ' · ' + syncText() + '</span></div>' +
@@ -2977,7 +3027,7 @@
 
   function tabbar() {
     var tabs = [['today', 'sun', '오늘'], ['settle', 'receipt', '정산'], ['contract', 'pen', '계약서']];
-    return '<nav class="tabbar"><div class="inner">' + tabs.map(function (t) {
+    return '<nav class="tabbar" aria-label="화면 이동"><div class="inner">' + tabs.map(function (t) {
       var on = App.tab === t[0];
       return '<button class="' + (on ? 'on' : '') + '" data-act="tab" data-tab="' + t[0] + '"' + (on ? ' aria-current="page"' : '') + '>' +
         '<span class="ti">' + ic(t[1], 22) + '</span>' + t[2] + '</button>';
@@ -3305,19 +3355,43 @@
   }
 
   /* ---------------- 시트 ---------------- */
+  /* v2.8 : 시트 포커스 트랩 — Tab이 시트 밖으로 나가지 않는다 */
+  function sheetFocusables(s) {
+    return $$('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])', s).filter(function (el) {
+      return el.getClientRects().length > 0 && !el.disabled;
+    });
+  }
   function openSheet(html) {
     var s = document.getElementById('sheet');
-    s.innerHTML = '<div class="sheet-panel" role="dialog" aria-modal="true"><div class="sheet-grab"></div>' + html + '</div>';
+    /* 이전 시트를 닫을 때 초점을 돌려줄 곳을 기억 (이미 열려 있으면 유지) */
+    if (s.hidden) App.sheetReturn = document.activeElement;
+    s.innerHTML = '<div class="sheet-panel" role="dialog" aria-modal="true" aria-label="대화상자"><div class="sheet-grab"></div>' + html + '</div>';
     s.hidden = false;
-    document.body.style.overflow = 'hidden';
-    /* v2.7 : 화면 읽기 프로그램이 시트 제목부터 읽도록 초점 이동 */
+    /* v2.8 : 고정하기 전에 스크롤 위치를 먼저 기억 (고정하면 0이 된다) */
+    var sheetY = window.scrollY || 0;
+    document.body.classList.add('sheet-lock');
+    document.body.style.top = (-sheetY) + 'px';
+    s.onkeydown = function (e) {
+      if (e.key !== 'Tab') return;
+      var f = sheetFocusables(s);
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === s)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
     try { var h = s.querySelector('.sheet-head h3'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } } catch (e) {}
   }
   function closeSheet() {
     if (Cam.stream) Cam.close();
     var s = document.getElementById('sheet');
-    s.hidden = true; s.innerHTML = '';
+    s.hidden = true; s.innerHTML = ''; s.onkeydown = null;
+    var y = -(parseInt(document.body.style.top || '0', 10) || 0);
+    document.body.classList.remove('sheet-lock');
+    document.body.style.top = '';
     document.body.style.overflow = '';
+    if (y) window.scrollTo(0, y);
+    try { if (App.sheetReturn && App.sheetReturn.focus && document.contains(App.sheetReturn)) App.sheetReturn.focus({ preventScroll: true }); } catch (e) {}
+    App.sheetReturn = null;
   }
 
   function checkSheet() {
@@ -3697,10 +3771,19 @@
       '<p class="slead">성공 기준을 못 채워도, 아이가 해낸 만큼은 정산서에 남겨 둘 수 있어요.</p>' +
       '<div class="amount-line">약속 <b>' + won(rs.saved) + '원</b> · ' + rs.done + '일 인증</div>' +
       '<input class="input" id="partialAmt" type="number" inputmode="numeric" min="0" max="10000000" value="' + (rs.saved || '') + '" placeholder="실제로 건넬 금액" aria-label="실제 지급 금액">' +
+      '<p class="form-note" id="partialWarn" aria-live="polite"></p>' +
       '<input class="memo-input" id="partialNote" maxlength="24" placeholder="사유 한 줄 · 예: 24일 채워서 10만원">' +
       '<button class="cta" data-act="partial-save">지급 기록 남기기</button>' +
       '<p class="fineprint">정산 합계는 그대로 두고, 실제로 건넨 금액을 따로 남깁니다.</p>'
     );
+    var pa = document.getElementById('partialAmt');
+    if (pa) pa.addEventListener('input', function () {
+      var v = parseInt(String(pa.value).replace(/[^0-9]/g, ''), 10);
+      var w = document.getElementById('partialWarn');
+      if (!w) return;
+      w.textContent = (!isNaN(v) && v > rs.saved) ? '약속한 ' + won(rs.saved) + '원보다 ' + won(v - rs.saved) + '원 많아요.' : '';
+      w.classList.toggle('warn', !isNaN(v) && v > rs.saved);
+    });
   }
 
   /* ---------------- 회차 기록 (v2.5) ---------------- */
@@ -3778,7 +3861,7 @@
     var rs = roomState(); if (!rs) return null;
     var cfg = rs.cfg;
     return {
-      app: '작심삼공일', version: '2.6', exportedAt: new Date().toISOString(),
+      app: '작심삼공일', version: '2.8', exportedAt: new Date().toISOString(),
       room: App.room, round: rs.round, theme: App.theme,
       contract: {
         goal: cfg.goal, perDay: cfg.perDay, passDays: cfg.passDays, verify: cfg.verify,
@@ -3792,11 +3875,23 @@
       },
       days: ((App.st && App.st.rec) ? Object.keys(App.st.rec).sort() : []).map(function (date) {
         var r = App.st.rec[date];
-        return { date: date, check: !!(r && r.check), skip: !!(r && r.skip), memo: (r && r.check && r.check.memo) || '', photo: !!(r && r.check && r.check.hasPhoto) };
+        var day = diffDays(rs.start, date) + 1;
+        var ch = (rs.cheers && rs.cheers[date]) || null;
+        return { date: date, day: day, check: !!(r && r.check), skip: !!(r && r.skip),
+          memo: (r && r.check && r.check.memo) || '', photo: !!(r && r.check && r.check.hasPhoto),
+          photoSource: (r && r.check && r.check.src) || '', at: (r && r.check && r.check.t) || null,
+          cheer: ch ? { sticker: ch.st || '', note: ch.note || '', at: ch.t || null } : null };
       }),
       cheers: rs.cheers || {},
       reward: rs.reward || null,
       received: rs.received || null,
+      consent: rs.consent || null,
+      amendments: (rs.amend && rs.amend.list ? rs.amend.list.map(function (a) {
+        return { at: a.t, by: a.by, goal: a.v && a.v.goal, perDay: a.v && a.v.perDay, passDays: a.v && a.v.passDays,
+          bonus: a.v && a.v.bonus, note: a.v && a.v.note, decision: a.dec ? a.dec.kind : 'pending', decidedAt: a.dec ? a.dec.t : null };
+      }) : []),
+      amendmentCount: (rs.amend && rs.amend.accepted) || 0,
+      reminder: (function () { var v = Remind.get(App.room); return v ? { on: !!v.on, time: v.time, role: v.role } : null; })(),
       signed: { challenger: !!(rs.signs && rs.signs.challenger), sponsor: !!(rs.signs && rs.signs.sponsor) },
       notice: '사진 원본은 파일에 들어가지 않습니다. 작심삼공일은 금액을 보관·송금하지 않습니다.'
     };
@@ -3809,12 +3904,70 @@
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
-      a.download = '작심삼공일_' + String(data.contract.goal || '계약').replace(/[^\w가-힣]/g, '') + '_' + App.todayKey + '.json';
+      a.download = '작심삼공일_' + fileNameSafe(data.contract.goal) + '_' + App.todayKey + '.json';
       document.body.appendChild(a); a.click();
       setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 2000);
       toast('기록을 파일로 저장했어요', true);
     } catch (e) { toast('이 브라우저에서는 파일 저장이 안 돼요 · 텍스트 복사를 이용해 주세요'); }
   }
+
+  /* v2.8 : 엑셀·스프레드시트에서 바로 열리는 CSV (UTF-8 BOM) */
+  function exportCSV() {
+    var rs = roomState(); if (!rs) return;
+    var cfg = rs.cfg;
+    var q = function (v) {
+      var t = String(v == null ? '' : v).replace(/\r?\n/g, ' ');
+      return '"' + t.replace(/"/g, '""') + '"';
+    };
+    var rows = [['일차', '날짜', '상태', '메모', '사진', '사진 출처', '인증 시각', '칭찬 스티커', '칭찬 한마디', '금액(원)']];
+    rs.days.forEach(function (d) {
+      if (!(d.rec && (d.rec.check || d.rec.skip))) return;
+      var ch = d.rec.check, cg = rs.cheers[d.date] || null;
+      var st = cg && cg.st ? (stickerOf(cg.st) ? stickerOf(cg.st).label : cg.st) : '';
+      var at = ch && ch.t ? new Date(ch.t) : null;
+      rows.push([d.i, d.date, ch ? '인증' : '건너뜀', ch ? (ch.memo || '') : '쉬어간 날',
+        ch && ch.hasPhoto ? '있음' : '', ch ? (ch.src === 'album' ? '앨범' : ch.src === 'camera' ? '카메라' : '') : '',
+        at ? pad(at.getHours()) + ':' + pad(at.getMinutes()) : '', st, cg ? (cg.note || '') : '', ch ? cfg.perDay : 0]);
+    });
+    rows.push([]);
+    rows.push(['합계', '', rs.done + '일 인증 (' + rs.skipped + '일 건너뜀)', '', '', '', '', '', '', rs.saved]);
+    rows.push(['계약', cfg.goal, '성공 기준 ' + cfg.passDays + '일', '기간 ' + rs.start + ' ~ ' + rs.end]);
+    var csv = '\ufeff' + rows.map(function (r) { return r.map(q).join(','); }).join('\r\n');
+    try {
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = '작심삼공일_기록_' + fileNameSafe(cfg.goal) + '_' + App.todayKey + '.csv';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 2000);
+      toast('스프레드시트용 파일을 저장했어요', true);
+      track('export_csv');
+    } catch (e) { toast('이 브라우저에서는 파일 저장이 안 돼요', false, 'error'); }
+  }
+
+  /* v2.8 : 계약서를 인쇄하거나 PDF로 저장 — 화면의 계약서 카드만 인쇄한다 */
+  function printContract() {
+    var card = document.querySelector('.contract-card');
+    if (!card) { toast('계약서 화면에서 다시 눌러 주세요', false, 'error'); return; }
+    var old = document.getElementById('printArea');
+    if (old) old.remove();
+    var area = document.createElement('div');
+    area.id = 'printArea';
+    var clone = card.cloneNode(true);
+    clone.querySelectorAll('img').forEach(function (im) { if (!im.getAttribute('alt')) im.setAttribute('alt', '서명'); });
+    area.appendChild(clone);
+    document.body.appendChild(area);
+    document.body.classList.add('printing');
+    var done = function () {
+      document.body.classList.remove('printing');
+      var a = document.getElementById('printArea'); if (a) a.remove();
+      window.removeEventListener('afterprint', done);
+    };
+    window.addEventListener('afterprint', done);
+    track('print_contract');
+    setTimeout(function () { try { window.print(); } catch (e) { toast('이 브라우저에서는 인쇄를 열 수 없어요', false, 'error'); done(); } }, 120);
+  }
+
+  function fileNameSafe(t) { return String(t || '계약').replace(/[^\w가-힣]/g, '').slice(0, 20) || '계약'; }
 
   function exportText() {
     var rs = roomState(); if (!rs) return;
@@ -3960,7 +4113,7 @@
     x.fillText(clipText(x, summaryLine(rs), 860), W / 2, msY + 96);
     drawProofFooter(x, { W: W, y: H - 160, qr: 112, dark: !R, note: '받은 사람도 30일 계약서를 쓸 수 있어요' });
 
-    var fname = '작심삼공일_자랑_' + cfg.goal.replace(/[^\w가-힣]/g, '') + '_' + rs.done + '일.png';
+    var fname = '작심삼공일_자랑_' + fileNameSafe(cfg.goal) + '_' + rs.done + '일_' + App.todayKey + '.png';
     track('share');
     if (share) shareCanvas(c, fname);
     else downloadCanvas(c, fname);
@@ -4057,9 +4210,32 @@
     openSheet(
       '<div class="sheet-head"><h3>기록 삭제 / 방 초기화</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
       '<p class="slead">무엇을 지울지 골라주세요. 한 번 지우면 되돌릴 수 없어요.</p>' +
-      '<button class="gbtn danger" data-act="reset-records"><b>인증 기록만 지우기</b><span>사진·메모·도장을 지우고 같은 계약을 다시 시작</span></button>' +
-      '<button class="gbtn danger" data-act="delete-room"><b>방 삭제 (계약까지)</b><span>이 계약과 모든 기록을 지우고 나가기</span></button>' +
+      '<button class="gbtn danger" data-act="reset-confirm"><b>인증 기록만 지우기</b><span>사진·메모·도장을 지우고 같은 계약을 다시 시작</span></button>' +
+      '<button class="gbtn danger" data-act="delete-confirm"><b>방 삭제 (계약까지)</b><span>이 계약과 모든 기록·사진을 지우고 나가기</span></button>' +
       '<p class="fineprint">' + privacyLink() + '에서 보관·삭제를 같이 확인해 주세요.</p>'
+    );
+  }
+
+  /* v2.8 : 삭제는 한 번 더 확인 — 사진·서버 사본까지 지워지는 범위를 알린다 */
+  function resetConfirmSheet() {
+    openSheet(
+      '<div class="sheet-head"><h3>인증 기록을 지울까요?</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+      '<div class="danger-scope"><p><b>지워지는 것</b> 인증 기록 · 메모 · 사진 · 칭찬 · 보상 도장</p>' +
+      '<p><b>남는 것</b> 계약 조건(약속·금액·이름·서명)과 회차</p></div>' +
+      '<p class="slead">사진은 이 기기와 서버에서 함께 지우기를 요청해요. 되돌릴 수 없어요.</p>' +
+      '<button class="cta danger" data-act="reset-records">기록 지우기</button>' +
+      '<button class="gbtn" data-act="close">취소</button>'
+    );
+  }
+  function deleteConfirmSheet() {
+    var rs = roomState();
+    openSheet(
+      '<div class="sheet-head"><h3>방을 삭제할까요?</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+      '<div class="danger-scope"><p><b>지워지는 것</b> ' + esc(rs ? rs.cfg.goal : '이 계약') + '의 계약서 · 모든 인증 기록 · 사진 · 초대 열쇠</p>' +
+      '<p><b>남는 것</b> 없어요. 같은 링크로 다시 열 수 없어요.</p></div>' +
+      '<p class="slead">서버의 계약과 사진도 삭제를 요청해요. 되돌릴 수 없어요.</p>' +
+      '<button class="cta danger" data-act="delete-room">방 삭제</button>' +
+      '<button class="gbtn" data-act="close">취소</button>'
     );
   }
 
@@ -4091,13 +4267,16 @@
 
   /* ---------------- 토스트 ---------------- */
   var toastTimer = null;
-  function toast(msg, big) {
+  function toast(msg, big, kind) {
     var el = document.getElementById('toast');
     if (!el) return;
     el.textContent = msg;
     el.className = 'toast show' + (big ? ' big' : '');
+    /* v2.8 : 오류는 화면 읽기 프로그램이 바로 읽도록 assertive */
+    if (kind === 'error') { el.setAttribute('role', 'alert'); el.setAttribute('aria-live', 'assertive'); el.dataset.kind = 'error'; }
+    else { el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); delete el.dataset.kind; }
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.className = 'toast'; }, 2400);
+    toastTimer = setTimeout(function () { el.className = 'toast'; el.removeAttribute('data-kind'); }, kind === 'error' ? 3600 : 2400);
   }
 
   /* ---------------- 초대 링크 ---------------- */
@@ -4138,6 +4317,19 @@
     copyInvite();
   }
 
+  /* v2.8 : 완주한 부모가 친구 부모에게 서비스 자체를 소개 */
+  async function shareApp() {
+    var url = location.origin + location.pathname + '?ref=share';
+    var msg = '[작심삼공일] 부모와 아이가 30일 보상 계약서를 쓰고, 매일 5초 인증하는 웹앱이에요.\n' +
+      '회원가입·광고·결제 없이 링크로 시작하고, 30칸 보드와 정산표·증명서가 남아요.\n' + url;
+    if (navigator.share) {
+      try { await navigator.share({ title: '작심삼공일 · 30일 보상 계약', text: msg }); track('share'); return; }
+      catch (e) { if (e && (e.name === 'AbortError' || e.name === 'NotAllowedError')) return; }
+    }
+    try { await navigator.clipboard.writeText(msg); toast('소개 문구를 복사했어요 · 카톡에 붙여 넣어 주세요', true); track('share'); }
+    catch (e) { toast('복사하지 못했어요 · 주소를 직접 알려 주세요', false, 'error'); }
+  }
+
   function invitePayload() {
     var rs = roomState();
     var roomId = App.route === 'new' && App.created ? App.created.id : App.room;
@@ -4149,6 +4341,8 @@
     var cfg = App.route === 'new' && App.created ? App.created.cfg : (rs && rs.cfg);
     if (!roomId || !cfg) return null;
     var link = inviteLink(roomId, role, cfg.theme || App.theme, App.route === 'new' && App.created ? App.created.tokens : null);
+    /* v2.8 : 공유로 들어온 유입을 구분 (개인정보 없이 횟수만) */
+    link = link.indexOf('#k=') >= 0 ? link.replace('#k=', '&ref=share#k=') : link + '&ref=share';
     var who = role === 'sponsor' ? nameOf2(cfg, 'sponsor') : nameOf2(cfg, 'challenger');
     var msg = selfLink
       ? '[작심삼공일] ' + who + '의 화면 링크 (다른 기기에서 열 때)\n' + link
@@ -4485,7 +4679,7 @@
       drawProofFooter(x, { W: W, y: H - 248, qr: 190, dark: true });
     }
 
-    var fname = '작심삼공일_증명서_' + cfg.goal.replace(/[^\w가-힣]/g, '') + '.png';
+    var fname = '작심삼공일_증명서_' + fileNameSafe(cfg.goal) + '_' + App.todayKey + '.png';
     if (share) shareCanvas(c, fname);
     else downloadCanvas(c, fname);
   }
@@ -4637,7 +4831,7 @@
       x.restore();
     }
 
-    downloadCanvas(c, '작심삼공일_계약서_' + cfg.goal.replace(/[^\w가-힣]/g, '') + '.png');
+    downloadCanvas(c, '작심삼공일_계약서_' + fileNameSafe(cfg.goal) + '_' + App.todayKey + '.png');
   }
 
   function summaryLine(rs) {
@@ -4801,6 +4995,8 @@
         break;
       }
       case 'export-json': exportJSON(); break;
+      case 'export-csv': exportCSV(); break;
+      case 'print-contract': printContract(); break;
       case 'export-text': exportText(); break;
       case 'share-card': makeProgressCard(true); break;
       case 'share-card-save': makeProgressCard(false); break;
@@ -4938,8 +5134,20 @@
         break;
       }
       case 'received': {
-        var rrs = roomState();
-        Sync.send({ k: 'received', amount: rrs ? rrs.saved : 0 });
+        var rrs = roomState(); if (!rrs) break;
+        openSheet(
+          '<div class="sheet-head"><h3>보상을 받았나요?</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+          '<p class="slead">' + esc(josa(nameOf('sponsor'), '이', '가')) + ' 건넨 ' + won(rrs.saved) + '원을 받았다면 표시해 주세요. 이 기록은 정산서에 남아요.</p>' +
+          (!rrs.reward && !rrs.over ? '<p class="soft-note">' + ic('clock', 14) + ' 아직 보상 도장 전이에요. 실제로 받았다면 그대로 기록해도 돼요.</p>' : '') +
+          '<button class="cta" data-act="received-save">' + ic('check', 16) + ' 받았어요</button>' +
+          '<button class="gbtn" data-act="close">아직이에요</button>'
+        );
+        break;
+      }
+      case 'received-save': {
+        var rrs2 = roomState();
+        Sync.send({ k: 'received', amount: rrs2 ? rrs2.saved : 0 });
+        closeSheet();
         toast('받았다고 표시했어요', true);
         track('received');
         break;
@@ -4949,7 +5157,10 @@
         var pa = document.getElementById('partialAmt');
         var pn = document.getElementById('partialNote');
         var amt = parseInt(String(pa ? pa.value : '').replace(/[^0-9]/g, ''), 10);
-        if (isNaN(amt) || amt < 0) { toast('실제로 건넨 금액을 적어주세요'); return; }
+        if (isNaN(amt) || amt < 0) { toast('실제로 건넨 금액을 적어주세요', false, 'error'); return; }
+        if (amt > 10000000) { toast('금액이 너무 커요 · 1,000만원 이하로 적어주세요', false, 'error'); return; }
+        var prs = roomState();
+        if (prs && amt > prs.saved) toast('약속 금액보다 큰 금액으로 기록해요', false, 'error');
         Sync.send({ k: 'reward', kind: 'partial', amount: amt, note: (pn ? pn.value : '').trim().slice(0, 24) });
         track('partial');
         closeSheet();
@@ -5012,6 +5223,7 @@
         break;
       }
       case 'share-invite': shareInvite(); break;
+      case 'share-app': shareApp(); break;
       case 'install': {
         if (App.installEvent) {
           App.installEvent.prompt();
@@ -5022,6 +5234,10 @@
         break;
       }
       case 'install-close': App.installClosed = true; render(); break;
+      case 'reload-app':
+        try { navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(function (r) { if (r && r.waiting) r.waiting.postMessage({ type: 'SKIP_WAITING' }); }); } catch (e) {}
+        setTimeout(function () { location.reload(); }, 120);
+        break;
       case 'allow-album':
         if (App.draft) { App.draft.allowAlbum = !App.draft.allowAlbum; render(); }
         break;
@@ -5071,12 +5287,25 @@
         toast('보상 지급 완료 도장을 찍었어요', true);
         try { navigator.vibrate && navigator.vibrate([12, 40, 18]); } catch (e) {}
         break;
-      case 'reward-undo':
+      case 'reward-undo': {
+        var rus = roomState();
+        openSheet(
+          '<div class="sheet-head"><h3>보상 도장을 취소할까요?</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+          '<p class="slead">도장 기록은 지워지지만, 아이가 남긴 ‘받았어요’ 표시는 그대로 남아요.' + (rus && rus.received ? ' 지금 받았어요 표시가 있어요.' : '') + '</p>' +
+          '<button class="cta danger" data-act="reward-undo-yes">도장 취소</button>' +
+          '<button class="gbtn" data-act="close">그대로 두기</button>'
+        );
+        break;
+      }
+      case 'reward-undo-yes':
         Sync.send({ k: 'reward-undo' });
+        closeSheet();
         toast('보상 도장을 취소했어요');
         break;
       case 'next30': track('next30'); startNext(); break;
       case 'reset-room': resetSheet(); break;
+      case 'reset-confirm': resetConfirmSheet(); break;
+      case 'delete-confirm': deleteConfirmSheet(); break;
       case 'reset-records': resetRecords(); break;
       case 'delete-room': deleteRoom(); break;
     }
@@ -5121,7 +5350,13 @@
 
   function sendNudge(note) {
     var now = Date.now();
-    if (now - App.nudgeCooldown < 15000) { toast('조금 뒤에 다시 보낼 수 있어요'); return; }
+    if (now - App.nudgeCooldown < 15000) {
+      var left = Math.max(1, Math.ceil((15000 - (now - App.nudgeCooldown)) / 1000));
+      toast('찌르기는 ' + left + '초 뒤에 다시 보낼 수 있어요', false, 'error'); return;
+    }
+    var sendBtn = document.querySelector('[data-act="nudge-send"]');
+    if (sendBtn && sendBtn.disabled) return;
+    if (sendBtn) sendBtn.disabled = true;
     App.nudgeCooldown = now;
     var text = String(note || '').trim().slice(0, 20);
     if (!text) text = App.role === 'sponsor' ? nameOf('challenger') + ' 오늘도 화이팅!' : nameOf('sponsor') + ', 같이 가요!';
@@ -5143,6 +5378,9 @@
 
   function sendCheer(date, note) {
     if (!date) return;
+    var sendBtn = document.querySelector('[data-act="cheer-save"]');
+    if (sendBtn && sendBtn.disabled) return;
+    if (sendBtn) sendBtn.disabled = true;
     var st = App.cheerSticker || '';
     Sync.send({ k: 'cheer', date: date, note: String(note || '').trim().slice(0, 20), st: st });
     track('cheer');
@@ -5336,7 +5574,17 @@
 
     /* 홈 화면 설치 · 오프라인 셸 (C25) */
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      try { navigator.serviceWorker.register('sw.js?v=30').catch(function () {}); } catch (e) {}
+      try {
+        navigator.serviceWorker.register('sw.js?v=31').then(function (reg) {
+          reg.addEventListener('updatefound', function () {
+            var nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', function () {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) { App.updateReady = true; render(); }
+            });
+          });
+        }).catch(function () {});
+      } catch (e) {}
     }
   }
 
