@@ -1,12 +1,14 @@
-/* 작심삼공일 v2.6 — 오프라인 셸 + 홈 화면 설치(PWA)
+/* 작심삼공일 v2.7 — 오프라인 셸 + 홈 화면 설치(PWA) + 알림
    · 정적 파일만 캐시한다. Supabase(/rest/v1/) 응답은 절대 캐시하지 않는다.
-   · 앱 버전을 올릴 때 CACHE 이름과 index.html 의 ?v= 를 함께 올린다. */
-var CACHE = 'jaksim301-v26-29';
+   · 앱 버전을 올릴 때 CACHE 이름과 index.html 의 ?v= 를 함께 올린다.
+   · 알림 설정 요약은 'jaksim301-meta' 캐시의 remind.json (앱이 써 둔다 · 토큰 없음) */
+var CACHE = 'jaksim301-v27-30';
+var META = 'jaksim301-meta';
 var ASSETS = [
   './',
   './index.html',
-  './app.js?v=29',
-  './style.css?v=29',
+  './app.js?v=30',
+  './style.css?v=30',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
@@ -26,7 +28,8 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys()
       .then(function (keys) {
-        return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+        /* 알림 설정(META)은 버전이 바뀌어도 지우지 않는다 */
+        return Promise.all(keys.filter(function (k) { return k !== CACHE && k !== META; }).map(function (k) { return caches.delete(k); }));
       })
       .then(function () { return self.clients.claim(); })
   );
@@ -42,8 +45,11 @@ self.addEventListener('fetch', function (e) {
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req).then(function (r) {
-        var copy = r.clone();
-        caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
+        /* v2.7 : 정상 응답만 셸로 저장 (예전에는 404·오류 페이지도 index.html 로 덮어쓸 수 있었다) */
+        if (r && r.ok && r.type === 'basic') {
+          var copy = r.clone();
+          caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
+        }
         return r;
       }).catch(function () {
         return caches.match('./index.html').then(function (hit) { return hit || caches.match('./'); });
@@ -56,12 +62,66 @@ self.addEventListener('fetch', function (e) {
     caches.match(req).then(function (hit) {
       if (hit) return hit;
       return fetch(req).then(function (r) {
-        if (r && r.ok) {
+        if (r && r.ok && r.type === 'basic') {
           var copy = r.clone();
           caches.open(CACHE).then(function (c) { c.put(req, copy); });
         }
         return r;
       });
+    })
+  );
+});
+
+/* ---------------- 알림 ---------------- */
+function two(n) { return (n < 10 ? '0' : '') + n; }
+function todayKey(d) { return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+
+function readMeta() {
+  return caches.open(META).then(function (c) { return c.match('./remind.json'); })
+    .then(function (r) { return r ? r.json() : { list: [] }; })
+    .catch(function () { return { list: [] }; });
+}
+function writeMeta(m) {
+  return caches.open(META).then(function (c) {
+    return c.put('./remind.json', new Response(JSON.stringify(m), { headers: { 'content-type': 'application/json' } }));
+  });
+}
+
+/* 정한 시각이 지났는데 오늘 기록이 없는 방만 한 번 알린다 (앱이 알고 있는 마지막 상태 기준) */
+function remindDue() {
+  return readMeta().then(function (m) {
+    var now = new Date(), tk = todayKey(now), hm = two(now.getHours()) + ':' + two(now.getMinutes());
+    var jobs = [];
+    (m.list || []).forEach(function (it) {
+      if (!it || !it.time || hm < it.time) return;
+      if (it.start && tk < it.start) return;
+      if (it.done === tk || it.notified === tk) return;
+      it.notified = tk;
+      var title = it.role === 'sponsor' ? (it.name || '아이') + '의 오늘 인증을 확인해 보세요' : '오늘 인증할 시간이에요';
+      jobs.push(self.registration.showNotification(title, {
+        body: (it.goal || '30일 약속') + ' · 자정 전에 기록해요',
+        icon: 'icon-192.png', badge: 'icon-192.png', tag: 'remind-' + it.room,
+        data: { url: './?room=' + encodeURIComponent(it.room) + '&role=' + (it.role || 'challenger') }
+      }));
+    });
+    return Promise.all(jobs).then(function () { return jobs.length ? writeMeta(m) : null; });
+  });
+}
+
+self.addEventListener('periodicsync', function (e) {
+  if (e.tag === 'jaksim-remind') e.waitUntil(remindDue());
+});
+
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var target = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        if (c.url.indexOf(self.registration.scope) === 0 && 'focus' in c) { c.navigate && c.navigate(target); return c.focus(); }
+      }
+      return self.clients.openWindow ? self.clients.openWindow(target) : null;
     })
   );
 });

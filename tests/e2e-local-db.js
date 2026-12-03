@@ -145,9 +145,8 @@ const text = p => p.innerText('body');
   console.log('E. 이벤트 60개 한꺼번에 — 40개씩 나눠 보냄');
   const pushed = await kid.evaluate(async () => {
     const J = window.__jaksim; const ops = [];
-    /* 계약 기간 안의 날짜로 (v2.4 서버는 기간 밖 날짜를 거른다) */
-    const st = J.App.st.cfg.start; const d0 = new Date(st + 'T00:00:00');
-    for (let i = 0; i < 60; i++) { const d = new Date(d0); d.setDate(d.getDate() + 1 + (i % 28)); const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); ops.push({ id: 'bulk-' + i, t: Date.now() + i, k: 'skip', date: k }); }
+    /* v2.7 서버는 '오늘 ±1일' 날짜만 받으므로 날짜 없는 찌르기 60개로 나눠 보내기를 확인 */
+    for (let i = 0; i < 60; i++) ops.push({ id: 'bulk-' + i, t: Date.now() + i, k: 'nudge', from: 'challenger', note: 'n' + i });
     J.Sync.sendMany(ops); await new Promise(r => setTimeout(r, 2500)); return J.Sync.known.size;
   });
   const r2 = await pool.query("select jsonb_array_length(ops) n from jaksim_room where id=$1", [room]);

@@ -12,6 +12,13 @@
 --
 -- v2.4.1 (2026-12-03): 정규식의 백슬래시 두 개(\\d)를 하나(\d)로 수정 — 수정 전에는 인증·사진이 전부 거절됐음
 -- v2.6   (2026-12-03): 승인 전 조건 수정 제안·수락 이벤트(amend_propose · amend_accept · amend_reject) 추가
+-- v2.7   (2026-12-03): 서버 안정성
+--          · jaksim_pull_since : 바뀐 게 없으면 ops 를 다시 보내지 않는다 (4초 폴링 데이터량 ↓)
+--          · 모든 이벤트에 서버 시각 ts 도장 → 두 기기 시계가 달라도 기록 순서가 같다
+--          · 조건 수정 잠금 기준을 앱과 같게 (계약서 안의 서명·보호자 동의까지 계산)
+--          · 서버 시각(now)을 함께 돌려줘 휴대폰 시계가 틀리면 앱이 알려 준다
+--          · 인증·건너뛰기·취소·사진은 '오늘(한국 시간) ±1일' 날짜만 받는다
+--            (휴대폰 날짜를 바꿔 지난날을 소급 인증하는 것을 막는다 · ±1일은 자정 직전 전송 지연 여유)
 --          · 서명·동의가 끝나거나 인증이 시작되기 전에만 받는다 (그 뒤에는 서버가 거절)
 --          · 수정 항목은 약속·하루 금액·성공 기준·완주 보너스·한마디만, 값 범위를 서버가 다시 검사
 --
@@ -158,6 +165,43 @@ begin
 end;
 $$;
 
+-- 읽기(변경분 확인) : p_since(ms) 이후 바뀐 게 없으면 ops 없이 unchanged 만 돌려준다
+create or replace function public.jaksim_pull_since(p_room text, p_token text, p_since bigint default 0)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_base text;
+  v_role text;
+  v_ops  jsonb;
+  v_at   bigint;
+  v_now  bigint := floor(extract(epoch from clock_timestamp()) * 1000)::bigint;
+  v_unclaimed boolean;
+begin
+  if p_room is null or p_token is null or length(p_room) < 4 or length(p_room) > 64 then
+    return jsonb_build_object('ok', false, 'err', 'denied');
+  end if;
+  v_base := split_part(p_room, '~', 1);
+  select (c_token is null) into v_unclaimed from public.jaksim_room where id = v_base;
+  if v_unclaimed then
+    return jsonb_build_object('ok', false, 'err', 'unclaimed');
+  end if;
+  v_role := public.jaksim__role(v_base, p_token);
+  if v_role is null then
+    return jsonb_build_object('ok', false, 'err', 'denied');
+  end if;
+  select ops, floor(extract(epoch from updated_at) * 1000)::bigint into v_ops, v_at
+    from public.jaksim_room where id = p_room;
+  if v_at is not null and p_since is not null and p_since >= v_at then
+    return jsonb_build_object('ok', true, 'role', v_role, 'unchanged', true, 'at', v_at, 'now', v_now);
+  end if;
+  return jsonb_build_object('ok', true, 'role', v_role, 'at', coalesce(v_at, 0), 'now', v_now,
+                            'ops', coalesce(v_ops, '[]'::jsonb));
+end;
+$$;
+
 -- ------------------------------------------------------------
 -- 4. 되찾기 : 예전 표에서 옮겨 온 방(토큰 없음)에 처음 만든 기기의 토큰 2개를 등록
 --    · 만든 기기만 아는 cfg.createdAt 을 함께 보내야 한다 (방 번호만 아는 사람 차단)
@@ -275,15 +319,16 @@ begin
      where e->>'k' = 'config'
      order by coalesce((e->>'t')::bigint, 0) asc
      limit 1;
-    if v_start is not null then
-      begin
-        if v_date::date < v_start::date or v_date::date > (v_start::date + 29) then
-          return jsonb_build_object('ok', false, 'err', 'bad_date');
-        end if;
-      exception when others then
+    begin
+      if v_start is not null and (v_date::date < v_start::date or v_date::date > (v_start::date + 29)) then
         return jsonb_build_object('ok', false, 'err', 'bad_date');
-      end;
-    end if;
+      end if;
+      if abs(v_date::date - (now() at time zone 'Asia/Seoul')::date) > 1 then
+        return jsonb_build_object('ok', false, 'err', 'bad_date');
+      end if;
+    exception when others then
+      return jsonb_build_object('ok', false, 'err', 'bad_date');
+    end;
 
     select count(*) into v_photos from public.jaksim_room where id like v_base || '~p~%';
     if v_photos >= 30 and not exists (select 1 from public.jaksim_room where id = p_room) then
@@ -363,6 +408,9 @@ begin
            and (v_date::date < v_start::date or v_date::date > (v_start::date + 29)) then
           v_dropped := v_dropped + 1; continue;
         end if;
+        if abs(v_date::date - (now() at time zone 'Asia/Seoul')::date) > 1 then
+          v_dropped := v_dropped + 1; continue;
+        end if;
       exception when others then
         v_dropped := v_dropped + 1; continue;
       end;
@@ -378,10 +426,22 @@ begin
 
     if v_k in ('amend_propose', 'amend_accept', 'amend_reject') then
       -- (a) 승인 전에만 : 인증 기록이 없고, 두 사람 서명이 다 차지 않았을 때
-      select count(distinct e->>'role') into v_signed
-        from jsonb_array_elements(v_ops) e where e->>'k' = 'sign';
+      -- 서명한 역할 : sign 이벤트 + 계약서를 만들 때 넣은 서명(config.sigBy) — 앱의 잠금 기준과 같게
+      select count(distinct rl) into v_signed from (
+        select e->>'role' as rl from jsonb_array_elements(v_ops) e where e->>'k' = 'sign'
+        union
+        select e->'v'->>'sigBy' from jsonb_array_elements(v_ops) e
+         where e->>'k' = 'config' and coalesce(e->'v'->>'sig', '') <> '' and e->'v'->>'sigBy' in ('challenger', 'sponsor')
+      ) z where rl is not null;
       if exists (select 1 from jsonb_array_elements(v_ops) e where e->>'k' in ('check', 'skip'))
-         or coalesce(v_signed, 0) >= 2 then
+         or coalesce(v_signed, 0) >= 2
+         or (
+           -- 보호자 동의 + 아이 서명이면 승인된 것으로 본다 (앱 amendStateOf 와 같음)
+           (exists (select 1 from jsonb_array_elements(v_ops) e where e->>'k' = 'consent')
+            or exists (select 1 from jsonb_array_elements(v_ops) e where e->>'k' = 'config' and jsonb_typeof(e->'v'->'consent') = 'object'))
+           and (exists (select 1 from jsonb_array_elements(v_ops) e where e->>'k' = 'sign' and e->>'role' = 'challenger')
+                or exists (select 1 from jsonb_array_elements(v_ops) e where e->>'k' = 'config' and e->'v'->>'sigBy' = 'challenger' and coalesce(e->'v'->>'sig', '') <> ''))
+         ) then
         v_dropped := v_dropped + 1; continue;
       end if;
 
@@ -456,7 +516,8 @@ begin
     end if;
 
     -- 누가 썼는지 서버가 도장 (앱이 보낸 값은 덮어씀)
-    v_add := v_add || jsonb_build_array(v_o || jsonb_build_object('r', v_role));
+    v_add := v_add || jsonb_build_array(v_o || jsonb_build_object('r', v_role,
+               'ts', floor(extract(epoch from clock_timestamp()) * 1000)::bigint));
   end loop;
 
   if jsonb_array_length(v_add) > 0 or v_trimmed then
@@ -655,6 +716,7 @@ revoke all on function public.jaksim_prune(int) from public, anon, authenticated
 -- 10. 함수 실행 권한 (표 권한은 주지 않는다)
 -- ------------------------------------------------------------
 grant execute on function public.jaksim_pull(text, text)                     to anon, authenticated;
+grant execute on function public.jaksim_pull_since(text, text, bigint)       to anon, authenticated;
 grant execute on function public.jaksim_claim(text, text, text, text)         to anon, authenticated;
 grant execute on function public.jaksim_push(text, text, jsonb)               to anon, authenticated;
 grant execute on function public.jaksim_create_room(text, text, text, jsonb)  to anon, authenticated;

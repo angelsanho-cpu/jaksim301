@@ -1,0 +1,56 @@
+const H = require('./harness');
+let ok = 0, bad = 0; const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { bad++; console.log('  ✗', m); } };
+(async () => {
+  const b = await H.chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+  const mom = await H.device(b, 'mom');
+  await mom.goto(H.BASE + '?new=1&theme=photo', { waitUntil: 'networkidle' });
+  await mom.click('button[data-act="consent-toggle"]'); await mom.click('button[data-act="create-nosig"]');
+  await mom.waitForSelector('.link-box'); const link = (await mom.innerText('.link-box')).trim().replace(/^https?:\/\/[^?]+/, H.BASE);
+  const room = new URL(link).searchParams.get('room');
+  const kid = await H.device(b, 'kid');
+  await kid.ctx.grantPermissions(['camera']);
+  await kid.goto(link, { waitUntil: 'networkidle' }); await kid.waitForTimeout(1500);
+  await kid.click('button[data-act="check"]'); await kid.waitForTimeout(400);
+  check(!!(await kid.$('button.cam-open')), '인증 시트에 "앱 카메라로 찍기" 버튼');
+  await kid.click('button.cam-open'); await kid.waitForTimeout(2000);
+  const live = await kid.evaluate(() => { const v = document.getElementById('camVideo'); return v && v.videoWidth > 0; });
+  check(live, '카메라 미리보기 재생');
+  await kid.screenshot({ path: process.argv[2] + '/cam_view.png' });
+  await kid.click('button[data-act="cam-flip"]'); await kid.waitForTimeout(1200);
+  check(await kid.evaluate(() => document.getElementById('camVideo').classList.contains('mirror')), '앞 카메라로 바꾸면 거울 화면');
+  await kid.click('button[data-act="cam-shot"]'); await kid.waitForTimeout(800);
+  const st = await kid.evaluate(() => ({ tracks: !!(document.getElementById('camVideo')), pend: !!window.__jaksim.App.pendingPhoto, src: window.__jaksim.App.pendingSrc }));
+  check(!st.tracks && st.pend && st.src === 'cam', '찍으면 카메라가 꺼지고 사진이 인증 대기에 들어감');
+  await kid.screenshot({ path: process.argv[2] + '/cam_preview.png' });
+  await kid.click('#submitCheck'); await kid.waitForTimeout(2000);
+  const r = await H.pool.query("select e->>'src' src, e->>'hasPhoto' hp from jaksim_room, jsonb_array_elements(ops) e where id=$1 and e->>'k'='check'", [room]);
+  check(r.rows[0] && r.rows[0].src === 'cam' && r.rows[0].hp === 'true', '서버 기록에 사진 출처 = 앱 카메라');
+  const ph = await H.pool.query("select length(ops->0->>'p') n from jaksim_room where id like $1", [room + '~p~%']);
+  check(ph.rows[0] && ph.rows[0].n > 1000 && ph.rows[0].n < 300000, '사진 행 저장 (' + (ph.rows[0] && ph.rows[0].n) + '바이트)');
+  // 앨범 사진
+  await kid.click('button[data-act="undo"]'); await kid.waitForTimeout(500);
+  await kid.click('button[data-act="undo-yes"]'); await kid.waitForTimeout(1200);
+  await kid.click('button[data-act="check"]'); await kid.waitForTimeout(400);
+  await kid.setInputFiles('#albumInput', require('path').join(__dirname, '..', '..', 'demo') + '/sample-4.jpg'); await kid.waitForTimeout(1200);
+  check(/앨범 사진/.test(await kid.innerText('#sheet')), '앨범 사진은 미리보기에 "앨범 사진" 표시');
+  await kid.click('#submitCheck'); await kid.waitForTimeout(2000);
+  await mom.goto(link.replace('role=challenger', 'role=sponsor'), { waitUntil: 'networkidle' }); await mom.waitForTimeout(2500);
+  const momT = await mom.innerText('body');
+  check(/앨범/.test(momT), '부모 화면에 "앨범" 표시');
+  check(!!(await mom.$('.sp-card .photo-hero img')), '부모 오늘 카드에 아이 사진이 바로 보임');
+  await mom.screenshot({ path: process.argv[2] + '/parent_photo.png' });
+  // 권한 거부
+  const deny = await H.device(b, 'deny'); await deny.ctx.clearPermissions();
+  await deny.goto(link, { waitUntil: 'networkidle' }); await deny.waitForTimeout(1200);
+  await deny.evaluate(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(Object.assign(new Error('x'), { name: 'NotAllowedError' })); });
+  await deny.click('button[data-act="undo"]').catch(() => {}); await deny.waitForTimeout(500);
+  await deny.click('button[data-act="undo-yes"]').catch(() => {}); await deny.waitForTimeout(1200);
+  await deny.click('button[data-act="check"]').catch(() => {}); await deny.waitForTimeout(300);
+  const co = await deny.$('button.cam-open');
+  if (co) { await co.click(); await deny.waitForTimeout(2200); }
+  check(await deny.evaluate(() => { const l = document.getElementById('camLayer'); return !l || l.hidden; }) && !!(await deny.$('#photoInput')), '권한 거부 시 카메라 닫히고 기본 카메라·앨범으로 계속 가능');
+  const errs = [mom, kid, deny].flatMap(p => p.errs);
+  check(!errs.length, '스크립트 오류 없음 ' + errs.join('|'));
+  console.log(`결과: ${ok}개 통과, ${bad}개 실패`);
+  await b.close(); await H.pool.end(); process.exit(bad ? 1 : 0);
+})();
