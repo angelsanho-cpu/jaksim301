@@ -62,8 +62,9 @@ def static_scan():
     m = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', html)
     csp = m.group(1) if m else ""
     check("CSP 메타 태그가 있다", bool(csp))
-    for token in ["object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"]:
+    for token in ["object-src 'none'", "base-uri 'none'", "form-action 'none'"]:
         check(f"CSP에 {token} 포함", token in csp)
+    check("프레임 안에 넣기 차단(frame-busting)", "window.top !== window.self" in html)
     check("CSP 바깥 스크립트는 self·jsdelivr만", "script-src 'self'" in csp and "https://cdn.jsdelivr.net" in csp)
     check("CSP connect-src가 우리 Supabase만", "connect-src 'self' https://dvguhjohruxjlynysams.supabase.co" in csp and "http:" not in csp.split("connect-src")[1].split(";")[0])
 

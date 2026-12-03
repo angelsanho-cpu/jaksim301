@@ -57,7 +57,7 @@
 
 | # | 항목 | 반영 위치 | 확인 |
 |---|---|---|---|
-| 40 | CSP(개체·폼·프레임·base 금지) | `index.html` meta | `object-src 'none'` 등 |
+| 40 | CSP(개체·폼·base 금지) + 프레임 차단 | `index.html` meta·frame-busting | `object-src 'none'`, 상위 틀 이동 |
 | 41 | 서버·저장소 이미지 주소 검증 | `safeImg()` | `data:image`·데모만 |
 | 42 | 방 번호 형식 검증 | `validateRoomId()` | `^[a-z0-9]{4,64}$`+demo |
 | 43 | 이벤트 하나 크기 상한 | `opSizeOk()` | 300KB |

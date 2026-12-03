@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- v3.0 : 콘텐츠 보안 정책 — 바깥 스크립트·프레임·폼 전송을 막는다 (HawkScan 대체 자체 점검과 함께) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' https://dvguhjohruxjlynysams.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' https://dvguhjohruxjlynysams.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#07080B">
@@ -24,6 +24,10 @@
 <meta name="twitter:card" content="summary_large_image">
 
 <script>
+  /* v3.0 : 다른 사이트 틀 안에 넣어 누르게 하는 것(clickjacking)을 막는다 — GitHub Pages는 헤더를 못 넣어 스크립트로 */
+  (function () {
+    try { if (window.top !== window.self) { window.top.location = window.self.location; } } catch (e) {}
+  })();
   /* 첫 페인트 전에 테마·글자 크기·낮 테마 결정 (깜빡임 방지) */
   (function () {
     try {

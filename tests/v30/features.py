@@ -56,7 +56,7 @@ def main():
         pg.goto(BASE, wait_until="load")
         pg.wait_for_timeout(600)
         csp = pg.get_attribute('meta[http-equiv="Content-Security-Policy"]', "content") or ""
-        check("CSP: object-src/base-uri/form-action/frame-ancestors 금지", all(x in csp for x in ["object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"]))
+        check("CSP: object-src/base-uri/form-action 금지 + 프레임 차단", all(x in csp for x in ["object-src 'none'", "base-uri 'none'", "form-action 'none'"]) and "window.top !== window.self" in pg.content())
         check("본문 바로가기 링크", pg.query_selector(".skip-link") is not None)
         pg.keyboard.press("Tab")
         check("첫 Tab이 본문 바로가기로", pg.evaluate("document.activeElement.className") == "skip-link")
