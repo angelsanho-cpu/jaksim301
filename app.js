@@ -1773,9 +1773,10 @@
     return n ? 'demo/sample-' + n + '.jpg' : '';
   }
   function photoSrc(d) {
+    /* v3.0 : 서버·저장소에서 온 주소는 data:image 만 통과 */
     var real = Photos.cache[Photos.key(d.date)];
-    if (real) return real;
-    return demoPhotoFor(d) || '';
+    if (real) return safeImg(real);
+    return safeImg(demoPhotoFor(d)) || '';
   }
 
   /* ---------------- 내 계약서 (계정 없이 여러 계약을 오가기) ---------------- */
@@ -3293,7 +3294,11 @@
     var hero = document.getElementById('todayPhoto');
     if (!hero) return;
     var cap = hero.querySelector('.glass') ? hero.querySelector('.glass').textContent : '오늘의 사진';
-    var paint = function (el, p) { el.innerHTML = '<img src="' + p + '" alt="오늘 인증 사진"><span class="glass">' + esc(cap) + '</span>'; };
+    var paint = function (el, p) {
+      var u = safeImg(p);
+      if (!u) return;
+      el.innerHTML = '<img src="' + esc(u) + '" alt="오늘 인증 사진"><span class="glass">' + esc(cap) + '</span>';
+    };
     var src = photoSrc(rs.todayDay);
     if (src) { paint(hero, src); return; }
     if (rs.todayDay.rec.check.hasPhoto) {
@@ -3791,7 +3796,7 @@
     if (isCheck) {
       var src = photoSrc(d);
       html += (src
-          ? '<div class="day-photo" id="dayPhoto"><img src="' + src + '" alt="인증 사진"></div>'
+          ? '<div class="day-photo" id="dayPhoto"><img src="' + esc(safeImg(src)) + '" alt="인증 사진"></div>'
           : (d.rec.check.hasPhoto ? '<div class="day-photo" id="dayPhoto"><span class="noimg">불러오는 중…</span></div>'
             : '<div class="day-photo" style="min-height:90px"><span class="noimg">✓ 체크 인증</span></div>')) +
         '<p class="done-memo ' + (d.rec.check.memo ? '' : 'empty') + '" style="margin-top:12px">' +
@@ -3809,7 +3814,7 @@
       if (!src && d.rec.check.hasPhoto) {
         Photos.get(d.date).then(function (p) {
           var el = document.getElementById('dayPhoto');
-          if (el) el.innerHTML = p ? '<img src="' + p + '" alt="' + d.i + '일차 인증 사진">'
+          if (el) el.innerHTML = safeImg(p) ? '<img src="' + esc(safeImg(p)) + '" alt="' + d.i + '일차 인증 사진">'
             : '<span class="noimg">사진을 아직 받지 못했어요<br><small>연결이 좋아지면 다시 보여요</small></span><button class="gbtn" data-act="day" data-day="' + d.i + '">다시 불러오기</button>';
         });
       }
@@ -6792,7 +6797,7 @@
     /* 홈 화면 설치 · 오프라인 셸 (C25) */
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       try {
-        navigator.serviceWorker.register('sw.js?v=33').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=34').then(function (reg) {
           reg.addEventListener('updatefound', function () {
             var nw = reg.installing;
             if (!nw) return;
