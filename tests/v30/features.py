@@ -61,7 +61,7 @@ def main():
         pg.keyboard.press("Tab")
         check("첫 Tab이 본문 바로가기로", pg.evaluate("document.activeElement.className") == "skip-link")
         check("v3.0 표기(홈 하단)", "작심삼공일 v3.0" in pg.inner_text("#app"))
-        check("앱 빌드 v3.0", pg.evaluate("document.documentElement.outerHTML.indexOf('app.js?v=34') > 0"))
+        check("앱 빌드 v3.0", pg.evaluate("document.documentElement.outerHTML.indexOf('app.js?v=35') > 0"))
 
         # ---------- 학원 반 링크 · 시즌 ----------
         pg.goto(BASE + "?class=" + "초등 3-2" + "&teacher=" + "김선생" + "&season=winter", wait_until="load")

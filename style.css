@@ -2191,8 +2191,9 @@ html[data-theme="photo"][data-day="1"] .hero-eyebrow { color: #4F6A00; }
 html[data-theme="photo"][data-day="1"] .photo-hero { background: #E6E1D5; }
 
 /* V30-73 : 아이 화면 강조색 하나 추가 (부모 화면과 톤 구분) */
-html[data-theme="photo"]:not([data-day="1"])[data-role="challenger"] .today-card .tc-kicker,
-html[data-theme="photo"]:not([data-day="1"])[data-role="challenger"] .today-card .big-btn .m { color: var(--accent-kid, #7CD4FF); }
+html[data-theme="photo"]:not([data-day="1"])[data-role="challenger"] .today-card .tc-kicker { color: var(--accent-kid, #7CD4FF); }
+/* V30-80 : 라임 버튼(.big-btn) 위 글자는 어두운 잉크 — 강조색을 글자에 쓰면 대비가 무너진다 */
+html[data-theme="photo"]:not([data-day="1"])[data-role="challenger"] .today-card .big-btn .m { color: #0A0B0E; }
 html[data-theme="photo"]:not([data-day="1"])[data-role="challenger"] .today-card .big-btn { box-shadow: inset 0 0 0 1.5px rgba(124, 212, 255, 0.35); }
 html[data-theme="receipt"][data-role="challenger"] .today-card .big-btn { box-shadow: none; }
 
