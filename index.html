@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- v3.0 : 콘텐츠 보안 정책 — 바깥 스크립트·프레임·폼 전송을 막는다 (HawkScan 대체 자체 점검과 함께) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' https://dvguhjohruxjlynysams.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#07080B">
 <title>작심삼공일 · 부모와 아이 30일 보상 계약</title>
-<meta name="description" content="부모와 아이가 30일 동안 지키는 보상 계약서. 하루 5초 인증, 30칸 보드, 3·7·15·30일 배지, 부모의 칭찬 스티커, 정산표·보상 도장·증명서·자랑 카드. 회원가입·광고·결제 없이 링크로 시작.">
+<meta name="description" content="부모와 아이가 30일 동안 지키는 보상 계약서. 하루 5초 인증, 30칸 보드, 3·7·15·30일 배지, 부모의 칭찬 스티커, 정산표·보상 도장·증명서·자랑 카드. 학원 반 단위 계약 링크 지원. 회원가입·광고·결제 없이 링크로 시작.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://angelsanho-cpu.github.io/jaksim301/">
 <meta name="format-detection" content="telephone=no">
@@ -21,13 +24,23 @@
 <meta name="twitter:card" content="summary_large_image">
 
 <script>
-  /* 첫 페인트 전에 테마 결정 (깜빡임 방지) */
+  /* 첫 페인트 전에 테마·글자 크기·낮 테마 결정 (깜빡임 방지) */
   (function () {
     try {
       var q = new URLSearchParams(location.search).get('theme');
       var t = q || localStorage.getItem('jaksim301:theme');
       if (t !== 'receipt' && t !== 'photo') t = 'photo';
       document.documentElement.setAttribute('data-theme', t);
+      var fs = localStorage.getItem('jaksim301:fs');
+      document.documentElement.setAttribute('data-fs', fs === 'large' ? 'large' : 'normal');
+      var day = localStorage.getItem('jaksim301:day') === '1' && t === 'photo';
+      document.documentElement.setAttribute('data-day', day ? '1' : '0');
+      if (day) {
+        var mc = document.createElement('meta');
+        mc.setAttribute('name', 'theme-color');
+        mc.setAttribute('content', '#F4F1EA');
+        document.head.appendChild(mc);
+      }
     } catch (e) { document.documentElement.setAttribute('data-theme', 'photo'); }
   })();
 </script>
@@ -47,22 +60,30 @@
 </script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- v3.0 : 글꼴 요청을 한 곳(Pretendard 가변 서브셋)으로 줄이고 미리 받는다.
+     숫자용 IBM Plex Mono 웹폰트는 받지 않고 기기 고정폭 글꼴로 대신한다. -->
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="작심삼공일">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preload" as="script" href="app.js?v=32">
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="preload" as="script" href="app.js?v=33">
+<link rel="stylesheet" href="style.css?v=33">
 <script>
+  /* v3.0 : 오류는 개수만 세고 화면에는 짧게 알린다 (메시지에 개인정보가 섞이지 않게 저장하지 않음) */
   window.__errs = [];
-  addEventListener('error', function (e) { window.__errs.push(String(e.message || e)); });
-  addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + String((e.reason && e.reason.message) || e.reason)); });
+  window.__errCount = 0;
+  addEventListener('error', function (e) {
+    window.__errCount++;
+    if (window.__errs.length < 5) window.__errs.push(String(e.message || e).slice(0, 120));
+  });
+  addEventListener('unhandledrejection', function (e) {
+    window.__errCount++;
+    if (window.__errs.length < 5) window.__errs.push('rejection: ' + String((e.reason && e.reason.message) || e.reason).slice(0, 120));
+  });
 </script>
 
 <script type="application/ld+json">
@@ -75,15 +96,17 @@
       {"@type":"Question","name":"아이폰에서도 알림이 오나요?","acceptedAnswer":{"@type":"Answer","text":"홈 화면에 추가한 앱(iOS 16.4 이상)에서 기기 알림을 켤 수 있고, 캘린더에 알림 넣기를 쓰면 앱이 꺼져 있어도 울립니다."}},
       {"@type":"Question","name":"사진은 누가 볼 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"그 계약서의 초대 열쇠를 가진 두 사람만 볼 수 있습니다. 기록을 취소하거나 방을 삭제하면 서버의 사진도 함께 지워집니다."}},
       {"@type":"Question","name":"하루를 놓치면 처음부터 다시 하나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 성공 기준 27일·25일·30일 중 고를 수 있고, 남은 유예 일수 안에서 오늘은 건너뛰기를 쓸 수 있습니다."}},
+      {"@type":"Question","name":"학원에서 반 단위로 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. ?class=반이름 링크로 들어오면 반 코드가 계약서에 남고, 선생님께 반 완주 현황을 복사해 보낼 수 있습니다. 관리자 화면 없이 학부모가 각자 계약을 만듭니다."}},
       {"@type":"Question","name":"회원가입이나 결제가 필요한가요?","acceptedAnswer":{"@type":"Answer","text":"없습니다. 이름·전화번호·이메일 없이 링크로만 시작하고 현재 무료이며 광고도 없습니다."}}
     ]
   }
 </script>
 </head>
 <body>
-<div id="app"></div>
+<a class="skip-link" href="#app">본문으로 건너뛰기</a>
+<div id="app" role="main" tabindex="-1"></div>
 <div id="sheet" class="sheet" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=32"></script>
+<script src="app.js?v=33"></script>
 </body>
 </html>

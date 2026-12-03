@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""작심삼공일 v3.0 화면 전수 점검 — 부모·자녀 2모드 × 포토/영수증 × 390·360.
+
+실행 (저장소 루트):
+    LD_LIBRARY_PATH=/workspace/.local/sysroot/usr/lib/x86_64-linux-gnu \
+      python3 tests/v30/audit.py
+
+점검: JS 오류 0 · 가로 넘침 0 · 12px 미만 글자 0 · 누를 수 있는 것 44px · 중복 id 0 ·
+      이미지 alt · 접근 이름 · 글자 잘림(넘침) 0
+결과: reports/jaksim-v30/audit/report.json + 화면 캡처
+"""
+import functools
+import http.server
+import json
+import os
+import socketserver
+import sys
+import threading
+from playwright.sync_api import sync_playwright
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT = os.path.normpath(os.path.join(REPO, "..", "reports", "jaksim-v30", "audit"))
+PORT = 8790
+BASE = f"http://127.0.0.1:{PORT}/index.html"
+os.makedirs(OUT, exist_ok=True)
+
+OK = BAD = 0
+ISSUES = {}
+SHOTS = []
+
+
+def check(cond, msg, where="", sample=""):
+    global OK, BAD
+    if cond:
+        OK += 1
+    else:
+        BAD += 1
+        it = ISSUES.setdefault(msg.split(" — ")[0], {"count": 0, "where": [], "sample": ""})
+        it["count"] += 1
+        if where and where not in it["where"] and len(it["where"]) < 8:
+            it["where"].append(where)
+        if sample and not it["sample"]:
+            it["sample"] = sample
+
+
+AUDIT_JS = r"""
+() => {
+  const out = {overflow: [], small: [], tap: [], dupIds: [], noAlt: [], noName: [], clipped: []};
+  const vw = document.documentElement.clientWidth;
+  if (document.documentElement.scrollWidth > vw + 1) out.overflow.push('document ' + document.documentElement.scrollWidth + '>' + vw);
+  const seen = {};
+  document.querySelectorAll('[id]').forEach(el => { if (seen[el.id]) out.dupIds.push(el.id); seen[el.id] = 1; });
+  const vis = el => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && r.bottom > -5; };
+  document.querySelectorAll('body *').forEach(el => {
+    if (!vis(el)) return;
+    const r = el.getBoundingClientRect();
+    if (r.right > vw + 2 || r.left < -2) out.overflow.push((el.className || el.tagName) + ' ' + Math.round(r.left) + '~' + Math.round(r.right));
+    const txt = (el.childNodes.length === 1 && el.firstChild.nodeType === 3) ? (el.textContent || '').trim() : '';
+    if (txt) {
+      const fs = parseFloat(getComputedStyle(el).fontSize);
+      if (fs < 12) out.small.push(txt.slice(0, 14) + ' ' + fs + 'px');
+      if (el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).overflow === 'visible') out.clipped.push(txt.slice(0, 14));
+    }
+  });
+  document.querySelectorAll('button, a[href], input, select, textarea, [role="checkbox"], [role="button"]').forEach(el => {
+    if (!vis(el)) return;
+    const r = el.getBoundingClientRect();
+    const label = (el.getAttribute('aria-label') || el.textContent || el.value || el.tagName).trim().slice(0, 16);
+    if ((el.tagName === 'BUTTON' || el.tagName === 'A') && r.height > 0 && r.height < 44) out.tap.push(label + ' ' + Math.round(r.height) + 'px');
+    if (el.tagName === 'BUTTON' || el.tagName === 'A') {
+      if (!label) out.noName.push(el.outerHTML.slice(0, 60));
+    }
+  });
+  document.querySelectorAll('img').forEach(im => { if (!im.hasAttribute('alt')) out.noAlt.push(im.src.slice(0, 40)); });
+  return out;
+}
+"""
+
+
+def run_scenario(pg, name, url, w, h, actions=None, shot=False):
+    pg.set_viewport_size({"width": w, "height": h})
+    errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(url, wait_until="load")
+    pg.wait_for_timeout(900)
+    if actions:
+        try:
+            actions(pg)
+        except Exception as e:  # noqa: BLE001
+            check(False, f"{name} — 동작 실패", sample=str(e)[:80])
+    pg.wait_for_timeout(300)
+    data = pg.evaluate(AUDIT_JS)
+    tag = f"{name} {w}x{h}"
+    check(pg.evaluate("window.__errCount || 0") == 0 and not errs, "JS 오류 — 0", tag, "; ".join(errs[:2]))
+    check(not data["overflow"], "가로 넘침 — 0", tag, "; ".join(data["overflow"][:3]))
+    check(not data["small"], "12px 미만 글자 — 0", tag, "; ".join(data["small"][:3]))
+    check(not data["tap"], "누를 수 있는 것 44px", tag, "; ".join(data["tap"][:3]))
+    check(not data["dupIds"], "중복 id — 0", tag, "; ".join(data["dupIds"][:3]))
+    check(not data["noAlt"], "이미지 alt", tag, "; ".join(data["noAlt"][:3]))
+    check(not data["noName"], "접근 이름", tag, "; ".join(data["noName"][:3]))
+    check(not data["clipped"], "글자 잘림 — 0", tag, "; ".join(data["clipped"][:3]))
+    if shot:
+        path = os.path.join(OUT, f"{name.replace(' ', '_')}_{w}.png")
+        pg.screenshot(path=path)
+        SHOTS.append(path)
+    pg.remove_listener("pageerror", lambda e: None) if False else None
+
+
+def main():
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+    socketserver.TCPServer.allow_reuse_address = True
+    srv = socketserver.TCPServer(("127.0.0.1", PORT), functools.partial(Q, directory=REPO))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        ctx = b.new_context(viewport={"width": 390, "height": 844})
+        pg = ctx.new_page()
+        # Supabase는 목 서버 없이 — 데모·오프라인 작성만으로 화면 전체를 본다
+        pg.route("**/dvguhjohruxjlynysams.supabase.co/**", lambda r: r.abort())
+
+        for w, h in [(390, 844), (360, 800)]:
+            for theme in ["photo", "receipt"]:
+                run_scenario(pg, f"home {theme}", f"{BASE}?theme={theme}", w, h, shot=(w == 390))
+                run_scenario(pg, f"create {theme}", f"{BASE}?new=1&theme={theme}", w, h)
+                run_scenario(pg, f"demo child {theme}", f"{BASE}?room=demo301&role=challenger&theme={theme}", w, h, shot=(w == 390))
+                run_scenario(pg, f"demo sponsor {theme}", f"{BASE}?room=demo301&role=sponsor&theme={theme}", w, h)
+                run_scenario(pg, f"settle {theme}", f"{BASE}?room=demo301&role=challenger&theme={theme}&tab=settle", w, h, shot=(w == 390))
+                run_scenario(pg, f"contract {theme}", f"{BASE}?room=demo301&role=challenger&theme={theme}&tab=contract", w, h)
+
+        # 시트·큰 글자
+        for w, h in [(390, 844), (360, 800)]:
+            def open_more(pg):
+                pg.evaluate("document.documentElement.dataset.fs='large'")
+                pg.click('[data-act="tools"]')
+                pg.wait_for_timeout(150)
+                pg.click('[data-act="more"]')
+                pg.wait_for_timeout(300)
+            run_scenario(pg, "sheet more large", f"{BASE}?room=demo301&role=challenger", w, h, open_more)
+
+            def open_check(pg):
+                pg.click('[data-act="check"]')
+                pg.wait_for_timeout(400)
+            run_scenario(pg, "sheet check", f"{BASE}?room=demo301&role=challenger", w, h, open_check, shot=(w == 390))
+
+            def open_album(pg):
+                pg.evaluate("window.__jaksim && (window.__jaksim.App.tab='settle')")
+                pg.goto(f"{BASE}?room=demo301&role=challenger&tab=settle", wait_until="load")
+                pg.wait_for_timeout(700)
+                pg.click('[data-act="album"]')
+                pg.wait_for_timeout(1000)
+            run_scenario(pg, "sheet album", f"{BASE}?room=demo301&role=challenger&tab=settle", w, h, open_album)
+
+        # 부모·자녀로 실제 계약을 하나 만들어 오늘 화면을 본다 (오프라인)
+        for w, h in [(390, 844), (360, 800)]:
+            def make_room(pg):
+                pg.click('[data-act="creator"][data-who="challenger"]')
+                pg.click('[data-act="startday"][data-start="0"]')
+                pg.click('[data-act="verify"][data-verify="check"]')
+                pg.click('[data-act="create-nosig"]')
+                pg.wait_for_timeout(700)
+                pg.click('[data-act="enter-room"]')
+                pg.wait_for_timeout(900)
+            run_scenario(pg, "new room child", f"{BASE}?new=1", w, h, make_room, shot=(w == 390))
+
+        b.close()
+    srv.shutdown()
+
+    report = {"passed": OK, "failed": BAD, "issues": ISSUES, "shots": SHOTS}
+    with open(os.path.join(OUT, "report.json"), "w", encoding="utf-8") as f:
+        json.dump(report, f, ensure_ascii=False, indent=2)
+    print("\n" + "-" * 60)
+    print(f" 통과 {OK} · 실패 {BAD}")
+    if ISSUES:
+        for k, v in ISSUES.items():
+            print(f"  ✗ {k} ×{v['count']} — {v['sample']} ({', '.join(v['where'][:3])})")
+    print(f" 결과: {os.path.join(OUT, 'report.json')}")
+    print("-" * 60)
+    return 1 if BAD else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
