@@ -2108,3 +2108,32 @@ html[data-theme="receipt"] .danger-scope { border-style: dashed; border-radius: 
 .danger-scope p { margin: 4px 0; font-size: 13px; color: var(--ink-2); }
 .danger-scope b { display: inline-block; min-width: 64px; color: var(--ink); }
 html[data-theme="photo"] .cta.danger { background: #FF7A59; }
+
+/* =========================  v2.9  부모·아이 2회 점검 수정  ========================= */
+/* 버튼·범례가 글자 중간에서 줄바꿈되던 것 (건너뛰 / 기, 인 / 증) */
+.tc-row .skipbtn { white-space: nowrap; gap: 6px; }
+.tc-row .skipbtn em { font-style: normal; font-size: 12px; opacity: .75; white-space: nowrap; }
+.board-legend { flex-wrap: wrap; row-gap: 6px; }
+.board-legend > span { white-space: nowrap; }
+/* 안내 띠·권유 문장은 단어 단위로 줄바꿈 (360px에서 '맞 춰', '서명하 기' 끊김) */
+.soft-note, .remind-prompt, .sign-note, .fail-bar span, .preview-bar span, .rb-note, .tc-sub, .sp-desc, .slead, .hint { word-break: keep-all; overflow-wrap: anywhere; }
+.sign-note { display: flex; align-items: center; gap: 8px; }
+.sign-note span { flex: 1; }
+.sign-go { flex: 0 0 auto; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--ink); color: var(--bg); white-space: nowrap; }
+html[data-theme="receipt"] .sign-go { border-radius: 3px; }
+/* 알림 문구가 버튼·금액을 가리지 않게 화면 위쪽으로 */
+.toast { bottom: auto; top: calc(14px + env(safe-area-inset-top)); transform: translate(-50%, -12px); }
+.toast.show { transform: translate(-50%, 0); }
+/* 제목은 줄 길이를 고르게, 문단은 마지막 줄에 한 글자만 남지 않게 */
+.tc-title, .hero-title, .create-head h2, .cc-title, .done-hero h2, .sp-status, .consent-card .cc-t, .notice-card .nc-t { text-wrap: balance; }
+.tc-sub, .sp-desc, .rb-note, .slead, .hint, .hero-sub, .fineprint { text-wrap: pretty; }
+/* 시작 전 준비 목록 */
+.prep-list { list-style: none; margin: 12px 0 4px; padding: 0; display: grid; gap: 8px; }
+.prep-list li { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2); }
+.prep-list li.ok { color: var(--ink); }
+.prep-list li.ok::after { content: "완료"; margin-left: auto; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--chip); }
+.ended-acts .gbtn { margin-top: 8px; display: inline-flex; gap: 6px; align-items: center; justify-content: center; }
+.next-remind { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: var(--ink-3); }
+.day-photo .noimg small { font-size: 12px; color: var(--ink-3); }
+.day-photo { flex-direction: column; gap: 10px; }
+.day-photo .gbtn { width: auto; padding: 0 16px; min-height: 44px; }

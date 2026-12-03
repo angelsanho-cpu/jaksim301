@@ -41,6 +41,8 @@ def main():
         log('\n[J1] 부모 — 서명 포함 계약 만들기')
         ctxp, mom = audit.device(b, 'J1mom')
         audit.go(mom, BASE + '?new=1&theme=photo')
+        # 밤 9시 이후에는 '내일부터'가 기본이라 오늘 시작을 명시 (시험 시각에 따라 결과가 달라지지 않게)
+        if mom.query_selector('[data-act="startday"][data-start="0"]'): mom.click('[data-act="startday"][data-start="0"]')
         mom.fill('#goalInput', '매일 책 30분 읽기')
         mom.click('[data-act="verify"][data-verify="check"]')
         mom.fill('#nameChallenger', '서연')

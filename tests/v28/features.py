@@ -80,7 +80,7 @@ def main():
         jf = os.path.join(SHOT, 'export.json')
         d2.value.save_as(jf)
         data = json.load(open(jf, encoding='utf-8'))
-        check(data.get('version') == '2.8', 'JSON: 버전 2.8', 'json-ver', 'settle')
+        check(data.get('version') in ('2.8', '2.9'), 'JSON: 버전 2.8 이상', 'json-ver', 'settle')
         check('amendments' in data and 'consent' in data and 'reminder' in data, 'JSON: 수정·동의·알림 포함', 'json-fields', 'settle')
 
         # 부분 보상 경고

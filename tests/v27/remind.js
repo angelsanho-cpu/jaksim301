@@ -3,7 +3,7 @@ let ok = 0, bad = 0; const check = (c, m) => { if (c) { ok++; console.log('  ✓
 (async () => {
   const b = await H.chromium.launch();
   const mom = await H.device(b, 'mom');
-  await mom.goto(H.BASE + '?new=1&theme=photo', { waitUntil: 'networkidle' });
+  await mom.goto(H.BASE + '?new=1&theme=photo', { waitUntil: 'networkidle' }); await mom.click('button[data-act="startday"][data-start="0"]').catch(() => {});
   await mom.click('button[data-act="consent-toggle"]'); await mom.click('button[data-act="create-nosig"]');
   await mom.waitForSelector('.link-box'); const link = (await mom.innerText('.link-box')).trim().replace(/^https?:\/\/[^?]+/, H.BASE);
   const kid = await H.device(b, 'kid');
@@ -17,13 +17,14 @@ let ok = 0, bad = 0; const check = (c, m) => { if (c) { ok++; console.log('  ✓
   await kid.click('button[data-act="remind-time"][data-time="21:00"]'); await kid.waitForTimeout(200);
   const [dl] = await Promise.all([kid.waitForEvent('download'), kid.click('button[data-act="remind-ics"]')]);
   const ics = fs.readFileSync(await dl.path(), 'utf8');
-  check(/BEGIN:VCALENDAR/.test(ics) && /RRULE:FREQ=DAILY;COUNT=30/.test(ics) && /T210000/.test(ics) && /BEGIN:VALARM/.test(ics), '캘린더 파일: 30일 매일 21:00 + 알림');
+  /* v2.8 : 정한 시각이 이미 지났으면 내일부터 — 남은 날 수가 29 또는 30 */
+  check(/BEGIN:VCALENDAR/.test(ics) && /RRULE:FREQ=DAILY;COUNT=(29|30)/.test(ics) && /T210000/.test(ics) && /BEGIN:VALARM/.test(ics), '캘린더 파일: 남은 날 매일 21:00 + 알림');
   check(!/#k=|k=[A-Za-z0-9_-]{20}/.test(ics), '캘린더 파일에 초대 열쇠가 들어가지 않음');
   // 기기 알림 켜기 → 지난 시각으로 바꾸면 바로 1회 알림
   await kid.click('button[data-act="remind-on"]'); await kid.waitForTimeout(800);
   const v = await kid.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /^jaksim301:remind:/.test(k)))));
   check(v && v.on && v.time === '21:00', '기기 알림 켜짐 저장 (' + JSON.stringify(v && { on: v.on, time: v.time }) + ')');
-  await kid.evaluate(() => { const k = Object.keys(localStorage).find(k => /^jaksim301:remind:/.test(k)); const v = JSON.parse(localStorage.getItem(k)); v.time = '00:00'; localStorage.setItem(k, JSON.stringify(v)); });
+  await kid.evaluate(() => { const k = Object.keys(localStorage).find(k => /^jaksim301:remind:/.test(k)); const v = JSON.parse(localStorage.getItem(k)); v.time = '00:00'; v.notified = ''; localStorage.setItem(k, JSON.stringify(v)); });
   await kid.click('button[data-act="close"]').catch(() => {});
   await kid.evaluate(() => { window.__shown = []; const orig = ServiceWorkerRegistration.prototype.showNotification; ServiceWorkerRegistration.prototype.showNotification = function (t, o) { window.__shown.push(t); return orig.call(this, t, o); }; });
   await kid.evaluate(() => { const ev = new Event('visibilitychange'); document.dispatchEvent(ev); });

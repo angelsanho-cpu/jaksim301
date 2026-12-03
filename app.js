@@ -1385,6 +1385,8 @@
   /* v2.7 : 알림을 아직 안 정했으면 첫 화면에 한 줄 권유 (닫으면 다시 안 보임) */
   function remindPrompt(rs) {
     if (App.room === 'demo301' || rs.over || isPreview()) return '';
+    /* v2.9 : 아이 첫 화면에 띠가 3개 겹치지 않게 — 서명 권유가 떠 있으면 알림 권유는 다음에 */
+    if (App.role === 'challenger' && !(rs.signs && rs.signs.challenger) && !App.signSkipped && !(rs.cfg.sigBy === 'challenger' && rs.cfg.sig)) return '';
     if (Remind.get(App.room)) return '';
     try { if (localStorage.getItem('jaksim301:remind-skip:' + App.room)) return ''; } catch (e) {}
     return '<div class="remind-prompt">' + ic('bell', 15) +
@@ -1923,7 +1925,7 @@
         '<details><summary>회원가입이나 결제가 필요한가요?</summary><p>없어요. 이름·전화번호·이메일 없이 링크로만 시작하고, 지금은 무료예요. 앱에는 광고도 넣지 않았어요.</p></details>' +
       '</section>' +
       '<p class="trust-line">' + ic('shield', 13) + ' 회원가입 없음 · 광고·결제 없음 · 초대받은 두 사람만 볼 수 있어요</p>' +
-      '<p class="fineprint" style="margin-top:18px">작심삼공일 v2.8 · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + ' · ' + termsLink() + '</p>' +
+      '<p class="fineprint" style="margin-top:18px">작심삼공일 v2.9 · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + ' · ' + termsLink() + '</p>' +
       installBar() +
     '</div>';
   }
@@ -2402,10 +2404,17 @@
   function beforeStartCard(rs) {
     return '<section class="card ended-card fade-up">' +
       '<p class="tc-kicker">시작 전 · ' + fmtMDDOW(rs.start) + '부터</p>' +
-      '<p class="tc-title">' + (-rs.elapsedRaw) + '일 뒤에 시작해요</p>' +
+      '<p class="tc-title">' + (rs.elapsedRaw === -1 ? '내일부터 1일차예요' : (-rs.elapsedRaw) + '일 뒤에 시작해요') + '</p>' +
       '<p class="tc-sub">' + esc(rs.cfg.goal) + '<br>30일 중 ' + rs.cfg.passDays + '일 인증하면 · 하루 ' + won(rs.cfg.perDay) + '원</p>' +
+      /* v2.9 : 시작 전 하루를 비워 두지 않게 — 서명·알림을 미리 끝내 두기 */
+      '<ul class="prep-list">' +
+        '<li class="' + ((rs.signs && rs.signs[App.role]) || (rs.cfg.sigBy === App.role && rs.cfg.sig) ? 'ok' : '') + '">' + ic('pen', 14) + ' 계약서 읽고 서명하기</li>' +
+        '<li class="' + ((Remind.get(App.room) || {}).time ? 'ok' : '') + '">' + ic('bell', 14) + ' 알림 시각 정하기</li>' +
+        (App.role === 'sponsor' ? '<li>' + ic('link', 14) + ' ' + esc(nameOf('challenger')) + '에게 링크 보냈는지 확인</li>' : '<li>' + ic('camera', 14) + ' 무엇을 찍을지 미리 정하기</li>') +
+      '</ul>' +
       '<div class="ended-acts">' +
-        '<button class="cta" data-act="tab" data-tab="contract">계약서 보기</button>' +
+        (!(rs.signs && rs.signs[App.role]) && !(rs.cfg.sigBy === App.role && rs.cfg.sig) && canWrite() ? '<button class="cta" data-act="sign-open">계약서 읽고 서명하기</button>' : '<button class="cta" data-act="tab" data-tab="contract">계약서 보기</button>') +
+        (App.room !== 'demo301' ? '<button class="gbtn" data-act="remind">' + ic('bell', 15) + ' 알림 시각 정하기</button>' : '') +
       '</div>' +
     '</section>';
   }
@@ -2454,7 +2463,7 @@
     var skipBtn = allowance <= 0
       ? '<span class="skip-note">30일을 모두 채우는 계약이에요</span>'
       : (rs.skipLeft > 0
-        ? '<button class="skipbtn" data-act="skip">오늘은 건너뛰기 <em>유예 ' + rs.skipLeft + '일</em></button>'
+        ? '<button class="skipbtn" data-act="skip" aria-label="오늘은 건너뛰기, 쉴 수 있는 날 ' + rs.skipLeft + '일 남음">건너뛰기 <em>쉼 ' + rs.skipLeft + '일</em></button>'
         : '<span class="skip-note">유예 ' + allowance + '일을 다 썼어요</span>');
     return '<section class="card today-card fade-up">' +
       streakRow(rs) +
@@ -2497,6 +2506,7 @@
       (stk ? '<p class="stk-note">' + esc(nameOf('sponsor')) + '의 칭찬 스티커가 붙었어요</p>' : '') +
       '<div class="done-foot"><span class="plus">+' + won(cfg.perDay) + '원</span>' +
         '<span class="day">' + t.i + '일차 · ' + fmtMDDOW(t.date) + '</span></div>' +
+      ((Remind.get(App.room) || {}).on && t.i < 30 ? '<p class="next-remind">' + ic('bell', 12) + ' 내일 ' + esc(Remind.get(App.room).time) + '에 다시 알려 줄게요</p>' : '') +
       '<div class="tc-row" style="margin-top:10px">' +
         '<button class="nudgebtn" data-act="nudge">' + ic('zap', 14) + ' ' + esc(nameOf('sponsor')) + ' 찌르기</button>' +
         '<button class="skipbtn" data-act="undo">기록 취소</button>' +
@@ -2531,7 +2541,7 @@
         '<br>+' + won(cfg.perDay) + '원이 쌓였어요 · ' + esc(ago(t.rec.check.t)) + '</p>'
       : isSkip
         ? '<p class="sp-status">오늘은 건너뜀</p><p class="sp-desc">숨 고르는 날이에요.<br>찌르기로 살짝 응원해 주세요.</p>'
-        : '<p class="sp-status">아직 인증 전이에요</p><p class="sp-desc">' + esc(who) + '의 오늘 기록을 기다리는 중이에요.<br>찌르기 한 번이면 다시 떠올라요.</p>';
+        : '<p class="sp-status">아직 인증 전이에요</p><p class="sp-desc">' + esc(who) + '의 오늘 기록을 기다리는 중이에요.<br>찌르기 한 번이면 다시 떠올라요.</p>' + countdownLine(rs);
     var ch = rs.cheers[t.date];
     var stk = ch ? stickerOf(ch.st) : null;
     return '<section class="card sp-card fade-up">' +
@@ -3587,7 +3597,8 @@
       if (!src && d.rec.check.hasPhoto) {
         Photos.get(d.date).then(function (p) {
           var el = document.getElementById('dayPhoto');
-          if (el) el.innerHTML = p ? '<img src="' + p + '" alt="">' : '<span class="noimg">사진을 불러오지 못했어요</span>';
+          if (el) el.innerHTML = p ? '<img src="' + p + '" alt="' + d.i + '일차 인증 사진">'
+            : '<span class="noimg">사진을 아직 받지 못했어요<br><small>연결이 좋아지면 다시 보여요</small></span><button class="gbtn" data-act="day" data-day="' + d.i + '">다시 불러오기</button>';
         });
       }
     } else if (isSkip) {
@@ -3871,7 +3882,7 @@
     var rs = roomState(); if (!rs) return null;
     var cfg = rs.cfg;
     return {
-      app: '작심삼공일', version: '2.8', exportedAt: new Date().toISOString(),
+      app: '작심삼공일', version: '2.9', exportedAt: new Date().toISOString(),
       room: App.room, round: rs.round, theme: App.theme,
       contract: {
         goal: cfg.goal, perDay: cfg.perDay, passDays: cfg.passDays, verify: cfg.verify,
@@ -4175,7 +4186,7 @@
   function signPrompt(rs) {
     if (rs.over || (rs.signs && rs.signs[App.role]) || !canWrite() || App.signSkipped) return '';
     if (App.role === 'challenger') {
-      return '<div class="soft-note sign-note">' + ic('pen', 13) + ' ' + esc(josa(nameOf('sponsor'), '이', '가')) + ' 제안한 계약이에요 · <button class="linkbtn" data-act="sign-open">읽고 서명하기</button></div>';
+      return '<div class="soft-note sign-note">' + ic('pen', 13) + '<span>' + esc(josa(nameOf('sponsor'), '이', '가')) + ' 제안한 계약이에요</span><button class="sign-go" data-act="sign-open">읽고 서명</button></div>';
     }
     return '';
   }
@@ -5585,7 +5596,7 @@
     /* 홈 화면 설치 · 오프라인 셸 (C25) */
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       try {
-        navigator.serviceWorker.register('sw.js?v=31').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=32').then(function (reg) {
           reg.addEventListener('updatefound', function () {
             var nw = reg.installing;
             if (!nw) return;

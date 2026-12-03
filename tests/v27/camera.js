@@ -3,7 +3,7 @@ let ok = 0, bad = 0; const check = (c, m) => { if (c) { ok++; console.log('  ✓
 (async () => {
   const b = await H.chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   const mom = await H.device(b, 'mom');
-  await mom.goto(H.BASE + '?new=1&theme=photo', { waitUntil: 'networkidle' });
+  await mom.goto(H.BASE + '?new=1&theme=photo', { waitUntil: 'networkidle' }); await mom.click('button[data-act="startday"][data-start="0"]').catch(() => {});
   await mom.click('button[data-act="consent-toggle"]'); await mom.click('button[data-act="create-nosig"]');
   await mom.waitForSelector('.link-box'); const link = (await mom.innerText('.link-box')).trim().replace(/^https?:\/\/[^?]+/, H.BASE);
   const room = new URL(link).searchParams.get('room');

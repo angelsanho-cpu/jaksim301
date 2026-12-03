@@ -73,7 +73,7 @@ const text = p => p.innerText('body');
 
   console.log('A. 부모가 계약서를 만들고 아이를 초대');
   const mom = await device(b, 'mom');
-  await mom.goto(BASE + '?new=1&theme=photo', { waitUntil: 'networkidle' });
+  await mom.goto(BASE + '?new=1&theme=photo', { waitUntil: 'networkidle' }); await mom.click('button[data-act="startday"][data-start="0"]').catch(() => {}); await mom.click('button[data-act="startday"][data-start="0"]').catch(() => {});
   await mom.click('button[data-act="create-nosig"]');
   await mom.waitForTimeout(400);
   check((await text(mom)).includes('보호자 동의에 체크'), '동의 없이 만들면 막힘');
@@ -154,7 +154,7 @@ const text = p => p.innerText('body');
 
   console.log('F. 아이가 먼저 만든 계약 — 부모 동의 전에는 사진 없이');
   const kid2 = await device(b, 'kid2');
-  await kid2.goto(BASE + '?new=1&theme=receipt', { waitUntil: 'networkidle' });
+  await kid2.goto(BASE + '?new=1&theme=receipt', { waitUntil: 'networkidle' }); await kid2.click('button[data-act="startday"][data-start="0"]').catch(() => {}); await kid2.click('button[data-act="startday"][data-start="0"]').catch(() => {});
   await kid2.click('button[data-act="creator"][data-who="challenger"]');
   await kid2.click('button[data-act="create-nosig"]');
   await kid2.waitForSelector('.link-box');

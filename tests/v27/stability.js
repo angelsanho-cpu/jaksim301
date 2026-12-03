@@ -4,7 +4,7 @@ let ok = 0, bad = 0; const check = (c, m) => { if (c) { ok++; console.log('  ✓
   const b = await H.chromium.launch();
   // 준비: 부모가 계약 생성, 아이 링크 확보
   const mom = await H.device(b, 'mom');
-  await mom.goto(H.BASE + '?new=1&theme=photo', { waitUntil: 'networkidle' });
+  await mom.goto(H.BASE + '?new=1&theme=photo', { waitUntil: 'networkidle' }); await mom.click('button[data-act="startday"][data-start="0"]').catch(() => {});
   await mom.click('button[data-act="consent-toggle"]'); await mom.click('button[data-act="create-nosig"]');
   await mom.waitForSelector('.link-box'); const link = (await mom.innerText('.link-box')).trim().replace(/^https?:\/\/[^?]+/, H.BASE);
   const room = new URL(link).searchParams.get('room');

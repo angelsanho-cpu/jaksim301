@@ -75,7 +75,7 @@ def run():
         # 6) 버전 파일
         pg.goto(LIVE + 'index.html', wait_until='domcontentloaded')
         html = pg.content()
-        check('app.js?v=31' in html and 'style.css?v=31' in html, '라이브 index: ?v=31', 'live-bundle', 'index')
+        check('app.js?v=32' in html and 'style.css?v=32' in html, '라이브 index: ?v=32', 'live-bundle', 'index')
         sw = pg.goto(LIVE + 'sw.js', wait_until='domcontentloaded')
         txt = pg.inner_text('body')
         check('jaksim301-v28-31' in txt, '라이브 SW: v28-31 캐시', 'live-sw', 'sw')

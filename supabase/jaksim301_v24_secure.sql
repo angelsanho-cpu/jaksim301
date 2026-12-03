@@ -12,6 +12,7 @@
 --
 -- v2.4.1 (2026-12-03): 정규식의 백슬래시 두 개(\\d)를 하나(\d)로 수정 — 수정 전에는 인증·사진이 전부 거절됐음
 -- v2.6   (2026-12-03): 승인 전 조건 수정 제안·수락 이벤트(amend_propose · amend_accept · amend_reject) 추가
+-- v2.8.1 (2026-12-03): 방 만들기 전체 상한이 통계 기록까지 세던 문제 수정 (홈 방문 600번이면 모든 계약 생성이 막혔음)
 -- v2.7   (2026-12-03): 서버 안정성
 --          · jaksim_pull_since : 바뀐 게 없으면 ops 를 다시 보내지 않는다 (4초 폴링 데이터량 ↓)
 --          · 모든 이벤트에 서버 시각 ts 도장 → 두 기기 시계가 달라도 기록 순서가 같다
@@ -574,7 +575,9 @@ begin
   v_key := 'c:' || md5(public.jaksim__ip());
   delete from public.jaksim_rate where at < now() - interval '1 day';
   select count(*) into v_mine from public.jaksim_rate where k = v_key and at > now() - interval '1 hour';
-  select count(*) into v_all  from public.jaksim_rate where at > now() - interval '1 hour';
+  /* v2.8.1 : 전체 상한은 '방 만들기' 기록(c:)만 센다 — 통계(t:)·되찾기(cl:) 기록까지 세면
+     홈 방문 600번만으로 모든 사람의 계약 만들기가 막혔다 */
+  select count(*) into v_all  from public.jaksim_rate where k like 'c:%' and at > now() - interval '1 hour';
   if v_mine >= 20 or v_all >= 600 then
     return jsonb_build_object('ok', false, 'err', 'slow_down');
   end if;
