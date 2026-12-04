@@ -233,10 +233,10 @@
 
 | ID | 내용 | 파일 |
 |---|---|---|
-| V32-151 | 보안 워크플로 생성 | `.github/workflows/security-scan.yml` |
-| V32-152 | CI 권한 최소화(security-events만 쓰기) | `.github/workflows/security-scan.yml` |
-| V32-153 | CI 동시 실행 묶기 | `.github/workflows/security-scan.yml` |
-| V32-154 | CI에서 브라우저 기능 검사 실행 | `.github/workflows/security-scan.yml` |
+| V32-151 | 보안 워크플로 정의(활성화 권한 대기) | `ci/security-scan.yml` |
+| V32-152 | CI 권한 최소화(security-events만 쓰기) | `ci/security-scan.yml` |
+| V32-153 | CI 동시 실행 묶기 | `ci/security-scan.yml` |
+| V32-154 | CI에서 브라우저 기능 검사 실행 | `ci/security-scan.yml` |
 | V32-155 | Semgrep 전용 규칙 | `tests/semgrep-rules.yml` |
 
 ### 문서 (3)
@@ -262,7 +262,7 @@
 
 ## 4. 보안 자동 점검 (CI)
 
-`.github/workflows/security-scan.yml` — 매 푸시·PR·주 1회.
+`ci/security-scan.yml` — 매 푸시·PR·주 1회 실행되도록 설계. GitHub 앱 workflows 권한이 없어 `ci/`에 두었고, `.github/workflows/`로 옮기면 바로 켜진다.
 
 | 작업 | 내용 |
 |---|---|

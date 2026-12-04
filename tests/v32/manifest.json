@@ -1063,21 +1063,21 @@
       "id": "V32-152",
       "area": "CI",
       "title": "CI 권한 최소화(security-events만 쓰기)",
-      "file": ".github/workflows/security-scan.yml",
+      "file": "ci/security-scan.yml",
       "probe": "security-events: write"
     },
     {
       "id": "V32-153",
       "area": "CI",
       "title": "CI 동시 실행 묶기",
-      "file": ".github/workflows/security-scan.yml",
+      "file": "ci/security-scan.yml",
       "probe": "concurrency:"
     },
     {
       "id": "V32-154",
       "area": "CI",
       "title": "CI에서 브라우저 기능 검사 실행",
-      "file": ".github/workflows/security-scan.yml",
+      "file": "ci/security-scan.yml",
       "probe": "tests/v32/features.py"
     },
     {
