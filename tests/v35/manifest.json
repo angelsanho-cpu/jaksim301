@@ -798,6 +798,12 @@
    "area": "보안",
    "file": "app.js",
    "probe": "letterPII(v)"
+  },
+  {
+   "id": "V35-134",
+   "area": "편지",
+   "file": "app.js",
+   "probe": "봉인한 편지는 끝나는 날 전에도 '봉투와 D-day'로 보여 준다"
   }
  ]
 }

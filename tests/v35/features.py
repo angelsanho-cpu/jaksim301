@@ -168,6 +168,8 @@ def main():
         pg.wait_for_timeout(1000)
         click(pg, 'button[data-act="enter-room"]')
         pg.wait_for_timeout(1000)
+        sealed_today = js(pg, "() => !!document.querySelector('.letter-card.sealed')")
+        check("오늘 화면에도 봉인된 봉투 (D-day)", sealed_today and "D-" in js(pg, "() => (document.querySelector('.letter-card.sealed')||{}).innerText || ''"))
         click(pg, '[data-act="tab"][data-tab="settle"]')
         pg.wait_for_timeout(500)
         click(pg, '.letter-card.sealed')

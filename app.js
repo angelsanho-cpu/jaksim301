@@ -3873,7 +3873,9 @@
   function letterToday(rs) {
     if (!rs || isPreview()) return '';
     if (!rs.letter) return (App.role === 'challenger' && !rs.over) ? letterCard(rs) : '';
-    return letterOpenNow(rs) ? letterCard(rs) : '';
+    /* v3.5 : 봉인한 편지는 끝나는 날 전에도 '봉투와 D-day'로 보여 준다
+       (v3.4 보고서는 그렇게 적었지만 실제로는 오늘 화면에서 사라져 있었다) */
+    return letterCard(rs);
   }
   function letterSheet() {
     var rs = roomState(); if (!rs) return;

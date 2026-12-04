@@ -81,6 +81,8 @@ supabase functions deploy jaksim-push --no-verify-jwt
 8. **봉인된 편지를 눌러도 아무 일 없음** — 열리는 날 전에는 안내로 이어지지 않았음.
 9. **웹 푸시 테스트가 Deno 2에서 실패** — 자체 서명 인증서를 CA로도 서버 인증서로도 쓴 탓(`CaUsedAsEndEntity`).
 10. **서버 함수와 저장소 불일치** — 서버는 `VAPID_PRIVATE_JWK`만 있는데 저장소 코드는 `VAPID_PRIVATE_KEY`만 읽었음.
+11. **봉인한 편지가 오늘 화면에서 사라짐** — v3.4 보고서는 "그 전에는 봉인된 봉투와 D-day만 보입니다"라고 적었지만,
+    실제 코드는 정산 탭에만 봉투를 보여 주고 오늘 화면에서는 숨겼습니다.
 
 ---
 
@@ -109,6 +111,7 @@ supabase functions deploy jaksim-push --no-verify-jwt
   (편지 시트·선서 시트의 임시저장은 방별 `letterdraft` 키로 분리)
 - **개인정보 안내** — 전화번호·메일 주소·주소 같은 곳이 보이면 글자 수 아래에
   "전화번호는 빼는 게 안전해요"라고 알려 줍니다. **막지는 않습니다**(아이가 쓴 문장을 지우지 않게).
+- **오늘 화면에도 봉인 봉투** — 끝나는 날 전까지 오늘 화면에서 봉투와 D-day가 보입니다(v3.4 보고서와 실제가 달랐던 부분).
 - **봉인된 편지를 누르면** 토스트 대신 봉투 시트가 열립니다 — 열리는 날·D-day·"봉인한 뒤에는 고칠 수 없어요".
 - 열린 편지 제목은 "30일 전"으로 뭉개지 않고 **쓴 날로부터 며칠 뒤에 열렸는지**로 적습니다.
 - 봉인 카드 자체가 키보드로도 열립니다(`role="button"`, `tabindex="0"`).
@@ -164,7 +167,7 @@ supabase functions deploy jaksim-push --no-verify-jwt
 
 | 검사 | 결과 |
 |---|---|
-| `python3 tests/v35/features.py` — 나무 잎 키보드·낮 테마·편지·인쇄·증인·복구·오프라인 큐 | **35 / 35** |
+| `python3 tests/v35/features.py` — 나무 잎 키보드·낮 테마·편지·인쇄·증인·복구·오프라인 큐 | **36 / 36** |
 | `python3 tests/v35/audit.py` — 3스킨 × 3크기(360·390·1024) × 역할·시트, JS 오류 0 · 넘침 0 · 44px · 대비 4.5:1 · 중복 id 0 | **1081 통과 · 0 실패** |
 | `python3 tests/v35/verify_manifest.py` — 구현 목록과 코드 1:1 | **PASS (110+ 항목)** |
 | `psql -f tests/v35/sql_scenario.sql` — 기한 연장 권한·상한·해제, 복구 코드 상태 | **V35 SCENARIO PASS** |

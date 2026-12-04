@@ -28,7 +28,7 @@
 - **인쇄물(A4)**: 30일 완주 인증서 · 미달 영수증 · 소원권 종이. 흰 바탕 검정 글자, `@page A4`.
 - **화면**: 768px 이상 본문 520px·탭 480px, 340px 이하 증인 단추 줄바꿈, 움직임 줄이기에서 나무 정지, 포커스 링.
 - **서버**: `supabase/jaksim301_v35_update.sql` (기한 연장·복구 코드 상태) · `jaksim-push` **v3.5.0** (`VAPID_PRIVATE_JWK` 폴백 — 서버 배포본과 동일).
-- **검증**: 기능 35/35 · 화면 **1081/0** (3스킨 × 360·390·1024 × 역할·시트) · 구현 목록 110+ 1:1 PASS · SQL v34/v35 시나리오 PASS · 푸시 E2E JWK 18/18 · 보안 **105/105**.
+- **검증**: 기능 36/36 · 화면 **1081/0** (3스킨 × 360·390·1024 × 역할·시트) · 구현 목록 110+ 1:1 PASS · SQL v34/v35 시나리오 PASS · 푸시 E2E JWK 18/18 · 보안 **105/105**.
 - **배포**: `app.js?v=40` · `style.css?v=40` · SW `jaksim301-v35-40`.
 - ⚠️ Supabase에서 [`supabase/jaksim301_v35_update.sql`](supabase/jaksim301_v35_update.sql) 실행 권장. 적용 전에는 '기한 +60일'이 안내만 됩니다.
 
@@ -250,7 +250,7 @@ GitHub Pages(`main` 브랜치 루트) — `angelsanho-cpu/jaksim301`. 정적 파
 ## 6. 검수 파일
 
 - v3.5 라이브 화면·전수 점검: `../reports/jaksim-v35/` (360·390·1024, 밤·낮·영수증, 부모·아이·증인)
-- `tests/v35/features.py` 기능 35 · `tests/v35/audit.py` 화면 1081 · `tests/v35/verify_manifest.py` 구현 110+
+- `tests/v35/features.py` 기능 36 · `tests/v35/audit.py` 화면 1081 · `tests/v35/verify_manifest.py` 구현 110+
 - `tests/v35/sql_scenario.sql` · `tests/v35/push_e2e_jwk.js` (실제 Postgres·Deno·JWK)
 - `tests/security_scan.py` 정적 105 (라이브는 Supabase 설정 후)
 - 예전 검사: `tests/v34/features.py` 54 · `tests/v33/verify_manifest.py` 257 · `tests/v32/audit.py` 360
