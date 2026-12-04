@@ -1,4 +1,4 @@
-# 작심삼공일 (jaksim301) — v3.0
+# 작심삼공일 (jaksim301) — v3.2
 
 > 부모와 아이가 30일 동안 지키는 **보상 계약서**.
 > 아이는 하루 5초 인증 → 30칸 보드가 채워지고, 30일 뒤 부모가 보상을 건넵니다.
@@ -12,6 +12,21 @@
 - 개인정보처리방침: [`privacy.html`](privacy.html) · 이용약관: [`terms.html`](terms.html)
 - 학원 반 링크: `?class=초등 3-2&teacher=김선생` (반 이름·선생님 호칭만 저장)
 - 인쇄용 계약서: 앱 → 화면·글자 → 계약서 인쇄 템플릿 3종
+
+
+
+## v3.2 — v3.1 검토 · 보안 CI · 160가지 업데이트 (2026-12-04)
+
+자세한 항목: [`docs/V32_CHANGES.md`](docs/V32_CHANGES.md) · [`reports/jaksim-v32/2026-12-04-작심삼공일-v3.1검토-v3.2-150대업데이트-리포트.md`](../reports/jaksim-v32/2026-12-04-작심삼공일-v3.1검토-v3.2-150대업데이트-리포트.md)
+
+- **v3.1 검토**: 동의 무반응·이메일 제거·학원 와이파이 60개·큰 사진 720px·소원권·잠금화면 숨김·받을 돈 탭·냉장고 QR 은 실제 코드와 일치. 새로 찾은 결함 3가지 — `ic('key')`·`ic('list')` 아이콘 미정의(빈 SVG), iOS 14.4에서 `:has()` 때문에 토스트 위치 규칙까지 무효, 도움말 버전 표기·내보내기 버전이 3.0으로 남음 — 을 v3.2에서 수정.
+- **새 기능**: 부모 확인 도장(1탭) · 가족 증인(읽기 전용 + 한마디) · 형제·자매 팀 도장 · 소원권 사용 표시 · 30일 뒤 편지 · 미달 영수증 · 겨울방학 공식 챌린지 띠.
+- **안정성**: 두 번 눌러도 1회 저장, `?act=check` 준비 후 열기, 방 삭제 시 내 계약서·알림 정리, 손상된 목록 복구, 15초 저장 안전장치, 사진 LRU 8장·화면 근처만 로드, 파생 상태 캐시, IndexedDB 대기 사진 메모리 절약.
+- **보안**: CSP `script-src 'unsafe-inline'` 제거(인라인 스크립트 → `boot.js`), 서버 이벤트 날짜/길이/이름 검증, 방 번호 48비트 난수, 앱 열기 주소 허용목록, CSV 수식 인젝션 방지, 증인은 사진 행 읽기 거부.
+- **검증**: 기능 41/41 (`tests/v32/features.py`) · 화면 324/324 (`tests/v32/audit.py`, 부모·아이·증인 × 포토/영수증 × 390·360) · 구현 160/160 (`tests/v32/verify_manifest.py`) · 보안 정적 79/79 (`tests/security_scan.py --offline`). SQL v3.2는 **실제 PostgreSQL 16.2**에 v24→v30→v31→v32를 두 번 실행해 확인.
+- **자동 점검**: `.github/workflows/security-scan.yml` — 매 푸시/PR 마다 자체 스캔(SARIF) · Playwright 화면 검사 · Semgrep · gitleaks · CodeQL.
+- **배포**: `app.js?v=37` · `style.css?v=37` · SW `jaksim301-v32-37`
+- ⚠️ Supabase에서 [`supabase/jaksim301_v32_update.sql`](supabase/jaksim301_v32_update.sql) 실행 권장 (증인 열쇠·확인 도장·소원권·편지). 실행 전에도 앱은 동작하며, 확인 도장·편지는 이 기기에만 남고 증인 링크는 요약 복사로 대체 안내.
 
 
 
@@ -160,45 +175,58 @@ v2.4를 **로컬 PostgreSQL 16에 SQL을 실제로 실행**해서 검증했고, 
 
 ```
 방 1개 = public.jaksim_room 행 1개(SQL 적용 시) 또는 public.jaksim301_rooms 행 1개(폴백)
-  id, c_token, s_token, ops(jsonb 배열), created_at, updated_at
+  id, c_token, s_token, w_token, ops(jsonb 배열), created_at, updated_at
 이벤트 = { id, t, k, date, ... }
   k = config  계약 조건(목표·금액·보너스·이름·성공기준·시작일·서명·테마)
-      check   인증 (date, memo, hasPhoto)
+      check   인증 (date, memo, hasPhoto) · approve 확인 도장 (date) · approve_undo
       skip    건너뜀 (date) · undo  그 날 취소 (date)
       nudge   찌르기 (from)
       reward  보상 지급 도장 (by) · reward-undo  도장 취소
       consent 보호자 동의 (부모)
+      witness_note 가족 증인 한마디 (증인)
+      wish_used 소원권 사용 (부모) · letter 30일 뒤 편지 (아이)
       reset   인증 기록 초기화
-서버가 각 이벤트에 r = 작성자 역할(challenger | sponsor)을 붙인다 (v2.3)
+서버가 각 이벤트에 r = 작성자 역할(challenger | sponsor | witness)을 붙인다
 같은 id는 1회만 반영 → 여러 기기에서 중복 없음
-사진 = '<방>~p~<날짜>' 행에 480px JPEG 1장
+사진 = '<방>~p~<날짜>' 행에 720px JPEG 1장 (증인 열쇠로는 읽기 거부)
 ```
 
 - 동기화: RPC(토큰) 또는 REST 4초 폴링 → 기기 저장(localStorage) → BroadcastChannel(같은 기기 탭)
-- 쓰기: 서버에 아직 없는 이벤트만 40개씩 (`Sync.known`)
-- 열쇠: `localStorage['jaksim301:tk:<방>'] = { challenger, sponsor, own }` — 쓰기는 `own` 역할의 열쇠로만
-- 화면이 숨겨지면 폴링 정지, 복귀 시 즉시 1회
+- 쓰기: 서버에 아직 없는 이벤트만 40개씩 (`Sync.known`) · 새 이벤트는 `jaksim_push_v32` → 없으면 `jaksim_push`
+- 열쇠: `localStorage['jaksim301:tk:<방>'] = { challenger, sponsor, witness, own }` — 쓰기는 `own` 역할의 열쇠로만
+- 화면이 숨겨지면 폴링 정지, 복귀 시 즉시 1회 · bfcache 복귀·온라인 전환도 즉시
 - 아이콘은 인라인 SVG, 영수증 톱니는 SVG 배경
+- 형제 팀은 같은 기기의 두 계약 기록으로만 계산(서버 추가 없음)
 
 ## 4. Supabase 적용 (한 번만)
 
 1. Supabase 대시보드(`gamsung-portal`) → SQL Editor
-2. [`supabase/jaksim301_v23_secure.sql`](supabase/jaksim301_v23_secure.sql) 전체 붙여넣고 Run — v2.2 SQL은 실행하지 않아도 됩니다(이미 실행했어도 그대로 덮어써짐)
+2. 아래 순서로 붙여넣고 Run (이미 실행한 파일은 건너뛰어도 됩니다. 모두 두 번 실행해도 안전)
+   1. [`supabase/jaksim301_v24_secure.sql`](supabase/jaksim301_v24_secure.sql)
+   2. [`supabase/jaksim301_v30_update.sql`](supabase/jaksim301_v30_update.sql)
+   3. [`supabase/jaksim301_v31_update.sql`](supabase/jaksim301_v31_update.sql)
+   4. [`supabase/jaksim301_v32_update.sql`](supabase/jaksim301_v32_update.sql) ← v3.2 (증인·확인 도장·소원권·편지)
 3. 확인
    - 앱 공개 키로 `/rest/v1/jaksim301_rooms?select=id` → `demo301`만 보여야 함
-   - `select id, (c_token is null) as unclaimed, jsonb_array_length(ops) from public.jaksim_room order by updated_at desc limit 20;`
+   - `select id, (c_token is null) as unclaimed, (w_token is not null) as has_witness, jsonb_array_length(ops) from public.jaksim_room order by updated_at desc limit 20;`
+   - `select public.jaksim__role('방번호','증인열쇠');` → `witness`
    - 지표: `select day, ev, ref, n from public.jaksim_stat where day > current_date - 7 order by day desc, ev;`
 
 > 실행 전에는 앱이 예전 표(`jaksim301_rooms`)로 동작하고, 계약서 탭에 **"서버 보호 설정이 아직 적용되지 않은 방"** 안내가 나옵니다.
+> v3.2 SQL 전에도 앱은 동작하며, 확인 도장·편지는 이 기기에만 남고 가족 증인은 '요약 복사'로 대신 안내합니다.
 > 실행하면 예전 방은 새 표로 옮겨지고, **그 방을 만든 기기**에서 한 번 열면 열쇠가 등록되어 다시 둘이 쓸 수 있습니다.
 > 표는 `ansim_ping_rooms`·`portal_*`와 분리되어 있습니다.
 
 ## 5. 배포
 
 GitHub Pages(`main` 브랜치 루트) — `angelsanho-cpu/jaksim301`. 정적 파일만 있어 빌드가 없습니다.
-`index.html`의 `style.css?v=` · `app.js?v=`를 함께 올려야 캐시에 걸리지 않습니다. (v2.6 = `?v=29`)
+`index.html`의 `style.css?v=` · `app.js?v=` · `boot.js?v=`를 함께 올려야 캐시에 걸리지 않습니다. (v3.2 = `?v=37`)
 
 ## 6. 검수 파일
+
+- v3.2 라이브 화면·전수 점검: `../reports/jaksim-v32/` (390×844 · 360×800, 포토·영수증, 부모·아이·증인)
+- `tests/v32/features.py` 기능 41 · `tests/v32/audit.py` 화면 324 · `tests/v32/verify_manifest.py` 구현 160
+- `tests/security_scan.py` 정적 79 (라이브는 Supabase 설정 후)
 
 - `preview_v23_today.png` · `preview_v23_receipt.png` · `preview_v23_create.png` — 390×844 (v2.3)
 - `og-image.png` — 1200×630 공유 미리보기
@@ -210,14 +238,16 @@ GitHub Pages(`main` 브랜치 루트) — `angelsanho-cpu/jaksim301`. 정적 파
 
 ## 7. 남은 한계 (실서비스 전에)
 
-1. **SQL 실행**: 위 4번을 실행해야 열쇠 검사·역할 권한·삭제 제한이 켜집니다. (코드는 준비됨)
+1. **SQL 실행**: 위 4번을 실행해야 열쇠 검사·역할 권한·삭제 제한·가족 증인이 켜집니다. (코드는 준비됨)
 2. **사진 저장 위치**: 사진은 여전히 DB 행(jsonb)에 들어갑니다. 비공개 Storage 버킷 + 서명 URL로 옮기는 것이 다음 단계입니다.
 3. **알림**: 웹 푸시(서비스 워커 + 발송 서버)가 없어 찌르기는 앱을 열어야 보입니다. 유지율에 가장 큰 영향을 주는 남은 과제입니다.
 4. **계정·링크 복구**: 열쇠는 기기에만 있습니다. 링크를 잃으면 다른 기기의 '내 화면 링크 복사'로만 옮길 수 있습니다.
 5. **본인 확인**: 보호자 동의는 체크 방식이라, 실제 보호자인지 확인하지는 않습니다.
-6. **국외 이전 고지**: Supabase 프로젝트 리전을 확인해 개인정보처리방침에 이전 국가·항목을 적어야 할 수 있습니다(법률 검토).
-7. Supabase 무료 플랜은 7일 미접속 시 프로젝트가 일시정지됩니다.
-8. 데모 방의 시작일은 최초 시드 시점 기준이라 시간이 지나면 `D+N`이 늘어납니다.
+6. **가족 증인**: 증인 링크는 부모가 만들며, 서버 v3.2 SQL 전에는 열리지 않습니다(요약 복사로 대체). 증인은 사진을 볼 수 없습니다.
+7. **형제 팀**: 같은 기기에 저장된 계약끼리만 계산합니다. 형제가 각자 다른 폰을 쓰면 부모 폰에서 두 계약을 열어 두어야 팀 도장이 보입니다.
+8. **국외 이전 고지**: Supabase 프로젝트 리전을 확인해 개인정보처리방침에 이전 국가·항목을 적어야 할 수 있습니다(법률 검토).
+9. Supabase 무료 플랜은 7일 미접속 시 프로젝트가 일시정지됩니다.
+10. 데모 방의 시작일은 최초 시드 시점 기준이라 시간이 지나면 `D+N`이 늘어납니다.
 
 ---
 

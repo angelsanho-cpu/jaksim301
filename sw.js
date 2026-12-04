@@ -1,18 +1,21 @@
-/* 작심삼공일 v3.1 — 오프라인 셸 + 홈 화면 설치(PWA) + 알림
+/* 작심삼공일 v3.2 — 오프라인 셸 + 홈 화면 설치(PWA) + 알림
    · 정적 파일만 캐시한다. Supabase(/rest/v1/) 응답은 절대 캐시하지 않는다.
    · 앱 버전을 올릴 때 CACHE 이름과 index.html 의 ?v= 를 함께 올린다.
-   · 알림 설정 요약은 'jaksim301-meta' 캐시의 remind.json (앱이 써 둔다 · 토큰 없음) */
-var CACHE = 'jaksim301-v31-36';
+   · 알림 설정 요약은 'jaksim301-meta' 캐시의 remind.json (앱이 써 둔다 · 토큰 없음)
+   · V32-155 : 잠금 화면 숨김이면 제목에도 아이 이름을 넣지 않는다 */
+var CACHE = 'jaksim301-v32-37';
 var META = 'jaksim301-meta';
 var ASSETS = [
   './',
   './index.html',
-  './app.js?v=36',
-  './style.css?v=36',
+  './boot.js?v=1',
+  './app.js?v=37',
+  './style.css?v=37',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
   './icon-512-maskable.png',
+  './qr-home.png',
   './privacy.html',
   './terms.html'
 ];
@@ -39,6 +42,16 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('message', function (e) {
   if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
+
+/* V32-156 : 캐시가 무한히 커지지 않게 오래된 항목을 정리 */
+function trimCache(name, max) {
+  return caches.open(name).then(function (c) {
+    return c.keys().then(function (keys) {
+      if (keys.length <= max) return;
+      return Promise.all(keys.slice(0, keys.length - max).map(function (k) { return c.delete(k); }));
+    });
+  });
+}
 
 self.addEventListener('fetch', function (e) {
   var req = e.request;
@@ -71,9 +84,12 @@ self.addEventListener('fetch', function (e) {
       return fetch(req).then(function (r) {
         if (r && r.ok && r.type === 'basic') {
           var copy = r.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+          caches.open(CACHE).then(function (c) { c.put(req, copy); trimCache(CACHE, 60); });
         }
         return r;
+      }).catch(function () {
+        /* V32-157 : 오프라인에서 없는 그림은 빈 응답 대신 404 로 (화면이 깨지지 않게) */
+        return new Response('', { status: 404, statusText: 'offline' });
       });
     })
   );
@@ -104,7 +120,9 @@ function remindDue() {
       if (it.start && tk < it.start) return;
       if (it.done === tk || it.notified === tk) return;
       it.notified = tk;
-      var title = it.role === 'sponsor' ? (it.name || '아이') + '의 오늘 인증을 확인해 보세요' : '오늘 인증할 시간이에요';
+      /* V32-155 : 숨김이면 아이 이름도 제목에 넣지 않는다 */
+      var title = it.hide ? '30일 약속 · 확인할 시간이에요'
+        : (it.role === 'sponsor' ? (it.name || '아이') + '의 오늘 인증을 확인해 보세요' : '오늘 인증할 시간이에요');
       jobs.push(self.registration.showNotification(title, {
         body: (it.hide ? '30일 약속' : (it.goal || '30일 약속')) + ' · 자정 전에 기록해요',
         icon: 'icon-192.png', badge: 'icon-192.png', tag: 'remind-' + it.room,

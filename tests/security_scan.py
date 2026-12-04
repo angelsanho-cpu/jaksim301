@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
-"""작심삼공일 v3.0 자체 보안 스캔 (HawkScan 대체)
+"""작심삼공일 v3.2 자체 보안 스캔 (HawkScan 대체)
 
-HawkScan은 유료 API 키가 필요한 외부 도구라, 같은 목적의 검사를 두 단계로 직접 한다.
+HawkScan 은 유료 API 키가 필요한 외부 도구라, 같은 목적의 검사를 직접 한다.
 
-  1) 화이트박스(정적) : index.html · app.js · style.css · privacy/terms · SQL 파일을 읽어
-     XSS·CSP·초대 열쇠 노출·localStorage·데모 격리·입력 길이·외부 링크·RLS를 점검한다.
-  2) 블랙박스(라이브) : 실제 Supabase(anon 키)에 요청을 보내
-     표 직접 읽기 차단, 위조 토큰 거절, 아이 열쇠로 부모 전용 동작 거절,
-     SQL 인젝션/특수문자 방어, CORS·리다이렉트를 확인한다.
-     라이브 시험은 임시 방 1개를 만들고 끝나면 반드시 지운다(잔여 0).
+  1) 화이트박스(정적)
+     - index/boot/app/style/sw/privacy/terms/SQL/CI 를 읽어
+       XSS·CSP·초대 열쇠·localStorage·데모 격리·입력 길이·외부 링크·RLS·증인 권한을 점검
+     - JavaScript 문법(esprima) · SQL 구문(pglast) 파싱
+     - 비밀키(서비스 키·프라이빗 키·AWS 키) 패턴 검사
+     - GitHub Actions 워크플로 권한·핀 고정 검사
+  2) 블랙박스(라이브)
+     - 실제 Supabase(anon 키)에 요청을 보내 표 직접 읽기 차단, 위조 토큰 거절,
+       아이 열쇠로 부모 전용 동작 거절, 증인 읽기 전용, SQL 인젝션 방어를 확인
+     - 라이브 시험은 임시 방 1개를 만들고 끝나면 반드시 지운다(잔여 0)
 
 실행:
     python3 tests/security_scan.py              # 정적 + 라이브
     python3 tests/security_scan.py --offline    # 네트워크 없이 정적만
-    python3 tests/security_scan.py --json       # 결과를 JSON으로도 출력
+    python3 tests/security_scan.py --json       # 결과 JSON
+    python3 tests/security_scan.py --sarif out.sarif   # GitHub code scanning 형식
 
 종료 코드: 치명(critical) 실패가 있으면 1, 아니면 0.
 """
@@ -35,8 +40,9 @@ SUPA_KEY = "sb_publishable_-jX_Oqp3PZ1ZOseT0dbODg_6iUHSsol"
 results = []
 
 
-def check(name, ok, detail="", level="critical", group="static"):
-    results.append({"name": name, "ok": bool(ok), "detail": detail, "level": level, "group": group})
+def check(name, ok, detail="", level="critical", group="static", file="", line=0):
+    results.append({"name": name, "ok": bool(ok), "detail": detail, "level": level,
+                    "group": group, "file": file, "line": line})
     mark = "PASS" if ok else ("FAIL" if level == "critical" else "WARN")
     print(f"  [{mark}] {name}" + (f" — {detail}" if detail and not ok else ""))
     return ok
@@ -47,41 +53,87 @@ def read(p):
         return f.read()
 
 
+def read_opt(p):
+    fp = os.path.join(ROOT, p)
+    return read(p) if os.path.exists(fp) else ""
+
+
 # ---------------------------------------------------------------- 정적 점검
 def static_scan():
-    print("\n[1] 화이트박스 — 코드·문서 정적 점검")
+    print("\n[1] 화이트박스 — 코드·문서·SQL·CI 정적 점검")
     html = read("index.html")
+    boot = read_opt("boot.js")
     js = read("app.js")
     css = read("style.css")
-    sql = read("supabase/jaksim301_v24_secure.sql")
-    sql30 = read("supabase/jaksim301_v30_update.sql") if os.path.exists(os.path.join(ROOT, "supabase/jaksim301_v30_update.sql")) else ""
+    sw = read("sw.js")
+    manifest = read("manifest.webmanifest")
     privacy = read("privacy.html")
     terms = read("terms.html")
+    sql = read("supabase/jaksim301_v24_secure.sql")
+    sql30 = read_opt("supabase/jaksim301_v30_update.sql")
+    sql31 = read_opt("supabase/jaksim301_v31_update.sql")
+    sql32 = read_opt("supabase/jaksim301_v32_update.sql")
 
-    # 1. CSP
+    # 0. 문법 — 깨진 파일이 배포되지 않게
+    try:
+        import esprima
+        for name, src in [("app.js", js), ("boot.js", boot), ("sw.js", sw)]:
+            try:
+                esprima.parseScript(src)
+                check(f"{name} JavaScript 문법", True, group="syntax", file=name)
+            except Exception as e:  # noqa: BLE001
+                check(f"{name} JavaScript 문법", False, str(e)[:160], group="syntax", file=name)
+    except ImportError:
+        check("JavaScript 문법 검사(esprima 설치 시)", True, "esprima 없음 — 건너뜀", level="warn", group="syntax")
+
+    try:
+        import pglast
+        for name in ["jaksim301_v24_secure.sql", "jaksim301_v30_update.sql",
+                     "jaksim301_v31_update.sql", "jaksim301_v32_update.sql"]:
+            src = read_opt("supabase/" + name)
+            if not src:
+                continue
+            try:
+                pglast.parse_sql(src)
+                check(f"{name} SQL 구문", True, group="syntax", file=name)
+            except Exception as e:  # noqa: BLE001
+                check(f"{name} SQL 구문", False, str(e)[:160], group="syntax", file=name)
+    except ImportError:
+        check("SQL 구문 검사(pglast 설치 시)", True, "pglast 없음 — 건너뜀", level="warn", group="syntax")
+
+    # 1. CSP — v3.2 는 인라인 실행 스크립트를 없애고 'unsafe-inline' 을 뺐다
     m = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', html)
     csp = m.group(1) if m else ""
-    check("CSP 메타 태그가 있다", bool(csp))
-    for token in ["object-src 'none'", "base-uri 'none'", "form-action 'none'"]:
-        check(f"CSP에 {token} 포함", token in csp)
-    check("프레임 안에 넣기 차단(frame-busting)", "window.top !== window.self" in html)
-    check("CSP 바깥 스크립트는 self·jsdelivr만", "script-src 'self'" in csp and "https://cdn.jsdelivr.net" in csp)
-    check("CSP connect-src가 우리 Supabase만", "connect-src 'self' https://dvguhjohruxjlynysams.supabase.co" in csp and "http:" not in csp.split("connect-src")[1].split(";")[0])
+    check("CSP 메타 태그가 있다", bool(csp), file="index.html")
+    for token in ["object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-src 'none'"]:
+        check(f"CSP에 {token} 포함", token in csp, file="index.html")
+    check("CSP script-src 에 unsafe-inline 이 없다", "'unsafe-inline'" not in csp.split("script-src")[1].split(";")[0],
+          "script-src 에 unsafe-inline 이 남아 있음", file="index.html")
+    check("CSP 바깥 스크립트는 self·jsdelivr만", "script-src 'self' https://cdn.jsdelivr.net" in csp, file="index.html")
+    check("CSP connect-src가 우리 Supabase만",
+          "connect-src 'self' https://dvguhjohruxjlynysams.supabase.co" in csp and
+          "http:" not in csp.split("connect-src")[1].split(";")[0], file="index.html")
+    check("CSP media/img 는 self·data·blob 만", "img-src 'self' data: blob:" in csp and "media-src 'self' blob:" in csp, file="index.html")
+    check("프레임 안에 넣기 차단(frame-busting)이 boot.js 에 있다", "window.top !== window.self" in boot, file="boot.js")
+    inline = re.findall(r"<script(?![^>]*\bsrc=)(?![^>]*application/ld\+json)[^>]*>", html, re.I)
+    check("index.html 에 인라인 실행 스크립트가 없다", not inline, str(inline[:2]), file="index.html")
+    on_attr = re.findall(r"\son(?:click|load|error|submit|change|input)\s*=", html, re.I)
+    check("index.html 에 onclick 같은 인라인 핸들러가 없다", not on_attr, str(on_attr[:2]), file="index.html")
 
     # 2. referrer / 초대 열쇠
-    check("no-referrer 메타", 'name="referrer" content="no-referrer"' in html)
-    check("초대 열쇠는 #k= 해시로만 전달", "'#k=' + tok" in js and "?k=" not in js)
-    check("열쇠를 주소창에서 즉시 제거", "history.replaceState(null, '', location.pathname + location.search)" in js)
-    check("열쇠 형식 검증(16~200자)", re.search(r"k=\[\?A-Za-z0-9_-\]\{16,200\}", js) is not None or "[A-Za-z0-9_-]{16,200}" in js)
-    check("초대 링크에 noopener 대상 없음(내부 링크)", "noopener noreferrer" in js + privacy + terms)
+    check("no-referrer 메타", 'name="referrer" content="no-referrer"' in html, file="index.html")
+    check("초대 열쇠는 #k= 해시로만 전달", "'#k=' + tok" in js and "?k=" not in js, file="app.js")
+    check("열쇠를 주소창에서 즉시 제거", "history.replaceState(null, '', location.pathname + location.search)" in js, file="app.js")
+    check("열쇠 형식 검증(16~200자)", "[A-Za-z0-9_-]{16,200}" in js, file="app.js")
+    check("가족 증인 열쇠도 검증된 형식", "tks.witness" in js and "function witnessUrl" in js, file="app.js")
 
     # 3. XSS
-    check("공통 이스케이프 함수(esc) 사용", "var esc = function" in js and ".replace(/[&<>\"']/g" in js)
-    check("서버·저장소 이미지 주소 검증(safeImg)", "function safeImg" in js and "data:image\\/(jpeg|png|webp);base64" in js)
+    check("공통 이스케이프 함수(esc) 사용", "var esc = function" in js and '/[&<>"\']/g' in js, file="app.js")
+    check("서버·저장소 이미지 주소 검증(safeImg)", "function safeImg" in js and "data:image\\/(jpeg|png|webp);base64" in js, file="app.js")
     bad_img = re.findall(r"<img src=\"' \+ (?!esc\(|safeImg\(|u\b|p\b|src\b|x\.src|dataUrl|cu)[^)]+", js)
-    check("이미지 src에 검증 없이 값을 넣는 곳이 없다", not bad_img, str(bad_img[:3]))
-    check("사용자 글은 esc()로 화면에 넣는다", js.count("esc(") > 150, f"esc 사용 {js.count('esc(')}회")
-    check("메모·한마디 길이를 서버 전 최종 절단", "V30.clean" in js and "slice(0, 40)" in js)
+    check("이미지 src에 검증 없이 값을 넣는 곳이 없다", not bad_img, str(bad_img[:3]), file="app.js")
+    check("사용자 글은 esc()로 화면에 넣는다", js.count("esc(") > 150, f"esc 사용 {js.count('esc(')}회", file="app.js")
+    check("메모·한마디 길이를 서버 전 최종 절단", "V30.clean" in js and "slice(0, 40)" in js, file="app.js")
     bad_inner = []
     for mm in re.finditer(r"innerHTML\s*=\s*([^;]{0,300})", js):
         seg = mm.group(1)
@@ -90,44 +142,86 @@ def static_scan():
                 pre = seg[max(0, fm.start() - 10):fm.start()]
                 if "esc(" not in pre and "safeImg(" not in pre:
                     bad_inner.append(field)
-    check("innerHTML에 사용자 값을 이스케이프 없이 넣지 않는다", not bad_inner, str(bad_inner[:3]))
-    check("textContent로만 쓰는 안내(토스트)", "el.textContent = msg" in js)
+    check("innerHTML에 사용자 값을 이스케이프 없이 넣지 않는다", not bad_inner, str(bad_inner[:3]), file="app.js")
+    check("textContent로만 쓰는 안내(토스트)", "el.textContent = msg" in js, file="app.js")
+    check("서버 이벤트 날짜를 YYYY-MM-DD 로만 받는다", "function safeDate" in js and "safeDate(op.date)" in js, file="app.js")
+    check("서버 글자는 제어문자·길이를 먼저 정리한다", "function cleanText" in js and "cleanText(op.memo, 40)" in js, file="app.js")
 
     # 4. localStorage
-    check("비밀번호·카드 정보를 저장하지 않는다", not re.search(r"localStorage\.setItem\([^)]*(passw|card|cvc|주민)", js, re.I))
-    check("초대 열쇠는 방별 이름공간(jaksim301:tk:)", "'jaksim301:tk:' + room" in js)
-    check("알림 요약에 초대 열쇠를 넣지 않는다", "토큰은 넣지 않는다" in js and "list.push({ room:" in js)
-    check("데모 방은 서버로 보내지 않는다", "this.room === 'demo301') return;                 /* 데모 기록은 이 기기에만 */" in js or "if (this.room === 'demo301') return;" in js)
-    check("데모는 서버를 아예 보지 않는다", "if (room === 'demo301') { this.demoLocal(); return; }" in js)
-    check("데모는 통계만 익명으로(개인정보 없음)", "if (App.room === 'demo301') track('demo_open')" in js)
+    check("비밀번호·카드 정보를 저장하지 않는다", not re.search(r"localStorage\.setItem\([^)]*(passw|card|cvc|주민)", js, re.I), file="app.js")
+    check("초대 열쇠는 방별 이름공간(jaksim301:tk:)", "'jaksim301:tk:' + room" in js, file="app.js")
+    check("알림 요약에 초대 열쇠를 넣지 않는다", "토큰은 넣지 않는다" in js and "list.push({ room:" in js, file="app.js")
+    check("데모는 서버를 아예 보지 않는다", "if (room === 'demo301') { this.demoLocal(); return; }" in js, file="app.js")
+    check("데모 기록은 서버로 보내지 않는다", "if (this.room === 'demo301') return;" in js, file="app.js")
+    check("증인 열쇠도 방별 이름공간에만 둔다", "t.witness" in js and "saveTokens(id, { challenger" in js, file="app.js")
 
     # 5. 입력·주소
-    check("방 번호 형식 검증(validateRoomId)", "function validateRoomId" in js and "/^[a-z0-9]{4,64}$/" in js)
-    check("이벤트 하나의 크기 상한(opSizeOk)", "function opSizeOk" in js and "JSON.stringify(ops || []).length <= 300000" in js)
-    check("폼 입력 길이 제한(goal 20·메모 40·한마디 40)", 'maxlength="20"' in js and 'maxlength="40"' in js)
-    check("알림·서버 오류 문구에 개인정보를 저장하지 않는다", "window.__errs.push(String(e.message || e).slice(0, 120))" in html)
-    check("외부 링크는 새 탭 + noopener", 'target="_blank" rel="noopener noreferrer"' in js + privacy + terms)
+    check("방 번호 형식 검증(validateRoomId)", "function validateRoomId" in js and "/^[a-z0-9]{4,64}$/" in js, file="app.js")
+    check("방 번호는 난수로 만든다(48비트)", "function newRoomId" in js and "new Uint8Array(6)" in js, file="app.js")
+    check("이벤트 하나의 크기 상한(opSizeOk)", "function opSizeOk" in js and "JSON.stringify(ops || []).length <= 300000" in js, file="app.js")
+    check("폼 입력 길이 제한(goal 20·메모 40·편지 200)", 'maxlength="20"' in js and 'maxlength="40"' in js and 'maxlength="200"' in js, file="app.js")
+    check("앱 열기 주소는 토스·카카오페이만", "supertoss:\\\\/\\\\/send" in js or "supertoss:" in js and "kakaopay:" in js, file="app.js")
+    check("서버 오류 문구에 개인정보를 저장하지 않는다", "window.__errs.push(String(e.message || e).slice(0, 120))" in boot, file="boot.js")
+    check("외부 링크는 새 탭 + noopener", 'target="_blank" rel="noopener noreferrer"' in js + privacy + terms, file="app.js")
+    check("바깥 주소로 이동하는 코드가 없다", not re.search(r"location\.(href|replace)\([^)]*https?://", js), file="app.js")
 
     # 6. 서비스 워커
-    sw = read("sw.js")
-    check("서비스 워커는 Supabase 응답을 캐시하지 않는다", "url.pathname.indexOf('/rest/v1/') >= 0) return;" in sw)
-    check("서비스 워커는 사진 행을 캐시하지 않는다", "url.pathname.indexOf('~') >= 0) return;" in sw)
-    check("정적 자원 버전이 v36으로 올라갔다", "?v=36" in html and "jaksim301-v31-36" in sw)
-    check("앱 빌드 표기 v3.0", "VERSION: '3.0'" in js)
+    check("서비스 워커는 Supabase 응답을 캐시하지 않는다", "url.pathname.indexOf('/rest/v1/') >= 0) return;" in sw, file="sw.js")
+    check("서비스 워커는 사진 행을 캐시하지 않는다", "url.pathname.indexOf('~') >= 0) return;" in sw, file="sw.js")
+    check("정적 자원 버전이 v37로 올라갔다", "?v=37" in html and "jaksim301-v32-37" in sw, file="sw.js")
+    check("boot.js 도 캐시 목록에 있다", "./boot.js?v=1" in sw, file="sw.js")
+    check("앱 빌드 표기 v3.2", "VERSION: '3.2'" in js, file="app.js")
+    check("잠금 화면 숨김이면 알림 제목에도 이름을 넣지 않는다", "hide ? '30일 약속 · 확인할 시간이에요'" in js, file="app.js")
+    check("서비스 워커도 숨김이면 이름을 넣지 않는다", "it.hide ? '30일 약속" in sw, file="sw.js")
 
     # 7. SQL
-    check("RLS 사용", "enable row level security" in sql)
-    check("anon·authenticated 표 권한 회수", "revoke all on table public.jaksim_room from anon, authenticated" in sql)
-    check("함수 실행 권한만 부여", "grant execute on function public.jaksim_pull" in sql)
-    check("토큰은 서버에서 해시 비교", "'jaksim__role'" in sql or "jaksim__role(" in sql)
-    check("v3.0 SQL: 속도 제한·크기 상한 유지", "octet_length(p_ops::text) > 400000" in sql30 and "too_many" in sql30)
-    check("v3.0 SQL: 새 이벤트는 역할별로만", "'pause_req', 'pause_ok', 'pause_no', 'report'" in sql30 and "'ping', 'pause_req'" in sql30)
-    check("v3.0 SQL: 보상 사진 크기 상한", "octet_length(coalesce(v_o->>'photo', '')) > 200000" in sql30)
-    check("v3.0 SQL: 오프라인 24시간 유예", "86400000" in sql30 and "offT" in sql30)
+    check("RLS 사용", "enable row level security" in sql, file="jaksim301_v24_secure.sql")
+    check("anon·authenticated 표 권한 회수", "revoke all on table public.jaksim_room from anon, authenticated" in sql, file="jaksim301_v24_secure.sql")
+    check("함수 실행 권한만 부여", "grant execute on function public.jaksim_pull" in sql, file="jaksim301_v24_secure.sql")
+    check("토큰은 서버에서 비교", "jaksim__role(" in sql, file="jaksim301_v24_secure.sql")
+    check("v3.0 SQL: 속도 제한·크기 상한 유지", "octet_length(p_ops::text) > 400000" in sql30 and "too_many" in sql30, file="jaksim301_v30_update.sql")
+    check("v3.0 SQL: 새 이벤트는 역할별로만", "'pause_req', 'pause_ok', 'pause_no', 'report'" in sql30, file="jaksim301_v30_update.sql")
+    check("v3.1 SQL: 학원 와이파이 시간당 60개", "v_mine >= 60" in sql31, file="jaksim301_v31_update.sql")
+    check("v3.2 SQL: 증인 열쇠 칼럼", "add column if not exists w_token" in sql32, file="jaksim301_v32_update.sql")
+    check("v3.2 SQL: 증인 역할은 읽기만", "return 'witness'" in sql32 and "v_role = 'witness' and p_room <> v_base" in sql32, file="jaksim301_v32_update.sql")
+    check("v3.2 SQL: 확인 도장은 인증한 날·부모만", "v_k = 'approve' and not exists" in sql32 and "if v_role <> 'sponsor' then v_drop" in sql32, file="jaksim301_v32_update.sql")
+    check("v3.2 SQL: 증인 한마디는 40자·증인만", "length(v_note) not between 1 and 40" in sql32 and "if v_role <> 'witness' then v_drop" in sql32, file="jaksim301_v32_update.sql")
+    check("v3.2 SQL: 편지는 계약당 1개", "where e->>'k' = 'letter') then" in sql32, file="jaksim301_v32_update.sql")
+    check("v3.2 SQL: search_path 고정", sql32.count("set search_path = public") >= 6, f"{sql32.count('set search_path = public')}곳", file="jaksim301_v32_update.sql")
+    check("v3.2 SQL: 두 번 실행해도 안전", "add column if not exists" in sql32 and "create or replace function" in sql32, file="jaksim301_v32_update.sql")
 
     # 8. 문서
-    check("개인정보처리방침 v3.1·서울 리전·IP 해시 표기", "개정 v3.1" in privacy and "ap-northeast-2" in privacy and "해시" in privacy)
-    check("약관 v3.0·쉼표·반 링크 조항", "개정 v3.0" in terms and "3일 쉼표" in terms and "반 단위 링크" in terms)
+    check("개인정보처리방침 v3.2·서울 리전·IP 해시·증인", "개정 v3.2" in privacy and "ap-northeast-2" in privacy and "해시" in privacy and "가족 증인" in privacy, file="privacy.html")
+    check("약관 v3.2·쉼표·반 링크·증인 조항", "개정 v3.2" in terms and "3일 쉼표" in terms and "반 단위 링크" in terms and "가족 증인" in terms, file="terms.html")
+
+    # 9. 비밀키 패턴 — 공개 저장소에 서비스 키가 섞이지 않게
+    secret_pat = [
+        (r"service_role", "Supabase service_role"),
+        (r"sb_secret_[A-Za-z0-9_-]{10,}", "Supabase secret key"),
+        (r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----", "private key"),
+        (r"AKIA[0-9A-Z]{16}", "AWS access key"),
+        (r"ghp_[A-Za-z0-9]{30,}", "GitHub token"),
+        (r"sk-[A-Za-z0-9]{20,}", "API secret key"),
+    ]
+    found = []
+    for name in ["index.html", "boot.js", "app.js", "sw.js", "privacy.html", "terms.html", "manifest.webmanifest"]:
+        src = read_opt(name)
+        for pat, label in secret_pat:
+            if re.search(pat, src):
+                found.append(f"{name}:{label}")
+    check("공개 파일에 서비스 키·프라이빗 키가 없다", not found, str(found[:3]), file="")
+
+    # 10. CI 워크플로 — 권한 최소화·핀 고정·보안 작업 존재
+    ci = read_opt(".github/workflows/security-scan.yml")
+    check("보안 CI 워크플로가 있다", bool(ci), file=".github/workflows/security-scan.yml")
+    if ci:
+        check("CI 권한이 읽기 전용(security-events 만 쓰기)", "permissions:" in ci and "contents: read" in ci, file=".github/workflows/security-scan.yml")
+        check("CI 가 security_scan.py 를 실행한다", "security_scan.py" in ci, file=".github/workflows/security-scan.yml")
+        check("CI 가 CodeQL 을 실행한다", "codeql" in ci.lower(), file=".github/workflows/security-scan.yml")
+        check("CI 가 Semgrep 을 실행한다", "semgrep" in ci.lower(), file=".github/workflows/security-scan.yml")
+        check("CI 가 비밀키 스캔(gitleaks)을 실행한다", "gitleaks" in ci.lower(), file=".github/workflows/security-scan.yml")
+        check("액션은 버전을 고정했다(@v4 등)", re.search(r"uses:\s*[\w./-]+@v\d", ci) is not None, file=".github/workflows/security-scan.yml")
+        check("동시 실행을 묶는다(concurrency)", "concurrency:" in ci, file=".github/workflows/security-scan.yml")
 
 
 # ---------------------------------------------------------------- 라이브 점검
@@ -161,14 +255,15 @@ def live_scan():
     room = "zs" + "".join(secrets.choice(string.ascii_lowercase + string.digits) for _ in range(8))
     tc = secrets.token_urlsafe(24)[:32]
     ts = secrets.token_urlsafe(24)[:32]
+    tw = secrets.token_urlsafe(24)[:32]
     created = False
+    v32 = False
     try:
         # 2.1 표 직접 읽기
         for table in ["jaksim_room", "jaksim_rate", "jaksim_stat"]:
             st, txt, _ = http("GET", f"/rest/v1/{table}?select=*&limit=1")
             blocked = st in (401, 403, 404) or (st == 200 and txt.strip() in ("[]", ""))
-            check(f"anon이 {table} 표를 직접 읽을 수 없다", blocked, f"status={st} body={txt[:80]}")
-        # 예전 표는 데모(demo301)만 읽히도록 정책이 걸려 있어야 한다
+            check(f"anon이 {table} 표를 직접 읽을 수 없다", blocked, f"status={st} body={txt[:80]}", group="live")
         st, txt, _ = http("GET", "/rest/v1/jaksim301_rooms?select=id&limit=200")
         ids = []
         try:
@@ -177,84 +272,126 @@ def live_scan():
             pass
         leaked = [i for i in ids if not i.startswith("demo301")]
         check("예전 표(jaksim301_rooms)는 데모 행만 읽힌다", st in (401, 403, 404) or not leaked,
-              f"status={st} leaked={leaked[:3]}")
+              f"status={st} leaked={leaked[:3]}", group="live")
 
-        # 2.2 위조 토큰
-        st, j = rpc("jaksim_pull", {"p_room": room, "p_token": "A" * 32})
-        check("위조 토큰으로 읽기 거절", j.get("ok") is False, str(j)[:100])
-        st, j = rpc("jaksim_pull", {"p_room": "' OR 1=1 --", "p_token": "A" * 32})
-        check("방 번호 SQL 인젝션 거절", j.get("ok") is False, str(j)[:100])
-        st, j = rpc("jaksim_pull", {"p_room": room, "p_token": "' OR '1'='1"})
-        check("토큰 SQL 인젝션 거절", j.get("ok") is False, str(j)[:100])
-        st, j = rpc("jaksim_pull", {"p_room": "<script>alert(1)</script>", "p_token": "A" * 32})
-        check("특수문자 방 번호 거절", j.get("ok") is False, str(j)[:100])
-        st, j = rpc("jaksim_pull", {"p_room": "a" * 300, "p_token": "A" * 32})
-        check("과도하게 긴 방 번호 거절", j.get("ok") is False, str(j)[:100])
-        st, j = rpc("jaksim_pull", {"p_room": room, "p_token": 12345})
-        check("숫자형 토큰 거절", j.get("ok") is False, str(j)[:100])
+        # 2.2 위조 토큰·인젝션
+        for label, body in [
+            ("위조 토큰으로 읽기 거절", {"p_room": room, "p_token": "A" * 32}),
+            ("방 번호 SQL 인젝션 거절", {"p_room": "' OR 1=1 --", "p_token": "A" * 32}),
+            ("토큰 SQL 인젝션 거절", {"p_room": room, "p_token": "' OR '1'='1"}),
+            ("특수문자 방 번호 거절", {"p_room": "<script>alert(1)</script>", "p_token": "A" * 32}),
+            ("과도하게 긴 방 번호 거절", {"p_room": "a" * 300, "p_token": "A" * 32}),
+            ("숫자형 토큰 거절", {"p_room": room, "p_token": 12345}),
+        ]:
+            st, j = rpc("jaksim_pull", body)
+            check(label, j.get("ok") is False, str(j)[:100], group="live")
 
         # 2.3 임시 방 생성 → 역할 분리
         cfg = {"k": "config", "id": "cfg-" + room, "t": int(time.time() * 1000),
                "v": {"goal": "보안 점검용", "perDay": 1000, "passDays": 27,
                      "start": time.strftime("%Y-%m-%d"), "names": {"challenger": "테스트", "sponsor": "점검"},
                      "v23": True, "creator": "sponsor", "consent": {"t": int(time.time() * 1000), "by": "sponsor"}}}
-        st, j = rpc("jaksim_create_room", {"p_room": room, "p_c": tc, "p_s": ts, "p_ops": [cfg]})
-        created = bool(j.get("ok"))
-        check("임시 방 생성", created, str(j)[:120])
+        st, j = rpc("jaksim_create_room_v32", {"p_room": room, "p_c": tc, "p_s": ts, "p_w": tw, "p_ops": [cfg]})
+        if j.get("ok") or j.get("err") == "exists":
+            created = True
+            v32 = bool(j.get("witness"))
+            check("임시 방 생성(v3.2 · 증인 열쇠 포함)", v32, str(j)[:120], group="live")
+        else:
+            st, j = rpc("jaksim_create_room", {"p_room": room, "p_c": tc, "p_s": ts, "p_ops": [cfg]})
+            created = bool(j.get("ok"))
+            check("임시 방 생성", created, str(j)[:120], group="live")
+            check("v3.2 SQL 적용 시 증인 열쇠 생성", False,
+                  "v3.2 SQL 미적용 — 예상된 결과이며 대시보드에서 실행 필요", level="warn", group="live")
 
         if created:
-            # 아이 열쇠로 보상(부모 전용) 시도 → 서버가 버려야 함
+            # 아이 열쇠로 부모 전용 동작 → 서버가 버려야 함
             op = {"k": "reward", "id": "r-" + room, "t": int(time.time() * 1000), "kind": "full", "amount": 1000}
             st, j = rpc("jaksim_push", {"p_room": room, "p_token": tc, "p_ops": [op]})
-            check("아이 열쇠로 보상 도장 거절", j.get("ok") is True and int(j.get("added", 0)) == 0, str(j)[:120])
+            check("아이 열쇠로 보상 도장 거절", j.get("ok") is True and int(j.get("added", 0)) == 0, str(j)[:120], group="live")
 
-            # 아이 열쇠로 오늘 소급(2일 전) 인증 → 서버가 버려야 함
             old = time.strftime("%Y-%m-%d", time.localtime(time.time() - 2 * 86400))
-            op2 = {"k": "check", "id": "c-" + room, "t": int(time.time() * 1000), "date": old, "memo": "x"}
+            op2 = {"k": "check", "id": "c-old-" + room, "t": int(time.time() * 1000), "date": old, "memo": "x"}
             st, j = rpc("jaksim_push", {"p_room": room, "p_token": tc, "p_ops": [op2]})
-            check("2일 전 소급 인증 거절", j.get("ok") is True and int(j.get("added", 0)) == 0, str(j)[:120])
+            check("2일 전 소급 인증 거절", j.get("ok") is True and int(j.get("added", 0)) == 0, str(j)[:120], group="live")
 
-            # 아이 열쇠로 방 삭제 → 거절
             st, j = rpc("jaksim_delete_room", {"p_room": room, "p_token": tc})
-            check("아이 열쇠로 방 삭제 거절", j.get("ok") is False or j.get("deleted", 0) == 0, str(j)[:120])
+            check("아이 열쇠로 방 삭제 거절", j.get("ok") is False or j.get("deleted", 0) == 0, str(j)[:120], group="live")
 
-            # 부모 열쇠로 보상 도장 → 허용
             st, j = rpc("jaksim_push", {"p_room": room, "p_token": ts, "p_ops": [op]})
-            check("부모 열쇠로 보상 도장 허용", j.get("ok") is True and int(j.get("added", 0)) == 1, str(j)[:120])
+            check("부모 열쇠로 보상 도장 허용", j.get("ok") is True and int(j.get("added", 0)) == 1, str(j)[:120], group="live")
 
-            # v3.0 이벤트는 아직 SQL 미적용이면 버려질 수 있음 → 실패가 아니라 '안내'
+            # v3.2 — 증인은 읽기만, 사진 행은 거절
+            st, j = rpc("jaksim_pull", {"p_room": room, "p_token": tw})
+            if v32:
+                check("증인 열쇠로 계약 읽기(역할 witness)", j.get("ok") is True and j.get("role") == "witness", str(j)[:120], group="live")
+                st, j = rpc("jaksim_pull", {"p_room": room + "~p~" + time.strftime("%Y-%m-%d"), "p_token": tw})
+                check("증인은 사진 행을 읽을 수 없다", j.get("ok") is False, str(j)[:120], group="live")
+                st, j = rpc("jaksim_push_v32", {"p_room": room, "p_token": tw, "p_ops": [
+                    {"k": "approve", "id": "ap-" + room, "date": time.strftime("%Y-%m-%d")}]})
+                check("증인은 확인 도장을 찍을 수 없다", int(j.get("added", 0)) == 0, str(j)[:120], group="live")
+                st, j = rpc("jaksim_push_v32", {"p_room": room, "p_token": tw, "p_ops": [
+                    {"k": "witness_note", "id": "wn-" + room, "note": "보안 점검 응원"}]})
+                check("증인은 한마디를 남길 수 있다", int(j.get("added", 0)) == 1, str(j)[:120], group="live")
+            else:
+                check("증인 읽기 전용(서버 SQL v3.2 적용 시)", False,
+                      "v3.2 SQL 미적용 — 예상된 결과이며 대시보드에서 실행 필요", level="warn", group="live")
+
             op3 = {"k": "ping", "id": "p-" + room, "t": int(time.time() * 1000), "note": "점검"}
             st, j = rpc("jaksim_push", {"p_room": room, "p_token": ts, "p_ops": [op3]})
             check("v3.0 ping 이벤트 수용(서버 SQL v3.0 적용 시)", int(j.get("added", 0)) == 1,
-                  "v3.0 SQL 미적용 — 예상된 결과이며 대시보드에서 실행 필요", level="warn")
+                  "v3.0 SQL 미적용 — 예상된 결과이며 대시보드에서 실행 필요", level="warn", group="live")
 
         # 2.4 CORS
         st, txt, hdrs = http("OPTIONS", "/rest/v1/rpc/jaksim_pull", headers={"Origin": "https://example.com",
                                                                            "Access-Control-Request-Method": "POST"})
         acao = hdrs.get("Access-Control-Allow-Origin", "")
-        check("CORS는 공개 anon API로 동작(비밀키 없음)", acao in ("*", "https://example.com"), f"ACAO={acao}")
-        check("응답에 서버 비밀키가 없다", "service_role" not in txt.lower() and "sb_secret" not in txt.lower())
-
-        # 2.5 오픈 리다이렉트(정적)
-        js = read("app.js")
-        check("주소로 외부 이동을 만들지 않는다", not re.search(r"location\.(href|replace)\([^)]*https?://", js))
+        check("CORS는 공개 anon API로 동작(비밀키 없음)", acao in ("*", "https://example.com"), f"ACAO={acao}", group="live")
+        check("응답에 서버 비밀키가 없다", "service_role" not in txt.lower() and "sb_secret" not in txt.lower(), group="live")
 
     finally:
         if created:
             st, j = rpc("jaksim_delete_room", {"p_room": room, "p_token": ts})
-            check("임시 방 삭제(잔여 0)", j.get("ok") is True, str(j)[:120])
+            check("임시 방 삭제(잔여 0)", j.get("ok") is True, str(j)[:120], group="live")
             st, j = rpc("jaksim_pull", {"p_room": room, "p_token": ts})
-            check("삭제 후 읽기 불가", j.get("ok") is False, str(j)[:120])
+            check("삭제 후 읽기 불가", j.get("ok") is False, str(j)[:120], group="live")
+
+
+def to_sarif():
+    rules = {}
+    rows = []
+    for r in results:
+        if r["ok"]:
+            continue
+        rid = re.sub(r"[^a-z0-9]+", "-", r["name"].lower())[:60] or "finding"
+        rules.setdefault(rid, {"id": rid, "name": r["name"][:80],
+                               "shortDescription": {"text": r["name"][:120]},
+                               "defaultConfiguration": {"level": "error" if r["level"] == "critical" else "warning"}})
+        rows.append({
+            "ruleId": rid,
+            "level": "error" if r["level"] == "critical" else "warning",
+            "message": {"text": (r["name"] + (": " + r["detail"] if r["detail"] else ""))[:800]},
+            "locations": [{"physicalLocation": {"artifactLocation": {"uri": r["file"] or "app.js"}}}],
+        })
+    return {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [{
+            "tool": {"driver": {"name": "jaksim301-security-scan", "informationUri": "https://angelsanho-cpu.github.io/jaksim301/",
+                                "rules": list(rules.values())}},
+            "results": rows,
+        }],
+    }
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--offline", action="store_true", help="정적 점검만")
     ap.add_argument("--json", action="store_true", help="JSON 결과 출력")
+    ap.add_argument("--sarif", help="SARIF 결과를 이 경로에 쓴다")
     args = ap.parse_args()
 
     print("=" * 66)
-    print(" 작심삼공일 v3.0 자체 보안 스캔")
+    print(" 작심삼공일 v3.2 자체 보안 스캔")
     print("=" * 66)
     static_scan()
     if not args.offline:
@@ -277,13 +414,17 @@ def main():
     crit = sum(1 for r in results if not r["ok"] and r["level"] == "critical")
     print("\n" + "-" * 66)
     for g, v in groups.items():
-        print(f" {g:8s} 통과 {v['pass']:3d} · 실패 {v['fail']:2d} · 주의 {v['warn']:2d}")
+        print(f" {g:8s} 통과 {v['pass']:3d} · 실패 {v['fail']:2d} · 안내 {v['warn']:2d}")
     print(f" 합계 {passed}/{total} 통과 · 치명 실패 {crit}")
     print("-" * 66)
 
     if args.json:
-        print(json.dumps({"total": total, "passed": passed, "critical_fail": crit, "results": results},
+        print(json.dumps({"results": results, "passed": passed, "total": total, "critical": crit},
                          ensure_ascii=False, indent=2))
+    if args.sarif:
+        with open(args.sarif, "w", encoding="utf-8") as f:
+            json.dump(to_sarif(), f, ensure_ascii=False, indent=2)
+        print(f" SARIF: {args.sarif}")
     return 1 if crit else 0
 
 

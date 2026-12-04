@@ -1,0 +1,128 @@
+name: Security
+
+# 작심삼공일 v3.2 — 매 푸시·PR 마다 자체 보안 점검 + 무료 오픈소스 스캔
+#   static   : tests/security_scan.py (정적 100+) · JS/SQL 구문 · SARIF 업로드
+#   browser  : 실제 Chromium 으로 v3.2 기능·화면 전수 점검 (Playwright)
+#   semgrep  : 우리 규칙(tests/semgrep-rules.yml)으로 XSS·비밀키 패턴
+#   gitleaks : 커밋에 섞인 비밀키
+#   codeql   : GitHub CodeQL (JavaScript/TypeScript)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 20 * * 0'   # 매주 월요일 05:00 KST
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: 정적 보안 스캔
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 도구 설치 (파서)
+        run: pip install --quiet pglast==6.9 esprima==4.0.1
+      - name: 자체 보안 스캔 (정적)
+        run: python3 tests/security_scan.py --offline --sarif security.sarif
+      - name: SARIF 업로드 (코드 스캐닝)
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: security.sarif
+          category: jaksim-static
+      - name: 결과 보관
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-static
+          path: security.sarif
+          if-no-files-found: warn
+
+  browser:
+    name: 화면·기능 전수 점검 (390·360)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Playwright 설치
+        run: |
+          pip install --quiet playwright==1.65.2
+          python3 -m playwright install --with-deps chromium
+      - name: 기능 검사 (부모·아이 · 두 테마)
+        run: python3 tests/v32/features.py
+      - name: 화면 전수 검사 (390×844 · 360×800)
+        run: python3 tests/v32/audit.py
+      - name: 스크린샷 보관
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jaksim-v32-screens
+          path: reports/jaksim-v32/
+          if-no-files-found: warn
+
+  semgrep:
+    name: Semgrep (XSS·비밀키 규칙)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Semgrep 설치
+        run: pip install --quiet semgrep==1.95.0
+      - name: 스캔 (우리 규칙만 · 네트워크 없이)
+        run: semgrep scan --config tests/semgrep-rules.yml --sarif --output semgrep.sarif --error
+      - name: SARIF 업로드
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: semgrep.sarif
+          category: jaksim-semgrep
+
+  gitleaks:
+    name: 비밀키 스캔 (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  codeql:
+    name: CodeQL (JavaScript)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # 저장소에 CodeQL 기본 설정이 켜져 있으면 이 작업이 충돌할 수 있어, 실패해도
+    # 다른 보안 작업(정적·Semgrep·gitleaks·브라우저)은 그대로 막는다.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-and-quality
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: /language:javascript-typescript

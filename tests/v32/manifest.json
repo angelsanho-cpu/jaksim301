@@ -1,0 +1,1126 @@
+{
+  "version": "3.2",
+  "note": "v3.2 에서 실제로 구현한 항목 160가지. probe 는 해당 파일에 반드시 존재하는 코드·SQL 조각이며, tests/v32/verify_manifest.py 가 1:1 매칭을 확인한다. behavior 항목은 tests/v32/features.py 가 실제로 눌러 확인한다.",
+  "items": [
+    {
+      "id": "V32-001",
+      "area": "버그",
+      "title": "정의 없던 key·list 아이콘 추가 (v3.1 빈 SVG)",
+      "file": "app.js",
+      "probe": "key: '<circle cx=\"8\" cy=\"8\" r=\"4.2\"/>"
+    },
+    {
+      "id": "V32-002",
+      "area": "버그",
+      "title": "iOS 14.4에서 :has() 선택자 때문에 토스트 위치 규칙까지 사라지던 문제 분리",
+      "file": "style.css",
+      "probe": "@supports selector(body:has("
+    },
+    {
+      "id": "V32-003",
+      "area": "버그",
+      "title": "도움말 시트 버전 표기를 V30.VERSION 하나로",
+      "file": "app.js",
+      "probe": "작심삼공일 v' + V30.VERSION"
+    },
+    {
+      "id": "V32-004",
+      "area": "버그",
+      "title": "기록 파일(JSON) version 3.2",
+      "file": "app.js",
+      "probe": "version: '3.2', exportedAt"
+    },
+    {
+      "id": "V32-005",
+      "area": "버그",
+      "title": "반 현황 복사문에서 HTML 이스케이프 제거(&amp; 노출)",
+      "file": "app.js",
+      "probe": "'· 대상: ' + nameOf('challenger') + ' (' + rs.cfg.goal + ')"
+    },
+    {
+      "id": "V32-006",
+      "area": "버그",
+      "title": "부모 오늘 카드의 문장 중간 세미콜론 정리(가독성·ASI 위험)",
+      "file": "app.js",
+      "probe": "+ countdownLine(rs);\n    var ch"
+    },
+    {
+      "id": "V32-007",
+      "area": "버그",
+      "title": "서버 이벤트 날짜를 YYYY-MM-DD만 통과시켜 프로토타입 오염 차단",
+      "file": "app.js",
+      "probe": "function safeDate"
+    },
+    {
+      "id": "V32-008",
+      "area": "버그",
+      "title": "서버에서 온 메모 40자·제어문자 정리",
+      "file": "app.js",
+      "probe": "memo: cleanText(op.memo, 40)"
+    },
+    {
+      "id": "V32-009",
+      "area": "버그",
+      "title": "서버에서 온 이름 8자 정리",
+      "file": "app.js",
+      "probe": "challenger: cleanText(op.v.names.challenger, 8)"
+    },
+    {
+      "id": "V32-010",
+      "area": "버그",
+      "title": "?act=check가 계약서 로딩 전에 열려 무반응이던 문제 — 준비 후 열기",
+      "file": "app.js",
+      "probe": "function openWhenReady"
+    },
+    {
+      "id": "V32-011",
+      "area": "버그",
+      "title": "냉장고 QR을 계약 없는 기기에서 찍었을 때 안내",
+      "file": "app.js",
+      "probe": "이 기기에 저장된 계약서가 없어요"
+    },
+    {
+      "id": "V32-012",
+      "area": "보안",
+      "title": "앱 열기 주소를 토스·카카오페이로 제한",
+      "file": "app.js",
+      "probe": "if (!/^(supertoss:"
+    },
+    {
+      "id": "V32-013",
+      "area": "보안",
+      "title": "방 번호를 48비트 난수로 생성",
+      "file": "app.js",
+      "probe": "function newRoomId"
+    },
+    {
+      "id": "V32-014",
+      "area": "버그",
+      "title": "fetch 시간 제한이 기존 signal을 덮어쓰던 문제",
+      "file": "app.js",
+      "probe": "opt.signal.addEventListener('abort'"
+    },
+    {
+      "id": "V32-015",
+      "area": "성능",
+      "title": "방을 바꿀 때 이전 BroadcastChannel 닫기",
+      "file": "app.js",
+      "probe": "if (this.bc) { try { this.bc.close(); }"
+    },
+    {
+      "id": "V32-016",
+      "area": "성능",
+      "title": "방 전환 시 사진 진행 표시 초기화",
+      "file": "app.js",
+      "probe": "photoBusy = {};"
+    },
+    {
+      "id": "V32-017",
+      "area": "버그",
+      "title": "방 삭제 후 내 계약서 목록에 남던 문제",
+      "file": "app.js",
+      "probe": "forgetMine(room);"
+    },
+    {
+      "id": "V32-018",
+      "area": "버그",
+      "title": "방 삭제 시 알림 설정도 정리",
+      "file": "app.js",
+      "probe": "localStorage.removeItem('jaksim301:remind:' + room)"
+    },
+    {
+      "id": "V32-019",
+      "area": "버그",
+      "title": "기록 초기화 때 대기 사진도 비우기",
+      "file": "app.js",
+      "probe": "Photos.pending = {}; Photos.savePending();"
+    },
+    {
+      "id": "V32-020",
+      "area": "버그",
+      "title": "손상된 내 계약서 항목 정리",
+      "file": "app.js",
+      "probe": "손상된 항목·너무 긴 글자"
+    },
+    {
+      "id": "V32-021",
+      "area": "문구",
+      "title": "무료 1개 제한처럼 보이던 모순 문구 수정",
+      "file": "app.js",
+      "probe": "무료로 모두 쓸 수 있고"
+    },
+    {
+      "id": "V32-022",
+      "area": "안정성",
+      "title": "인증 두 번 눌러도 한 번만 저장",
+      "file": "app.js",
+      "probe": "if (App.submitting) return"
+    },
+    {
+      "id": "V32-023",
+      "area": "안정성",
+      "title": "저장 중 버튼 잠금을 끝까지 유지",
+      "file": "app.js",
+      "probe": "if (btn && document.body.contains(btn)) btn.disabled = false;"
+    },
+    {
+      "id": "V32-024",
+      "area": "안정성",
+      "title": "계약 저장이 멈춰도 '저장 중'에 갇히지 않게 15초 안전장치",
+      "file": "app.js",
+      "probe": "if (App.creating) { App.creating = false;"
+    },
+    {
+      "id": "V32-025",
+      "area": "문구",
+      "title": "부분 보상 초과를 오류가 아닌 안내로(기록은 유지)",
+      "file": "app.js",
+      "probe": "약속 금액보다 ' + won(amt - prs.saved)"
+    },
+    {
+      "id": "V32-026",
+      "area": "버그",
+      "title": "같은 토스트 반복 억제 0.8초→1.2초",
+      "file": "app.js",
+      "probe": "toastLast.at < 1200"
+    },
+    {
+      "id": "V32-027",
+      "area": "문구",
+      "title": "초대 문구에 계약 기간 표시",
+      "file": "app.js",
+      "probe": "'기간: ' + fmtDot(cfg.start"
+    },
+    {
+      "id": "V32-028",
+      "area": "버그",
+      "title": "한글 파일명 NFC 정규화",
+      "file": "app.js",
+      "probe": "String(t || '계약').normalize('NFC')"
+    },
+    {
+      "id": "V32-029",
+      "area": "보안",
+      "title": "CSV 수식 인젝션 방지(=,+,-,@ 앞 apostrophe)",
+      "file": "app.js",
+      "probe": "if (/^[=+\\-@\\t]/.test(t))"
+    },
+    {
+      "id": "V32-030",
+      "area": "버그",
+      "title": "기록 파일에 사진 장수 숫자 포함",
+      "file": "app.js",
+      "probe": "photos: rs.days.filter"
+    },
+    {
+      "id": "V32-031",
+      "area": "접근성",
+      "title": "다시 그린 뒤 키보드 초점 복원",
+      "file": "app.js",
+      "probe": "function restoreFocus"
+    },
+    {
+      "id": "V32-032",
+      "area": "접근성",
+      "title": "대화상자 이름을 실제 제목으로(aria-labelledby)",
+      "file": "app.js",
+      "probe": "panelEl.setAttribute('aria-labelledby'"
+    },
+    {
+      "id": "V32-033",
+      "area": "접근성",
+      "title": "시트 제목을 화면 읽기 프로그램이 먼저 읽게",
+      "file": "app.js",
+      "probe": "App._sheetTitle = h ?"
+    },
+    {
+      "id": "V32-034",
+      "area": "접근성",
+      "title": "div 체크박스도 스페이스·엔터로 조작",
+      "file": "app.js",
+      "probe": "[role=\"checkbox\"][data-act]"
+    },
+    {
+      "id": "V32-035",
+      "area": "접근성",
+      "title": "카운트다운 30초마다 낭독되던 aria-live 제거",
+      "file": "app.js",
+      "probe": "data-countdown=\"1\">"
+    },
+    {
+      "id": "V32-036",
+      "area": "접근성",
+      "title": "저금통 진행 막대에 progressbar 값",
+      "file": "app.js",
+      "probe": "aria-valuetext=\"30일 중"
+    },
+    {
+      "id": "V32-037",
+      "area": "접근성",
+      "title": "이름 입력과 label 연결",
+      "file": "app.js",
+      "probe": "label class=\"name-role\" for=\"nameChallenger\""
+    },
+    {
+      "id": "V32-038",
+      "area": "접근성",
+      "title": "금액 오류를 입력칸과 aria-describedby로 연결",
+      "file": "app.js",
+      "probe": "id=\"errAmt\""
+    },
+    {
+      "id": "V32-039",
+      "area": "접근성",
+      "title": "금액 칩에 aria-pressed",
+      "file": "app.js",
+      "probe": "data-amt=\"custom\" aria-pressed="
+    },
+    {
+      "id": "V32-040",
+      "area": "접근성",
+      "title": "이름 입력 자동완성 끄기(다른 사람 이름 채워짐 방지)",
+      "file": "app.js",
+      "probe": "placeholder=\"예: 지우\" autocomplete=\"off\""
+    },
+    {
+      "id": "V32-041",
+      "area": "접근성",
+      "title": "카메라 닫기 42→44px",
+      "file": "style.css",
+      "probe": ".cam-x { width: 44px; height: 44px; }"
+    },
+    {
+      "id": "V32-042",
+      "area": "접근성",
+      "title": "30칸 보드 키보드 초점 표시",
+      "file": "style.css",
+      "probe": ".mcell:focus-visible"
+    },
+    {
+      "id": "V32-043",
+      "area": "접근성",
+      "title": "누를 때 회색 번쩍임 제거",
+      "file": "style.css",
+      "probe": "-webkit-tap-highlight-color: transparent"
+    },
+    {
+      "id": "V32-044",
+      "area": "접근성",
+      "title": "시트 안쪽 스크롤이 배경으로 새지 않게",
+      "file": "style.css",
+      "probe": ".sheet-panel { overscroll-behavior: contain; }"
+    },
+    {
+      "id": "V32-045",
+      "area": "접근성",
+      "title": "시트 아래 홈 인디케이터 여백",
+      "file": "style.css",
+      "probe": "padding-bottom: calc(18px + env(safe-area-inset-bottom));"
+    },
+    {
+      "id": "V32-046",
+      "area": "접근성",
+      "title": "섹션 제목 이동 시 상단 바에 가리지 않게",
+      "file": "style.css",
+      "probe": "scroll-margin-top: 78px"
+    },
+    {
+      "id": "V32-047",
+      "area": "접근성",
+      "title": "움직임 줄이기에서 새 도장 애니메이션도 정지",
+      "file": "style.css",
+      "probe": ".stamp-pop, .team-stamp, .confirm-badge { animation: none"
+    },
+    {
+      "id": "V32-048",
+      "area": "접근성",
+      "title": "고대비 모드에서 새 카드 경계 표시",
+      "file": "style.css",
+      "probe": ".confirm-card, .witness-card, .team-card"
+    },
+    {
+      "id": "V32-049",
+      "area": "접근성",
+      "title": "text-wrap 미지원 브라우저 제목 줄바꿈 보정",
+      "file": "style.css",
+      "probe": "@supports not (text-wrap: balance)"
+    },
+    {
+      "id": "V32-050",
+      "area": "접근성",
+      "title": "글자 200% 확대에서도 제목이 넘치지 않게 clamp",
+      "file": "style.css",
+      "probe": "font-size: clamp(27px, 8.2vw, 38px)"
+    },
+    {
+      "id": "V32-051",
+      "area": "성능",
+      "title": "긴 FAQ는 화면 밖에서 그리지 않기(content-visibility)",
+      "file": "style.css",
+      "probe": ".faq details { content-visibility: auto"
+    },
+    {
+      "id": "V32-052",
+      "area": "버그",
+      "title": "인쇄 계약서에서 화면용 버튼 제거",
+      "file": "style.css",
+      "probe": "#printArea button, #printArea .sign-now { display: none"
+    },
+    {
+      "id": "V32-053",
+      "area": "화면",
+      "title": "태블릿·가로 화면 읽기 폭 조정",
+      "file": "style.css",
+      "probe": "@media (min-width: 700px)"
+    },
+    {
+      "id": "V32-054",
+      "area": "화면",
+      "title": "토스트가 홈 인디케이터에 가리지 않게",
+      "file": "style.css",
+      "probe": ".toast { bottom: calc(86px + env(safe-area-inset-bottom)); }"
+    },
+    {
+      "id": "V32-055",
+      "area": "새 기능",
+      "title": "부모 확인 도장 카드 스타일",
+      "file": "style.css",
+      "probe": ".confirm-card {"
+    },
+    {
+      "id": "V32-056",
+      "area": "새 기능",
+      "title": "가족 증인 화면 스타일",
+      "file": "style.css",
+      "probe": ".witness-hero {"
+    },
+    {
+      "id": "V32-057",
+      "area": "새 기능",
+      "title": "형제 팀 카드·도장 스타일",
+      "file": "style.css",
+      "probe": ".team-card { border: 1px solid var(--line); }"
+    },
+    {
+      "id": "V32-058",
+      "area": "새 기능",
+      "title": "소원권 사용 표시 스타일",
+      "file": "style.css",
+      "probe": ".wish-used {"
+    },
+    {
+      "id": "V32-059",
+      "area": "새 기능",
+      "title": "겨울방학 챌린지 띠 스타일",
+      "file": "style.css",
+      "probe": ".challenge-bar { display: flex"
+    },
+    {
+      "id": "V32-060",
+      "area": "새 기능",
+      "title": "30일 뒤 편지 종이 스타일",
+      "file": "style.css",
+      "probe": ".letter-paper {"
+    },
+    {
+      "id": "V32-061",
+      "area": "새 기능",
+      "title": "미달 영수증 스타일",
+      "file": "style.css",
+      "probe": ".miss-card {"
+    },
+    {
+      "id": "V32-062",
+      "area": "접근성",
+      "title": "내 계약서 항목 최소 높이 58px",
+      "file": "style.css",
+      "probe": ".mine-item { min-height: 58px; }"
+    },
+    {
+      "id": "V32-063",
+      "area": "접근성",
+      "title": "사진 출처 배지 대비 상향",
+      "file": "style.css",
+      "probe": "html[data-theme=\"photo\"] .pd-src"
+    },
+    {
+      "id": "V32-064",
+      "area": "접근성",
+      "title": "글자 크게 설정에서 새 카드도 확대",
+      "file": "style.css",
+      "probe": ".confirm-card .cf-t,"
+    },
+    {
+      "id": "V32-065",
+      "area": "버그",
+      "title": "인쇄 계약서에서 메뉴·부가 버튼 숨김",
+      "file": "style.css",
+      "probe": "#printArea .contract-actions, #printArea .menu-list"
+    },
+    {
+      "id": "V32-066",
+      "area": "성능",
+      "title": "사진 메모리 캐시 최근 8장만(LRU)",
+      "file": "app.js",
+      "probe": "while (this._order.length > 8)"
+    },
+    {
+      "id": "V32-067",
+      "area": "성능",
+      "title": "보드 사진은 화면에 가까울 때만 읽기(IntersectionObserver)",
+      "file": "app.js",
+      "probe": "new IntersectionObserver"
+    },
+    {
+      "id": "V32-068",
+      "area": "성능",
+      "title": "보드 사진 width/height·lazy·async",
+      "file": "app.js",
+      "probe": "loading=\"lazy\" decoding=\"async\" alt=\"\">"
+    },
+    {
+      "id": "V32-069",
+      "area": "성능",
+      "title": "홈 보드 첫 줄만 먼저 로드",
+      "file": "app.js",
+      "probe": "i <= 10 ? 'eager' : 'lazy'"
+    },
+    {
+      "id": "V32-070",
+      "area": "성능",
+      "title": "촬영 캔버스 메모리 즉시 반납",
+      "file": "app.js",
+      "probe": "cv.width = cv.height = 0;"
+    },
+    {
+      "id": "V32-071",
+      "area": "성능",
+      "title": "대기 사진은 날짜 표시만 메모리에(본문은 IndexedDB)",
+      "file": "app.js",
+      "probe": "this.pending[date] = kept ? true : dataUrl"
+    },
+    {
+      "id": "V32-072",
+      "area": "성능",
+      "title": "상태 계산(derive) 캐시",
+      "file": "app.js",
+      "probe": "function deriveNow"
+    },
+    {
+      "id": "V32-073",
+      "area": "성능",
+      "title": "내 계약서 진행률 계산 캐시",
+      "file": "app.js",
+      "probe": "App._mineCache"
+    },
+    {
+      "id": "V32-074",
+      "area": "성능",
+      "title": "중복 다운로드되던 CSS preload 제거",
+      "file": "index.html",
+      "probe": "as=style preload 는"
+    },
+    {
+      "id": "V32-075",
+      "area": "성능",
+      "title": "app.js preload v37",
+      "file": "index.html",
+      "probe": "rel=\"preload\" as=\"script\" href=\"app.js?v=37\""
+    },
+    {
+      "id": "V32-076",
+      "area": "성능",
+      "title": "QR 이미지도 오프라인 캐시에",
+      "file": "sw.js",
+      "probe": "'./qr-home.png',"
+    },
+    {
+      "id": "V32-077",
+      "area": "성능",
+      "title": "메모리 적은 기기에서 축하 조각 수 줄이기",
+      "file": "app.js",
+      "probe": "navigator.deviceMemory && navigator.deviceMemory <= 4"
+    },
+    {
+      "id": "V32-078",
+      "area": "성능",
+      "title": "증명서 사진 30장 디코딩 사이 양보",
+      "file": "app.js",
+      "probe": "if (i % 4 === 3) await sleep(0);"
+    },
+    {
+      "id": "V32-079",
+      "area": "성능",
+      "title": "사진 재전송 지수 백오프",
+      "file": "app.js",
+      "probe": "15000 * Math.pow(2"
+    },
+    {
+      "id": "V32-080",
+      "area": "성능",
+      "title": "서비스 워커 캐시 60개 상한",
+      "file": "sw.js",
+      "probe": "trimCache(CACHE, 60)"
+    },
+    {
+      "id": "V32-081",
+      "area": "동기화",
+      "title": "다시 보내기에 지터 추가",
+      "file": "app.js",
+      "probe": "Math.random() * 1500"
+    },
+    {
+      "id": "V32-082",
+      "area": "동기화",
+      "title": "다음 재시도 시각 기록",
+      "file": "app.js",
+      "probe": "this._nextPushAt = Date.now() + wait"
+    },
+    {
+      "id": "V32-083",
+      "area": "동기화",
+      "title": "뒤로 가기(bfcache) 복귀 시 동기화",
+      "file": "app.js",
+      "probe": "addEventListener('pageshow'"
+    },
+    {
+      "id": "V32-084",
+      "area": "동기화",
+      "title": "다시 연결되면 안내",
+      "file": "app.js",
+      "probe": "다시 연결됐어요"
+    },
+    {
+      "id": "V32-085",
+      "area": "동기화",
+      "title": "계약서 탭에 다음 재시도 안내",
+      "file": "app.js",
+      "probe": "다음 재시도"
+    },
+    {
+      "id": "V32-086",
+      "area": "동기화",
+      "title": "증인 화면에는 대기열 띠 숨김",
+      "file": "app.js",
+      "probe": "if (App.room === 'demo301' || App.role === 'witness') return '';"
+    },
+    {
+      "id": "V32-087",
+      "area": "동기화",
+      "title": "방 삭제 시 탭 채널 닫기",
+      "file": "app.js",
+      "probe": "if (Sync.bc) Sync.bc.close()"
+    },
+    {
+      "id": "V32-088",
+      "area": "동기화",
+      "title": "사진 실패가 길어지면 5분까지 물러나기",
+      "file": "app.js",
+      "probe": "this._retryN = Math.min(4"
+    },
+    {
+      "id": "V32-089",
+      "area": "동기화",
+      "title": "v3.2 push 함수가 없으면 v3.1로 자동 폴백",
+      "file": "app.js",
+      "probe": "if (this.noPushV32)"
+    },
+    {
+      "id": "V32-090",
+      "area": "동기화",
+      "title": "증인 역할은 증인 열쇠로만 연결",
+      "file": "app.js",
+      "probe": "if (r === 'witness') return t.witness || '';"
+    },
+    {
+      "id": "V32-091",
+      "area": "동기화",
+      "title": "?act=check 8초까지 준비 재시도",
+      "file": "app.js",
+      "probe": "if (tries < 16) setTimeout(tick, 500);"
+    },
+    {
+      "id": "V32-092",
+      "area": "동기화",
+      "title": "ops 초기화 때 상태 캐시 무효화",
+      "file": "app.js",
+      "probe": "Sync._ver++;\n    Sync.token"
+    },
+    {
+      "id": "V32-093",
+      "area": "동기화",
+      "title": "서버 이벤트 병합 때 상태 캐시 무효화",
+      "file": "app.js",
+      "probe": "this.ops.set(o.id, Object.assign({}, cur, { ts: o.ts || cur.ts, r: o.r || cur.r })); this._ver++;"
+    },
+    {
+      "id": "V32-094",
+      "area": "동기화",
+      "title": "v3.2 방 생성 실패 시 기존 생성으로 폴백",
+      "file": "app.js",
+      "probe": "res = await Cloud.create(id, tokens, ops);"
+    },
+    {
+      "id": "V32-095",
+      "area": "동기화",
+      "title": "증인 열쇠 등록 API",
+      "file": "app.js",
+      "probe": "async setWitness(room, token, w)"
+    },
+    {
+      "id": "V32-096",
+      "area": "새 기능",
+      "title": "부모 확인 도장 이벤트 계산",
+      "file": "app.js",
+      "probe": "op.k === 'approve'"
+    },
+    {
+      "id": "V32-097",
+      "area": "새 기능",
+      "title": "확인 도장 취소 이벤트",
+      "file": "app.js",
+      "probe": "op.k === 'approve_undo'"
+    },
+    {
+      "id": "V32-098",
+      "area": "새 기능",
+      "title": "아이 화면 '엄마가 봤어요' 배지",
+      "file": "app.js",
+      "probe": "class=\"confirm-badge\""
+    },
+    {
+      "id": "V32-099",
+      "area": "새 기능",
+      "title": "부모 한 번 누르는 확인 카드",
+      "file": "app.js",
+      "probe": "function confirmCard"
+    },
+    {
+      "id": "V32-100",
+      "area": "새 기능",
+      "title": "확인 도장 수 집계",
+      "file": "app.js",
+      "probe": "approvalCount = 0"
+    },
+    {
+      "id": "V32-101",
+      "area": "새 기능",
+      "title": "확인 도장 보내기",
+      "file": "app.js",
+      "probe": "function sendApprove"
+    },
+    {
+      "id": "V32-102",
+      "area": "안정성",
+      "title": "인증한 날에만 확인 도장",
+      "file": "app.js",
+      "probe": "인증한 날에만 확인 도장"
+    },
+    {
+      "id": "V32-103",
+      "area": "새 기능",
+      "title": "날짜별 기록에 확인 도장 표시",
+      "file": "app.js",
+      "probe": "· 확인 도장"
+    },
+    {
+      "id": "V32-104",
+      "area": "새 기능",
+      "title": "증인 열쇠를 기기에 저장",
+      "file": "app.js",
+      "probe": "tks.witness"
+    },
+    {
+      "id": "V32-105",
+      "area": "새 기능",
+      "title": "가족 증인 읽기 전용 화면",
+      "file": "app.js",
+      "probe": "function witnessScreen"
+    },
+    {
+      "id": "V32-106",
+      "area": "새 기능",
+      "title": "증인 한마디 보내기",
+      "file": "app.js",
+      "probe": "function sendWitnessNote"
+    },
+    {
+      "id": "V32-107",
+      "area": "새 기능",
+      "title": "서버 설정 전 증인 안내·요약 복사",
+      "file": "app.js",
+      "probe": "function witnessFallbackHtml"
+    },
+    {
+      "id": "V32-108",
+      "area": "보안",
+      "title": "증인 링크는 #k= 해시로",
+      "file": "app.js",
+      "probe": "function witnessUrl"
+    },
+    {
+      "id": "V32-109",
+      "area": "새 기능",
+      "title": "부모가 증인 열쇠를 만들고 등록",
+      "file": "app.js",
+      "probe": "async function witnessShareSheet"
+    },
+    {
+      "id": "V32-110",
+      "area": "새 기능",
+      "title": "증인에게 보낼 계약 요약",
+      "file": "app.js",
+      "probe": "function witnessSummaryText"
+    },
+    {
+      "id": "V32-111",
+      "area": "개인정보",
+      "title": "증인에게 사진이 보이지 않는다는 안내",
+      "file": "app.js",
+      "probe": "증인에게는 사진이 보이지 않아요"
+    },
+    {
+      "id": "V32-112",
+      "area": "화면",
+      "title": "부모가 증인 화면에서 내 화면으로 돌아가기",
+      "file": "app.js",
+      "probe": "data-act=\"preview-exit\">내 화면"
+    },
+    {
+      "id": "V32-113",
+      "area": "버그",
+      "title": "증인 링크를 열 수 없을 때 안내",
+      "file": "app.js",
+      "probe": "function witnessUnavailable"
+    },
+    {
+      "id": "V32-114",
+      "area": "새 기능",
+      "title": "형제 팀 연결 저장",
+      "file": "app.js",
+      "probe": "function setTeamLink"
+    },
+    {
+      "id": "V32-115",
+      "area": "새 기능",
+      "title": "형제 팀 도장 계산",
+      "file": "app.js",
+      "probe": "function teamStats"
+    },
+    {
+      "id": "V32-116",
+      "area": "새 기능",
+      "title": "형제 팀 카드",
+      "file": "app.js",
+      "probe": "function teamCard"
+    },
+    {
+      "id": "V32-117",
+      "area": "새 기능",
+      "title": "형제 계약 고르기 시트",
+      "file": "app.js",
+      "probe": "function teamSheet"
+    },
+    {
+      "id": "V32-118",
+      "area": "새 기능",
+      "title": "형제 팀 해제",
+      "file": "app.js",
+      "probe": "clearTeamLink(App.room)"
+    },
+    {
+      "id": "V32-119",
+      "area": "새 기능",
+      "title": "소원권 사용 이벤트",
+      "file": "app.js",
+      "probe": "op.k === 'wish_used'"
+    },
+    {
+      "id": "V32-120",
+      "area": "새 기능",
+      "title": "남은 소원권 계산",
+      "file": "app.js",
+      "probe": "wishLeft: Math.max"
+    },
+    {
+      "id": "V32-121",
+      "area": "새 기능",
+      "title": "부모 소원권 '썼어요'",
+      "file": "app.js",
+      "probe": "case 'wish-use'"
+    },
+    {
+      "id": "V32-122",
+      "area": "개인정보",
+      "title": "잠금 화면 숨김이면 알림 제목에서도 아이 이름 제거",
+      "file": "app.js",
+      "probe": "hide ? '30일 약속 · 확인할 시간이에요'"
+    },
+    {
+      "id": "V32-123",
+      "area": "새 기능",
+      "title": "겨울방학 공식 챌린지 띠",
+      "file": "app.js",
+      "probe": "function challengeBlock"
+    },
+    {
+      "id": "V32-124",
+      "area": "새 기능",
+      "title": "챌린지 띠 닫기 그날 유지",
+      "file": "app.js",
+      "probe": "jaksim301:challenge-close"
+    },
+    {
+      "id": "V32-125",
+      "area": "새 기능",
+      "title": "30일 뒤 편지 이벤트",
+      "file": "app.js",
+      "probe": "op.k === 'letter'"
+    },
+    {
+      "id": "V32-126",
+      "area": "새 기능",
+      "title": "계약 만들 때 편지 입력",
+      "file": "app.js",
+      "probe": "id=\"letterInput\""
+    },
+    {
+      "id": "V32-127",
+      "area": "새 기능",
+      "title": "편지 쓰기·열기 시트",
+      "file": "app.js",
+      "probe": "function letterSheet"
+    },
+    {
+      "id": "V32-128",
+      "area": "새 기능",
+      "title": "편지 봉인 표시",
+      "file": "app.js",
+      "probe": "class=\"letter-sealed\""
+    },
+    {
+      "id": "V32-129",
+      "area": "새 기능",
+      "title": "미달 영수증 카드",
+      "file": "app.js",
+      "probe": "function missCard"
+    },
+    {
+      "id": "V32-130",
+      "area": "문구",
+      "title": "무료·유료 경계를 사실대로 안내",
+      "file": "app.js",
+      "probe": "지금 무료"
+    },
+    {
+      "id": "V32-131",
+      "area": "보안",
+      "title": "CSP script-src에서 unsafe-inline 제거",
+      "file": "index.html",
+      "probe": "script-src 'self' https://cdn.jsdelivr.net; style-src"
+    },
+    {
+      "id": "V32-132",
+      "area": "보안",
+      "title": "틀 안에 넣기 차단을 boot.js로 이동",
+      "file": "boot.js",
+      "probe": "window.top !== window.self"
+    },
+    {
+      "id": "V32-133",
+      "area": "성능",
+      "title": "첫 페인트 전 테마 결정을 boot.js로",
+      "file": "boot.js",
+      "probe": "document.documentElement.setAttribute('data-theme', t);"
+    },
+    {
+      "id": "V32-134",
+      "area": "보안",
+      "title": "증인 열쇠 칼럼 추가(두 번 실행 안전)",
+      "file": "supabase/jaksim301_v32_update.sql",
+      "probe": "add column if not exists w_token"
+    },
+    {
+      "id": "V32-135",
+      "area": "보안",
+      "title": "서버가 증인 역할을 인정",
+      "file": "supabase/jaksim301_v32_update.sql",
+      "probe": "return 'witness'"
+    },
+    {
+      "id": "V32-136",
+      "area": "개인정보",
+      "title": "증인은 사진 행을 읽지 못한다",
+      "file": "supabase/jaksim301_v32_update.sql",
+      "probe": "v_role = 'witness' and p_room <> v_base"
+    },
+    {
+      "id": "V32-137",
+      "area": "보안",
+      "title": "증인 열쇠까지 만드는 방 생성 함수",
+      "file": "supabase/jaksim301_v32_update.sql",
+      "probe": "create or replace function public.jaksim_create_room_v32"
+    },
+    {
+      "id": "V32-138",
+      "area": "보안",
+      "title": "나중에 증인 열쇠 등록(부모만)",
+      "file": "supabase/jaksim301_v32_update.sql",
+      "probe": "create or replace function public.jaksim_set_witness"
+    },
+    {
+      "id": "V32-139",
+      "area": "보안",
+      "title": "새 이벤트를 역할별로 검사하는 push",
+      "file": "supabase/jaksim301_v32_update.sql",
+      "probe": "create or replace function public.jaksim_push_v32"
+    },
+    {
+      "id": "V32-140",
+      "area": "보안",
+      "title": "확인 도장은 인증한 날·부모만",
+      "file": "supabase/jaksim301_v32_update.sql",
+      "probe": "v_k = 'approve' and not exists"
+    },
+    {
+      "id": "V32-141",
+      "area": "보안",
+      "title": "증인 한마디 40자·증인만",
+      "file": "supabase/jaksim301_v32_update.sql",
+      "probe": "length(v_note) not between 1 and 40"
+    },
+    {
+      "id": "V32-142",
+      "area": "보안",
+      "title": "편지는 계약당 1개",
+      "file": "supabase/jaksim301_v32_update.sql",
+      "probe": "where e->>'k' = 'letter') then"
+    },
+    {
+      "id": "V32-143",
+      "area": "성능",
+      "title": "방 목록·사진 행 인덱스",
+      "file": "supabase/jaksim301_v32_update.sql",
+      "probe": "jaksim_room_updated_at"
+    },
+    {
+      "id": "V32-144",
+      "area": "보안",
+      "title": "모든 함수 search_path 고정",
+      "file": "supabase/jaksim301_v32_update.sql",
+      "probe": "set search_path = public"
+    },
+    {
+      "id": "V32-145",
+      "area": "보안",
+      "title": "앱이 v3.2 push를 먼저 호출",
+      "file": "app.js",
+      "probe": "jaksim_push_v32"
+    },
+    {
+      "id": "V32-146",
+      "area": "보안",
+      "title": "증인 열쇠 등록을 앱에서 호출",
+      "file": "app.js",
+      "probe": "Cloud.setWitness"
+    },
+    {
+      "id": "V32-147",
+      "area": "보안",
+      "title": "증인 포함 방 생성 호출",
+      "file": "app.js",
+      "probe": "createWithWitness"
+    },
+    {
+      "id": "V32-148",
+      "area": "보안",
+      "title": "보안 스캔에 서비스 키 패턴 검사",
+      "file": "tests/security_scan.py",
+      "probe": "Supabase service_role"
+    },
+    {
+      "id": "V32-149",
+      "area": "보안",
+      "title": "보안 결과 SARIF 출력",
+      "file": "tests/security_scan.py",
+      "probe": "def to_sarif"
+    },
+    {
+      "id": "V32-150",
+      "area": "보안",
+      "title": "라이브 점검 임시 방 삭제(잔여 0)",
+      "file": "tests/security_scan.py",
+      "probe": "임시 방 삭제(잔여 0)"
+    },
+    {
+      "id": "V32-151",
+      "area": "CI",
+      "title": "보안 워크플로 생성",
+      "file": ".github/workflows/security-scan.yml",
+      "probe": "name: Security"
+    },
+    {
+      "id": "V32-152",
+      "area": "CI",
+      "title": "CI 권한 최소화(security-events만 쓰기)",
+      "file": ".github/workflows/security-scan.yml",
+      "probe": "security-events: write"
+    },
+    {
+      "id": "V32-153",
+      "area": "CI",
+      "title": "CI 동시 실행 묶기",
+      "file": ".github/workflows/security-scan.yml",
+      "probe": "concurrency:"
+    },
+    {
+      "id": "V32-154",
+      "area": "CI",
+      "title": "CI에서 브라우저 기능 검사 실행",
+      "file": ".github/workflows/security-scan.yml",
+      "probe": "tests/v32/features.py"
+    },
+    {
+      "id": "V32-155",
+      "area": "CI",
+      "title": "Semgrep 전용 규칙",
+      "file": "tests/semgrep-rules.yml",
+      "probe": "jaksim-no-eval"
+    },
+    {
+      "id": "V32-156",
+      "area": "개인정보",
+      "title": "서비스 워커 알림도 숨김이면 이름 제거",
+      "file": "sw.js",
+      "probe": "it.hide ? '30일 약속"
+    },
+    {
+      "id": "V32-157",
+      "area": "버그",
+      "title": "404에서 자동 이동 대신 이용자가 고르기",
+      "file": "404.html",
+      "probe": "V32-157"
+    },
+    {
+      "id": "V32-158",
+      "area": "문서",
+      "title": "개인정보처리방침 v3.2(증인·확인·편지·IP 해시)",
+      "file": "privacy.html",
+      "probe": "개정 v3.2"
+    },
+    {
+      "id": "V32-159",
+      "area": "문서",
+      "title": "이용약관 v3.2(증인·확인 도장·편지)",
+      "file": "terms.html",
+      "probe": "개정 v3.2"
+    },
+    {
+      "id": "V32-160",
+      "area": "문서",
+      "title": "사이트맵 lastmod 갱신",
+      "file": "sitemap.xml",
+      "probe": "<lastmod>2026-12-04</lastmod>"
+    }
+  ]
+}

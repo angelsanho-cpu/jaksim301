@@ -1,0 +1,43 @@
+# 작심삼공일 전용 Semgrep 규칙 — 외부 규칙 묶음을 받지 않고 저장소 안에서만 돈다.
+# 실행: semgrep scan --config tests/semgrep-rules.yml --error
+rules:
+  - id: jaksim-no-eval
+    languages: [javascript]
+    severity: ERROR
+    message: eval·new Function 은 CSP 를 우회한다. 쓰지 않는다.
+    patterns:
+      - pattern-either:
+          - pattern: eval(...)
+          - pattern: new Function(...)
+
+  - id: jaksim-no-document-write
+    languages: [javascript]
+    severity: ERROR
+    message: document.write 는 XSS 통로가 된다.
+    pattern: document.write(...)
+
+  - id: jaksim-no-secret-keys
+    languages: [generic]
+    severity: ERROR
+    message: 서비스 키·프라이빗 키로 보이는 문자열이 들어 있다.
+    pattern-regex: '(sb_secret_[A-Za-z0-9_-]{10,}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)'
+
+  - id: jaksim-innerhtml-from-url
+    languages: [javascript]
+    severity: ERROR
+    message: 주소창 값(location.hash/search)을 innerHTML 에 그대로 넣지 않는다.
+    pattern-either:
+      - pattern: $EL.innerHTML = location.hash
+      - pattern: $EL.innerHTML = location.search
+
+  - id: jaksim-postmessage-wildcard
+    languages: [javascript]
+    severity: ERROR
+    message: postMessage 대상에 '*' 를 쓰지 않는다.
+    pattern: $WIN.postMessage($DATA, '*')
+
+  - id: jaksim-no-plain-http-fetch
+    languages: [javascript]
+    severity: ERROR
+    message: fetch 주소는 https 만 쓴다.
+    pattern-regex: 'fetch\(\s*["'']http://'

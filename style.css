@@ -2011,7 +2011,12 @@ html[data-theme="receipt"] .remind-prompt { background: transparent; border: 1px
 }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 /* 시트가 열려 있으면 알림 문구를 위쪽에 (버튼을 가리지 않게) */
-body.sheet-lock .toast, body:has(#sheet:not([hidden])) .toast { bottom: auto; top: calc(14px + env(safe-area-inset-top)); }
+/* v3.2 : :has() 를 못 읽는 iOS 14.4 에서는 선택자 목록 전체가 무효가 되어
+   sheet-lock 규칙까지 사라졌다 — 두 규칙을 나눈다 (V32-002) */
+body.sheet-lock .toast { bottom: auto; top: calc(14px + env(safe-area-inset-top)); }
+@supports selector(body:has(#sheet:not([hidden]))) {
+  body:has(#sheet:not([hidden])) .toast { bottom: auto; top: calc(14px + env(safe-area-inset-top)); }
+}
 
 /* =========================================================================
    v2.8 — 접근성·인쇄·가독성 보완
@@ -2496,3 +2501,175 @@ html[data-theme="receipt"] .wish-line .ic { color: var(--red, #C8102E); }
 .streak-row .swish { display: inline-flex; align-items: center; gap: 3px; }
 .remind-opt.toggle-row { width: 100%; text-align: left; border: 0; color: inherit; font: inherit; cursor: pointer; min-height: 44px; }
 .remind-opt.toggle-row span { font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+
+/* =========================================================================
+   v3.2 — 접근성·저사양·새 기능(확인 도장·가족 증인·형제 팀) 스타일
+   각 블록은 docs/V32_CHANGES.md 의 V32-xxx 번호와 짝을 이룬다.
+   ========================================================================= */
+
+/* V32-041 카메라 닫기 버튼 42 → 44px (손가락 최소 크기) */
+.cam-x { width: 44px; height: 44px; }
+
+/* V32-042 보드·사진 위에서도 키보드 초점이 보이게 */
+.mcell:focus-visible, .hero-board .hb:focus-visible, .photo-hero:focus-visible {
+  outline: 3px solid var(--lime); outline-offset: 2px; z-index: 3;
+}
+html[data-theme="receipt"] .mcell:focus-visible { outline-color: var(--red); }
+
+/* V32-043 누를 때 회색 번쩍임 제거 (포토 테마에서 특히 어색했다) */
+button, a, [role="checkbox"], label.photo-drop { -webkit-tap-highlight-color: transparent; }
+
+/* V32-044 시트 안쪽 스크롤이 배경으로 새지 않게 */
+.sheet-panel { overscroll-behavior: contain; }
+.sheet { overscroll-behavior: contain; }
+
+/* V32-045 시트 아래쪽 홈 인디케이터와 겹치지 않게 */
+.sheet-panel { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+
+/* V32-046 섹션 제목으로 이동할 때 상단 바에 가리지 않게 */
+.section-h, .cc-title, .set-label { scroll-margin-top: 78px; }
+
+/* V32-047 움직임 줄이기: 새로 추가한 확인 도장 팝·팀 도장도 멈춘다 */
+@media (prefers-reduced-motion: reduce) {
+  .stamp-pop, .team-stamp, .confirm-badge { animation: none !important; }
+}
+
+/* V32-048 고대비 모드에서 새 카드들의 경계를 그린다 */
+@media (forced-colors: active) {
+  .confirm-card, .witness-card, .team-card, .wish-card, .letter-card, .challenge-bar {
+    border: 1px solid CanvasText;
+  }
+  .confirm-badge { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+
+/* V32-049 text-wrap 을 모르는 브라우저에서도 제목이 어색하게 끊기지 않게 */
+@supports not (text-wrap: balance) {
+  .tc-title, .hero-title, .create-head h2, .cc-title, .done-hero h2, .sp-status,
+  .consent-card .cc-t, .notice-card .nc-t { word-break: keep-all; overflow-wrap: anywhere; }
+}
+
+/* V32-050 글자 200% 확대에서도 제목이 화면을 넘지 않게 */
+.hero-title { font-size: clamp(27px, 8.2vw, 38px); }
+.tc-title { font-size: clamp(21px, 6.4vw, 27px); }
+
+/* V32-051 아주 긴 목록(FAQ)은 화면 밖에서 그리지 않아 저사양 폰 스크롤이 가볍게 */
+.faq details { content-visibility: auto; contain-intrinsic-size: auto 92px; }
+
+/* V32-052 인쇄할 때 화면용 버튼(서명하기 등)은 종이에 나오지 않게 */
+@media print {
+  #printArea button, #printArea .sign-now { display: none !important; }
+  #printArea .contract-card { page-break-inside: avoid; }
+}
+
+/* V32-053 태블릿·가로 화면에서 한 줄이 너무 길어지지 않게 (읽기 폭 유지) */
+@media (min-width: 700px) {
+  .app { max-width: 460px; }
+  .sheet-panel { max-width: 560px; }
+}
+
+/* V32-054 알림 문구가 홈 인디케이터에 가리지 않게 */
+.toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
+
+/* V32-055 확인 도장 — 부모가 한 번 누르는 도장 */
+.confirm-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 14px; margin: 0 0 12px; border-radius: 14px;
+  background: var(--chip); border: 1px solid var(--line);
+}
+.confirm-card .cf-ico {
+  flex: 0 0 auto; width: 42px; height: 42px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--card-2); color: var(--ink-2);
+}
+.confirm-card.on .cf-ico { background: var(--lime); color: #0A0B0E; }
+html[data-theme="receipt"] .confirm-card { border-radius: 3px; border-style: dashed; background: transparent; }
+html[data-theme="receipt"] .confirm-card.on .cf-ico { background: var(--red); color: #fff; }
+.confirm-card .cf-t { font-size: 14px; font-weight: 700; line-height: 1.4; }
+.confirm-card .cf-d { font-size: 12.5px; color: var(--ink-2); line-height: 1.5; margin-top: 2px; }
+.confirm-card .cf-act { margin-left: auto; flex: 0 0 auto; }
+.confirm-card .cf-act button { min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 800; background: var(--ink); color: var(--bg); }
+.confirm-card.on .cf-act button { background: transparent; color: var(--ink-2); border: 1px solid var(--line-2); }
+.confirm-badge {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 8px;
+  padding: 4px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 800;
+  background: rgba(200, 255, 0, 0.14); color: var(--lime);
+  animation: stamp-pop .28s ease-out;
+}
+html[data-theme="receipt"] .confirm-badge { background: transparent; border: 1px dashed var(--red); color: var(--red); border-radius: 2px; }
+html[data-theme="photo"][data-day="1"] .confirm-badge { background: rgba(63, 107, 0, 0.12); color: #3F6B00; }
+@keyframes stamp-pop { from { transform: scale(.82); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* V32-056 가족 증인 — 읽기 전용 화면 */
+.witness-hero { text-align: center; padding: 18px 0 6px; }
+.witness-hero .wh-k { font-size: 13px; font-weight: 800; color: var(--ink-3); letter-spacing: .04em; }
+.witness-hero .wh-t { font-size: 23px; font-weight: 800; letter-spacing: -.03em; margin-top: 6px; }
+.witness-hero .wh-d { font-size: 13.5px; color: var(--ink-2); margin-top: 8px; line-height: 1.6; }
+.witness-card { border: 1px solid var(--line); }
+.witness-note-row { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.witness-note-row:first-of-type { border-top: 0; }
+.witness-note-row .wn-ico { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--ink-3); }
+.witness-note-row .wn-t { font-size: 13.5px; line-height: 1.5; }
+.witness-note-row .wn-d { font-size: 12px; color: var(--ink-3); }
+.witness-lock { display: flex; gap: 8px; align-items: flex-start; padding: 12px; border-radius: 12px; background: var(--chip); font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+html[data-theme="receipt"] .witness-lock { border-radius: 3px; border: 1px dashed var(--line-2); background: transparent; }
+
+/* V32-057 형제·자매 팀 도장 */
+.team-card { border: 1px solid var(--line); }
+.team-head { display: flex; align-items: center; gap: 9px; }
+.team-head .th-ico { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--ink-2); }
+.team-stamp {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; margin-top: 8px;
+  border-radius: 999px; font-size: 13px; font-weight: 800;
+  background: var(--lime); color: #0A0B0E; animation: stamp-pop .3s ease-out;
+}
+html[data-theme="receipt"] .team-stamp { border-radius: 2px; background: var(--red); color: #fff; }
+.team-pick { display: flex; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.team-pick:first-of-type { border-top: 0; }
+.team-pick .tp-n { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 700; }
+.team-pick .tp-d { font-size: 12px; color: var(--ink-3); }
+.team-pick button { flex: 0 0 auto; min-height: 44px; }
+
+/* V32-058 소원권 사용 표시 */
+.wish-card { border: 1px solid var(--line); }
+.wish-used { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.wish-used span { display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 999px; background: var(--chip); font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.wish-actions { display: flex; gap: 8px; margin-top: 10px; }
+.wish-actions button { flex: 1; min-height: 44px; }
+
+/* V32-059 겨울방학 공식 챌린지 띠 */
+.challenge-bar { display: flex; align-items: center; gap: 10px; padding: 11px 13px; margin: 2px 0 12px; border-radius: 14px; background: var(--chip); border: 1px solid var(--line); }
+.challenge-bar .cb2-k { font-size: 12px; font-weight: 800; color: var(--ink-3); }
+.challenge-bar .cb2-t { font-size: 13.5px; font-weight: 800; margin-top: 2px; }
+.challenge-bar .cb2-d { font-size: 12px; color: var(--ink-2); }
+.challenge-bar .cb2-x { margin-left: auto; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 10px; font-size: 13px; color: var(--ink-3); }
+html[data-theme="receipt"] .challenge-bar { border-radius: 3px; border-style: dashed; background: transparent; }
+
+/* V32-060 30일 뒤 편지 */
+.letter-card { border: 1px solid var(--line); }
+.letter-paper { margin-top: 10px; padding: 14px 16px; border-radius: 10px; background: var(--card-2); font-size: 14px; line-height: 1.75; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+html[data-theme="receipt"] .letter-paper { border-radius: 2px; background: #F3EEE2; border: 1px dashed var(--line-2); font-family: var(--mono); font-size: 13px; }
+.letter-sealed { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 12.5px; color: var(--ink-3); }
+
+/* V32-061 미달 영수증 — 성공하지 못해도 남는 기록 */
+.miss-card { border: 1px solid var(--line); }
+.miss-card .mc-line { display: flex; justify-content: space-between; padding: 7px 0; font-size: 13px; border-top: 1px dashed var(--line); }
+.miss-card .mc-line:first-of-type { border-top: 0; }
+
+/* V32-062 새 기능 카드(대기열·확인)가 상단 바 아래로 겹치지 않게 */
+.queue-bar { top: auto; }
+.mine-item { min-height: 58px; }
+
+/* V32-063 아주 작은 보조 표시도 4.5:1 이상 */
+html[data-theme="photo"] .pd-src { background: rgba(0, 0, 0, 0.78); color: #fff; }
+html[data-theme="receipt"] .pd-src { background: var(--ink); color: var(--paper); }
+
+/* V32-064 글자 크게 설정에서 새 카드도 같이 커진다 */
+html[data-fs="large"] .confirm-card .cf-t,
+html[data-fs="large"] .witness-note-row .wn-t,
+html[data-fs="large"] .letter-paper { font-size: 15.5px; }
+html[data-fs="large"] .confirm-card .cf-d,
+html[data-fs="large"] .witness-note-row .wn-d { font-size: 14px; }
+
+/* V32-065 인쇄용 계약서에 화면 전용 부가 버튼이 남지 않게 */
+@media print {
+  #printArea .contract-actions, #printArea .menu-list, #printArea .fineprint a { display: none !important; }
+}

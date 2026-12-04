@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+"""작심삼공일 v3.2 기능 검사 — 브라우저에서 실제로 눌러 확인한다.
+
+    python3 tests/v32/features.py
+
+Supabase 는 막고(오프라인) 기기 저장만으로 확인한다.
+증인 화면만 RPC 응답을 가짜로 주어(역할 witness) 렌더·한마디를 확인한다.
+결과: reports/jaksim-v32/features.json
+"""
+import functools
+import http.server
+import json
+import os
+import socketserver
+import threading
+from datetime import date, timedelta
+from playwright.sync_api import sync_playwright
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT = os.path.normpath(os.path.join(REPO, "..", "reports", "jaksim-v32"))
+PORT = 8796
+BASE = f"http://127.0.0.1:{PORT}/index.html"
+os.makedirs(OUT, exist_ok=True)
+
+OK = BAD = 0
+ROWS = []
+
+
+def check(name, cond, detail=""):
+    global OK, BAD
+    if cond:
+        OK += 1
+    else:
+        BAD += 1
+    ROWS.append({"ok": bool(cond), "name": name, "detail": str(detail)[:200]})
+    print(("  ✓ " if cond else "  ✗ ") + name + ("" if cond or not detail else " — " + str(detail)[:160]))
+
+
+def new_room(pg, creator="challenger", letter="", goal="매일 책 20분 읽기"):
+    """오프라인으로 계약을 만들고 방 번호를 돌려준다 (verify=check)."""
+    pg.goto(BASE + "?new=1&theme=photo", wait_until="load")
+    pg.wait_for_timeout(450)
+    if creator == "challenger":
+        pg.click('[data-act="creator"][data-who="challenger"]')
+    else:
+        pg.click('[data-act="consent-toggle"]')
+    pg.click('[data-act="verify"][data-verify="check"]')
+    pg.click('[data-act="startday"][data-start="0"]')
+    g = pg.query_selector("#goalInput")
+    g.fill(goal)
+    if letter:
+        pg.fill("#letterInput", letter)
+    pg.click('[data-act="create-nosig"]')
+    pg.wait_for_timeout(900)
+    room = pg.evaluate("window.__jaksim && window.__jaksim.App.created && window.__jaksim.App.created.id")
+    pg.click('[data-act="enter-room"]')
+    pg.wait_for_timeout(900)
+    return room
+
+
+def switch_to(pg, room, role):
+    pg.goto(BASE + f"?room={room}&role={role}", wait_until="load")
+    pg.wait_for_timeout(700)
+    own = pg.evaluate("(function(){try{return (JSON.parse(localStorage.getItem('jaksim301:tk:'+window.__jaksim.App.room))||{}).own||''}catch(e){return ''}})()")
+    if own and own != role:
+        btn = pg.query_selector('[data-act="takeover"]')
+        if btn:
+            btn.click()
+            pg.wait_for_timeout(200)
+            pg.click('[data-act="takeover-yes"]')
+            pg.wait_for_timeout(700)
+
+
+def do_check(pg):
+    pg.click('[data-act="check"]')
+    pg.wait_for_timeout(300)
+    pg.click('[data-act="submit-check"]')
+    pg.wait_for_timeout(600)
+
+
+def main():
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+    socketserver.TCPServer.allow_reuse_address = True
+    srv = socketserver.TCPServer(("127.0.0.1", PORT), functools.partial(Q, directory=REPO))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        ctx = b.new_context(viewport={"width": 390, "height": 844}, permissions=["clipboard-read", "clipboard-write"])
+        pg = ctx.new_page()
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.route("**/dvguhjohruxjlynysams.supabase.co/**", lambda r: r.abort())
+
+        # ---------- 정적 · 홈 ----------
+        pg.goto(BASE, wait_until="load")
+        pg.wait_for_timeout(700)
+        html = pg.content()
+        js = open(os.path.join(REPO, "app.js"), encoding="utf-8").read()
+        boot = open(os.path.join(REPO, "boot.js"), encoding="utf-8").read()
+        csp = pg.get_attribute('meta[http-equiv="Content-Security-Policy"]', "content") or ""
+        check("CSP script-src 에 unsafe-inline 없음", "'unsafe-inline'" not in csp.split("script-src")[1].split(";")[0], csp[:80])
+        check("인라인 실행 스크립트 없음(boot.js 로 이동)", "window.top !== window.self" in boot and "<script src=\"boot.js" in html)
+        check("홈 하단 v3.2 표기", "작심삼공일 v3.2" in pg.inner_text("#app"))
+        check("앱 빌드 v3.2", "VERSION: '3.2'" in js)
+        check("1월 1일 겨울방학 챌린지 띠", pg.query_selector(".challenge-bar") is not None)
+        pg.click('[data-act="challenge-close"]')
+        pg.wait_for_timeout(250)
+        check("챌린지 띠 닫기 저장", pg.query_selector(".challenge-bar") is None)
+        svg_empty = pg.evaluate("Array.from(document.querySelectorAll('.trust-box svg.ic')).filter(s=>s.childElementCount===0).length")
+        check("빈 아이콘 0개(key/list 정의)", svg_empty == 0, f"빈 svg {svg_empty}")
+
+        # ---------- 새 계약서 ----------
+        pg.goto(BASE + "?new=1&theme=photo", wait_until="load")
+        pg.wait_for_timeout(450)
+        check("30일 뒤 편지 입력칸", pg.query_selector("#letterInput") is not None)
+        pg.click('[data-act="create-nosig"]')
+        pg.wait_for_timeout(300)
+        check("보호자 동의 없이 시작 → 안내 + 초점", pg.query_selector("#errConsent") is not None and
+              pg.evaluate("document.activeElement.getAttribute('data-act')") == "consent-toggle")
+        pg.click('[data-act="amount"][data-amt="custom"]')
+        pg.wait_for_timeout(250)
+        check("금액 오류 칸 aria-describedby", pg.get_attribute("#customAmt", "aria-describedby") in (None, "errAmt"))
+        check("이름 입력에 label for", pg.query_selector('label[for="nameChallenger"]') is not None)
+        check("금액 칩 aria-pressed", pg.get_attribute('[data-act="amount"][data-amt="custom"]', "aria-pressed") == "true")
+
+        # 편지 포함 계약 (아이)
+        room = new_room(pg, "challenger", letter="30일 뒤의 나야, 매일 조금씩 해낸 게 자랑스러워")
+        check("새 방 번호는 난수 16진수(c+12자)", bool(room) and len(room) == 13 and room.startswith("c"), room)
+        check("증인 열쇠도 기기에 저장", pg.evaluate("!!(JSON.parse(localStorage.getItem('jaksim301:tk:'+window.__jaksim.App.room)||'{}').witness)"))
+        check("편지가 계약 이벤트로 저장", pg.evaluate("JSON.parse(localStorage.getItem('jaksim301:ops:'+window.__jaksim.App.room)||'[]').some(o=>o.k==='letter')"))
+
+        # 오늘 인증 → 부모 확인 도장
+        do_check(pg)
+        check("아이 오늘 인증 완료", "오늘 인증 완료" in pg.inner_text("#app"))
+        switch_to(pg, room, "sponsor")
+        check("부모 화면 확인 도장 카드", pg.query_selector('button[data-act="approve"]') is not None)
+        pg.click('button[data-act="approve"]')
+        pg.wait_for_timeout(450)
+        check("확인 도장 후 '확인했어요' 문구", "확인했어요" in pg.inner_text("#app"))
+        switch_to(pg, room, "challenger")
+        check("아이 화면 '엄마가 봤어요' 배지", pg.query_selector(".confirm-badge") is not None)
+        switch_to(pg, room, "sponsor")
+        pg.click('button[data-act="approve-undo"]')
+        pg.wait_for_timeout(350)
+        check("확인 도장 취소", pg.query_selector('button[data-act="approve"]') is not None)
+
+        # ---------- 소원권 사용 ----------
+        ops = json.loads(pg.evaluate("localStorage.getItem('jaksim301:ops:'+window.__jaksim.App.room)"))
+        start = date.today() - timedelta(days=8)
+        for o in ops:
+            if o.get("k") == "config":
+                o["v"]["start"] = start.isoformat()
+        t0 = max([o.get("t", 1) for o in ops] or [1]) + 1
+        for i in range(8):
+            d = (start + timedelta(days=i)).isoformat()
+            ops.append({"k": "check", "id": f"wish{i}", "t": t0 + i, "date": d, "memo": "", "hasPhoto": False})
+        pg.evaluate("([k,v])=>localStorage.setItem(k,v)", [f"jaksim301:ops:{room}", json.dumps(ops)])
+        pg.goto(BASE + f"?room={room}&role=sponsor", wait_until="load")
+        pg.wait_for_timeout(900)
+        check("8일 연속 → 소원권 1장", "소원권 1장" in pg.inner_text("#app"))
+        btn = pg.query_selector('[data-act="wish-use"]')
+        check("부모 소원권 '썼어요' 버튼", btn is not None)
+        if btn:
+            btn.click()
+            pg.wait_for_timeout(400)
+            check("소원권 사용 표시", "쓴 1장" in pg.inner_text("#app"))
+
+        # ---------- 형제 팀 ----------
+        room2 = new_room(pg, "challenger", goal="영단어 20개 외우기")
+        do_check(pg)
+        pg.wait_for_timeout(400)
+        check("형제 팀 카드(같은 기기 두 계약)", pg.query_selector('.team-card') is not None)
+        pg.click('[data-act="team-open"]')
+        pg.wait_for_timeout(300)
+        link = pg.query_selector(f'[data-act="team-link"][data-room="{room}"]')
+        check("형제 계약 선택 목록", link is not None)
+        if link:
+            link.click()
+            pg.wait_for_timeout(450)
+            check("둘 다 인증 → 팀 도장", pg.query_selector(".team-stamp") is not None)
+            check("팀 도장 문구", "팀 도장" in pg.inner_text("#app"))
+
+        # ---------- 미달 영수증 · 편지 열림 ----------
+        pg.goto(BASE + f"?room={room}&role=challenger&tab=settle", wait_until="load")
+        pg.wait_for_timeout(900)
+        check("편지 봉인 상태", "봉인" in pg.inner_text("#app"))
+        ops = json.loads(pg.evaluate("localStorage.getItem('jaksim301:ops:'+window.__jaksim.App.room)"))
+        for o in ops:
+            if o.get("k") == "config":
+                o["v"]["start"] = (date.today() - timedelta(days=30)).isoformat()
+                o["v"]["passDays"] = 30
+        pg.evaluate("([k,v])=>localStorage.setItem(k,v)", [f"jaksim301:ops:{room}", json.dumps(ops)])
+        pg.goto(BASE + f"?room={room}&role=challenger&tab=settle", wait_until="load")
+        pg.wait_for_timeout(900)
+        check("성공 기준을 채우면 편지 열림", "30일 뒤의 나야" in pg.inner_text("#app"))
+        check("계약 종료 미달 영수증", "이번 계약 영수증" in pg.inner_text("#app") or "이번 계약은 여기까지예요" in pg.inner_text("#app"))
+
+        # ---------- CSV 수식 인젝션 ----------
+        ops = json.loads(pg.evaluate("localStorage.getItem('jaksim301:ops:'+window.__jaksim.App.room)"))
+        for o in ops:
+            if o.get("k") == "check":
+                o["memo"] = "=1+1"
+        pg.evaluate("([k,v])=>localStorage.setItem(k,v)", [f"jaksim301:ops:{room}", json.dumps(ops)])
+        pg.goto(BASE + f"?room={room}&role=challenger&tab=settle", wait_until="load")
+        pg.wait_for_timeout(800)
+        try:
+            with pg.expect_download(timeout=5000) as dl:
+                pg.click('[data-act="export-csv"]')
+            path = dl.value.path()
+            csv = open(path, encoding="utf-8-sig").read()
+            check("CSV: = 시작 메모에 ' 붙임", "'=1+1" in csv, csv[:80])
+        except Exception as e:  # noqa: BLE001
+            check("CSV 내보내기", False, str(e)[:120])
+
+        # ---------- 포커스 복원 ----------
+        pg.goto(BASE + f"?room={room}&role=challenger", wait_until="load")
+        pg.wait_for_timeout(700)
+        pg.focus('[data-act="tab"][data-tab="settle"]')
+        pg.keyboard.press("Enter")
+        pg.wait_for_timeout(400)
+        foc = pg.evaluate("document.activeElement && document.activeElement.getAttribute('data-tab')")
+        check("다시 그린 뒤 키보드 초점 유지", foc == "settle", foc)
+
+        # ---------- 두 번 눌러도 한 번만 ----------
+        room3 = new_room(pg, "challenger", goal="줄넘기 300개")
+        pg.wait_for_timeout(500)
+        # 오늘을 비운 뒤 두 번 연속 누른다
+        ops = json.loads(pg.evaluate("localStorage.getItem('jaksim301:ops:'+window.__jaksim.App.room)"))
+        today = date.today().isoformat()
+        ops = [o for o in ops if not (o.get("k") == "check" and o.get("date") == today)]
+        pg.evaluate("([k,v])=>localStorage.setItem(k,v)", [f"jaksim301:ops:{room3}", json.dumps(ops)])
+        pg.goto(BASE + f"?room={room3}&role=challenger", wait_until="load")
+        pg.wait_for_timeout(700)
+        pg.click('[data-act="check"]')
+        pg.wait_for_timeout(250)
+        pg.evaluate("(function(){var b=document.getElementById('submitCheck'); b.click(); b.click();})()")
+        pg.wait_for_timeout(600)
+        n = pg.evaluate("JSON.parse(localStorage.getItem('jaksim301:ops:'+window.__jaksim.App.room)||'[]').filter(o=>o.k==='check'&&o.date==='%s').length" % today)
+        check("두 번 눌러도 오늘 기록 1개", n == 1, n)
+
+        # ---------- 냉장고 QR ----------
+        pg.goto(BASE + f"?room={room3}&role=challenger&act=check", wait_until="load")
+        pg.wait_for_timeout(1300)
+        check("냉장고 QR → 상태 준비 뒤 인증 시트", pg.query_selector("#submitCheck") is not None)
+
+        # ---------- 가족 증인 (RPC 가짜 응답) ----------
+        ctx2 = b.new_context(viewport={"width": 390, "height": 844})
+        w = ctx2.new_page()
+        werrs = []
+        w.on("pageerror", lambda e: werrs.append(str(e)))
+        today_s = date.today().isoformat()
+        wops = [
+            {"id": "cfg-w", "k": "config", "t": 1, "v": {"goal": "매일 책 20분 읽기", "perDay": 5000, "passDays": 27,
+             "start": (date.today() - timedelta(days=5)).isoformat(), "names": {"challenger": "지우", "sponsor": "엄마"},
+             "v23": True, "creator": "sponsor", "consent": {"t": 1, "by": "sponsor"}}},
+            {"id": "ck-w", "k": "check", "t": 2, "date": today_s, "memo": "오늘도 완료", "hasPhoto": False},
+            {"id": "ap-w", "k": "approve", "t": 3, "date": today_s, "r": "sponsor"},
+            {"id": "wn-w", "k": "witness_note", "t": 4, "note": "할머니가 응원한단다", "r": "witness"},
+        ]
+
+        def mock(route):
+            u = route.request.url
+            if "/rpc/jaksim_pull" in u:
+                route.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": True, "role": "witness", "ops": wops}))
+            else:
+                route.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": True, "added": 1}))
+        w.route("**/dvguhjohruxjlynysams.supabase.co/**", mock)
+        # 토큰을 먼저 심는다
+        w.goto(BASE + "?theme=photo", wait_until="load")
+        w.evaluate("localStorage.setItem('jaksim301:tk:cwitness1234', JSON.stringify({witness:'" + "w" * 32 + "', own:'witness'}))")
+        w.goto(BASE + "?room=cwitness1234&role=witness&theme=photo#k=" + "w" * 32, wait_until="load")
+        w.wait_for_timeout(1200)
+        check("증인 화면 진입", "가족 증인" in w.inner_text("#app"), w.inner_text("#app")[:80])
+        check("증인 화면은 읽기 전용(인증 버튼 없음)", w.query_selector('[data-act="check"]') is None)
+        check("증인에게 기존 한마디 보임", "할머니가 응원한단다" in w.inner_text("#app"))
+        check("증인은 사진 영역 없음", w.query_selector(".mosaic") is None)
+        w.fill("#witnessNote", "우리 지우 최고!")
+        w.click('[data-act="witness-note"]')
+        w.wait_for_timeout(500)
+        check("증인 한마디 남기기", "한마디를 남겼어요" in w.inner_text("#app") or w.query_selector(".toast.show") is not None)
+        check("증인 화면 JS 오류 없음", not werrs, "; ".join(werrs[:2]))
+
+        # ---------- 오류 ----------
+        check("페이지 스크립트 오류 없음", not errs, "; ".join(errs[:3]))
+        b.close()
+    srv.shutdown()
+
+    with open(os.path.join(OUT, "features.json"), "w", encoding="utf-8") as f:
+        json.dump({"passed": OK, "failed": BAD, "rows": ROWS}, f, ensure_ascii=False, indent=2)
+    print("\n" + "-" * 60)
+    print(f" 통과 {OK} · 실패 {BAD}")
+    print(f" 결과: {os.path.join(OUT, 'features.json')}")
+    return 1 if BAD else 0
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main())
