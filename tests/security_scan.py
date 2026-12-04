@@ -126,7 +126,7 @@ def static_scan():
     check("v3.0 SQL: 오프라인 24시간 유예", "86400000" in sql30 and "offT" in sql30)
 
     # 8. 문서
-    check("개인정보처리방침 v3.0·서울 리전 표기", "개정 v3.0" in privacy and "ap-northeast-2" in privacy)
+    check("개인정보처리방침 v3.1·서울 리전·IP 해시 표기", "개정 v3.1" in privacy and "ap-northeast-2" in privacy and "해시" in privacy)
     check("약관 v3.0·쉼표·반 링크 조항", "개정 v3.0" in terms and "3일 쉼표" in terms and "반 단위 링크" in terms)
 
 
