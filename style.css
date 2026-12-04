@@ -61,7 +61,7 @@ html[data-theme="photo"] body {
 }
 html[data-theme="photo"] body::before {
   content: "";
-  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; z-index: 0;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
   opacity: 0.055;
   mix-blend-mode: overlay;
@@ -104,7 +104,7 @@ html[data-theme="receipt"] body {
 }
 html[data-theme="receipt"] body::before {
   content: "";
-  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; z-index: 0;
   background-image: radial-gradient(rgba(20, 17, 13, 0.055) 0.7px, transparent 0.7px);
   background-size: 4px 4px;
   opacity: 0.55;
@@ -291,16 +291,16 @@ html[data-theme="receipt"] .hero-board { border-radius: 3px; border: 1px dashed 
 html[data-theme="receipt"] .hero-board .hb { border-radius: 2px; background: rgba(20,17,13,0.045); }
 .hero-board .hb img { width: 100%; height: 100%; object-fit: cover; }
 .hero-board .hb-today {
-  position: absolute; inset: 0; display: grid; place-items: center;
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center;
   font: 700 12px/1 var(--print); color: #C8FF00; letter-spacing: 0.04em;
 }
 html[data-theme="receipt"] .hero-board .hb-today { color: var(--red); }
 .hero-board .hb.on::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit;
   box-shadow: inset 0 0 0 1px rgba(200, 255, 0, 0.35);
 }
 html[data-theme="receipt"] .hero-board .hb-today {
-  position: absolute; inset: 0; display: grid; place-items: center;
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center;
   font: 700 12px/1 var(--print); color: #C8FF00; letter-spacing: 0.04em;
 }
 html[data-theme="receipt"] .hero-board .hb-today { color: var(--red); }
@@ -419,7 +419,7 @@ html[data-theme="receipt"] .board-top .t { font-family: var(--mono); font-size: 
   background: #191C23; display: block; padding: 0; text-align: left;
   border: 1px solid rgba(255,255,255,0.04);
 }
-.mcell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s; }
+.mcell img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s; }
 .mcell img.loaded, .mcell img[src] { opacity: 1; }
 .mcell .num {
   position: absolute; left: 5px; top: 4px; font-size: 13.5px; font-weight: 700;
@@ -430,7 +430,7 @@ html[data-theme="receipt"] .board-top .t { font-family: var(--mono); font-size: 
 .mcell.done { box-shadow: inset 0 0 0 1px rgba(200,255,0,0.28); }
 .mcell.done .num { color: #EAFFB0; }
 .mcell.done-ph { background: linear-gradient(150deg, #2B3A12, #10140B); }
-.mcell .check { position: absolute; inset: 0; display: grid; place-items: center; font-size: 16px; color: var(--lime); font-weight: 700; }
+.mcell .check { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center; font-size: 16px; color: var(--lime); font-weight: 700; }
 .mcell .memosnip {
   position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 5px 4px;
   font-size: 13.5px; line-height: 1.25; color: rgba(255,255,255,0.86);
@@ -447,12 +447,12 @@ html[data-theme="receipt"] .board-top .t { font-family: var(--mono); font-size: 
 }
 .mcell.skip { background: #14171D; }
 .mcell.skip::after {
-  content: ""; position: absolute; inset: 0;
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0;
   background: repeating-linear-gradient(135deg, rgba(255,255,255,0.055) 0 2px, transparent 2px 6px);
 }
 .mcell.today { border-color: var(--lime); box-shadow: 0 0 0 1px var(--lime), 0 0 18px rgba(200,255,0,0.22); }
 .mcell .today-txt {
-  position: absolute; inset: 0; display: grid; place-items: center;
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center;
   font-size: 13.5px; font-weight: 700; letter-spacing: 0.02em; color: var(--lime);
 }
 .mcell.today .num { color: var(--lime); font-size: 13.5px; }
@@ -481,11 +481,11 @@ html[data-theme="receipt"] .mcell {
 html[data-theme="receipt"] .mcell .num { left: 3px; top: 2px; font-size: 13.5px; color: var(--ink-3); text-shadow: none; }
 html[data-theme="receipt"] .mcell.done { box-shadow: none; background: transparent; }
 html[data-theme="receipt"] .mcell.done::before {
-  content: ""; position: absolute; inset: 5px 4px; border: 1.5px solid var(--red);
+  content: ""; position: absolute; top: 5px; bottom: 5px; left: 4px; right: 4px; border: 1.5px solid var(--red);
   border-radius: 50%; transform: rotate(-9deg); opacity: 0.75;
 }
 html[data-theme="receipt"] .mcell.done::after {
-  content: "DONE"; position: absolute; inset: 0; display: grid; place-items: center;
+  content: "DONE"; position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center;
   font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--red);
   letter-spacing: 0.02em; transform: rotate(-9deg); opacity: 0.95;
 }
@@ -494,11 +494,11 @@ html[data-theme="receipt"] .mcell.today { border: 1.5px solid var(--red); box-sh
 html[data-theme="receipt"] .mcell.today .today-txt { display: none; }
 html[data-theme="receipt"] .mcell.today .num { color: var(--red); font-weight: 700; font-size: 13.5px; }
 html[data-theme="receipt"] .mcell.today:not(.done)::after {
-  content: "TODAY"; position: absolute; inset: 0; display: grid; place-items: center;
+  content: "TODAY"; position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center;
   font-family: var(--mono); font-size: 13.5px; letter-spacing: 0.02em; color: var(--red); font-weight: 600;
 }
 html[data-theme="receipt"] .mcell.skip::after {
-  content: ""; inset: 0; background: repeating-linear-gradient(135deg, rgba(20,17,13,0.18) 0 1px, transparent 1px 5px);
+  content: ""; top: 0; right: 0; bottom: 0; left: 0; background: repeating-linear-gradient(135deg, rgba(20,17,13,0.18) 0 1px, transparent 1px 5px);
 }
 html[data-theme="receipt"] .mcell.miss::after { background: rgba(20,17,13,0.28); width: 8px; }
 html[data-theme="receipt"] .mcell .tdot { background: var(--red); box-shadow: none; }
@@ -925,7 +925,7 @@ html[data-theme="receipt"] .hint { font-family: var(--mono); font-size: 13.5px; 
 html[data-theme="receipt"] .sign-box { border: 1px dashed var(--line-2); border-radius: 2px; background: var(--paper); }
 .sign-box canvas { width: 100%; height: 100%; display: block; touch-action: none; }
 .sign-box .ph {
-  position: absolute; inset: 0; display: grid; place-items: center;
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center;
   font-size: 13px; color: var(--ink-3); pointer-events: none; font-weight: 600;
 }
 html[data-theme="receipt"] .sign-box .ph { font-family: var(--mono); font-size: 13.5px; }
@@ -948,7 +948,7 @@ html[data-theme="receipt"] .done-hero h2 { font-family: var(--mono); font-size: 
 
 /* ============================  SHEET  ============================ */
 .sheet {
-  position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 90; display: flex; align-items: flex-end;
   background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(3px);
 }
 html[data-theme="receipt"] .sheet { background: rgba(30, 24, 15, 0.45); }
@@ -1824,7 +1824,7 @@ html[data-theme="photo"] .rec-t .ic { color: var(--lime); }
 html[data-theme="photo"] .round-note .ic { color: var(--lime); }
 
 /* ---------- confetti ---------- */
-.confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 90; overflow: hidden; }
+.confetti-layer { position: fixed; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; z-index: 90; overflow: hidden; }
 .confetti-layer .cf {
   position: absolute; top: -14px; border-radius: 2px; opacity: 0.92;
   animation-name: cfFall; animation-timing-function: cubic-bezier(.2,.6,.4,1); animation-fill-mode: forwards;
@@ -1957,9 +1957,9 @@ html[data-theme="receipt"] .amend-btn { border-radius: 3px; color: var(--ink); }
 html[data-theme="receipt"] .cam-open { background: var(--ink); color: var(--paper); border-radius: 3px; }
 .cam-open b { display: block; font-size: 16px; font-weight: 700; }
 .cam-open em { display: block; font-style: normal; font-size: 12px; opacity: .75; margin-top: 2px; }
-.cam-layer { position: fixed; inset: 0; z-index: 200; background: #000; display: flex; flex-direction: column; }
+.cam-layer { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 200; background: #000; display: flex; flex-direction: column; }
 .cam-layer[hidden] { display: none; }
-.cam-layer video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cam-layer video { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
 .cam-layer video.mirror { transform: scaleX(-1); }
 .cam-top { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(12px + env(safe-area-inset-top)) 16px 10px; background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,0)); }
 .cam-x { width: 42px; height: 42px; border-radius: 50%; background: rgba(0,0,0,.45); color: #fff; display: grid; place-items: center; }
@@ -2011,7 +2011,7 @@ html[data-theme="receipt"] .remind-prompt { background: transparent; border: 1px
 }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 /* 시트가 열려 있으면 알림 문구를 위쪽에 (버튼을 가리지 않게) */
-body:has(#sheet:not([hidden])) .toast { bottom: auto; top: calc(14px + env(safe-area-inset-top)); }
+body.sheet-lock .toast, body:has(#sheet:not([hidden])) .toast { bottom: auto; top: calc(14px + env(safe-area-inset-top)); }
 
 /* =========================================================================
    v2.8 — 접근성·인쇄·가독성 보완
@@ -2478,3 +2478,21 @@ html[data-theme="receipt"] { color-scheme: light; }
 /* v3.0 : 본문 바로가기 대상이 포커스를 받을 수 있게 */
 #app:focus { outline: none; }
 .class-banner span, .class-banner b { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* v3.1 : 홈 '저장하는 정보' 표 */
+.data-table { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+.data-table summary { display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 13.5px; font-weight: 700; cursor: pointer; color: var(--ink-2); }
+.data-table table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13px; line-height: 1.45; table-layout: fixed; }
+.data-table th { text-align: left; font-weight: 700; color: var(--ink); padding: 6px 6px 6px 0; border-bottom: 1px solid var(--line-2); }
+.data-table td { padding: 7px 6px 7px 0; color: var(--ink-2); vertical-align: top; border-bottom: 1px solid var(--line); word-break: keep-all; overflow-wrap: anywhere; }
+.data-table td:last-child, .data-table th:last-child { padding-left: 8px; }
+
+/* v3.1 : 소원권 */
+.wish-line { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--chip); font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.wish-line .ic { flex: 0 0 auto; margin-top: 2px; color: var(--lime); }
+.wish-line b { color: var(--ink); font-weight: 700; }
+html[data-theme="receipt"] .wish-line { border-radius: 3px; border: 1px dashed var(--line-2); background: transparent; }
+html[data-theme="receipt"] .wish-line .ic { color: var(--red, #C8102E); }
+.streak-row .swish { display: inline-flex; align-items: center; gap: 3px; }
+.remind-opt.toggle-row { width: 100%; text-align: left; border: 0; color: inherit; font: inherit; cursor: pointer; min-height: 44px; }
+.remind-opt.toggle-row span { font-size: 13px; line-height: 1.55; color: var(--ink-2); }

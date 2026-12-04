@@ -112,7 +112,7 @@ def static_scan():
     sw = read("sw.js")
     check("서비스 워커는 Supabase 응답을 캐시하지 않는다", "url.pathname.indexOf('/rest/v1/') >= 0) return;" in sw)
     check("서비스 워커는 사진 행을 캐시하지 않는다", "url.pathname.indexOf('~') >= 0) return;" in sw)
-    check("정적 자원 버전이 v35로 올라갔다", "?v=35" in html and "jaksim301-v30-35" in sw)
+    check("정적 자원 버전이 v36으로 올라갔다", "?v=36" in html and "jaksim301-v31-36" in sw)
     check("앱 빌드 표기 v3.0", "VERSION: '3.0'" in js)
 
     # 7. SQL

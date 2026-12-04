@@ -47,7 +47,9 @@ let ok = 0, bad = 0; const check = (c, m) => { if (c) { ok++; console.log('  ✓
   await deny.click('button[data-act="undo-yes"]').catch(() => {}); await deny.waitForTimeout(1200);
   await deny.click('button[data-act="check"]').catch(() => {}); await deny.waitForTimeout(300);
   const co = await deny.$('button.cam-open');
-  if (co) { await co.click(); await deny.waitForTimeout(2200); }
+  if (co) { await co.click(); await deny.waitForTimeout(800);
+    check(await deny.evaluate(() => { const m = document.querySelector('#camLayer'); return !!m && /권한/.test(m.innerText); }), '권한 거부 시 기기별 권한 푸는 방법 안내 (v3.1)');
+    await deny.waitForTimeout(4000); }
   check(await deny.evaluate(() => { const l = document.getElementById('camLayer'); return !l || l.hidden; }) && !!(await deny.$('#photoInput')), '권한 거부 시 카메라 닫히고 기본 카메라·앨범으로 계속 가능');
   const errs = [mom, kid, deny].flatMap(p => p.errs);
   check(!errs.length, '스크립트 오류 없음 ' + errs.join('|'));

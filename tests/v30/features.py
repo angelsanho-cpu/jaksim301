@@ -60,8 +60,8 @@ def main():
         check("본문 바로가기 링크", pg.query_selector(".skip-link") is not None)
         pg.keyboard.press("Tab")
         check("첫 Tab이 본문 바로가기로", pg.evaluate("document.activeElement.className") == "skip-link")
-        check("v3.0 표기(홈 하단)", "작심삼공일 v3.0" in pg.inner_text("#app"))
-        check("앱 빌드 v3.0", pg.evaluate("document.documentElement.outerHTML.indexOf('app.js?v=35') > 0"))
+        check("v3.1 표기(홈 하단)", "작심삼공일 v3.1" in pg.inner_text("#app"))
+        check("앱 빌드 v3.1", pg.evaluate("document.documentElement.outerHTML.indexOf('app.js?v=36') > 0"))
 
         # ---------- 학원 반 링크 · 시즌 ----------
         pg.goto(BASE + "?class=" + "초등 3-2" + "&teacher=" + "김선생" + "&season=winter", wait_until="load")
@@ -257,7 +257,7 @@ def main():
         # 퍼널·플랜·도움말
         pg.click('[data-act="help"]')
         pg.wait_for_timeout(300)
-        check("도움말에 버전 3.0", "v3.0" in pg.inner_text("#sheet"))
+        check("도움말에 버전 3.1", "v3.1" in pg.inner_text("#sheet"))
         pg.click('[data-act="close"]')
         pg.evaluate("window.__jaksim.App && (window.__jaksim.App.route='room')")
 
