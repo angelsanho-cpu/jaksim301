@@ -25,6 +25,7 @@ def main():
         print("FAIL 중복 id:", dup)
         ok = False
     missing = []
+    superseded = []
     for it in items:
         fp = os.path.join(REPO, it["file"])
         if not os.path.exists(fp):
@@ -32,12 +33,19 @@ def main():
             continue
         src = open(fp, encoding="utf-8").read()
         if it["probe"] not in src:
+            # 다음 버전에서 일부러 바꾼 항목은 바뀐 자리(next)를 대신 확인한다
+            nx = it.get("next")
+            if nx and os.path.exists(os.path.join(REPO, nx["file"])) and nx["probe"] in open(os.path.join(REPO, nx["file"]), encoding="utf-8").read():
+                superseded.append(it["id"])
+                continue
             missing.append((it["id"], it["file"], it["probe"][:60]))
     if missing:
         ok = False
         print(f"FAIL {len(missing)}개 항목이 코드와 맞지 않음")
         for m in missing:
             print("  ✗", m[0], m[1], "—", m[2])
+    if superseded:
+        print(f"안내 {len(superseded)}개 항목은 v3.4에서 바뀐 자리로 확인:", ", ".join(superseded))
     areas = {}
     for it in items:
         areas[it["area"]] = areas.get(it["area"], 0) + 1

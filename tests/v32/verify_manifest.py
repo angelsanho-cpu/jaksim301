@@ -32,6 +32,10 @@ def main():
             continue
         src = open(fp, encoding="utf-8").read()
         if it["probe"] not in src:
+            # 다음 버전에서 일부러 바꾼 항목은 바뀐 자리(next)를 대신 확인한다
+            nx = it.get("next")
+            if nx and os.path.exists(os.path.join(REPO, nx["file"])) and nx["probe"] in open(os.path.join(REPO, nx["file"]), encoding="utf-8").read():
+                continue
             missing.append((it["id"], it["file"], it["probe"][:60]))
     if missing:
         ok = False

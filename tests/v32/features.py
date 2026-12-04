@@ -36,6 +36,9 @@ def check(name, cond, detail=""):
     print(("  ✓ " if cond else "  ✗ ") + name + ("" if cond or not detail else " — " + str(detail)[:160]))
 
 
+LONG_LETTER = "30일 뒤의 나야, 매일 조금씩 해낸 게 자랑스러워. 처음 시작할 때는 귀찮아서 그만두고 싶을 것 같았는데 엄마랑 같이 정한 약속이라 끝까지 해 보기로 했어. 힘든 날엔 조금만 해도 괜찮다고 나에게 말해 줄게. 이 편지를 읽을 때 나는 어떤 사람이 되어 있을까? 다 끝나면 받은 돈으로 서점에 가서 읽고 싶던 책을 살 거야. 포기하고 싶어지는 날에는 오늘 쓴 이 마음을 꼭 기억하자. 할 수 있어!"  # v3.4 : 아이가 만들 때 편지 200자 필수
+
+
 def new_room(pg, creator="challenger", letter="", goal="매일 책 20분 읽기"):
     """오프라인으로 계약을 만들고 방 번호를 돌려준다 (verify=check)."""
     pg.goto(BASE + "?new=1&theme=photo", wait_until="load")
@@ -48,8 +51,9 @@ def new_room(pg, creator="challenger", letter="", goal="매일 책 20분 읽기"
     pg.click('[data-act="startday"][data-start="0"]')
     g = pg.query_selector("#goalInput")
     g.fill(goal)
-    if letter:
-        pg.fill("#letterInput", letter)
+    if creator == "challenger":
+        pg.fill("#letterInput", letter or LONG_LETTER)
+        pg.dispatch_event("#letterInput", "input")
     pg.click('[data-act="create-nosig"]')
     pg.wait_for_timeout(900)
     room = pg.evaluate("window.__jaksim && window.__jaksim.App.created && window.__jaksim.App.created.id")
@@ -116,7 +120,11 @@ def main():
         # ---------- 새 계약서 ----------
         pg.goto(BASE + "?new=1&theme=photo", wait_until="load")
         pg.wait_for_timeout(450)
-        check("30일 뒤 편지 입력칸", pg.query_selector("#letterInput") is not None)
+        pg.click('[data-act="creator"][data-who="challenger"]')
+        pg.wait_for_timeout(200)
+        check("30일 뒤 편지 입력칸 (아이가 만들 때)", pg.query_selector("#letterInput") is not None)
+        pg.click('[data-act="creator"][data-who="sponsor"]')
+        pg.wait_for_timeout(200)
         pg.click('[data-act="create-nosig"]')
         pg.wait_for_timeout(300)
         check("보호자 동의 없이 시작 → 안내 + 초점", pg.query_selector("#errConsent") is not None and
@@ -128,7 +136,7 @@ def main():
         check("금액 칩 aria-pressed", pg.get_attribute('[data-act="amount"][data-amt="custom"]', "aria-pressed") == "true")
 
         # 편지 포함 계약 (아이)
-        room = new_room(pg, "challenger", letter="30일 뒤의 나야, 매일 조금씩 해낸 게 자랑스러워")
+        room = new_room(pg, "challenger", letter=LONG_LETTER)
         check("새 방 번호는 난수 16진수(c+12자)", bool(room) and len(room) == 13 and room.startswith("c"), room)
         check("증인 열쇠도 기기에 저장", pg.evaluate("!!(JSON.parse(localStorage.getItem('jaksim301:tk:'+window.__jaksim.App.room)||'{}').witness)"))
         check("편지가 계약 이벤트로 저장", pg.evaluate("JSON.parse(localStorage.getItem('jaksim301:ops:'+window.__jaksim.App.room)||'[]').some(o=>o.k==='letter')"))
@@ -196,7 +204,7 @@ def main():
         pg.evaluate("([k,v])=>localStorage.setItem(k,v)", [f"jaksim301:ops:{room}", json.dumps(ops)])
         pg.goto(BASE + f"?room={room}&role=challenger&tab=settle", wait_until="load")
         pg.wait_for_timeout(900)
-        check("성공 기준을 채우면 편지 열림", "30일 뒤의 나야" in pg.inner_text("#app"))
+        check("30일이 끝나면 편지 열림", "30일 뒤의 나야" in pg.inner_text("#app"))
         check("계약 종료 미달 영수증", "이번 계약 영수증" in pg.inner_text("#app") or "이번 계약은 여기까지예요" in pg.inner_text("#app"))
 
         # ---------- CSV 수식 인젝션 ----------

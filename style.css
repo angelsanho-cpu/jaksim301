@@ -2761,19 +2761,156 @@ html[data-theme="receipt"] .split-cell .sc-ico { color: var(--ink); }
 .yday-line .ic { flex: 0 0 auto; margin-top: 2px; color: var(--warn); }
 html[data-theme="receipt"] .yday-line { border-radius: 3px; background: transparent; border: 1px dashed var(--line-2); }
 
-/* 자라는 나무 */
-.grow-svg { display: block; width: 100%; max-width: 280px; margin: 4px auto 0; }
-.grow-svg .trunk { fill: #7A5A3A; }
-.grow-svg .lf { fill: var(--chip); stroke: var(--line-2); stroke-width: 1; }
-.grow-svg .lf.on { fill: var(--lime); stroke: none; }
-.grow-svg .flower { fill: var(--warn); }
-.grow-t { text-align: center; font-size: 14px; font-weight: 700; margin-top: 4px; }
+/* v3.4 : 자라는 나무 (다시 그림) — 하늘·언덕·줄기·가지·잎·열매·꽃·새·나비 */
+.grow-card { overflow: hidden; }
+.grow-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.grow-head .gk { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.grow-head .gt { margin-top: 2px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+.grow-head .gn { text-align: right; line-height: 1; }
+.grow-head .gn b { font-size: 30px; font-weight: 900; letter-spacing: -0.03em; }
+.grow-head .gn span { display: block; margin-top: 3px; font-size: 13px; color: var(--ink-2); }
+.grow-stage { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 10px 0 8px; }
+.grow-stage i { height: 5px; border-radius: 3px; background: var(--chip); }
+.grow-stage i.on { background: linear-gradient(90deg, #7BD88F, #3FBF6A); }
+.grow-stage i.cur { box-shadow: 0 0 0 2px rgba(63, 191, 106, 0.35); }
+.grow-svg {
+  display: block; width: 100%; height: auto; border-radius: 18px;
+  --sk1: #BFE6FF; --sk2: #F3FBEF; --sn1: rgba(255, 214, 102, 0.75); --sn2: rgba(255, 214, 102, 0);
+  --sun: #FFC93C; --hill: #8FD694; --hill2: #BCE8B5; --grass: #4FAF5B; --soil: #8A5F3C;
+  --tr1: #6B4528; --tr2: #9C6B42; --branch: #85572F;
+  --l1: #3FBF6A; --l2: #78D35B; --l3: #2E9E5B; --l4: #A6DB4A; --l5: #F2B33D;
+  --fruit: #FF5A4E; --pet: #FF8FB1; --fc: #FFD84D; --star: #FFC93C;
+  --bird: #4A90E2; --wing1: #FF9F43; --wing2: #FFD166; --dew: #FFFFFF; --cloud: #FFFFFF; --starf: transparent;
+  --l6: #5CC8B0; --l7: #FF9E7A; --cn0: rgba(63, 191, 106, 0.22); --cn1: rgba(120, 211, 91, 0.20); --cn2: rgba(46, 158, 91, 0.16);
+  --spark: #FFD34D; --pet2: #FFD84D; --pet3: #B98CFF;
+}
+html[data-theme="photo"]:not([data-day="1"]) .grow-svg {
+  --sk1: #0E1A3A; --sk2: #1B2D3F; --sn1: rgba(200, 255, 0, 0.28); --sn2: rgba(200, 255, 0, 0);
+  --sun: #F4F7D9; --hill: #2F6B47; --hill2: #24503A; --grass: #5CC97A; --soil: #6B4B33;
+  --tr1: #7A5235; --tr2: #A5774C; --branch: #96693F;
+  --l1: #C8FF00; --l2: #7CF29C; --l3: #39D98A; --l4: #E4FF7A; --l5: #FFC861;
+  --cloud: rgba(255, 255, 255, 0.10); --starf: #FFFFFF; --dew: #E8FFF7;
+  --l6: #5FE3D0; --l7: #FF9E7A; --cn0: rgba(200, 255, 0, 0.12); --cn1: rgba(124, 242, 156, 0.12); --cn2: rgba(57, 217, 138, 0.10); --spark: #FFF3A8;
+}
+html[data-theme="receipt"] .grow-svg {
+  --sk1: #FBF8F0; --sk2: #F3EEE2; --sn1: rgba(181, 52, 42, 0.10); --sn2: rgba(181, 52, 42, 0);
+  --sun: #B5342A; --hill: #E3DBC9; --hill2: #EDE6D6; --grass: #564E43; --soil: #453E34;
+  --tr1: #15120E; --tr2: #453E34; --branch: #15120E;
+  --l1: #15120E; --l2: #3A342B; --l3: #15120E; --l4: #564E43; --l5: #B5342A;
+  --fruit: #B5342A; --pet: #B5342A; --fc: #FBF8F0; --star: #B5342A; --bird: #15120E; --wing1: #B5342A; --wing2: #564E43;
+  --cloud: transparent; --dew: #FBF8F0;
+  --l6: #3A342B; --l7: #B5342A; --cn0: rgba(20, 17, 13, 0.05); --cn1: rgba(20, 17, 13, 0.04); --cn2: rgba(20, 17, 13, 0.03);
+  --spark: #B5342A; --pet2: #15120E; --pet3: #564E43;
+  border: 1px dashed var(--line-2); border-radius: 4px;
+}
+.grow-svg .sk1 { stop-color: var(--sk1); } .grow-svg .sk2 { stop-color: var(--sk2); }
+.grow-svg .sn1 { stop-color: var(--sn1); } .grow-svg .sn2 { stop-color: var(--sn2); }
+.grow-svg .tr1 { stop-color: var(--tr1); } .grow-svg .tr2 { stop-color: var(--tr2); }
+.grow-svg .sun { fill: var(--sun); }
+.grow-svg .stars circle { fill: var(--starf); }
+.grow-svg .cloud ellipse { fill: var(--cloud); }
+.grow-svg .hill { fill: var(--hill); } .grow-svg .hill2 { fill: var(--hill2); }
+.grow-svg .grass { stroke: var(--grass); stroke-width: 1.6; stroke-linecap: round; fill: none; }
+.grow-svg .soil { fill: var(--soil); opacity: 0.85; }
+.grow-svg .seed { fill: var(--tr2); }
+.grow-svg .sprout-hint { fill: none; stroke: var(--l1); stroke-width: 2; stroke-dasharray: 3 3; stroke-linecap: round; animation: gt-pulse 2.4s ease-in-out infinite; }
+.grow-svg .trunk { stroke: none; }
+.grow-svg .bark { fill: none; stroke: rgba(0, 0, 0, 0.22); stroke-width: 1.2; stroke-linecap: round; }
+.grow-svg .branch { fill: none; stroke: var(--branch); stroke-linecap: round; }
+.grow-svg .tl { cursor: pointer; }
+.grow-svg .lf { stroke: rgba(0, 0, 0, 0.12); stroke-width: 0.6; transform-box: fill-box; transform-origin: 0% 50%; }
+.grow-svg .lf.l1 { fill: var(--l1); } .grow-svg .lf.l2 { fill: var(--l2); } .grow-svg .lf.l3 { fill: var(--l3); }
+.grow-svg .lf.l4 { fill: var(--l4); } .grow-svg .lf.l5 { fill: var(--l5); }
+.grow-svg .lf.l6 { fill: var(--l6); } .grow-svg .lf.l7 { fill: var(--l7); }
+.grow-svg .lf.gold { filter: drop-shadow(0 0 3px rgba(255, 196, 60, 0.8)); }
+.grow-svg .canopy { pointer-events: none; }
+.grow-svg .canopy.c0 { fill: var(--cn0); } .grow-svg .canopy.c1 { fill: var(--cn1); } .grow-svg .canopy.c2 { fill: var(--cn2); }
+.grow-svg .spark { fill: var(--spark); animation: gt-glow 2.2s ease-in-out infinite; pointer-events: none; }
+.grow-svg .spark.tw1 { animation-delay: 0.7s; } .grow-svg .spark.tw2 { animation-delay: 1.4s; }
+.grow-svg .gf.g1 .pet { fill: var(--pet2); } .grow-svg .gf.g2 .pet { fill: var(--pet3); }
+.grow-svg .rainbow { fill: none; stroke-width: 6; opacity: 0.55; }
+.grow-svg .r1 { stroke: #FF6B6B; } .grow-svg .r2 { stroke: #FFB347; } .grow-svg .r3 { stroke: #FFE066; } .grow-svg .r4 { stroke: #7BD88F; } .grow-svg .r5 { stroke: #6FA8FF; }
+html[data-theme="receipt"] .grow-svg .rainbow { stroke: var(--ink); opacity: 0.18; stroke-dasharray: 4 4; }
+.grow-svg .rib { fill: none; stroke: rgba(255, 255, 255, 0.45); stroke-width: 0.8; stroke-linecap: round; pointer-events: none; }
+html[data-theme="receipt"] .grow-svg .rib { stroke: rgba(251, 248, 240, 0.6); }
+.grow-svg .lf.new { animation: gt-pop 0.9s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.grow-svg .tl:hover .lf, .grow-svg .tl:focus .lf { filter: brightness(1.12); }
+.grow-svg .dew { fill: var(--dew); opacity: 0.95; pointer-events: none; }
+.grow-svg .bud-ring { fill: none; stroke: var(--l1); stroke-width: 1.6; stroke-dasharray: 3 3; animation: gt-pulse 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.grow-svg .bud-dot { fill: var(--l4); animation: gt-glow 1.8s ease-in-out infinite; }
+.grow-svg .fruit circle { fill: var(--fruit); } .grow-svg .fruit .hl { fill: rgba(255, 255, 255, 0.7); }
+.grow-svg .fruit .stem { stroke: var(--branch); stroke-width: 1.4; fill: none; }
+.grow-svg .pet { fill: var(--pet); } .grow-svg .fc { fill: var(--fc); }
+.grow-svg .star { fill: var(--star); filter: drop-shadow(0 0 6px rgba(255, 201, 60, 0.7)); animation: gt-glow 2.6s ease-in-out infinite; }
+.grow-svg .bird .bd { fill: var(--bird); } .grow-svg .bird .bk { fill: #FFB020; } .grow-svg .bird .eye { fill: #fff; }
+.grow-svg .bird .wg { fill: none; stroke: rgba(255, 255, 255, 0.7); stroke-width: 1.2; stroke-linecap: round; }
+.grow-svg .bfly { animation: gt-float 3.2s ease-in-out infinite; }
+.grow-svg .bfly .w1 { fill: var(--wing1); } .grow-svg .bfly .w2 { fill: var(--wing2); }
+.grow-svg .bfly .bb { stroke: #3A2A1A; stroke-width: 1.4; stroke-linecap: round; }
+.grow-svg.done30 .hill { fill: var(--l4); }
+@keyframes gt-pop { 0% { transform: scale(0) rotate(-20deg); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes gt-pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+@keyframes gt-glow { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+@keyframes gt-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-6px, -5px); } }
+@media (prefers-reduced-motion: reduce) {
+  .grow-svg .lf.new, .grow-svg .bud-ring, .grow-svg .bud-dot, .grow-svg .star, .grow-svg .bfly, .grow-svg .sprout-hint, .grow-svg .spark { animation: none; }
+}
+.grow-t { text-align: center; font-size: 14px; font-weight: 700; margin-top: 10px; }
+.grow-goals { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+.grow-goals span { padding: 4px 10px; border-radius: 999px; background: var(--chip); font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.grow-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+.grow-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.grow-legend .sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.grow-legend .sw.l { background: #3FBF6A; border-radius: 0 60% 0 60%; }
+.grow-legend .sw.f { background: #FF5A4E; } .grow-legend .sw.w { background: #FF8FB1; }
+.grow-legend .sw.b { background: #4A90E2; } .grow-legend .sw.y { background: #FF9F43; }
+.grow-legend .sw.d { background: #DFF3FF; border: 1px solid var(--line-2); }
+html[data-theme="receipt"] .grow-legend .sw.l, html[data-theme="receipt"] .grow-legend .sw.b { background: var(--ink); }
+html[data-theme="receipt"] .grow-legend .sw.f, html[data-theme="receipt"] .grow-legend .sw.w, html[data-theme="receipt"] .grow-legend .sw.y { background: var(--red); }
+html[data-theme="receipt"] .grow-stage i.on { background: var(--ink); }
+.grow-tip { text-align: center; margin-top: 6px; }
 
 /* v3.3 (2) : 취소 이력 · 잔소리 없이 ○일째 */
 .audit-list { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--card-2); }
 .audit-row { display: flex; align-items: center; gap: 6px; margin: 2px 0; font-size: 13px; color: var(--ink-2); line-height: 1.45; }
 .calm-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line-2); font-size: 14px; }
 .calm-line b { font-weight: 800; }
-/* v3.3 : 낮 테마 — 자라는 나무 잎도 흰 바탕에서 보이게 (그래픽 대비 3:1 이상) */
-html[data-theme="photo"][data-day="1"] .grow-svg .lf.on { fill: var(--ok); }
-html[data-theme="receipt"] .grow-svg .lf.on { fill: var(--ink); }
+
+
+/* v3.4 : 30일 뒤 편지 — 200자 칸 · 봉투 */
+.letter-field { margin-top: 6px; }
+.lf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.lf-chips .chip { font-size: 13px; }
+.letter-ta { min-height: 150px; line-height: 1.7; resize: vertical; }
+.lf-meter { height: 6px; margin-top: 8px; border-radius: 3px; background: var(--chip); overflow: hidden; }
+.lf-meter i { display: block; height: 100%; background: linear-gradient(90deg, #FFB347, #3FBF6A); transition: width 0.2s; }
+html[data-theme="receipt"] .lf-meter i { background: var(--ink); }
+.lf-count { margin-top: 5px; font-size: 13px; font-weight: 700; color: var(--ink-2); text-align: right; }
+.letter-card.need { border: 1.5px solid var(--lime-dim, var(--line-2)); }
+.letter-card.opened { background: linear-gradient(180deg, rgba(255, 201, 60, 0.12), transparent 60%), var(--card); }
+.envelope { position: relative; width: 120px; height: 76px; margin: 12px auto 4px; border-radius: 8px; background: #F6E7C8; box-shadow: var(--shadow-s); overflow: hidden; }
+.envelope .flap { position: absolute; left: 0; right: 0; top: 0; height: 0; border-left: 60px solid transparent; border-right: 60px solid transparent; border-top: 44px solid #EBD2A2; }
+.envelope .seal { position: absolute; left: 50%; top: 32px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: #D8483E; color: #fff; display: flex; align-items: center; justify-content: center; }
+html[data-theme="receipt"] .envelope { background: var(--paper-2); border: 1px dashed var(--line-2); box-shadow: none; }
+html[data-theme="receipt"] .envelope .flap { border-top-color: var(--line); }
+html[data-theme="receipt"] .envelope .seal { background: var(--red); }
+.letter-card.sealed .letter-sealed { justify-content: center; }
+
+/* v3.4 : 증인 링크 관리 · 열람 기록 · 복구 코드 · 서버 알림 */
+.views-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 8px 2px; font-size: 13px; color: var(--ink-2); }
+.views-line .linkbtn { margin-left: auto; font-size: 13px; }
+.wl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.wl-row.off { opacity: 0.55; }
+.wl-n { font-size: 15px; font-weight: 800; }
+.wl-d { margin-top: 2px; font-size: 13px; color: var(--ink-2); }
+.wl-acts { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.linkbtn.danger { color: var(--warn); }
+.wl-add { display: flex; gap: 8px; margin: 14px 0 6px; }
+.wl-add .input { flex: 1 1 auto; min-width: 0; }
+.wl-add .cta { flex: 0 0 auto; width: auto; margin: 0; padding: 0 16px; }
+.code-box { margin: 12px 0; padding: 14px; border-radius: 12px; background: var(--card-2); border: 1px dashed var(--line-2); font-family: var(--mono, ui-monospace, monospace); font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-align: center; word-break: break-all; user-select: all; }
+.remind-opt.spush { border: 1px solid var(--line-2); }
+.spush-meta { display: block; margin-top: 6px; font-size: 12.5px; color: var(--ink-3); }
+.promo-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: var(--chip); font-size: 13px; color: var(--ink-2); }
+.promo-line a { color: inherit; font-weight: 700; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
+.promo-line .linkbtn { min-height: 44px; padding: 0 6px; flex: none; }

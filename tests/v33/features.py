@@ -52,13 +52,18 @@ def main():
     sql = open(os.path.join(REPO, "supabase", "jaksim301_v33_update.sql"), encoding="utf-8").read()
 
     print("[정적]")
-    check("앱 빌드 v3.3", "VERSION: '3.3'" in js)
-    check("정적 자원 ?v=38 · SW 캐시 v33-38", "app.js?v=38" in html and "style.css?v=38" in html and "jaksim301-v33-38" in sw)
+    # v3.4 부터는 '현재 버전' 기준으로 본다 (v3.3 이상이면 통과, 자원·캐시 번호는 서로 맞아야 한다)
+    mv = re.search(r"VERSION: '(\d+)\.(\d+)'", js)
+    CUR = "v%s.%s" % (mv.group(1), mv.group(2)) if mv else "v?"
+    mq = re.search(r"app\.js\?v=(\d+)", html)
+    QV = mq.group(1) if mq else "?"
+    check("앱 빌드 v3.3 이상 (" + CUR + ")", mv and (int(mv.group(1)), int(mv.group(2))) >= (3, 3))
+    check("정적 자원 ?v=" + QV + " · SW 캐시 번호 일치", int(QV) >= 38 and "style.css?v=" + QV in html and re.search(r"jaksim301-v\d+-" + QV + "'", sw))
     check("SW: QR 그림 3종 캐시", all(q in sw for q in ["qr-fridge.png", "qr-pharmacy.png", "qr-academy.png"]))
     check("QR 그림 파일 3종 존재", all(os.path.exists(os.path.join(REPO, q)) for q in ["qr-fridge.png", "qr-pharmacy.png", "qr-academy.png"]))
     check("REST 예비 경로 제거 (mode 'rest' 없음)", "mode = 'rest'" not in js and "SUPA.table" not in js)
-    check("개인정보처리방침 v3.3 · 400일 자동 삭제", "개정 v3.3" in priv and "400일" in priv and "준비 중" not in priv)
-    check("이용약관 v3.3 · 달성률 보너스 · 저축 매칭", "개정 v3.3" in terms and "달성률 보너스" in terms and "저축 매칭" in terms)
+    check("개인정보처리방침 v3.3 · 400일 자동 삭제", "개정 " + CUR in priv and "400일" in priv and "준비 중" not in priv)
+    check("이용약관 v3.3 · 달성률 보너스 · 저축 매칭", "개정 " + CUR in terms and "달성률 보너스" in terms and "저축 매칭" in terms)
     check("SQL v3.3: 예전 표 잠금 + 자동 정리 함수", "jaksim301_rooms" in sql and "jaksim_purge" in sql and "revoke" in sql.lower())
     check("SQL v3.3: 증인 호칭 검증", "v_who" in sql and "가족" in sql)
     check("SQL v3.3: 새 이벤트 허용 목록", all(e in sql for e in ["witness_brag", "qr_print", "split_set", "calm_share"]))
@@ -79,7 +84,7 @@ def main():
         pg.goto(BASE, wait_until="load")
         pg.wait_for_timeout(700)
         t = pg.inner_text("#app")
-        check("홈 하단 v3.3", "작심삼공일 v3.3" in t, t[-200:])
+        check("홈 하단 " + CUR, "작심삼공일 " + CUR in t, t[-200:])
         check("홈: '돈을 받지도, 맡지도 않아요' 안내", "돈을 받지도, 맡지도 않아요" in t)
 
         print("[설 시즌]")
@@ -114,7 +119,7 @@ def main():
         cfg = next((o["v"] for o in ops if o.get("k") == "config"), {})
         check("계약 설정에 tiers · match · pledge 저장", cfg.get("tiers") is True and cfg.get("match") == 20 and cfg.get("pledge") == "밤 9시 이후 휴대폰 안 보기", {k: cfg.get(k) for k in ("tiers", "match", "pledge")})
         cons = cfg.get("consent") or next((o for o in ops if o.get("k") == "consent"), {})
-        check("법정대리인 동의 기록에 문구 버전", cons.get("ver") == "v3.3", cons)
+        check("법정대리인 동의 기록에 문구 버전", cons.get("ver") == CUR, cons)
 
         # 28일 인증된 상태로 만든다 (오늘이 29일차) + 어제 취소 1건
         today = date.today()
@@ -165,13 +170,13 @@ def main():
         click(pg, '#sheet [data-act="whatsnew"]')
         pg.wait_for_timeout(400)
         st = pg.inner_text("#sheet")
-        check("새 기능 시트: v3.3 항목", "v3.3 새 기능" in st and "달성률 보너스" in st and "자라는 나무" in st, st[:120])
+        check("새 기능 시트: v3.3 항목", CUR + " 새 기능" in st and "달성률 보너스" in st and "자라는 나무" in st, st[:120])
         click(pg, '#sheet [data-act="close"]')
         pg.wait_for_timeout(300)
 
         print("[취소 이력]")
         yi = (today - timedelta(days=1) - start).days + 1
-        pg.evaluate(f"document.querySelector('[data-act=\"day\"][data-day=\"{yi}\"]') && document.querySelector('[data-act=\"day\"][data-day=\"{yi}\"]').click()")
+        pg.evaluate(f"(function(){{ var e=document.querySelector('button[data-act=\"day\"][data-day=\"{yi}\"]'); e&&e.click(); }})()")
         pg.wait_for_timeout(500)
         h3 = pg.evaluate("(document.querySelector('#sheet .sheet-head h3')||{}).innerText || ''")
         check("달력 칸 → 그날 기록 시트 (테마 전환 아님)", "일차" in h3 and pg.evaluate("document.documentElement.getAttribute('data-day')") != "on", h3)
@@ -224,8 +229,9 @@ def main():
         check("이번 주 한 줄: 화면 읽기 문구", lab.startswith("이번 주:") and "인증" in lab, lab)
         gc = pg.query_selector(".grow-card")
         gt = gc.inner_text() if gc else ""
-        check("자라는 나무: 29/30 잎", "29/30" in gt or "28/30" in gt, gt[:80])
-        check("잎 30개 그림", pg.evaluate("document.querySelectorAll('.grow-svg .lf').length") == 30)
+        gn = pg.evaluate("(document.querySelector('.grow-head .gn b')||{}).textContent")
+        check("자라는 나무: 29/30 잎", gn in ("28", "29"), gt[:80])
+        check("v3.4 잎 = 인증한 날 수", str(pg.evaluate("document.querySelectorAll('.grow-svg .lf').length")) == gn)
         check("잔소리 없이 ○일째", "잔소리 없이" in gt, gt)
         check("부모 약속 한 줄 (아이 화면)", pg.query_selector(".pledge-line") is not None)
         click(pg, '[data-act="remind"]')

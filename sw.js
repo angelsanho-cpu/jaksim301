@@ -1,16 +1,16 @@
-/* 작심삼공일 v3.3 — 오프라인 셸 + 홈 화면 설치(PWA) + 알림
+/* 작심삼공일 v3.4 — 오프라인 셸 + 홈 화면 설치(PWA) + 알림
    · 정적 파일만 캐시한다. Supabase(/rest/v1/) 응답은 절대 캐시하지 않는다.
    · 앱 버전을 올릴 때 CACHE 이름과 index.html 의 ?v= 를 함께 올린다.
    · 알림 설정 요약은 'jaksim301-meta' 캐시의 remind.json (앱이 써 둔다 · 토큰 없음)
    · V32-155 : 잠금 화면 숨김이면 제목에도 아이 이름을 넣지 않는다 */
-var CACHE = 'jaksim301-v33-38';
+var CACHE = 'jaksim301-v34-39';
 var META = 'jaksim301-meta';
 var ASSETS = [
   './',
   './index.html',
   './boot.js?v=1',
-  './app.js?v=38',
-  './style.css?v=38',
+  './app.js?v=39',
+  './style.css?v=39',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
@@ -157,6 +157,30 @@ function remindDue() {
 
 self.addEventListener('periodicsync', function (e) {
   if (e.tag === 'jaksim-remind') e.waitUntil(remindDue());
+});
+
+/* v3.4 : 서버 웹 푸시 (안심핑 #12) — 앱이 꺼져 있어도 온다. 받은 알림 20개는 기기에만 남긴다 (#21) */
+self.addEventListener('push', function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = {}; }
+  var title = String(d.title || '작심삼공일').slice(0, 60);
+  var body = String(d.body || '').slice(0, 140);
+  var url = /^\.\/\?room=[a-z0-9]{4,64}$/.test(String(d.url || '')) ? d.url : './';
+  var room = (/room=([a-z0-9]{4,64})/.exec(url) || [])[1] || '';
+  var tag = /^jaksim-[a-z0-9]{1,8}$/.test(String(d.tag || '')) ? d.tag : 'jaksim-push';
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(title, { body: body, tag: tag, renotify: true, icon: './icon-192.png', badge: './icon-192.png', data: { url: url } }),
+    caches.open('jaksim301-meta').then(function (c) {
+      return c.match('./pushlog.json').then(function (r) { return r ? r.json() : { list: [] }; }).catch(function () { return { list: [] }; })
+        .then(function (j) {
+          var list = [{ title: title, body: body, room: room, at: Date.now() }].concat((j && j.list) || []).slice(0, 20);
+          return c.put('./pushlog.json', new Response(JSON.stringify({ list: list }), { headers: { 'content-type': 'application/json' } }));
+        });
+    }).catch(function () {}),
+    self.clients.matchAll({ type: 'window' }).then(function (cs) {
+      cs.forEach(function (c) { try { c.postMessage({ type: 'PUSH', room: room }); } catch (err) {} });
+    })
+  ]));
 });
 
 self.addEventListener('notificationclick', function (e) {

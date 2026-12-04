@@ -41,6 +41,28 @@
   function cleanText(s, n) {
     return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, n || 40);
   }
+  /* v3.4 : 30일 뒤 편지 — 시작 전에 200자 이상 (산호님 제안). 줄바꿈은 살린다.
+     글자 수는 띄어쓰기를 포함해 세되, 같은 글자 3번 이상 반복(ㅋㅋㅋㅋ)·연속 공백은 줄여서 센다 */
+  var LETTER_MIN = 200, LETTER_MAX = 1000;
+  function cleanLetter(s) {
+    return String(s == null ? '' : s).replace(/\r/g, '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '')
+      .replace(/\n{3,}/g, '\n\n').trim().slice(0, LETTER_MAX);
+  }
+  function letterLen(s) {
+    return cleanLetter(s).replace(/\s+/g, ' ').replace(/(.)\1{2,}/g, '$1$1').length;
+  }
+  function letterOk(s) {
+    var t = cleanLetter(s).replace(/\s+/g, '');
+    var uniq = {}; for (var i = 0; i < t.length; i++) uniq[t[i]] = 1;
+    return letterLen(s) >= LETTER_MIN && Object.keys(uniq).length >= 25;
+  }
+  var LETTER_PROMPTS = [
+    ['왜', '내가 이 약속을 한 이유는 '],
+    ['힘든 날', '\n하기 싫은 날의 나에게 하고 싶은 말은 '],
+    ['30일 뒤', '\n30일 뒤의 내가 이런 모습이면 좋겠어. '],
+    ['고마운 사람', '\n옆에서 응원해 주는 사람에게 '],
+    ['보상', '\n보상을 받으면 하고 싶은 것은 ']
+  ];
   /* V32-008 : 날짜 키는 YYYY-MM-DD 만 통과 ('__proto__' 같은 키가 상태 객체를 건드리지 않게) */
   function safeDate(k) { return /^\d{4}-\d{2}-\d{2}$/.test(String(k || '')) ? String(k) : ''; }
 
@@ -529,7 +551,7 @@
         st.wishUsed.push({ id: op.id, t: Number(op.t) || 0, n: Math.max(1, Math.min(9, Number(op.n) || 1)), by: op.r || op.by || 'sponsor' });
       } else if (op.k === 'letter') {
         /* V32-129 : 30일 뒤 편지 — 시작할 때 아이가 한 줄, 끝나면 열린다 */
-        var lt = cleanText(op.text, 200);
+        var lt = cleanLetter(op.text);
         if (lt) st.letter = { text: lt, t: Number(op.t) || 0, by: op.r || 'challenger' };
       } else if (op.k === 'received') {
         st.received = { t: op.t, amount: Number(op.amount) || 0 };
@@ -1741,6 +1763,7 @@
         '<span>앱을 열어 두었거나 홈 화면에 추가한 앱에서 알려요. ' + (perm === 'denied' ? '지금은 휴대폰 설정에서 알림이 꺼져 있어요.' : '') + '</span>' +
         '<button class="gbtn" data-act="' + (v.on ? 'remind-off' : 'remind-on') + '">' + (v.on ? '기기 알림 끄기' : '기기 알림 켜기') + '</button>' +
       '</div>' +
+      '<div id="spushBox"></div>' +
       '<button class="remind-opt toggle-row" data-act="remind-hide" aria-pressed="' + Remind.hidden(v) + '">' +
         '<b>' + ic('shield', 16) + ' 잠금 화면에 약속 내용 숨기기 ' + (Remind.hidden(v) ? '<em class="on">켜짐</em>' : '<em>꺼짐</em>') + '</b>' +
         '<span>알림과 캘린더에 \'30일 약속\'으로만 보여요. 친구가 화면을 봐도 무슨 약속인지 몰라요.</span>' +
@@ -1767,6 +1790,7 @@
     );
     var ti = document.getElementById('remindTime');
     if (ti) ti.addEventListener('change', function () { if (/^\d{2}:\d{2}$/.test(ti.value)) saveRemind({ time: ti.value }); });
+    V34.fillPushBox();
   }
   function saveRemind(patch) {
     var rs = roomState();
@@ -1775,6 +1799,7 @@
       role: App.role, goal: rs ? rs.cfg.goal : '', name: nameOf('challenger'), start: rs ? rs.start : ''
     });
     Remind.set(App.room, v);
+    V34.syncPrefs();
     return v;
   }
 
@@ -2327,6 +2352,7 @@
         (hero.season ? '<button class="ghost" data-act="tpl">' + ic('receipt', 15) + ' 인쇄용 계약서 3종 보기</button>' : '') +
         '<button class="ghost" data-act="demo">데모 방 구경하기</button>' +
         '<button class="linkbtn help-link" data-act="help">처음이면 15초 사용법 보기</button>' +
+        '<button class="linkbtn help-link" data-act="recover-open">부모 휴대폰을 바꿨어요 · 복구 코드로 열기</button>' +
         '<p class="fineprint">이 앱은 돈을 받지도, 맡지도 않아요 · 기록과 계산만 해요</p>' +
       '</section>' +
       (pack ? seasonBlock() : '') +
@@ -2340,8 +2366,9 @@
         '<details class="data-table"><summary>' + ic('list', 14) + ' 저장하는 정보 · 저장하지 않는 정보</summary>' +
           '<table><thead><tr><th scope="col">저장해요 (그 계약서 안에만)</th><th scope="col">저장하지 않아요</th></tr></thead><tbody>' +
           '<tr><td>부르는 이름(호칭)·약속·금액</td><td>실명·전화번호·이메일·계정</td></tr>' +
-          '<tr><td>인증 날짜·사진·한 줄 메모·서명</td><td>위치·연락처·기기 식별자</td></tr>' +
+          '<tr><td>인증 날짜·사진·한 줄 메모·서명</td><td>위치·연락처·광고용 기기 식별자</td></tr>' +
           '<tr><td>익명 숫자 통계(방문·인증 횟수)</td><td>광고 ID · 외부 광고·분석 도구</td></tr>' +
+          '<tr><td>서버 알림을 켠 기기의 알림 주소(끄면 삭제)</td><td>푸시 알림 내용 속 사진·메모·열쇠</td></tr>' +
           '<tr><td>남용 방지용 IP 암호값(1~7일 뒤 삭제)</td><td>결제·계좌 정보</td></tr>' +
           '</tbody></table>' +
           '<p class="fineprint">서버: Supabase 서울 리전 · 자세히는 ' + privacyLink() + '</p>' +
@@ -2603,11 +2630,14 @@
       '</div>' +
 
       /* V32-129 : 30일 뒤 편지 (선택) */
-      '<div class="field">' +
-        '<label for="letterInput">30일 뒤 나에게 편지 <span class="counter">선택 · 200자</span></label>' +
-        '<textarea class="memo-input" id="letterInput" maxlength="200" rows="3" placeholder="예: 30일 뒤의 나야, 매일 조금씩 해낸 게 자랑스러워">' + esc(d.letter || '') + '</textarea>' +
-        '<p class="hint">성공 기준을 채우면 이 편지가 열려요. 비워 두어도 괜찮아요.</p>' +
-      '</div>' +
+      (d.creator === 'challenger'
+        ? '<div class="field' + (App.formErr && App.formErr.letter ? ' err' : '') + '" id="letterFieldWrap">' +
+            '<label for="letterInput">30일 뒤 나에게 편지 <span class="counter">필수 · ' + LETTER_MIN + '자 이상</span></label>' +
+            letterField('letterInput', d.letter || '') +
+            (App.formErr && App.formErr.letter ? '<p class="err-msg" role="alert">' + App.formErr.letter + '</p>' : '') +
+            '<p class="hint">30일이 끝나는 날 자동으로 열려요. 그 전에는 아무도 못 읽어요.</p>' +
+          '</div>'
+        : '<div class="field"><p class="hint">' + ic('pen', 13) + ' 아이는 서명할 때 <b>30일 뒤 나에게 편지</b>(' + LETTER_MIN + '자 이상)를 써요. 30일이 끝나는 날 열려요.</p></div>') +
 
       '<div class="field">' +
         '<label>서명 <span class="counter">손가락으로</span></label>' +
@@ -2819,18 +2849,6 @@
   }
 
   /* ---------------- 오늘 ---------------- */
-  /* v3.3 : 자라는 나무 — 인증할 때마다 잎이 하나씩 (Forest 차용 ⑪) · 아이 화면 · 포토 테마 */
-  var LEAF_POS = (function () {
-    /* v3.3 : 잎끼리 겹치지 않게 6·10·14 (안쪽부터 차오름) */
-    var out = [], rings = [[6, 6], [30, 10], [52, 14]], cx = 110, cy = 80;
-    rings.forEach(function (r) {
-      for (var i = 0; i < r[1]; i++) {
-        var a = (Math.PI * 2 * i) / r[1] + r[0] / 50;
-        out.push([Math.round(cx + Math.cos(a) * (r[0] + 14) * 1.25), Math.round(cy + Math.sin(a) * (r[0] + 14) * 0.85)]);
-      }
-    });
-    return out;                       /* 30개 */
-  })();
   /* v3.3 : 잔소리(부모 찌르기) 없이 지낸 날 — 아이가 자랑하는 숫자 (안심핑 #51) */
   function calmDays(rs) {
     if (!rs || rs.beforeStart) return 0;
@@ -2847,20 +2865,233 @@
       location.origin + location.pathname + '?ref=calm';
   }
 
+  /* v3.4 : 자라는 나무 (다시 그림)
+     - 인증한 날마다 잎 1장 (30장). 잎을 누르면 그날 기록이 열린다.
+     - 씨앗 → 새싹 → 어린 나무 → 가지가 무성 → 큰 나무 → 완성 (6단계, 줄기·가지가 실제로 길어진다)
+     - 열매 = 소원권(7일 연속), 꽃 = 성공 기준 달성, 새 = 받은 응원 하트, 나비 = 가족 한마디
+     - 놓친 날은 그리지 않는다 (아이 화면은 칭찬만 — 숫자는 보드·정산에 그대로 있다)
+     - 아이·부모·증인, 포토·영수증 테마, 데모 방 모두에서 보인다 */
+  var TREE = {
+    W: 320, H: 260, GY: 228, CX: 160,
+    /* 가지: f = 줄기 아래에서 위로의 위치, s = 좌우, a = 올라가는 각도, L = 다 자랐을 때 길이 */
+    BR: [
+      { f: 0.86, s: -1, a: 42, L: 48 }, { f: 0.80, s: 1, a: 40, L: 50 },
+      { f: 0.70, s: -1, a: 30, L: 62 }, { f: 0.64, s: 1, a: 28, L: 64 },
+      { f: 0.54, s: -1, a: 22, L: 70 }, { f: 0.48, s: 1, a: 20, L: 70 },
+      { f: 0.38, s: -1, a: 15, L: 60 }, { f: 0.33, s: 1, a: 13, L: 58 }
+    ],
+    /* 줄기 꼭대기 잎 6장: [x, y, 향하는 각도(도, 위쪽이 +)] */
+    CROWN: [[-4, 2, 160], [4, 2, 20], [-3, -6, 125], [3, -6, 55], [0, -10, 90], [0, 8, 230]],
+    STAGES: [
+      { n: 0, t: '씨앗을 심었어요', s: '씨앗' }, { n: 1, t: '새싹이 났어요', s: '새싹' },
+      { n: 5, t: '어린 나무로 자라는 중', s: '어린 나무' }, { n: 12, t: '가지가 무성해졌어요', s: '무성한 나무' },
+      { n: 21, t: '큰 나무가 됐어요', s: '큰 나무' }, { n: 30, t: '30일 나무 완성!', s: '완성' }
+    ]
+  };
+  function treeStage(n) {
+    var st = TREE.STAGES[0];
+    for (var i = 0; i < TREE.STAGES.length; i++) if (n >= TREE.STAGES[i].n) st = TREE.STAGES[i];
+    return st;
+  }
+  function treeNext(n) {
+    for (var i = 0; i < TREE.STAGES.length; i++) if (TREE.STAGES[i].n > n) return TREE.STAGES[i];
+    return null;
+  }
+  /* 잎 자리 30개 — 순서대로 채워진다 (꼭대기 6장 → 위쪽 가지부터 3장씩) */
+  function treeSlots(n) {
+    var T = TREE, prog = Math.min(30, Math.max(n, 1)) / 30;
+    var h = 52 + 118 * Math.pow(prog, 0.7);            /* 줄기 높이 */
+    var top = T.GY - h;
+    var slots = [], branches = [];
+    T.CROWN.forEach(function (c) { slots.push({ x: T.CX + c[0], y: top + c[1], a: c[2], br: -1 }); });
+    T.BR.forEach(function (b, bi) {
+      var ay = T.GY - b.f * h;
+      var len = b.L * 1.12 * (0.55 + 0.45 * prog);
+      var rad = b.a * Math.PI / 180;
+      var ex = T.CX + b.s * len * Math.cos(rad), ey = ay - len * Math.sin(rad);
+      var qx = T.CX + b.s * len * 0.5 * Math.cos(rad), qy = ay - len * 0.5 * Math.sin(rad) - 9;   /* 위로 휘는 가지 */
+      branches.push({ x0: T.CX, y0: ay, qx: qx, qy: qy, x1: ex, y1: ey, s: b.s });
+      [0.52, 0.8, 1].forEach(function (t, k) {
+        var u = 1 - t;
+        var x = u * u * T.CX + 2 * u * t * qx + t * t * ex;
+        var y = u * u * ay + 2 * u * t * qy + t * t * ey;
+        var dx = 2 * u * (qx - T.CX) + 2 * t * (ex - qx), dy = 2 * u * (qy - ay) + 2 * t * (ey - qy);
+        var dir = Math.atan2(-dy, dx) * 180 / Math.PI;    /* 위쪽이 + */
+        var off = k === 2 ? 0 : (k === 0 ? 48 : -48) * b.s;
+        slots.push({ x: x, y: y, a: dir + off, br: bi });
+      });
+    });
+    return { h: h, top: top, slots: slots, branches: branches };
+  }
+  function treeLeaf(x, y, a, cls, day, size) {
+    var sc = size || 1;
+    return '<g class="tl" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (-a).toFixed(1) + ') scale(' + sc + ')"' +
+      (day ? ' data-act="day" data-day="' + day + '"' : '') + '>' +
+      '<path class="' + cls + '" d="M0 0C4 -7 12 -8 19 0C12 8 4 7 0 0Z"/>' +
+      '<path class="rib" d="M1 0L16 0"/></g>';
+  }
+  function treeFlower(x, y, r) {
+    var p = '';
+    for (var i = 0; i < 5; i++) {
+      var a = i * 72 * Math.PI / 180;
+      p += '<circle cx="' + (x + Math.cos(a) * r).toFixed(1) + '" cy="' + (y + Math.sin(a) * r).toFixed(1) + '" r="' + (r * 0.85).toFixed(1) + '" class="pet"/>';
+    }
+    return '<g class="flw">' + p + '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (r * 0.7).toFixed(1) + '" class="fc"/></g>';
+  }
+  function treeSvg(rs) {
+    var T = TREE;
+    var checks = rs.days.filter(function (d) { return d.rec && d.rec.check; });
+    var n = Math.min(30, checks.length);
+    var geo = treeSlots(n);
+    var todayDone = !!(rs.todayDay && rs.todayDay.rec && rs.todayDay.rec.check);
+    var todayOpen = !!(rs.todayDay && !(rs.todayDay.rec && (rs.todayDay.rec.check || rs.todayDay.rec.skip)) && !rs.pausedNow);
+    var approvals = rs.approvals || {};
+    var out = '';
+    /* 하늘 · 해(또는 달) · 언덕 */
+    out += '<defs>' +
+      '<linearGradient id="gtSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sk1"/><stop offset="1" class="sk2"/></linearGradient>' +
+      '<radialGradient id="gtSun" cx="0.5" cy="0.5" r="0.5"><stop offset="0" class="sn1"/><stop offset="1" class="sn2"/></radialGradient>' +
+      '<linearGradient id="gtTrunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="tr1"/><stop offset="1" class="tr2"/></linearGradient>' +
+      '</defs>' +
+      '<rect x="0" y="0" width="' + T.W + '" height="' + T.H + '" rx="18" fill="url(#gtSky)"/>' +
+      '<circle cx="262" cy="52" r="34" fill="url(#gtSun)"/>' +
+      '<circle cx="262" cy="52" r="15" class="sun"/>' +
+      '<g class="stars"><circle cx="40" cy="30" r="1.4"/><circle cx="84" cy="56" r="1"/><circle cx="210" cy="22" r="1.2"/><circle cx="300" cy="104" r="1"/><circle cx="22" cy="96" r="1"/></g>' +
+      '<g class="cloud"><ellipse cx="62" cy="64" rx="22" ry="8"/><ellipse cx="78" cy="58" rx="14" ry="9"/><ellipse cx="50" cy="60" rx="10" ry="7"/></g>' +
+      '<path class="hill2" d="M0 214C60 196 120 204 170 212C230 222 280 200 320 206V260H0Z"/>' +
+      '<path class="hill" d="M0 230C70 216 120 220 160 224C210 230 260 216 320 222V260H0Z"/>';
+    /* 풀과 작은 꽃 (언덕 장식) */
+    [[24, 232], [58, 228], [96, 230], [226, 228], [262, 230], [298, 226]].forEach(function (g, i) {
+      out += '<path class="grass" d="M' + g[0] + ' ' + g[1] + 'l-3 -9M' + g[0] + ' ' + g[1] + 'l1 -11M' + g[0] + ' ' + g[1] + 'l4 -8"/>';
+      if (n >= 1 && (i % 2 === 0 || n >= 12)) out += '<g class="gf g' + (i % 3) + '">' + treeFlower(g[0] + 6, g[1] - 5, 2.4) + '</g>';
+    });
+    if (n === 0) {
+      /* 씨앗 · 흙더미 · 오늘 심을 자리 */
+      out += '<ellipse cx="' + T.CX + '" cy="' + (T.GY - 2) + '" rx="26" ry="8" class="soil"/>' +
+        '<ellipse cx="' + T.CX + '" cy="' + (T.GY - 8) + '" rx="7" ry="5" class="seed"/>' +
+        '<path class="sprout-hint" d="M' + T.CX + ' ' + (T.GY - 13) + 'C' + (T.CX - 2) + ' ' + (T.GY - 24) + ' ' + (T.CX + 6) + ' ' + (T.GY - 30) + ' ' + (T.CX + 10) + ' ' + (T.GY - 34) + '"/>';
+      return out;
+    }
+    /* 줄기 (아래가 두꺼운 사다리꼴 + 뿌리) */
+    var w = 4 + 12 * Math.min(1, n / 30), top = geo.top;
+    out += '<path class="trunk" fill="url(#gtTrunk)" d="M' + (T.CX - w / 2 - 4) + ' ' + T.GY + 'C' + (T.CX - w / 2) + ' ' + (T.GY - 10) + ' ' + (T.CX - w * 0.35) + ' ' + (top + geo.h * 0.4) + ' ' + (T.CX - 1.2) + ' ' + top +
+      'L' + (T.CX + 1.2) + ' ' + top + 'C' + (T.CX + w * 0.35) + ' ' + (top + geo.h * 0.4) + ' ' + (T.CX + w / 2) + ' ' + (T.GY - 10) + ' ' + (T.CX + w / 2 + 4) + ' ' + T.GY + 'Z"/>';
+    if (n >= 12) out += '<path class="bark" d="M' + (T.CX - 1) + ' ' + (T.GY - 16) + 'q2 -10 0 -20M' + (T.CX + 2) + ' ' + (T.GY - 44) + 'q-2 -8 0 -16"/>';
+    /* 가지 — 잎이 하나라도 달릴(또는 오늘 달릴) 가지만 */
+    var need = n + (todayOpen ? 1 : 0);
+    geo.branches.forEach(function (b, bi) {
+      var first = 6 + bi * 3;
+      if (need <= first) return;
+      var bw = 1.6 + 3.2 * Math.min(1, n / 30);
+      out += '<path class="branch" stroke-width="' + bw.toFixed(1) + '" d="M' + b.x0 + ' ' + b.y0.toFixed(1) + 'Q' + b.qx.toFixed(1) + ' ' + b.qy.toFixed(1) + ' ' + b.x1.toFixed(1) + ' ' + b.y1.toFixed(1) + '"/>';
+    });
+    /* 잎 뒤 풍성한 수관 — 잎이 늘수록 넓고 진해진다 */
+    if (n >= 3) {
+      var used = geo.slots.slice(0, n), mx0 = 0, my0 = 0;
+      used.forEach(function (u) { mx0 += u.x; my0 += u.y; });
+      mx0 /= used.length; my0 /= used.length;
+      used.forEach(function (u, ui) {
+        if (ui % 2) return;
+        out += '<circle class="canopy c' + (ui % 3) + '" cx="' + ((u.x + mx0) / 2).toFixed(1) + '" cy="' + ((u.y + my0) / 2).toFixed(1) + '" r="' + (10 + Math.min(20, n * 0.7)).toFixed(1) + '"/>';
+      });
+    }
+    /* 잎 — 인증한 날 순서대로. 잎 색은 날마다 조금씩 다르게, 7·15·21·30일째 잎은 금빛 */
+    var hues = ['l1', 'l2', 'l3', 'l4', 'l6', 'l2', 'l1', 'l3', 'l7', 'l4'];
+    for (var i = 0; i < n; i++) {
+      var sl = geo.slots[i], d = checks[i];
+      var gold = (i + 1 === 7 || i + 1 === 15 || i + 1 === 21 || i + 1 === 30);
+      var cls = 'lf ' + (gold ? 'l5 gold' : hues[(i * 7 + 3) % hues.length]);
+      if (todayDone && i === n - 1) cls += ' new';
+      out += treeLeaf(sl.x, sl.y, sl.a, cls, d.i, n < 5 ? 1.9 : n < 12 ? 1.6 : 1.45);
+      if (gold) out += '<path class="spark" d="M' + sl.x.toFixed(1) + ' ' + (sl.y - 12).toFixed(1) + 'l1.4 3.2 3.2 1.4 -3.2 1.4 -1.4 3.2 -1.4 -3.2 -3.2 -1.4 3.2 -1.4Z"/>';
+      if (approvals[d.date]) out += '<circle class="dew" cx="' + (sl.x + Math.cos(sl.a * Math.PI / 180) * 15).toFixed(1) + '" cy="' + (sl.y - Math.sin(sl.a * Math.PI / 180) * 15 - 1).toFixed(1) + '" r="2"/>';
+    }
+    /* 반짝임 — 잎 5장마다 하나 */
+    for (var sp = 0; sp < Math.floor(n / 5); sp++) {
+      var ss = geo.slots[(sp * 11 + 4) % n];
+      out += '<path class="spark tw' + (sp % 3) + '" d="M' + (ss.x + 14).toFixed(1) + ' ' + (ss.y - 16).toFixed(1) + 'l1.2 2.8 2.8 1.2 -2.8 1.2 -1.2 2.8 -1.2 -2.8 -2.8 -1.2 2.8 -1.2Z"/>';
+    }
+    /* 오늘 달릴 자리 — 반짝이는 꽃눈 */
+    if (todayOpen && n < 30) {
+      var nx = geo.slots[n];
+      out += '<g class="bud"><circle cx="' + nx.x.toFixed(1) + '" cy="' + nx.y.toFixed(1) + '" r="9" class="bud-ring"/><circle cx="' + nx.x.toFixed(1) + '" cy="' + nx.y.toFixed(1) + '" r="3.4" class="bud-dot"/></g>';
+    }
+    /* 열매 = 소원권 */
+    var fruits = Math.min(4, rs.wishes || 0);
+    var fruitAt = [11, 14, 17, 20];
+    for (var f = 0; f < fruits; f++) {
+      var fs = geo.slots[Math.min(fruitAt[f], Math.max(0, n - 1))];
+      var fx = fs.x + (f % 2 ? 6 : -6), fy = fs.y + 9;
+      out += '<g class="fruit"><path class="stem" d="M' + fx.toFixed(1) + ' ' + (fy - 9).toFixed(1) + 'l0 4"/><circle cx="' + fx.toFixed(1) + '" cy="' + fy.toFixed(1) + '" r="6"/><circle class="hl" cx="' + (fx - 2).toFixed(1) + '" cy="' + (fy - 2).toFixed(1) + '" r="1.6"/></g>';
+    }
+    /* 꽃 = 성공 기준 달성 */
+    if (n >= rs.cfg.passDays) {
+      [2, 4, 8, 13, 19, 25].forEach(function (k, j) {
+        if (k >= n) return;
+        var s2 = geo.slots[k];
+        out += treeFlower(s2.x + (j % 2 ? 4 : -4), s2.y - 4, 3.2);
+      });
+    }
+    /* 30장 = 완성 — 무지개와 꼭대기 별 */
+    if (n >= 30) {
+      ['r1', 'r2', 'r3', 'r4', 'r5'].forEach(function (rc, ri) {
+        out = out.replace('<path class="hill2"', '<path class="rainbow ' + rc + '" d="M' + (20 + ri * 6) + ' 214A' + (140 - ri * 6) + ' ' + (150 - ri * 6) + ' 0 0 1 ' + (300 - ri * 6) + ' 214"/><path class="hill2"');
+      });
+      var sx = T.CX, sy = Math.max(14, top - 26);
+      out += '<path class="star" d="M' + sx + ' ' + (sy - 9) + 'L' + (sx + 2.6) + ' ' + (sy - 2.8) + 'L' + (sx + 9) + ' ' + (sy - 2.8) + 'L' + (sx + 3.9) + ' ' + (sy + 1.4) +
+        'L' + (sx + 5.6) + ' ' + (sy + 8) + 'L' + sx + ' ' + (sy + 4) + 'L' + (sx - 5.6) + ' ' + (sy + 8) + 'L' + (sx - 3.9) + ' ' + (sy + 1.4) + 'L' + (sx - 9) + ' ' + (sy - 2.8) + 'L' + (sx - 2.6) + ' ' + (sy - 2.8) + 'Z"/>';
+    }
+    /* 새 = 받은 응원 (가지가 생긴 뒤) */
+    if ((rs.cheerCount || 0) > 0 && n >= 8) {
+      var bb = geo.branches[n >= 15 ? 3 : 1], bx = (bb.qx + bb.x1) / 2 + 4, by = (bb.qy + bb.y1) / 2 - 7;
+      out += '<g class="bird"><ellipse cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" rx="7" ry="5.4" class="bd"/>' +
+        '<circle cx="' + (bx + 5).toFixed(1) + '" cy="' + (by - 4).toFixed(1) + '" r="3.6" class="bd"/>' +
+        '<path class="bk" d="M' + (bx + 8.4).toFixed(1) + ' ' + (by - 4.4).toFixed(1) + 'l3.4 1 -3.4 1.2Z"/>' +
+        '<circle cx="' + (bx + 6).toFixed(1) + '" cy="' + (by - 4.8).toFixed(1) + '" r="0.9" class="eye"/>' +
+        '<path class="wg" d="M' + (bx - 5).toFixed(1) + ' ' + (by - 1).toFixed(1) + 'q5 -4 9 1"/></g>';
+    }
+    /* 나비 = 가족 한마디 */
+    if ((rs.witnessNotes || []).length) {
+      var mx = n >= 20 ? 40 : T.CX + 70, my = n >= 20 ? 150 : Math.max(40, top + 6);
+      out += '<g class="bfly" style="transform-origin:' + mx + 'px ' + my + 'px"><ellipse cx="' + (mx - 4) + '" cy="' + (my - 3) + '" rx="4.6" ry="3.4" class="w1"/><ellipse cx="' + (mx + 4) + '" cy="' + (my - 3) + '" rx="4.6" ry="3.4" class="w1"/>' +
+        '<ellipse cx="' + (mx - 3) + '" cy="' + (my + 3) + '" rx="3" ry="2.4" class="w2"/><ellipse cx="' + (mx + 3) + '" cy="' + (my + 3) + '" rx="3" ry="2.4" class="w2"/>' +
+        '<path class="bb" d="M' + mx + ' ' + (my - 6) + 'L' + mx + ' ' + (my + 6) + '"/></g>';
+    }
+    return out;
+  }
+
   function growCard(rs) {
-    if (App.role !== 'challenger' || rs.beforeStart) return '';
-    var calm = calmDays(rs);
+    if (!rs || !rs.cfg || !rs.days) return '';
     var n = Math.min(30, rs.done);
-    var leaves = LEAF_POS.map(function (p, i) {
-      return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="8" class="' + (i < n ? 'lf on' : 'lf') + '"/>';
-    }).join('');
-    var stage = n >= 30 ? '꽃이 피었어요!' : n >= 20 ? '큰 나무가 됐어요' : n >= 10 ? '가지가 자라고 있어요' : n >= 1 ? '새싹이 났어요' : '오늘 첫 잎을 틔워요';
-    return '<section class="card grow-card fade-up" aria-label="자라는 나무 ' + n + '/30">' +
-      '<div class="share-head"><b>' + ic('leaf', 15) + ' 자라는 나무</b><span>' + n + '/30 잎</span></div>' +
-      '<svg viewBox="0 0 220 184" class="grow-svg" role="img" aria-label="잎 ' + n + '개">' +
-        '<rect x="103" y="112" width="14" height="68" rx="6" class="trunk"/>' + leaves +
-        (n >= 30 ? '<circle cx="110" cy="80" r="11" class="flower"/>' : '') +
-      '</svg><p class="grow-t">' + stage + '</p>' +
+    var st = treeStage(n), nx = treeNext(n);
+    var mine = App.role === 'challenger';
+    var title = mine ? '내 30일 나무' : nameOf('challenger') + '의 30일 나무';
+    var todayDone = !!(rs.todayDay && rs.todayDay.rec && rs.todayDay.rec.check);
+    var todayOpen = !!(rs.todayDay && !(rs.todayDay.rec && (rs.todayDay.rec.check || rs.todayDay.rec.skip)) && !rs.pausedNow);
+    var lead = rs.beforeStart ? fmtMD(rs.start) + '에 시작하면 첫 잎이 나요'
+      : todayDone ? '오늘 잎이 새로 났어요' + (mine ? ' — 잘했어요!' : '')
+      : todayOpen ? (mine ? '오늘 인증하면 반짝이는 자리에 잎이 나요' : '오늘 인증하면 반짝이는 자리에 잎이 나요')
+      : rs.over ? '30일이 끝났어요 · 잎 ' + n + '장' : '';
+    var goals = [];
+    if (nx && !rs.over) goals.push(nx.s + '까지 ' + (nx.n - n) + '장');
+    if (n < rs.cfg.passDays && !rs.over) goals.push('꽃까지 ' + (rs.cfg.passDays - n) + '장');
+    if (!rs.over && rs.streak > 0) goals.push('열매까지 ' + rs.toNextWish + '일 연속');
+    var calm = mine ? calmDays(rs) : 0;
+    var legend = [['l', '잎 = 인증한 날', true], ['f', '열매 = 소원권', (rs.wishes || 0) > 0], ['w', '꽃 = 성공 기준', n >= rs.cfg.passDays],
+      ['b', '새 = 받은 응원', (rs.cheerCount || 0) > 0 && n >= 8], ['y', '나비 = 가족 한마디', (rs.witnessNotes || []).length > 0], ['d', '이슬 = 확인 도장', rs.approvalCount > 0]];
+    return '<section class="card grow-card fade-up" aria-label="' + esc(title) + ' · 잎 ' + n + '장 · ' + st.s + '">' +
+      '<div class="grow-head"><div><p class="gk">' + ic('leaf', 13) + ' ' + esc(title) + '</p><p class="gt">' + st.t + '</p></div>' +
+        '<div class="gn"><b>' + n + '</b><span>/30 잎</span></div></div>' +
+      '<div class="grow-stage" aria-hidden="true">' + TREE.STAGES.map(function (s) {
+        return '<i class="' + (n >= s.n ? 'on' : '') + (st === s ? ' cur' : '') + '" title="' + s.s + '"></i>';
+      }).join('') + '</div>' +
+      '<svg viewBox="0 0 ' + TREE.W + ' ' + TREE.H + '" class="grow-svg' + (n >= 30 ? ' done30' : '') + '" role="img" aria-label="' + esc(title) + ': 잎 ' + n + '장, 열매 ' + Math.min(4, rs.wishes || 0) + '개">' + treeSvg(rs) + '</svg>' +
+      (lead ? '<p class="grow-t">' + lead + '</p>' : '') +
+      (goals.length ? '<div class="grow-goals">' + goals.map(function (g) { return '<span>' + g + '</span>'; }).join('') + '</div>' : '') +
+      '<div class="grow-legend">' + legend.filter(function (l) { return l[2]; }).map(function (l) {
+        return '<span><i class="sw ' + l[0] + '"></i>' + l[1] + '</span>';
+      }).join('') + '</div>' +
+      (n > 0 ? '<p class="fineprint grow-tip">잎을 누르면 그날 기록이 열려요</p>' : '') +
       (calm >= 2 ? '<div class="calm-line"><span>' + ic('heart', 13) + ' 잔소리 없이 <b>' + calm + '일째</b></span>' +
         '<button class="linkbtn" data-act="calm-share">자랑하기</button></div>' : '') +
       '</section>';
@@ -3081,6 +3312,253 @@
     );
   }
 
+  /* ============================================================
+     v3.4 — 안심핑 검토 보류분 (서버 웹 푸시 · 증인 링크 여러 개 · 열람 기록 · 부모 복구 코드)
+     모두 v3.4 SQL 이 없으면 조용히 숨는다 (함수 없음 = 'nofunc').
+     ============================================================ */
+  var V34 = {
+    myRole: function () { return ownRole(App.room) || ''; },
+    myToken: function () { var r = this.myRole(); return r ? exactToken(App.room, r) : ''; },
+
+    /* ---------- 열람 기록 (안심핑 #41) ---------- */
+    seen: function () {
+      if (!App.room || App.room === 'demo301') return;
+      var k = 'jaksim301:seen:' + App.room;
+      try { if (localStorage.getItem(k) === App.todayKey) return; } catch (e) {}
+      var tk = this.myToken(); if (!tk) return;
+      rpc('jaksim_seen', { p_room: App.room, p_token: tk }).then(function (r) {
+        if (r && r.ok) { try { localStorage.setItem(k, App.todayKey); } catch (e) {} }
+      });
+    },
+    loadViews: function () {
+      var self = this, tk = this.myToken(), role = this.myRole();
+      if (!tk || role === 'witness' || App.room === 'demo301') return;
+      if (App.viewsFor === App.room) return;
+      App.viewsFor = App.room;
+      rpc('jaksim_views', { p_room: App.room, p_token: tk }).then(function (r) {
+        if (r && r.ok && Array.isArray(r.list)) { App.views = r.list; render(); }
+      });
+    },
+    viewsLine: function () {
+      if (!App.views || !App.views.length || App.viewsFor !== App.room || isWitness()) return '';
+      var latest = {};
+      App.views.forEach(function (v) { var w = String(v.who || '가족'); if (!latest[w] || v.at > latest[w]) latest[w] = v.at; });
+      var names = Object.keys(latest).sort(function (a, b) { return latest[b] - latest[a]; }).slice(0, 3);
+      return '<p class="views-line">' + ic('eye', 13) + ' ' + names.map(function (n) { return '<b>' + esc(n) + '</b> ' + ago(latest[n]); }).join(' · ') +
+        ' 봤어요 <button class="linkbtn" data-act="witness-open">증인 링크 관리</button></p>';
+    },
+
+    /* ---------- 증인 링크 여러 개 (안심핑 #27 · #34 기한 · #35 해제 시 구독 삭제) ---------- */
+    witnessSheet: async function () {
+      if (App.room === 'demo301') { toast('데모 방에서는 증인 링크를 만들 수 없어요'); return; }
+      if (App.role !== 'sponsor' || !canWrite()) { toast('부모(응원자) 화면에서 만들 수 있어요'); return; }
+      openSheet('<div class="sheet-head"><h3>' + ic('users', 17) + ' 가족 증인</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div><p class="slead">불러오는 중…</p>');
+      var tk = this.myToken();
+      var r = await rpc('jaksim_witness_list', { p_room: App.room, p_token: tk });
+      if (r && r.err === 'nofunc') { witnessShareSheet(); return; }           /* v3.4 SQL 전: 예전 한 개 방식 */
+      if (!r || !r.ok) { toast('지금은 증인 목록을 불러오지 못했어요', false, 'error'); closeSheet(); return; }
+      App.witnessList = r.list || [];
+      var v = await rpc('jaksim_views', { p_room: App.room, p_token: tk });
+      App.views = (v && v.ok && v.list) || App.views || [];
+      this.renderWitnessSheet();
+    },
+    renderWitnessSheet: function () {
+      var list = App.witnessList || [];
+      var active = list.filter(function (w) { return w.active; });
+      var links = tokenStore(App.room).wlinks || {};
+      var rows = list.map(function (w) {
+        var exp = w.expires ? fmtMD(dateKey(new Date(w.expires))) + '까지' : '';
+        return '<div class="wl-row' + (w.active ? '' : ' off') + '"><div><p class="wl-n">' + esc(w.who || '가족') + '</p>' +
+          '<p class="wl-d">' + (w.active ? (w.seen ? '마지막으로 봄 ' + ago(w.seen) : '아직 안 열어 봤어요') + (exp ? ' · ' + exp : '') : '해제됨') + '</p></div>' +
+          (w.active ? '<span class="wl-acts">' + (links[w.id] ? '<button class="gbtn sm" data-act="wl-copy" data-id="' + w.id + '">링크 복사</button>' : '') +
+            '<button class="linkbtn danger" data-act="wl-revoke" data-id="' + w.id + '">해제</button></span>' : '') + '</div>';
+      }).join('');
+      openSheet('<div class="sheet-head"><h3>' + ic('users', 17) + ' 가족 증인</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+        '<p class="slead">할머니·이모처럼 지켜봐 줄 사람마다 링크를 따로 만들어요. 최대 5명, 링크는 60일 뒤 자동으로 닫혀요. 증인은 사진을 볼 수 없어요.</p>' +
+        (rows || '<p class="empty-note">아직 증인이 없어요.</p>') +
+        (active.length < 5
+          ? '<div class="wl-add"><input class="input" id="wlWho" maxlength="8" placeholder="할머니" aria-label="증인 호칭 (8자)">' +
+            '<button class="cta" data-act="wl-add">' + ic('plus', 15) + ' 링크 만들기</button></div>'
+          : '<p class="soft-note">증인은 5명까지예요. 하나를 해제하면 새로 만들 수 있어요.</p>') +
+        '<p class="fineprint">링크가 다른 사람에게 퍼진 것 같으면 \'해제\'를 누르세요. 그 링크는 바로 닫히고, 그 기기 알림도 꺼져요.</p>');
+    },
+    addWitness: async function () {
+      var whoEl = document.getElementById('wlWho');
+      var who = cleanText(whoEl ? whoEl.value : '', 8) || '가족';
+      var w = newToken();
+      var r = await rpc('jaksim_witness_add', { p_room: App.room, p_token: this.myToken(), p_w: w, p_who: who, p_days: 60 });
+      if (!r || !r.ok) {
+        toast(r && r.err === 'too_many' ? '증인은 5명까지예요' : r && r.err === 'slow_down' ? '잠시 뒤에 다시 해 주세요' : '링크를 만들지 못했어요', false, 'error');
+        return;
+      }
+      var tks = tokenStore(App.room);
+      tks.wlinks = tks.wlinks || {};
+      tks.wlinks[r.id] = w;
+      saveTokens(App.room, tks);
+      track('witness_add');
+      openSheet(witnessShareHtml(w, true));
+    },
+    revokeWitness: async function (id) {
+      var r = await rpc('jaksim_witness_revoke', { p_room: App.room, p_token: this.myToken(), p_id: Number(id) });
+      if (!r || !r.ok) { toast('해제하지 못했어요', false, 'error'); return; }
+      var tks = tokenStore(App.room);
+      if (tks.wlinks) delete tks.wlinks[id];
+      if (String(id) === '0') delete tks.witness;
+      saveTokens(App.room, tks);
+      track('witness_revoke');
+      toast('그 링크를 닫았어요', true);
+      this.witnessSheet();
+    },
+
+    /* ---------- 부모 복구 코드 (안심핑 #33) ---------- */
+    newCode: function () {
+      var al = '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ', a = new Uint8Array(20), s = '';
+      crypto.getRandomValues(a);
+      for (var i = 0; i < 20; i++) s += al[a[i] % al.length];      /* 34자 — 0/O·1/I 헷갈림 줄임 */
+      return s;
+    },
+    sha256: async function (t) {
+      var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+      return Array.from(new Uint8Array(buf)).map(function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    },
+    codeText: function (room, code) { return room + '-' + code.replace(/(.{5})(?=.)/g, '$1-'); },
+    recoverySheet: async function () {
+      if (App.room === 'demo301' || this.myRole() !== 'sponsor') { toast('부모(응원자) 기기에서 만들 수 있어요'); return; }
+      if (!(window.crypto && crypto.subtle)) { toast('이 브라우저에서는 복구 코드를 만들 수 없어요'); return; }
+      var code = this.newCode();
+      var r = await rpc('jaksim_recovery_set', { p_room: App.room, p_token: this.myToken(), p_hash: await this.sha256(code) });
+      if (r && r.err === 'nofunc') { toast('서버 업데이트(v3.4) 뒤에 쓸 수 있어요'); return; }
+      if (!r || !r.ok) { toast(r && r.err === 'slow_down' ? '잠시 뒤에 다시 해 주세요' : '복구 코드를 만들지 못했어요', false, 'error'); return; }
+      track('recovery_set');
+      var txt = this.codeText(App.room, code);
+      App.recoveryText = txt;
+      openSheet('<div class="sheet-head"><h3>' + ic('key', 17) + ' 부모 복구 코드</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+        '<p class="slead">휴대폰을 잃어버리거나 바꿔도 이 코드로 부모 화면을 되찾을 수 있어요. <b>지금 한 번만 보여요.</b> 사진으로 찍거나 종이에 적어 두세요.</p>' +
+        '<div class="code-box" aria-label="복구 코드">' + esc(txt) + '</div>' +
+        '<button class="cta" data-act="recovery-copy">' + ic('save', 16) + ' 코드 복사</button>' +
+        '<p class="fineprint">서버에는 코드의 암호값만 저장돼요. 한 번 쓰면 사라지고, 새로 만들면 예전 코드는 못 써요. 다른 사람에게 보내지 마세요.</p>');
+    },
+    recoverOpen: function () {
+      openSheet('<div class="sheet-head"><h3>' + ic('key', 17) + ' 복구 코드로 열기</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+        '<p class="slead">부모 휴대폰을 바꿨다면, 계약서에서 만들어 둔 복구 코드를 넣어 주세요.</p>' +
+        '<input class="input" id="recIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="c1a2b3…-ABCDE-FGHJK-…" aria-label="복구 코드">' +
+        '<button class="cta" data-act="recover-go">' + ic('key', 16) + ' 부모 화면 되찾기</button>' +
+        '<p class="fineprint">틀린 코드는 1시간에 10번까지만 넣을 수 있어요.</p>');
+    },
+    recoverGo: async function () {
+      var el = document.getElementById('recIn');
+      var raw = String(el ? el.value : '').trim();
+      var m = /^([a-z0-9]{4,64})[-\s]+([0-9A-Za-z][0-9A-Za-z\-\s]{19,40})$/.exec(raw.replace(/^\s+|\s+$/g, ''));
+      var code = m ? m[2].replace(/[-\s]/g, '').toUpperCase() : '';
+      if (!m || code.length !== 20) { toast('코드 모양이 맞지 않아요 · 방번호-코드 전체를 넣어 주세요'); return; }
+      var r = await rpc('jaksim_recover', { p_room: m[1], p_code: code });
+      if (!r || !r.ok || !r.token) {
+        toast(r && r.err === 'slow_down' ? '너무 많이 시도했어요 · 1시간 뒤에 다시 해 주세요' : r && r.err === 'nofunc' ? '서버 업데이트(v3.4) 뒤에 쓸 수 있어요' : '코드가 맞지 않아요', false, 'error');
+        return;
+      }
+      var tks = tokenStore(m[1]);
+      tks.sponsor = r.token; tks.own = 'sponsor';
+      saveTokens(m[1], tks);
+      track('recover');
+      try { localStorage.setItem('jaksim301:recovered', m[1]); } catch (e) {}
+      location.href = location.pathname + '?room=' + encodeURIComponent(m[1]) + '&role=sponsor';
+    },
+
+    /* ---------- 서버 웹 푸시 (안심핑 #12~#17 · #21) ---------- */
+    pushOk: function () { return 'serviceWorker' in navigator && 'PushManager' in window && typeof Notification !== 'undefined'; },
+    pushKey: function () { return 'jaksim301:spush:' + App.room; },
+    pushOn: function () { try { return localStorage.getItem(this.pushKey()) === '1'; } catch (e) { return false; } },
+    b64u: function (s) {
+      var p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/'));
+      var a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a;
+    },
+    prefs: function () {
+      var v = Remind.get(App.room) || {};
+      return { time: v.time || (this.myRole() === 'sponsor' ? '21:00' : '19:00'), late: v.late !== false,
+        freq: v.freq === 'two' ? 'two' : 'daily', quiet: v.quiet === true, hide: Remind.hidden(v), weekly: true };
+    },
+    info: async function () {
+      var tk = this.myToken(); if (!tk) return null;
+      var r = await rpc('jaksim_push_info', { p_room: App.room, p_token: tk });
+      App.pushInfo = r && r.ok ? r : (r && r.err === 'nofunc' ? { nofunc: true } : null);
+      return App.pushInfo;
+    },
+    subscribe: async function (silent) {
+      if (!this.pushOk()) { if (!silent) toast('이 브라우저는 서버 알림을 지원하지 않아요 · 캘린더 알림을 써 주세요'); return false; }
+      var inf = App.pushInfo || await this.info();
+      if (!inf || !inf.vapid) { if (!silent) toast('서버 알림은 아직 준비 중이에요'); return false; }
+      if (Notification.permission !== 'granted') {
+        if (silent) return false;
+        var p = await Notification.requestPermission();
+        if (p !== 'granted') { toast('휴대폰 설정에서 알림을 허용해 주세요'); return false; }
+      }
+      try {
+        var reg = await navigator.serviceWorker.ready;
+        var sub = await reg.pushManager.getSubscription();
+        if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: this.b64u(inf.vapid) });
+        var j = sub.toJSON();
+        var r = await rpc('jaksim_push_subscribe', { p_room: App.room, p_token: this.myToken(), p_endpoint: j.endpoint,
+          p_p256dh: j.keys && j.keys.p256dh, p_auth: j.keys && j.keys.auth, p_prefs: this.prefs() });
+        if (!r || !r.ok) { if (!silent) toast(r && r.err === 'bad_endpoint' ? '이 브라우저의 알림 서비스는 아직 지원하지 않아요' : '서버 알림을 켜지 못했어요', false, 'error'); return false; }
+        try { localStorage.setItem(this.pushKey(), '1'); } catch (e) {}
+        if (!silent) { track('push_on'); toast('서버 알림을 켰어요 · 앱을 닫아도 와요', true); }
+        App.pushInfo = Object.assign({}, inf, { devices: r.devices });
+        return true;
+      } catch (e) {
+        if (!silent) toast('서버 알림을 켜지 못했어요 · 홈 화면에 추가한 앱에서 다시 해 주세요', false, 'error');
+        return false;
+      }
+    },
+    unsubscribe: async function () {
+      try {
+        var reg = await navigator.serviceWorker.ready;
+        var sub = await reg.pushManager.getSubscription();
+        if (sub) {
+          await rpc('jaksim_push_unsubscribe', { p_room: App.room, p_token: this.myToken(), p_endpoint: sub.endpoint });
+          var others = false;
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (/^jaksim301:spush:/.test(k) && k !== this.pushKey() && localStorage.getItem(k) === '1') others = true;
+          }
+          if (!others) await sub.unsubscribe();
+        }
+      } catch (e) {}
+      try { localStorage.removeItem(this.pushKey()); } catch (e) {}
+      track('push_off');
+      toast('이 계약의 서버 알림을 껐어요');
+    },
+    /* 알림 시각·빈도를 바꾸면 서버에도 같은 값을 보낸다 */
+    syncPrefs: function () { if (this.pushOn()) this.subscribe(true); },
+    readLog: async function () {
+      try {
+        var c = await caches.open('jaksim301-meta');
+        var res = await c.match('./pushlog.json');
+        var j = res ? await res.json() : null;
+        return (j && j.list) || [];
+      } catch (e) { return []; }
+    },
+    fillPushBox: async function () {
+      var box = document.getElementById('spushBox'); if (!box) return;
+      if (App.room === 'demo301' || !this.myToken()) { box.innerHTML = ''; return; }
+      var inf = await this.info();
+      box = document.getElementById('spushBox'); if (!box) return;
+      if (!inf || inf.nofunc || !inf.vapid) { box.innerHTML = ''; return; }
+      var on = this.pushOn();
+      var log = await this.readLog();
+      var mine = log.filter(function (l) { return !l.room || l.room === App.room; }).slice(0, 5);
+      box = document.getElementById('spushBox'); if (!box) return;
+      box.innerHTML = '<div class="remind-opt spush">' +
+        '<b>' + ic('zap', 16) + ' 서버 알림 (앱을 닫아도 와요) ' + (on ? '<em class="on">켜짐</em>' : '') + '</b>' +
+        '<span>서버가 오늘 기록을 확인하고, 아직이면 정한 시각에 보내요. ' + (this.myRole() === 'witness' ? '증인은 일요일 저녁 주간 소식만 받아요.' : '') + '</span>' +
+        '<button class="gbtn" data-act="' + (on ? 'spush-off' : 'spush-on') + '">' + (on ? '서버 알림 끄기' : '서버 알림 켜기') + '</button>' +
+        '<span class="spush-meta">이 역할 기기 ' + (inf.devices || 0) + '/' + (inf.max || 5) + '대' +
+          (inf.lastRun ? ' · 서버 확인 ' + ago(inf.lastRun) : '') + (inf.fnVersion ? ' · 알림 함수 ' + esc(inf.fnVersion) : '') + '</span>' +
+        (mine.length ? '<details class="remind-help"><summary>' + ic('list', 14) + ' 최근 받은 알림 ' + mine.length + '개</summary><ul>' +
+          mine.map(function (l) { return '<li><b>' + esc(l.title || '') + '</b> ' + esc(l.body || '') + ' · ' + ago(l.at) + '</li>'; }).join('') + '</ul></details>' : '') +
+      '</div>';
+    }
+  };
+
   /* V32-112~116 : 가족 증인 (읽기 전용 + 한마디) */
   function witnessToken() { return tokenStore(App.room).witness || ''; }
   function witnessUrl(w) {
@@ -3173,7 +3651,6 @@
     var t = rs.todayDay;
     var doneToday = !!(t && t.rec && t.rec.check);
     var notes = (rs.witnessNotes || []).slice().reverse();
-    var pct = Math.round((Math.min(30, rs.done) / 30) * 100);
     return '<div class="app room witness">' +
       '<h1 class="sr-only">' + esc(cfg.goal) + ' · 가족 증인 화면</h1>' +
       (App.updateReady ? updateBar() : '') +
@@ -3192,11 +3669,10 @@
       })() +
       '<div class="witness-hero"><p class="wh-k">가족 증인</p><p class="wh-t">' + esc(nameOf('challenger')) + '의 30일 약속</p>' +
         '<p class="wh-d">' + esc(nameOf('sponsor')) + '님이 초대했어요. 응원 한마디를 남겨 주세요.<br>기록을 바꾸거나 보상을 지급할 수는 없어요.</p></div>' +
+      /* v3.4 : 증인 화면 단순화 (안심핑 #30) — 숫자·막대는 나무가 보여 주고, 한마디를 위로 */
       '<section class="card witness-card fade-up">' +
-        '<div class="set-label">진행 상황</div>' +
-        '<p class="set-amount" style="font-size:34px">' + rs.done + '<small> / 30일</small></p>' +
-        '<div class="pot-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-valuetext="30일 중 ' + rs.done + '일 인증"><i style="width:' + pct + '%"></i></div>' +
-        '<p class="set-sub" style="margin-top:8px">' + (rs.over ? '계약이 끝났어요' : rs.beforeStart ? fmtMD(rs.start) + '부터 시작' : (doneToday ? '오늘 인증 완료' : '오늘은 아직 인증 전')) + ' · 성공 기준 ' + cfg.passDays + '일</p>' +
+        '<div class="set-label">진행 상황 · ' + rs.done + '/30일</div>' +
+        '<p class="set-sub" style="margin-top:4px">' + (rs.over ? '계약이 끝났어요' : rs.beforeStart ? fmtMD(rs.start) + '부터 시작' : (doneToday ? '오늘 인증 완료' : '오늘은 아직 인증 전')) + ' · 성공 기준 ' + cfg.passDays + '일</p>' +
         (rs.over ? '' : '<p class="fineprint" style="margin-top:6px">남은 기간 ' + fmtDot(rs.start) + ' — ' + fmtDot(rs.end) + '</p>') +
         weekStrip(rs) +
         '<button class="gbtn" data-act="witness-brag">' + ic('share', 15) + ' 손주 자랑하기 (사진 없이)</button>' +
@@ -3214,6 +3690,13 @@
         '<button class="cta" data-act="witness-note"' + (App.witnessNoteBusy ? ' disabled' : '') + '>' + ic('heart', 16) + ' 한마디 남기기</button>' +
         '<p class="fineprint">한마디는 두 사람과 다른 증인에게 보여요. 개인정보(전화번호·주소)는 적지 마세요.</p>' +
       '</section>' +
+      growCard(rs) +
+      /* v3.4 : 증인은 매일 알림 대신 일요일 저녁 주간 소식 (안심핑 #8) */
+      (App.pushInfo && App.pushInfo.vapid && V34.pushOk() && App.room !== 'demo301'
+        ? '<section class="card witness-card fade-up"><div class="share-head"><b>' + ic('bell', 15) + ' 주간 소식</b><span>' + (V34.pushOn() ? '켜짐' : '꺼짐') + '</span></div>' +
+            '<p class="share-d">일요일 저녁 7시에 이번 주 인증 수를 알려 드려요. 매일 울리지 않아요.</p>' +
+            '<button class="gbtn" data-act="' + (V34.pushOn() ? 'spush-off' : 'spush-on') + '">' + (V34.pushOn() ? '주간 소식 끄기' : '주간 소식 받기') + '</button></section>'
+        : '') +
       '<div class="witness-lock">' + ic('shield', 15) + '<span>증인은 읽기 전용이에요. 기록·사진·보상에 손댈 수 없고, 이 화면의 한마디만 남길 수 있어요.</span></div>' +
       '<p class="fineprint" style="margin-top:14px">' + privacyLink() + '</p>' +
     '</div>';
@@ -3222,7 +3705,7 @@
     return '<div class="app">' +
       '<header class="topbar"><button class="icon-btn" data-act="home" aria-label="홈">' + ic('back', 18) + '</button>' + brand() + '</header>' +
       '<div class="card notice-card"><p class="nc-t">가족 증인 링크를 열 수 없어요</p>' +
-        '<p class="nc-d">서버 보안 설정(v3.2 SQL)이 아직 적용되지 않았거나 링크가 만료됐어요.<br>부모님께 계약 요약을 다시 받아 주세요.</p>' +
+        '<p class="nc-d">링크가 해제됐거나 기한(60일)이 지났어요. 서버 설정이 아직이어도 이렇게 보여요.<br>부모님께 새 링크를 받아 주세요.</p>' +
         '<button class="cta" data-act="home">홈으로</button></div></div>';
   }
   function sendWitnessNote() {
@@ -3242,35 +3725,79 @@
   }
 
   /* V32-129~130 : 30일 뒤 편지 */
+  /* v3.4 : 편지 칸 — 질문 칩을 누르면 첫 문장이 들어가고, 200자를 채워야 다음으로 */
+  function letterField(id, val) {
+    var n = letterLen(val || '');
+    return '<div class="letter-field">' +
+      '<div class="lf-chips" role="group" aria-label="편지 첫 문장 고르기">' + LETTER_PROMPTS.map(function (p, i) {
+        return '<button type="button" class="chip" data-act="letter-prompt" data-for="' + id + '" data-i="' + i + '">+ ' + p[0] + '</button>';
+      }).join('') + '</div>' +
+      '<textarea class="memo-input letter-ta" id="' + id + '" maxlength="' + LETTER_MAX + '" rows="7" aria-describedby="' + id + 'N" placeholder="30일 뒤의 나에게. 위의 질문을 눌러 시작해도 좋아요.">' + esc(val || '') + '</textarea>' +
+      '<div class="lf-meter"><i style="width:' + Math.min(100, Math.round(n / LETTER_MIN * 100)) + '%"></i></div>' +
+      '<p class="lf-count" id="' + id + 'N" aria-live="polite">' + letterCountText(val || '') + '</p>' +
+    '</div>';
+  }
+  function letterCountText(v) {
+    var n = letterLen(v);
+    return n >= LETTER_MIN ? (letterOk(v) ? '✓ ' + n + '자 · 봉인할 수 있어요' : n + '자 · 같은 말 반복은 빼고 조금 더 적어 주세요')
+      : n + ' / ' + LETTER_MIN + '자 · ' + (LETTER_MIN - n) + '자 더';
+  }
+  function bindLetterField(id, onChange) {
+    var ta = document.getElementById(id); if (!ta) return;
+    var upd = function () {
+      var c = document.getElementById(id + 'N'), m = ta.parentNode.querySelector('.lf-meter i');
+      if (c) c.textContent = letterCountText(ta.value);
+      if (m) m.style.width = Math.min(100, Math.round(letterLen(ta.value) / LETTER_MIN * 100)) + '%';
+      var btn = document.querySelector('[data-letter-gate="' + id + '"]');
+      if (btn) btn.classList.toggle('dim', !letterOk(ta.value));
+      if (onChange) onChange(ta.value);
+    };
+    ta.addEventListener('input', upd);
+    upd();
+  }
+  function letterOpenNow(rs) { return !!(rs && (rs.over || (rs.end && rs.today >= rs.end))); }
   function letterCard(rs) {
-    if (!rs || rs.beforeStart) return '';
-    var open = rs.over || rs.done >= rs.cfg.passDays;
+    if (!rs) return '';
+    var open = letterOpenNow(rs);
     var lt = rs.letter;
+    var child = App.role === 'challenger';
     if (!lt) {
-      if (App.role !== 'challenger' || !canWrite() || rs.over) return '';
-      return '<section class="card letter-card fade-up"><div class="share-head"><b>' + ic('pen', 15) + ' 30일 뒤 나에게 편지</b><span>선택</span></div>' +
-        '<p class="share-d">지금 마음을 한 줄 남겨 두면, 30일 뒤 성공했을 때 열려요.</p>' +
-        '<button class="gbtn" data-act="letter-open">' + ic('pen', 15) + ' 편지 쓰기</button></section>';
+      if (!child || !canWrite() || rs.over) return '';
+      return '<section class="card letter-card need fade-up"><div class="share-head"><b>' + ic('pen', 15) + ' 30일 뒤 나에게 편지</b><span>꼭 써요</span></div>' +
+        '<p class="share-d">지금 마음을 ' + LETTER_MIN + '자 이상 적어 봉인해요. ' + fmtMD(rs.end) + ', 30일이 끝나는 날 자동으로 열려요.</p>' +
+        '<button class="cta" data-act="letter-open">' + ic('pen', 15) + ' 편지 쓰기</button></section>';
     }
-    return '<section class="card letter-card fade-up"><div class="share-head"><b>' + ic('pen', 15) + ' 30일 뒤 나에게 편지</b><span>' + (open ? '열림' : '봉인') + '</span></div>' +
-      (open ? '<div class="letter-paper">' + esc(lt.text) + '</div><p class="letter-sealed">' + fmtMD(dateKey(new Date(lt.t || Date.now()))) + '에 쓴 편지</p>'
-        : '<p class="letter-sealed">' + ic('lock', 14) + ' 성공 기준을 채우면 열려요 · 지금 ' + rs.done + '/' + rs.cfg.passDays + '일</p>') +
+    var who = lt.by === 'challenger' || !lt.by ? (child ? '내가' : esc(nameOf('challenger')) + '가') : esc(nameOf(lt.by)) + '가';
+    if (open) {
+      return '<section class="card letter-card opened fade-up"><div class="share-head"><b>' + ic('pen', 15) + ' 30일 전 ' + who + ' 보낸 편지</b><span>도착</span></div>' +
+        '<div class="letter-paper">' + esc(lt.text) + '</div><p class="letter-sealed">' + fmtMD(dateKey(new Date(lt.t || Date.now()))) + '에 쓴 편지 · ' + letterLen(lt.text) + '자</p></section>';
+    }
+    var left = Math.max(0, diffDays(rs.today, rs.end));
+    return '<section class="card letter-card sealed fade-up"><div class="share-head"><b>' + ic('pen', 15) + ' 30일 뒤 편지</b><span>봉인</span></div>' +
+      '<div class="envelope" aria-hidden="true"><i class="flap"></i><i class="seal">' + ic('heart', 14) + '</i></div>' +
+      '<p class="letter-sealed">' + ic('lock', 14) + ' ' + who + ' 쓴 ' + letterLen(lt.text) + '자 편지 · ' + fmtMD(rs.end) + '에 열려요' + (left ? ' (D-' + left + ')' : '') + '</p>' +
     '</section>';
+  }
+  /* v3.4 : 오늘 화면 — 아직 안 쓴 편지(아이) 또는 오늘 도착한 편지 */
+  function letterToday(rs) {
+    if (!rs || isPreview()) return '';
+    if (!rs.letter) return (App.role === 'challenger' && !rs.over) ? letterCard(rs) : '';
+    return letterOpenNow(rs) ? letterCard(rs) : '';
   }
   function letterSheet() {
     var rs = roomState(); if (!rs) return;
-    var open = rs.over || rs.done >= rs.cfg.passDays;
-    if (rs.letter && open) {
-      openSheet('<div class="sheet-head"><h3>' + ic('pen', 17) + ' 30일 뒤 편지</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+    if (rs.letter && letterOpenNow(rs)) {
+      openSheet('<div class="sheet-head"><h3>' + ic('pen', 17) + ' 30일 전에 보낸 편지</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
         '<div class="letter-paper">' + esc(rs.letter.text) + '</div><button class="gbtn" data-act="close">닫기</button>');
       return;
     }
-    if (rs.letter) { toast('편지는 30일 뒤에 열려요'); return; }
+    if (rs.letter) { toast('편지는 ' + fmtMD(rs.end) + '에 열려요'); return; }
     openSheet('<div class="sheet-head"><h3>' + ic('pen', 17) + ' 30일 뒤 나에게 편지</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
-      '<p class="slead">지금의 마음을 200자까지 적어 두세요. 성공 기준을 채우면 이 화면에서 열려요.</p>' +
-      '<textarea class="memo-input" id="letterText" maxlength="200" rows="4" placeholder="예: 30일 뒤의 나야, 매일 조금씩 해낸 게 자랑스러워" aria-label="30일 뒤 편지"></textarea>' +
-      '<button class="cta" data-act="letter-save">' + ic('pen', 16) + ' 편지 봉인하기</button>' +
-      '<p class="fineprint">편지는 계약서에 남고 두 사람이 볼 수 있어요.</p>');
+      '<p class="slead">' + LETTER_MIN + '자 이상 적어 주세요. ' + fmtMD(rs.end) + ', 30일이 끝나는 날 자동으로 열려요. 그 전에는 아무도 못 읽어요.</p>' +
+      letterField('letterText', App.letterDraft || '') +
+      '<button class="cta dim" data-act="letter-save" data-letter-gate="letterText">' + ic('pen', 16) + ' 편지 봉인하기</button>' +
+      '<p class="fineprint">열린 뒤에는 두 사람이 함께 볼 수 있어요. 전화번호·주소는 적지 마세요.</p>');
+    bindLetterField('letterText', function (v) { App.letterDraft = v; });
   }
 
   /* V32-059 : 겨울방학 공식 챌린지 */
@@ -4054,9 +4581,9 @@
       (App.tab === 'today' ? amendToday(rs) : '') +
       (App.tab === 'today' ? remindPrompt(rs) : '') +
       (App.tab === 'today'
-        ? pingBanner(rs) + weekCard(rs) + pauseBlock(rs) + nudgeBanner(rs) + yesterdayLine(rs) + todayBlock(rs) + pledgeLine(rs) + confirmCard(rs) +
+        ? pingBanner(rs) + weekCard(rs) + V34.viewsLine() + pauseBlock(rs) + nudgeBanner(rs) + yesterdayLine(rs) + todayBlock(rs) + letterToday(rs) + pledgeLine(rs) + confirmCard(rs) +
           milestoneRow(rs) + teamCard(rs) +
-          (isR() ? receiptToday(rs) : potBlock(rs) + growCard(rs) + photoBoardCard(rs))
+          (isR() ? growCard(rs) + receiptToday(rs) : potBlock(rs) + growCard(rs) + photoBoardCard(rs))
         : App.tab === 'settle' ? settleSection(rs) : contractSection(rs)) +
       installBar() +
       tabbar() +
@@ -4312,8 +4839,7 @@
     var pli = document.getElementById('pledgeInput');
     if (pli) pli.addEventListener('input', function () { d.pledge = pli.value.slice(0, 24); });
     /* V32-129 : 편지 입력도 초안에 저장 */
-    var li = document.getElementById('letterInput');
-    if (li) li.addEventListener('input', function () { d.letter = li.value.slice(0, 200); });
+    if (document.getElementById('letterInput')) bindLetterField('letterInput', function (v) { d.letter = v.slice(0, LETTER_MAX); });
   }
 
   /* ---------------- 서명 ---------------- */
@@ -4412,6 +4938,15 @@
     if (!d.goal || !d.goal.trim()) { App.formErr = { goal: '아이와 지킬 약속을 먼저 적어 주세요' }; render(); document.getElementById('goalInput') && document.getElementById('goalInput').focus(); return; }
     if (!d.perDay || d.perDay < 1000) { App.formErr = { amt: '하루 보상 금액을 1,000원 이상으로 정해 주세요' }; render(); toast('하루 보상 금액을 1,000원 이상으로 정해 주세요', false, 'error'); return; }
     var creator = d.creator === 'challenger' ? 'challenger' : 'sponsor';
+    if (creator === 'challenger' && !letterOk(d.letter || '')) {
+      /* v3.4 : 아이가 직접 만들 때는 시작 전에 편지 200자 */
+      App.formErr = { letter: '30일 뒤 나에게 편지를 ' + LETTER_MIN + '자 이상 적어 주세요 · ' + letterCountText(d.letter || '') };
+      render();
+      toast('편지를 ' + LETTER_MIN + '자 이상 적어 주세요', false, 'error');
+      var lfw = document.getElementById('letterFieldWrap');
+      if (lfw) { try { lfw.scrollIntoView({ block: 'center' }); document.getElementById('letterInput').focus(); } catch (e) {} }
+      return;
+    }
     if (creator === 'sponsor' && !d.consent) {
       /* v3.0.3 : 동의 오류가 화면 어디에도 안 보여 '눌러도 반응 없음'이던 것 — 안내 + 동의 칸으로 이동 */
       App.formErr = { consent: '보호자 동의에 체크해 주세요' }; render();
@@ -4460,8 +4995,8 @@
     };
     var op = { id: 'cfg-' + id, t: Date.now(), k: 'config', v: cfg };
     var ops = [op];
-    if (d.letter && String(d.letter).trim()) {
-      ops.push({ id: 'lt-' + id, t: Date.now() + 1, k: 'letter', text: cleanText(d.letter, 200) });
+    if (creator === 'challenger' && d.letter && letterOk(d.letter)) {
+      ops.push({ id: 'lt-' + id, t: Date.now() + 1, k: 'letter', r: 'challenger', text: cleanLetter(d.letter) });
     }
     /* 방 번호가 중복됐으면 새 번호로 최대 3번까지 */
     var ok = false, wit = false;
@@ -4839,6 +5374,10 @@
   }
 
   /* ---------------- 아이 서명(체결) — v2.5 : 3단계 약속 선서 ---------------- */
+  /* v3.4 : 아이가 서명하기 전에 30일 뒤 편지를 쓴다 (편지가 아직 없을 때만) */
+  function needLetterStep(rs) {
+    return !!(rs && App.role === 'challenger' && !rs.letter && !rs.over && canWrite());
+  }
   function signSheet() {
     var rs = roomState(); if (!rs) return;
     var cfg = rs.cfg;
@@ -4846,7 +5385,8 @@
     var step = App.pledgeStep || 1;
     var child = App.role === 'challenger';
     var agree = !!App.pledgeAgree;
-    var dots = [1, 2, 3].map(function (n) { return '<span class="pd' + (step >= n ? ' on' : '') + '"></span>'; }).join('');
+    var total = (needLetterStep(rs) || App.letterSentInPledge) ? 4 : 3;
+    var dots = [1, 2, 3, 4].slice(0, total).map(function (n) { return '<span class="pd' + (step >= n ? ' on' : '') + '"></span>'; }).join('');
 
     var body = '';
     if (step === 1) {
@@ -4876,6 +5416,13 @@
         '</button>' +
         '<button class="cta' + (agree ? '' : ' dim') + '" data-act="pledge-next">' + (agree ? '서명하러 가기' : '위 내용에 동의해 주세요') + '</button>' +
         '<button class="linkbtn" data-act="pledge-back" style="margin:6px auto 0;display:block">← 약속 다시 보기</button>';
+    } else if (step === 3 && total === 4 && !rs.letter) {
+      body =
+        '<p class="pledge-k">30일 뒤 나에게 편지</p>' +
+        '<p class="slead">서명하기 전에, 지금 마음을 ' + LETTER_MIN + '자 이상 적어 봉인해요. ' + fmtMD(rs.end) + ', 30일이 끝나는 날 자동으로 열려요. 그 전에는 아무도 못 읽어요.</p>' +
+        letterField('pledgeLetter', App.letterDraft || '') +
+        '<button class="cta dim" data-act="pledge-next" data-letter-gate="pledgeLetter">편지 봉인하고 서명하러 가기</button>' +
+        '<button class="linkbtn" data-act="pledge-back" style="margin:6px auto 0;display:block">← 앞으로</button>';
     } else {
       body =
         '<p class="pledge-k">마지막 · 서명</p>' +
@@ -4888,11 +5435,12 @@
 
     openSheet(
       '<div class="sheet-head"><h3>계약 선서</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
-      '<div class="pledge-bar" aria-label="선서 단계 ' + step + ' / 3">' + dots + '<span class="pledge-step">' + step + ' / 3</span></div>' +
+      '<div class="pledge-bar" aria-label="선서 단계 ' + step + ' / ' + total + '">' + dots + '<span class="pledge-step">' + step + ' / ' + total + '</span></div>' +
       body +
-      (step === 3 ? '' : '<button class="gbtn" data-act="sign-later">나중에 할게요</button>')
+      (step >= 3 ? '' : '<button class="gbtn" data-act="sign-later">나중에 할게요</button>')
     );
-    if (step === 3) initSig2();
+    if (step === total) initSig2();
+    if (document.getElementById('pledgeLetter')) bindLetterField('pledgeLetter', function (v) { App.letterDraft = v; });
   }
 
   function initSig2() {
@@ -5048,7 +5596,7 @@
       '<button class="cta" data-act="my-link">' + ic('link', 16) + ' 내 링크 보관하기</button>' +
       '<button class="gbtn" data-act="install-guide">' + ic('plus', 15) + ' 홈 화면에 추가하는 법</button>' +
       '<div class="help-foot">' +
-        '<button class="gbtn sm" data-act="whatsnew">' + ic('spark', 14) + ' v3.3 새 기능</button>' +
+        '<button class="gbtn sm" data-act="whatsnew">' + ic('spark', 14) + ' v3.4 새 기능</button>' +
         '<button class="gbtn sm" data-act="more">' + ic('type', 14) + ' 글자 크게 · 낮 테마</button>' +
         '<button class="gbtn sm" data-act="tpl">' + ic('receipt', 14) + ' 인쇄용 계약서 3종</button>' +
         '<button class="gbtn sm" data-act="funnel">' + ic('spark', 14) + ' 이 기기 퍼널</button>' +
@@ -6416,11 +6964,24 @@
         render();
         break;
       }
-      case 'pledge-next':
+      case 'pledge-next': {
         if (App.pledgeStep === 2 && !App.pledgeAgree) { toast('동의에 체크해 주세요'); break; }
-        App.pledgeStep = Math.min(3, (App.pledgeStep || 1) + 1);
+        var pnRs = roomState();
+        var pnLetter = needLetterStep(pnRs);
+        if (pnLetter && App.pledgeStep === 3) {
+          /* v3.4 : 편지 단계 — 200자를 채워야 서명으로 */
+          var pnT = document.getElementById('pledgeLetter');
+          var pnV = cleanLetter(pnT ? pnT.value : App.letterDraft);
+          if (!letterOk(pnV)) { toast(letterCountText(pnV)); if (pnT) pnT.focus(); break; }
+          Sync.send({ k: 'letter', text: pnV });
+          track('letter');
+          App.letterDraft = '';
+          App.letterSentInPledge = true;
+        }
+        App.pledgeStep = Math.min(pnLetter || App.letterSentInPledge ? 4 : 3, (App.pledgeStep || 1) + 1);
         signSheet();
         break;
+      }
       case 'pledge-back':
         App.pledgeStep = Math.max(1, (App.pledgeStep || 1) - 1);
         signSheet();
@@ -6515,7 +7076,7 @@
         sendCheer(el.getAttribute('data-date'), ce ? ce.value : '');
         break;
       }
-      case 'sign-open': App.pledgeStep = 1; App.pledgeAgree = false; signSheet(); break;
+      case 'sign-open': App.pledgeStep = 1; App.pledgeAgree = false; App.letterSentInPledge = false; signSheet(); break;
       case 'sign-later': App.signSkipped = true; closeSheet(); render(); break;
       case 'sign-save': saveSign(); break;
       case 'sigclear2': {
@@ -6738,7 +7299,18 @@
       }
       case 'team-unlink': clearTeamLink(App.room); render(); toast('형제 팀 이어 두기를 해제했어요'); break;
       /* V32-112~116 : 가족 증인 */
-      case 'witness-open': witnessShareSheet(); break;
+      case 'witness-open': V34.witnessSheet(); break;
+      /* v3.4 : 증인 링크 여러 개 · 복구 코드 · 서버 알림 */
+      case 'wl-add': V34.addWitness(); break;
+      case 'wl-revoke': if (confirm('이 증인 링크를 닫을까요? 그 링크로는 더 볼 수 없어요.')) V34.revokeWitness(d.id); break;
+      case 'wl-copy': { var wlT = (tokenStore(App.room).wlinks || {})[d.id]; if (wlT) openSheet(witnessShareHtml(wlT, true)); break; }
+      case 'recovery-open': V34.recoverySheet(); break;
+      case 'recovery-copy': copyText(App.recoveryText || '', '복구 코드를 복사했어요 · 안전한 곳에 보관하세요'); break;
+      case 'recover-open': V34.recoverOpen(); break;
+      case 'recover-go': V34.recoverGo(); break;
+      case 'promo-off': try { localStorage.setItem('jaksim301:promo-off', '1'); } catch (e) {} var pl = document.querySelector('.promo-line'); if (pl) pl.remove(); break;
+      case 'spush-on': V34.subscribe(false).then(function () { V34.fillPushBox(); if (isWitness()) render(); }); break;
+      case 'spush-off': V34.unsubscribe().then(function () { V34.fillPushBox(); if (isWitness()) render(); }); break;
       case 'witness-copy': {
         var wtxt = witnessSummaryText();
         if (App.witnessLink) wtxt += '\n\n증인 링크: ' + App.witnessLink;
@@ -6779,12 +7351,23 @@
       case 'letter-open': letterSheet(); break;
       case 'letter-save': {
         var lt0 = document.getElementById('letterText');
-        var ltxt = cleanText(lt0 ? lt0.value : '', 200);
-        if (!ltxt) { toast('편지를 적어 주세요'); break; }
+        var ltxt = cleanLetter(lt0 ? lt0.value : '');
+        if (!letterOk(ltxt)) { toast(letterCountText(ltxt)); if (lt0) lt0.focus(); break; }
         Sync.send({ k: 'letter', text: ltxt });
         track('letter');
+        App.letterDraft = '';
         closeSheet();
-        toast('편지를 봉인했어요 · 성공 기준을 채우면 열려요', true);
+        toast('편지를 봉인했어요 · 30일이 끝나는 날 열려요', true);
+        break;
+      }
+      case 'letter-prompt': {
+        var lpT = document.getElementById(el.dataset.for);
+        var lpP = LETTER_PROMPTS[Number(el.dataset.i)];
+        if (!lpT || !lpP) break;
+        var lpAdd = lpT.value ? lpP[1] : lpP[1].replace(/^\n/, '');
+        lpT.value = (lpT.value + lpAdd).slice(0, LETTER_MAX);
+        lpT.dispatchEvent(new Event('input'));
+        try { lpT.focus(); lpT.setSelectionRange(lpT.value.length, lpT.value.length); } catch (e) {}
         break;
       }
       /* V32-059 : 겨울방학 챌린지 띠 닫기 */
@@ -6885,6 +7468,7 @@
     App.signSkipped = false;
     App.pledgeStep = 1;
     App.pledgeAgree = false;
+    App.letterSentInPledge = false;
     closeSheet();
     toast('서명을 남겼어요 · 계약이 한 걸음 더 완성됐어요', true);
     confetti(26);
@@ -6920,7 +7504,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.3',
+    VERSION: '3.4',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -7619,6 +8203,12 @@
   /* ---------------- v3.0 : 새 기능 안내 ---------------- */
   function whatsNewSheet() {
     var rows = [
+      /* v3.4 */
+      ['leaf', '새 30일 나무', '씨앗 → 새싹 → 큰 나무 · 금빛 잎·열매·꽃·무지개까지 · 잎을 누르면 그날 기록'],
+      ['pen', '30일 뒤 편지 200자', '시작 전에 아이가 질문 칩을 골라 200자 이상 · 끝나는 날 자동으로 열려요'],
+      ['bell', '서버 알림 (선택)', '앱을 닫아 둬도 정한 시각에 휴대폰으로 · 끄면 구독이 바로 지워져요'],
+      ['users', '증인마다 따로 링크', '할머니·삼촌 링크를 따로 만들고 기간이 지나면 저절로 닫혀요 · 누가 봤는지도 보여요'],
+      ['lock', '부모 복구 코드', '휴대폰을 바꿔도 복구 코드 하나로 부모 화면을 다시 열어요'],
       /* v3.3 */
       ['spark', '달성률 보너스 · 저축 매칭', '27일 넘기면 +10%, 30일 모두면 +20% · 모은 돈에 부모가 얹어 주는 매칭(선택)'],
       ['pie', '받을 돈 나눠 보기', '모으기·쓰기·나누기 비율을 정해 두면 정산할 때 금액이 나뉘어 보여요'],
@@ -7632,7 +8222,7 @@
       ['users', '가족 증인', '할머니·삼촌을 읽기 전용으로 초대해 응원 한마디만 받아요'],
       ['team', '형제·자매 팀 도장', '같은 기기의 두 계약이 둘 다 인증한 날 팀 도장이 붙어요'],
       ['gift', '소원권 사용 표시', '7일마다 받은 소원권을 부모가 ‘썼어요’로 남겨요'],
-      ['pen', '30일 뒤 편지', '시작할 때 쓴 편지가 성공 기준을 채우면 열려요'],
+      ['pen', '30일 뒤 편지', '시작 전에 200자 이상 쓴 편지가 30일이 끝나는 날 열려요'],
       ['receipt', '미달 영수증', '성공하지 못해도 채운 날·최고 연속·금액이 영수증으로 남아요'],
       ['shield', '보안 강화', 'CSP 인라인 스크립트 제거 · 이벤트 날짜/길이 검증 · CI 자동 점검'],
       /* v3.1 */
@@ -7643,8 +8233,8 @@
       ['moon', '3일 쉼표', '여행·시험·아픈 날, 둘 다 동의하면 3일 쉬고 계약 끝이 밀려요']
     ];
     openSheet(
-      '<div class="sheet-head"><h3>' + ic('spark', 17) + ' v3.3 새 기능</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
-      '<p class="slead">2026년 12월 v3.3 · 달성률 보너스·나눠 보기·증인 호칭이 새로 들어왔어요 (v3.2·v3.1 기능은 그 아래).</p>' +
+      '<div class="sheet-head"><h3>' + ic('spark', 17) + ' v3.4 새 기능</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+      '<p class="slead">2026년 12월 v3.4 · 새 나무·편지 200자·서버 알림·증인 링크·복구 코드가 새로 들어왔어요 (v3.3 이전 기능은 그 아래).</p>' +
       '<div class="help-steps">' + rows.map(function (r, i) {
         return '<div class="hs-row"><span class="hs-n">' + (i + 1) + '</span><span class="hs-ico">' + ic(r[0], 16) + '</span>' +
           '<div><b>' + r[1] + '</b><em>' + r[2] + '</em></div></div>';
@@ -7689,6 +8279,10 @@
       out += '<button class="pill" data-act="album">' + ic('image', 13) + ' 30일 앨범</button>';
       out += '<button class="pill" data-act="guide">' + ic('camera', 13) + ' 이렇게 찍어요</button>';
       out += '<button class="pill" data-act="report-open">' + ic('shield', 13) + ' 신고·삭제 요청</button>';
+      if (!demo && ownRole(App.room) === 'sponsor' && App.role === 'sponsor') {
+        out += '<button class="pill" data-act="witness-open">' + ic('users', 13) + ' 가족 증인</button>';
+        out += '<button class="pill" data-act="recovery-open">' + ic('key', 13) + ' 복구 코드</button>';
+      }
     }
     return out;
   }
@@ -7728,8 +8322,15 @@
       '<div class="opt-row"><div><b>이번 주 카드</b><span>일요일에 이번 주를 한 장으로</span></div><button class="gbtn sm" data-act="week-card">보기</button></div>' +
       '<div class="opt-row"><div><b>30일 앨범</b><span>사진을 모아 인쇄·PDF로</span></div><button class="gbtn sm" data-act="album">열기</button></div>' +
       '<div class="opt-row"><div><b>계약서 인쇄 템플릿</b><span>겨울방학 3종</span></div><button class="gbtn sm" data-act="tpl">보기</button></div>' +
-      '<button class="gbtn" data-act="help" style="margin-top:8px">' + ic('help', 15) + ' 사용법 · 버전 ' + V30.VERSION + '</button>'
+      '<button class="gbtn" data-act="help" style="margin-top:8px">' + ic('help', 15) + ' 사용법 · 버전 ' + V30.VERSION + '</button>' +
+      promoLine()
     );
+  }
+  /* v3.4 : 같은 운영자의 다른 서비스 소개 한 줄 — 끄면 다시 안 보임 (안심핑 #55) */
+  function promoLine() {
+    try { if (localStorage.getItem('jaksim301:promo-off') === '1') return ''; } catch (e) {}
+    return '<div class="promo-line"><span>' + ic('heart', 13) + ' 부모님 약 챙기기는 <a href="https://angelsanho-cpu.github.io/ansim-ping/" target="_blank" rel="noopener">안심핑</a> (같은 운영자)</span>' +
+      '<button class="linkbtn" data-act="promo-off">그만 보기</button></div>';
   }
 
   /* ---------------- v3.0 : 보안·안정성 ---------------- */
@@ -7865,6 +8466,14 @@
       }
       render();
       Sync.open(App.room);
+      /* v3.4 : 열람 기록 · 최근 증인 열람 · 복구 후 안내 */
+      setTimeout(function () { V34.seen(); V34.loadViews(); if (isWitness()) V34.info().then(function () { render(); }); }, 1500);
+      try {
+        if (localStorage.getItem('jaksim301:recovered') === App.room) {
+          localStorage.removeItem('jaksim301:recovered');
+          setTimeout(function () { toast('부모 화면을 되찾았어요 · 계약서 탭에서 새 복구 코드를 만들어 두세요', true); }, 1200);
+        }
+      } catch (e) {}
       /* V32-010 : 계약서를 불러오기 전에 시트를 열면 아무 반응이 없었다 — 준비되면 연다 */
       var wantAct = q.get('act') === 'check' ? 'check' : (q.get('day') ? 'day' : '');
       var wantDay = Number(q.get('day')) || 0;
@@ -8042,5 +8651,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.__jaksim = { App: App, Sync: Sync, derive: derive, roomState: roomState, PRESETS: PRESETS, setTheme: setTheme, render: render, Photos: Photos, Cloud: Cloud };
+  window.__jaksim = { App: App, Sync: Sync, derive: derive, roomState: roomState, growCard: growCard, PRESETS: PRESETS, setTheme: setTheme, render: render, Photos: Photos, Cloud: Cloud };
 })();

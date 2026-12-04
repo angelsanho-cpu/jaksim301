@@ -32,7 +32,12 @@ let ok = 0, bad = 0; const check = (c, m) => { if (c) { ok++; console.log('  ✓
   const shown = await kid.evaluate(() => window.__shown);
   check(shown.length === 1 && /오늘 인증할 시간/.test(shown[0]), '정한 시각이 지나면 오늘 인증 알림 1회 (' + JSON.stringify(shown) + ')');
   await kid.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await kid.waitForTimeout(800);
-  check((await kid.evaluate(() => window.__shown.length)) === 1, '같은 날 두 번 울리지 않음');
+  /* v3.3 부터 밤 11시 이후에는 '자정까지 1시간' 2차 알림이 한 번 더 온다 — 그 경우만 2개 허용 */
+  const again = await kid.evaluate(() => window.__shown);
+  const late = await kid.evaluate(() => new Date().getHours() >= 23);
+  check(again.length === 1 || (late && again.length === 2 && /자정까지 1시간/.test(again[1])), '같은 날 두 번 울리지 않음 (' + JSON.stringify(again) + ')');
+  await kid.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await kid.waitForTimeout(800);
+  check((await kid.evaluate(() => window.__shown.length)) === again.length, '한 번 더 열어도 더 울리지 않음');
   const meta = await kid.evaluate(async () => { const c = await caches.open('jaksim301-meta'); const r = await c.match('./remind.json'); return r ? r.json() : null; });
   check(meta && meta.list && meta.list.length === 1 && !JSON.stringify(meta).match(/token|challenger":"[A-Za-z0-9_-]{24}/), '서비스 워커용 알림 요약 저장 (토큰 없음)');
   const sw = await kid.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return !!(r && (r.active || r.installing || r.waiting)); });

@@ -434,7 +434,12 @@
       "area": "개인정보",
       "title": "처리방침 개정 v3.3",
       "file": "privacy.html",
-      "probe": "개정 v3.3"
+      "probe": "개정 v3.3",
+      "next": {
+        "ver": "v3.4",
+        "file": "privacy.html",
+        "probe": "개정 v3.4"
+      }
     },
     {
       "id": "V33-063",
@@ -469,7 +474,12 @@
       "area": "개인정보",
       "title": "이용약관 개정 v3.3",
       "file": "terms.html",
-      "probe": "개정 v3.3"
+      "probe": "개정 v3.3",
+      "next": {
+        "ver": "v3.4",
+        "file": "terms.html",
+        "probe": "개정 v3.4"
+      }
     },
     {
       "id": "V33-068",
@@ -917,7 +927,12 @@
       "area": "접근성",
       "title": "자라는 나무 aria-label",
       "file": "app.js",
-      "probe": "aria-label=\"자라는 나무 ' + n + '/30\""
+      "probe": "aria-label=\"자라는 나무 ' + n + '/30\"",
+      "next": {
+        "ver": "v3.4",
+        "file": "app.js",
+        "probe": "role=\"img\" aria-label=\"' + esc(title) + ': 잎 ' + n + '장"
+      }
     },
     {
       "id": "V33-132",
@@ -959,14 +974,24 @@
       "area": "접근성",
       "title": "낮 테마 나무 잎 대비",
       "file": "style.css",
-      "probe": "html[data-theme=\"photo\"][data-day=\"1\"] .grow-svg .lf.on { fill: var(--ok); }"
+      "probe": "html[data-theme=\"photo\"][data-day=\"1\"] .grow-svg .lf.on { fill: var(--ok); }",
+      "next": {
+        "ver": "v3.4",
+        "file": "style.css",
+        "probe": "html[data-theme=\"photo\"]:not([data-day=\"1\"]) .grow-svg {"
+      }
     },
     {
       "id": "V33-138",
       "area": "접근성",
       "title": "영수증 테마 나무 잎",
       "file": "style.css",
-      "probe": "html[data-theme=\"receipt\"] .grow-svg .lf.on { fill: var(--ink); }"
+      "probe": "html[data-theme=\"receipt\"] .grow-svg .lf.on { fill: var(--ink); }",
+      "next": {
+        "ver": "v3.4",
+        "file": "style.css",
+        "probe": "html[data-theme=\"receipt\"] .grow-svg {"
+      }
     },
     {
       "id": "V33-139",
@@ -1218,7 +1243,12 @@
       "area": "계약",
       "title": "약속 한 줄 배치",
       "file": "app.js",
-      "probe": "todayBlock(rs) + pledgeLine(rs) + confirmCard(rs)"
+      "probe": "todayBlock(rs) + pledgeLine(rs) + confirmCard(rs)",
+      "next": {
+        "ver": "v3.4",
+        "file": "app.js",
+        "probe": "todayBlock(rs) + letterToday(rs) + pledgeLine(rs) + confirmCard(rs)"
+      }
     },
     {
       "id": "V33-175",
@@ -1428,21 +1458,36 @@
       "area": "아이",
       "title": "잎 30개 위치 (3겹 원 · 겹치지 않게)",
       "file": "app.js",
-      "probe": "rings = [[6, 6], [30, 10], [52, 14]]"
+      "probe": "rings = [[6, 6], [30, 10], [52, 14]]",
+      "next": {
+        "ver": "v3.4",
+        "file": "app.js",
+        "probe": "function treeSlots(n)"
+      }
     },
     {
       "id": "V33-205",
       "area": "아이",
       "title": "나무 단계 문구",
       "file": "app.js",
-      "probe": "n >= 30 ? '꽃이 피었어요!'"
+      "probe": "n >= 30 ? '꽃이 피었어요!'",
+      "next": {
+        "ver": "v3.4",
+        "file": "app.js",
+        "probe": "function treeStage("
+      }
     },
     {
       "id": "V33-206",
       "area": "아이",
       "title": "30일이면 꽃",
       "file": "app.js",
-      "probe": "class=\"flower\""
+      "probe": "class=\"flower\"",
+      "next": {
+        "ver": "v3.4",
+        "file": "app.js",
+        "probe": "function treeFlower(x, y, r)"
+      }
     },
     {
       "id": "V33-207",
@@ -1659,28 +1704,48 @@
       "area": "버전",
       "title": "앱 빌드 v3.3",
       "file": "app.js",
-      "probe": "VERSION: '3.3',"
+      "probe": "VERSION: '3.3',",
+      "next": {
+        "ver": "v3.4",
+        "file": "app.js",
+        "probe": "VERSION: '3.4',"
+      }
     },
     {
       "id": "V33-238",
       "area": "버전",
       "title": "정적 자원 ?v=38",
       "file": "index.html",
-      "probe": "app.js?v=38"
+      "probe": "app.js?v=38",
+      "next": {
+        "ver": "v3.4",
+        "file": "index.html",
+        "probe": "app.js?v=39"
+      }
     },
     {
       "id": "V33-239",
       "area": "버전",
       "title": "스타일 ?v=38",
       "file": "index.html",
-      "probe": "style.css?v=38"
+      "probe": "style.css?v=38",
+      "next": {
+        "ver": "v3.4",
+        "file": "index.html",
+        "probe": "style.css?v=39"
+      }
     },
     {
       "id": "V33-240",
       "area": "버전",
       "title": "SW 캐시 이름 v33-38",
       "file": "sw.js",
-      "probe": "jaksim301-v33-38"
+      "probe": "jaksim301-v33-38",
+      "next": {
+        "ver": "v3.4",
+        "file": "sw.js",
+        "probe": "jaksim301-v34-39"
+      }
     },
     {
       "id": "V33-241",
@@ -1694,7 +1759,12 @@
       "area": "버전",
       "title": "도움말 버튼 v3.3",
       "file": "app.js",
-      "probe": "' v3.3 새 기능</button>'"
+      "probe": "' v3.3 새 기능</button>'",
+      "next": {
+        "ver": "v3.4",
+        "file": "app.js",
+        "probe": "' v3.4 새 기능</button>'"
+      }
     },
     {
       "id": "V33-243",

@@ -882,7 +882,12 @@
       "area": "새 기능",
       "title": "계약 만들 때 편지 입력",
       "file": "app.js",
-      "probe": "id=\"letterInput\""
+      "probe": "id=\"letterInput\"",
+      "next": {
+        "ver": "v3.4",
+        "file": "app.js",
+        "probe": "letterField('letterInput'"
+      }
     },
     {
       "id": "V32-127",

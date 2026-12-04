@@ -160,7 +160,7 @@ def static_scan():
     check("방 번호 형식 검증(validateRoomId)", "function validateRoomId" in js and "/^[a-z0-9]{4,64}$/" in js, file="app.js")
     check("방 번호는 난수로 만든다(48비트)", "function newRoomId" in js and "new Uint8Array(6)" in js, file="app.js")
     check("이벤트 하나의 크기 상한(opSizeOk)", "function opSizeOk" in js and "JSON.stringify(ops || []).length <= 300000" in js, file="app.js")
-    check("폼 입력 길이 제한(goal 20·메모 40·편지 200)", 'maxlength="20"' in js and 'maxlength="40"' in js and 'maxlength="200"' in js, file="app.js")
+    check("폼 입력 길이 제한(goal 20·메모 40·편지 1000)", 'maxlength="20"' in js and 'maxlength="40"' in js and "LETTER_MAX = 1000" in js and "maxlength=\"' + LETTER_MAX + '\"" in js, file="app.js")
     check("앱 열기 주소는 토스·카카오페이만", "supertoss:\\\\/\\\\/send" in js or "supertoss:" in js and "kakaopay:" in js, file="app.js")
     check("서버 오류 문구에 개인정보를 저장하지 않는다", "window.__errs.push(String(e.message || e).slice(0, 120))" in boot, file="boot.js")
     check("외부 링크는 새 탭 + noopener", 'target="_blank" rel="noopener noreferrer"' in js + privacy + terms, file="app.js")
@@ -169,9 +169,9 @@ def static_scan():
     # 6. 서비스 워커
     check("서비스 워커는 Supabase 응답을 캐시하지 않는다", "url.pathname.indexOf('/rest/v1/') >= 0) return;" in sw, file="sw.js")
     check("서비스 워커는 사진 행을 캐시하지 않는다", "url.pathname.indexOf('~') >= 0) return;" in sw, file="sw.js")
-    check("정적 자원 버전이 v38로 올라갔다", "?v=38" in html and "jaksim301-v33-38" in sw, file="sw.js")
+    check("정적 자원 버전이 v39로 올라갔다", "?v=39" in html and "jaksim301-v34-39" in sw, file="sw.js")
     check("boot.js 도 캐시 목록에 있다", "./boot.js?v=1" in sw, file="sw.js")
-    check("앱 빌드 표기 v3.3", "VERSION: '3.3'" in js, file="app.js")
+    check("앱 빌드 표기 v3.4", "VERSION: '3.4'" in js, file="app.js")
     check("잠금 화면 숨김이면 알림 제목에도 이름을 넣지 않는다", "(hide ? '오늘 인증을 확인할 시간이에요'" in js, file="app.js")
     check("서비스 워커도 숨김이면 이름을 넣지 않는다", "it.hide ? '30일 약속" in sw, file="sw.js")
 
