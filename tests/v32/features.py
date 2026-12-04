@@ -104,8 +104,8 @@ def main():
         csp = pg.get_attribute('meta[http-equiv="Content-Security-Policy"]', "content") or ""
         check("CSP script-src 에 unsafe-inline 없음", "'unsafe-inline'" not in csp.split("script-src")[1].split(";")[0], csp[:80])
         check("인라인 실행 스크립트 없음(boot.js 로 이동)", "window.top !== window.self" in boot and "<script src=\"boot.js" in html)
-        check("홈 하단 v3.2 표기", "작심삼공일 v3.2" in pg.inner_text("#app"))
-        check("앱 빌드 v3.2", "VERSION: '3.2'" in js)
+        check("홈 하단 v3.2 이상 표기", bool(__import__("re").search(r"작심삼공일 v3\.[2-9]", pg.inner_text("#app"))))
+        check("앱 빌드 v3.2 이상", bool(__import__("re").search(r"VERSION: '3\.[2-9]'", js)))
         check("1월 1일 겨울방학 챌린지 띠", pg.query_selector(".challenge-bar") is not None)
         pg.click('[data-act="challenge-close"]')
         pg.wait_for_timeout(250)

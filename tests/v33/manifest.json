@@ -1,0 +1,1805 @@
+{
+  "version": "3.3",
+  "note": "v3.3 에서 실제로 구현·수정한 항목. probe 는 해당 파일에 반드시 존재하는 코드·SQL·문서 조각이며 tests/v33/verify_manifest.py 가 1:1 로 확인한다. 동작은 tests/v33/features.py(브라우저)와 tests/v33/sql_scenario.sql(실제 PG)이 확인한다.",
+  "items": [
+    {
+      "id": "V33-001",
+      "area": "보안",
+      "title": "예전 공개 표 jaksim301_rooms RLS 켜기",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "alter table public.jaksim301_rooms enable row level security"
+    },
+    {
+      "id": "V33-002",
+      "area": "보안",
+      "title": "예전 표 정책(데모 읽기 포함) 전부 삭제",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "drop policy"
+    },
+    {
+      "id": "V33-003",
+      "area": "보안",
+      "title": "이름 모르는 정책(대시보드에서 만든 것)까지 전부 삭제",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "for p in select policyname from pg_policies where schemaname = 'public' and tablename = 'jaksim301_rooms' loop"
+    },
+    {
+      "id": "V33-004",
+      "area": "보안",
+      "title": "예전 표 anon·authenticated 권한 회수",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "revoke all on table public.jaksim301_rooms from anon, authenticated"
+    },
+    {
+      "id": "V33-005",
+      "area": "보안",
+      "title": "예전 표가 없는 DB에서도 안전 (존재 확인 후 실행)",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "table_name = 'jaksim301_rooms'"
+    },
+    {
+      "id": "V33-006",
+      "area": "보안",
+      "title": "자동 파기 함수 jaksim_purge 추가",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "create or replace function public.jaksim_purge(p_days int default 400)"
+    },
+    {
+      "id": "V33-007",
+      "area": "보안",
+      "title": "파기 기준 기본 400일 (계약 종료 + 약 1년)",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "coalesce(p_days, 400)"
+    },
+    {
+      "id": "V33-008",
+      "area": "보안",
+      "title": "실수로 0을 넣어도 60일 아래로는 지우지 않음",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "greatest(coalesce(p_days, 400), 60)"
+    },
+    {
+      "id": "V33-009",
+      "area": "보안",
+      "title": "파기는 기본 방(~ 없는 id)만 기준으로",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "position('~' in id) = 0"
+    },
+    {
+      "id": "V33-010",
+      "area": "보안",
+      "title": "파기 함수 security definer + search_path 고정",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "security definer\nset search_path = public"
+    },
+    {
+      "id": "V33-011",
+      "area": "보안",
+      "title": "파기 함수는 public·anon·authenticated 실행 불가",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "revoke all on function public.jaksim_purge(int) from public, anon, authenticated"
+    },
+    {
+      "id": "V33-012",
+      "area": "보안",
+      "title": "pg_cron 있으면 매일 04:20(UTC) 자동 실행",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "'20 4 * * *'"
+    },
+    {
+      "id": "V33-013",
+      "area": "보안",
+      "title": "pg_cron 재실행 안전 (unschedule 후 schedule)",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "cron.unschedule('jaksim-purge')"
+    },
+    {
+      "id": "V33-014",
+      "area": "보안",
+      "title": "pg_cron 없으면 직접 실행 안내",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "pg_cron 없음"
+    },
+    {
+      "id": "V33-015",
+      "area": "보안",
+      "title": "SQL 머리말에 기반 버전 (안심핑 #38)",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "기반 버전 : v3.2"
+    },
+    {
+      "id": "V33-016",
+      "area": "보안",
+      "title": "SQL 머리말에 적용 순서",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "실행 순서 : jaksim301_v24_secure.sql"
+    },
+    {
+      "id": "V33-017",
+      "area": "보안",
+      "title": "두 번 실행해도 안전 명시",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "두 번 실행해도 안전합니다"
+    },
+    {
+      "id": "V33-018",
+      "area": "보안",
+      "title": "push_v32 재생성 — 증인 호칭 변수",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "v_who  text;"
+    },
+    {
+      "id": "V33-019",
+      "area": "보안",
+      "title": "증인 호칭은 한글·영문·숫자·공백 1~8자만",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "'^[가-힣A-Za-z0-9 ]{1,8}$'"
+    },
+    {
+      "id": "V33-020",
+      "area": "보안",
+      "title": "허용되지 않는 호칭은 '가족'으로 바꿔 저장",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "then v_who := '가족'"
+    },
+    {
+      "id": "V33-021",
+      "area": "보안",
+      "title": "증인 한마디 저장 시 호칭 포함 (서버가 다시 만든 객체)",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "'note', v_note, 'who', v_who"
+    },
+    {
+      "id": "V33-022",
+      "area": "보안",
+      "title": "jaksim_track 재생성 — v3.3 이벤트 허용",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "'witness_brag', 'qr_print', 'split_set'"
+    },
+    {
+      "id": "V33-023",
+      "area": "보안",
+      "title": "통계: 추가 조항 이벤트 (tiers/match/pledge)",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "'tiers_on', 'match_on', 'pledge_on'"
+    },
+    {
+      "id": "V33-024",
+      "area": "보안",
+      "title": "통계: 잔소리 없이 자랑 이벤트",
+      "file": "supabase/jaksim301_v33_update.sql",
+      "probe": "'calm_share'"
+    },
+    {
+      "id": "V33-025",
+      "area": "보안",
+      "title": "REST 예비 경로 제거 — restGet 은 서버 점검 중으로",
+      "file": "app.js",
+      "probe": "var e = new Error('server-down'); e.code = 'down'; throw e;"
+    },
+    {
+      "id": "V33-026",
+      "area": "보안",
+      "title": "REST 예비 경로 제거 — restUpsert 는 쓰지 않고 false",
+      "file": "app.js",
+      "probe": "/* v3.3 : 예전 공개 표(REST) 예비 경로 제거 (안심핑 검토 #1·#2)"
+    },
+    {
+      "id": "V33-027",
+      "area": "보안",
+      "title": "열쇠 없이 서버 읽기 금지",
+      "file": "app.js",
+      "probe": "if (!token) { var et = new Error('token'); et.code = 'token'; throw et; }"
+    },
+    {
+      "id": "V33-028",
+      "area": "보안",
+      "title": "열쇠 없이 서버 쓰기 금지",
+      "file": "app.js",
+      "probe": "      if (!token) return false;"
+    },
+    {
+      "id": "V33-029",
+      "area": "보안",
+      "title": "RPC 없으면 mode=down (pull)",
+      "file": "app.js",
+      "probe": "if (res.err === 'nofunc') { this.mode = 'down'; return this.restGet(room); }"
+    },
+    {
+      "id": "V33-030",
+      "area": "보안",
+      "title": "RPC 없으면 mode=down (push)",
+      "file": "app.js",
+      "probe": "if (res.err === 'nofunc') { this.mode = 'down'; return this.restUpsert(room, ops); }"
+    },
+    {
+      "id": "V33-031",
+      "area": "보안",
+      "title": "RPC 없으면 mode=down (create)",
+      "file": "app.js",
+      "probe": "if (res.err === 'nofunc') { this.mode = 'down'; return { ok: await this.restUpsert(room, ops) }; }"
+    },
+    {
+      "id": "V33-032",
+      "area": "보안",
+      "title": "RPC 없으면 mode=down (삭제·기타)",
+      "file": "app.js",
+      "probe": "if (res.err === 'nofunc') { this.mode = 'down'; return { ok: false, err: 'nofunc' }; }"
+    },
+    {
+      "id": "V33-033",
+      "area": "보안",
+      "title": "연결 상태 값에서 rest 제거",
+      "file": "app.js",
+      "probe": "mode: 'unknown',                 /* unknown | rpc | down (v3.3 : rest 경로 없음) */"
+    },
+    {
+      "id": "V33-034",
+      "area": "보안",
+      "title": "예전 공개 표 이름(SUPA.table) 삭제",
+      "file": "app.js",
+      "probe": "/* v3.3 : 예전 공개 표 이름(table) 삭제"
+    },
+    {
+      "id": "V33-035",
+      "area": "보안",
+      "title": "열쇠 없는 방(unsafe) 경로 제거",
+      "file": "app.js",
+      "probe": "var unsafe = false;                          /* v3.3 : 예전 공개 표 경로 제거"
+    },
+    {
+      "id": "V33-036",
+      "area": "보안",
+      "title": "서버 함수 없으면 통계도 보내지 않음",
+      "file": "app.js",
+      "probe": "if (Cloud.mode === 'down') return;              /* v3.3 : 서버 함수가 없으면 통계도 보내지 않는다 */"
+    },
+    {
+      "id": "V33-037",
+      "area": "보안",
+      "title": "증인 화면 예비 경로도 down 기준",
+      "file": "app.js",
+      "probe": "if (res && (res.err === 'nofunc' || Cloud.mode === 'down')) {"
+    },
+    {
+      "id": "V33-038",
+      "area": "보안",
+      "title": "증인 호칭은 앱에서도 8자로 자름",
+      "file": "app.js",
+      "probe": "who: cleanText(op.who, 8) || ''"
+    },
+    {
+      "id": "V33-039",
+      "area": "보안",
+      "title": "QR 카드 그림 주소 esc()",
+      "file": "app.js",
+      "probe": "esc(q.img)"
+    },
+    {
+      "id": "V33-040",
+      "area": "보안",
+      "title": "QR 카드 제목 esc()",
+      "file": "app.js",
+      "probe": "esc(q.title) + ' QR 코드\""
+    },
+    {
+      "id": "V33-041",
+      "area": "보안",
+      "title": "부모 약속 표시 esc()",
+      "file": "app.js",
+      "probe": "esc(rs.cfg.pledge)"
+    },
+    {
+      "id": "V33-042",
+      "area": "보안",
+      "title": "증인 호칭 표시 esc()",
+      "file": "app.js",
+      "probe": "esc(witnessWho())"
+    },
+    {
+      "id": "V33-043",
+      "area": "보안",
+      "title": "부모 약속은 24자로 잘라 저장",
+      "file": "app.js",
+      "probe": "pledge: cleanText(d.pledge || '', 24)"
+    },
+    {
+      "id": "V33-044",
+      "area": "보안",
+      "title": "불러올 때도 약속 24자 재검증",
+      "file": "app.js",
+      "probe": "st.cfg.pledge = cleanText(op.v.pledge, 24);"
+    },
+    {
+      "id": "V33-045",
+      "area": "보안",
+      "title": "매칭 비율은 10·20·30·50 만",
+      "file": "app.js",
+      "probe": "st.cfg.match = [10, 20, 30, 50].indexOf(Number(op.v.match)) >= 0 ? Number(op.v.match) : 0;"
+    },
+    {
+      "id": "V33-046",
+      "area": "보안",
+      "title": "달성률 보너스는 true 일 때만",
+      "file": "app.js",
+      "probe": "st.cfg.tiers = op.v.tiers === true;"
+    },
+    {
+      "id": "V33-047",
+      "area": "보안",
+      "title": "나눠 보기 비율 합 100 아니면 기본값",
+      "file": "app.js",
+      "probe": "(a.length === 3 && a[0] + a[1] + a[2] === 100) ? a : [50, 30, 20]"
+    },
+    {
+      "id": "V33-048",
+      "area": "보안",
+      "title": "보안 스캔: 예전 표 잠금 확인",
+      "file": "tests/security_scan.py",
+      "probe": "v3.3 SQL: 예전 표 RLS 켜고 anon·authenticated 권한 회수"
+    },
+    {
+      "id": "V33-049",
+      "area": "보안",
+      "title": "보안 스캔: 파기 함수 anon 금지 확인",
+      "file": "tests/security_scan.py",
+      "probe": "v3.3 SQL: 자동 파기 함수는 anon 이 부를 수 없다"
+    },
+    {
+      "id": "V33-050",
+      "area": "보안",
+      "title": "보안 스캔: 파기 최소 60일",
+      "file": "tests/security_scan.py",
+      "probe": "v3.3 SQL: 파기 기준 최소 60일"
+    },
+    {
+      "id": "V33-051",
+      "area": "보안",
+      "title": "보안 스캔: 증인 호칭 검증",
+      "file": "tests/security_scan.py",
+      "probe": "v3.3 SQL: 증인 호칭은 정해진 글자만"
+    },
+    {
+      "id": "V33-052",
+      "area": "보안",
+      "title": "보안 스캔: SQL 머리말 기반 버전",
+      "file": "tests/security_scan.py",
+      "probe": "v3.3 SQL: 머리말에 기반 버전·적용 순서"
+    },
+    {
+      "id": "V33-053",
+      "area": "보안",
+      "title": "보안 스캔: v3.3 SQL search_path",
+      "file": "tests/security_scan.py",
+      "probe": "v3.3 SQL: search_path 고정"
+    },
+    {
+      "id": "V33-054",
+      "area": "보안",
+      "title": "보안 스캔: REST 경로 제거 확인",
+      "file": "tests/security_scan.py",
+      "probe": "v3.3: REST 예비 경로(표 직접 쓰기) 제거"
+    },
+    {
+      "id": "V33-055",
+      "area": "보안",
+      "title": "보안 스캔: 동의 문구 버전",
+      "file": "tests/security_scan.py",
+      "probe": "v3.3: 동의 기록에 문구 버전"
+    },
+    {
+      "id": "V33-056",
+      "area": "보안",
+      "title": "보안 스캔: QR 그림 esc",
+      "file": "tests/security_scan.py",
+      "probe": "v3.3: QR 카드 그림 주소도 esc()"
+    },
+    {
+      "id": "V33-057",
+      "area": "보안",
+      "title": "보안 스캔: 호칭 8자",
+      "file": "tests/security_scan.py",
+      "probe": "v3.3: 증인 호칭은 8자로 자른다"
+    },
+    {
+      "id": "V33-058",
+      "area": "보안",
+      "title": "라이브 스캔: anon 파기 함수 호출 거절 (지워도 무해한 값으로)",
+      "file": "tests/security_scan.py",
+      "probe": "rpc(\"jaksim_purge\", {\"p_days\": 100000})"
+    },
+    {
+      "id": "V33-059",
+      "area": "개인정보",
+      "title": "법정대리인 동의에 문구 버전 저장 (계약 생성)",
+      "file": "app.js",
+      "probe": "consent: creator === 'sponsor' ? { t: Date.now(), by: 'sponsor', ver: 'v' + V30.VERSION } : null"
+    },
+    {
+      "id": "V33-060",
+      "area": "개인정보",
+      "title": "나중에 동의할 때도 문구 버전",
+      "file": "app.js",
+      "probe": "Sync.send({ k: 'consent', ver: 'v' + V30.VERSION });"
+    },
+    {
+      "id": "V33-061",
+      "area": "개인정보",
+      "title": "동의 버전 형식 검증 · 서버 시각 보관",
+      "file": "app.js",
+      "probe": "ver: /^v\\d\\.\\d{1,2}$/.test(String(op.ver || '')) ? String(op.ver) : '', ts: Number(op.ts) || 0"
+    },
+    {
+      "id": "V33-062",
+      "area": "개인정보",
+      "title": "처리방침 개정 v3.3",
+      "file": "privacy.html",
+      "probe": "개정 v3.3"
+    },
+    {
+      "id": "V33-063",
+      "area": "개인정보",
+      "title": "처리방침: 400일 자동 삭제 명시 ('준비 중' 문구 삭제)",
+      "file": "privacy.html",
+      "probe": "마지막 기록 뒤 400일"
+    },
+    {
+      "id": "V33-064",
+      "area": "개인정보",
+      "title": "처리방침: 추가 조항(보너스·매칭·약속) 수집 항목",
+      "file": "privacy.html",
+      "probe": "달성률 보너스·저축 매칭 비율·부모의 약속 한 줄(24자)"
+    },
+    {
+      "id": "V33-065",
+      "area": "개인정보",
+      "title": "처리방침: 증인 호칭(8자, 선택)",
+      "file": "privacy.html",
+      "probe": "증인이 적은 호칭(예: 할머니 · 8자, 선택)"
+    },
+    {
+      "id": "V33-066",
+      "area": "개인정보",
+      "title": "처리방침: 나눠 보기 비율·호칭은 기기에만",
+      "file": "privacy.html",
+      "probe": "받을 돈 나눠 보기(모으기·쓰기·나누기) 비율, 증인 호칭"
+    },
+    {
+      "id": "V33-067",
+      "area": "개인정보",
+      "title": "이용약관 개정 v3.3",
+      "file": "terms.html",
+      "probe": "개정 v3.3"
+    },
+    {
+      "id": "V33-068",
+      "area": "개인정보",
+      "title": "약관: 달성률 보너스·저축 매칭 조항",
+      "file": "terms.html",
+      "probe": "<b>달성률 보너스</b>(27일 이상 +10%, 30일 모두 +20%)"
+    },
+    {
+      "id": "V33-069",
+      "area": "개인정보",
+      "title": "약관: 실제 지급은 앱 밖",
+      "file": "terms.html",
+      "probe": "실제 지급은 여전히 부모와 아이가 직접 합니다"
+    },
+    {
+      "id": "V33-070",
+      "area": "개인정보",
+      "title": "약관: 400일 뒤 자동 삭제",
+      "file": "terms.html",
+      "probe": "마지막 기록 뒤 400일이 지나면 서버에서 자동으로 지워집니다"
+    },
+    {
+      "id": "V33-071",
+      "area": "개인정보",
+      "title": "홈: 돈을 받지도 맡지도 않는다는 안내",
+      "file": "app.js",
+      "probe": "이 앱은 돈을 받지도, 맡지도 않아요 · 기록과 계산만 해요"
+    },
+    {
+      "id": "V33-072",
+      "area": "개인정보",
+      "title": "손주 자랑은 사진 없이 숫자만",
+      "file": "app.js",
+      "probe": "/* v3.3 : 손주 자랑하기 — 사진 없이 숫자만 (안심핑 #50) */"
+    },
+    {
+      "id": "V33-073",
+      "area": "개인정보",
+      "title": "QR 카드는 열쇠 없는 주소 (인쇄해도 안전)",
+      "file": "app.js",
+      "probe": "(열쇠 없는 주소라 인쇄해도 안전)"
+    },
+    {
+      "id": "V33-074",
+      "area": "개인정보",
+      "title": "앨범 사진 GPS·Exif 제거 테스트 (#40)",
+      "file": "tests/v33/features.py",
+      "probe": "저장될 사진에서 GPS·Exif 가 사라짐"
+    },
+    {
+      "id": "V33-075",
+      "area": "알림",
+      "title": "v3.2 회귀 수정: 아이 알림 제목이 부모 말투로 바뀌던 것",
+      "file": "app.js",
+      "probe": ": '오늘 인증할 시간이에요';"
+    },
+    {
+      "id": "V33-076",
+      "area": "알림",
+      "title": "부모 제목: '○○의 오늘 인증 아직이에요'",
+      "file": "app.js",
+      "probe": "nameOf('challenger') + '의 오늘 인증 아직이에요'"
+    },
+    {
+      "id": "V33-077",
+      "area": "알림",
+      "title": "숨김이면 부모 제목에도 이름 없음",
+      "file": "app.js",
+      "probe": "(hide ? '오늘 인증을 확인할 시간이에요'"
+    },
+    {
+      "id": "V33-078",
+      "area": "알림",
+      "title": "서비스 워커 제목도 같은 규칙",
+      "file": "sw.js",
+      "probe": "? (it.hide ? '오늘 인증을 확인할 시간이에요' : (it.name || '아이') + '의 오늘 인증을 확인해 보세요')"
+    },
+    {
+      "id": "V33-079",
+      "area": "알림",
+      "title": "부모 알림 본문을 단정하지 않게 (#3)",
+      "file": "sw.js",
+      "probe": "'아직 인증 전일 수 있어요 · 눌러서 확인해 보세요'"
+    },
+    {
+      "id": "V33-080",
+      "area": "알림",
+      "title": "아이 23시 2차 알림 (앱)",
+      "file": "app.js",
+      "probe": "this.notify('자정까지 1시간 남았어요'"
+    },
+    {
+      "id": "V33-081",
+      "area": "알림",
+      "title": "아이 23시 2차 알림 (서비스 워커)",
+      "file": "sw.js",
+      "probe": "showNotification('자정까지 1시간 남았어요'"
+    },
+    {
+      "id": "V33-082",
+      "area": "알림",
+      "title": "2차 알림은 1차를 받고 아직 안 했을 때만",
+      "file": "app.js",
+      "probe": "v.notified === App.todayKey && v.notified2 !== App.todayKey"
+    },
+    {
+      "id": "V33-083",
+      "area": "알림",
+      "title": "2차 알림 누르면 바로 인증 화면",
+      "file": "sw.js",
+      "probe": "'&role=challenger&act=check'"
+    },
+    {
+      "id": "V33-084",
+      "area": "알림",
+      "title": "2차 알림도 잠금 화면 숨김 지킴",
+      "file": "sw.js",
+      "probe": "(it.hide ? '30일 약속' : (it.goal || '30일 약속')) + ' · 오늘 인증이 아직이면 지금 해요'"
+    },
+    {
+      "id": "V33-085",
+      "area": "알림",
+      "title": "2차 알림 켜기/끄기 토글 (아이)",
+      "file": "app.js",
+      "probe": "data-act=\"remind-late\""
+    },
+    {
+      "id": "V33-086",
+      "area": "알림",
+      "title": "토글 동작",
+      "file": "app.js",
+      "probe": "case 'remind-late':"
+    },
+    {
+      "id": "V33-087",
+      "area": "알림",
+      "title": "부모 알림 빈도: 매일 / 이틀 연속 놓칠 때만 (#5)",
+      "file": "app.js",
+      "probe": "data-act=\"remind-freq\" data-freq=\"two\">이틀 연속 놓칠 때만"
+    },
+    {
+      "id": "V33-088",
+      "area": "알림",
+      "title": "빈도 동작",
+      "file": "app.js",
+      "probe": "case 'remind-freq':"
+    },
+    {
+      "id": "V33-089",
+      "area": "알림",
+      "title": "'이틀 연속'이면 어제도 놓쳤을 때만 (앱)",
+      "file": "app.js",
+      "probe": "if (App.role === 'sponsor' && v.freq === 'two' && !yMiss) return;"
+    },
+    {
+      "id": "V33-090",
+      "area": "알림",
+      "title": "'이틀 연속' 서비스 워커",
+      "file": "sw.js",
+      "probe": "it.freq === 'two' && !it.yMiss"
+    },
+    {
+      "id": "V33-091",
+      "area": "알림",
+      "title": "어제 놓침 상태를 기억",
+      "file": "app.js",
+      "probe": "if (v.yMiss !== yMiss) { v.yMiss = yMiss; this.set(App.room, v); }"
+    },
+    {
+      "id": "V33-092",
+      "area": "알림",
+      "title": "서비스 워커용 요약에 late·notified2·freq·yMiss",
+      "file": "app.js",
+      "probe": "late: v.late !== false, notified2: v.notified2 || '', freq: v.freq === 'two' ? 'two' : 'daily', yMiss: v.yMiss || ''"
+    },
+    {
+      "id": "V33-093",
+      "area": "알림",
+      "title": "조용한 시간 (부모만, #6)",
+      "file": "app.js",
+      "probe": "data-act=\"remind-quiet\""
+    },
+    {
+      "id": "V33-094",
+      "area": "알림",
+      "title": "조용한 시간 범위 22:00~06:59",
+      "file": "app.js",
+      "probe": "function quietNow(hm) { return hm >= '22:00' || hm < '07:00'; }"
+    },
+    {
+      "id": "V33-095",
+      "area": "알림",
+      "title": "조용한 시간 적용 (앱)",
+      "file": "app.js",
+      "probe": "if (App.role === 'sponsor' && v.quiet === true && quietNow(hm)) return;"
+    },
+    {
+      "id": "V33-096",
+      "area": "알림",
+      "title": "조용한 시간 적용 (서비스 워커)",
+      "file": "sw.js",
+      "probe": "it.quiet === true && (hm >= '22:00' || hm < '07:00')"
+    },
+    {
+      "id": "V33-097",
+      "area": "알림",
+      "title": "조용한 시간은 아이 설정에 저장되지 않음",
+      "file": "app.js",
+      "probe": "quiet: v.role === 'sponsor' && v.quiet === true"
+    },
+    {
+      "id": "V33-098",
+      "area": "알림",
+      "title": "조용한 시간 토글 동작",
+      "file": "app.js",
+      "probe": "case 'remind-quiet':"
+    },
+    {
+      "id": "V33-099",
+      "area": "알림",
+      "title": "알림이 안 울려요 도움말",
+      "file": "app.js",
+      "probe": "<details class=\"remind-help\">"
+    },
+    {
+      "id": "V33-100",
+      "area": "알림",
+      "title": "아이폰: 홈 화면 앱에서만 (#18)",
+      "file": "app.js",
+      "probe": "<li><b>아이폰</b> 사파리 공유 버튼"
+    },
+    {
+      "id": "V33-101",
+      "area": "알림",
+      "title": "갤럭시: 배터리 제한 없음 (#19)",
+      "file": "app.js",
+      "probe": "<li><b>갤럭시</b> 설정 → 애플리케이션"
+    },
+    {
+      "id": "V33-102",
+      "area": "알림",
+      "title": "공통: 캘린더 알림이 가장 확실 (#22)",
+      "file": "app.js",
+      "probe": "<li><b>공통</b> 앱이 완전히 꺼져 있으면"
+    },
+    {
+      "id": "V33-103",
+      "area": "알림",
+      "title": "아침 요약: 어제 놓쳤으면 한 줄 (#9)",
+      "file": "app.js",
+      "probe": "function yesterdayLine(rs)"
+    },
+    {
+      "id": "V33-104",
+      "area": "알림",
+      "title": "아침 요약: 남은 건너뛰기 수",
+      "file": "app.js",
+      "probe": "' · 남은 건너뛰기 ' + rs.skipLeft + '번</span></p>'"
+    },
+    {
+      "id": "V33-105",
+      "area": "알림",
+      "title": "아침 요약: 부모에게는 다그치지 않게",
+      "file": "app.js",
+      "probe": "다그치기보다 오늘 응원 한마디가 좋아요"
+    },
+    {
+      "id": "V33-106",
+      "area": "알림",
+      "title": "아침 요약 오늘 화면 배치",
+      "file": "app.js",
+      "probe": "nudgeBanner(rs) + yesterdayLine(rs) + todayBlock(rs)"
+    },
+    {
+      "id": "V33-107",
+      "area": "증인",
+      "title": "증인 첫 화면 글자 크기 묻기 (#23)",
+      "file": "app.js",
+      "probe": "글자를 얼마나 크게 볼까요?"
+    },
+    {
+      "id": "V33-108",
+      "area": "증인",
+      "title": "한 번 고르면 다시 묻지 않음",
+      "file": "app.js",
+      "probe": "localStorage.setItem('jaksim301:wfs-asked', '1')"
+    },
+    {
+      "id": "V33-109",
+      "area": "증인",
+      "title": "빠른 응원 칩 5개 (#24)",
+      "file": "app.js",
+      "probe": "var WITNESS_CHIPS = ['잘했다 우리 강아지'"
+    },
+    {
+      "id": "V33-110",
+      "area": "증인",
+      "title": "칩 누르면 바로 보내기",
+      "file": "app.js",
+      "probe": "case 'witness-chip':"
+    },
+    {
+      "id": "V33-111",
+      "area": "증인",
+      "title": "증인 호칭 입력 (#26)",
+      "file": "app.js",
+      "probe": "id=\"witnessWho\" maxlength=\"8\""
+    },
+    {
+      "id": "V33-112",
+      "area": "증인",
+      "title": "호칭은 이 기기에만 저장",
+      "file": "app.js",
+      "probe": "localStorage.setItem('jaksim301:wwho:' + App.room, cleanText(whoEl.value, 8))"
+    },
+    {
+      "id": "V33-113",
+      "area": "증인",
+      "title": "한마디와 함께 호칭 보내기",
+      "file": "app.js",
+      "probe": "Sync.send({ k: 'witness_note', note: note, by: 'witness', who: who });"
+    },
+    {
+      "id": "V33-114",
+      "area": "증인",
+      "title": "한마디 목록에 호칭 표시",
+      "file": "app.js",
+      "probe": "(n.who ? esc(n.who) + ' · ' : '')"
+    },
+    {
+      "id": "V33-115",
+      "area": "증인",
+      "title": "증인 화면 이번 주 한 줄",
+      "file": "app.js",
+      "probe": "        weekStrip(rs) +\n        '<button class=\"gbtn\" data-act=\"witness-brag\">"
+    },
+    {
+      "id": "V33-116",
+      "area": "증인",
+      "title": "손주 자랑하기 버튼 (#50)",
+      "file": "app.js",
+      "probe": "손주 자랑하기 (사진 없이)"
+    },
+    {
+      "id": "V33-117",
+      "area": "증인",
+      "title": "자랑 글: 30일 중 ○일 · 연속",
+      "file": "app.js",
+      "probe": "'30일 중 ' + rs.done + '일 인증'"
+    },
+    {
+      "id": "V33-118",
+      "area": "증인",
+      "title": "자랑: 공유 → 안 되면 복사",
+      "file": "app.js",
+      "probe": "자랑 글을 복사했어요 · 가족 단톡방에 붙여 넣어 보세요"
+    },
+    {
+      "id": "V33-119",
+      "area": "증인",
+      "title": "자랑 유입 표시 ref=family",
+      "file": "app.js",
+      "probe": "'?ref=family'"
+    },
+    {
+      "id": "V33-120",
+      "area": "증인",
+      "title": "자랑 통계",
+      "file": "app.js",
+      "probe": "track('witness_brag');"
+    },
+    {
+      "id": "V33-121",
+      "area": "증인",
+      "title": "증인 칩 줄바꿈 레이아웃",
+      "file": "style.css",
+      "probe": ".wchips"
+    },
+    {
+      "id": "V33-122",
+      "area": "증인",
+      "title": "증인 호칭 입력 레이아웃",
+      "file": "style.css",
+      "probe": ".wwho"
+    },
+    {
+      "id": "V33-123",
+      "area": "증인",
+      "title": "글자 크기 묻기 카드",
+      "file": "style.css",
+      "probe": ".wfs-ask"
+    },
+    {
+      "id": "V33-124",
+      "area": "접근성",
+      "title": "글자 '아주 크게' 단계 추가",
+      "file": "app.js",
+      "probe": "return f === 'large' || f === 'xlarge' ? f : 'normal';"
+    },
+    {
+      "id": "V33-125",
+      "area": "접근성",
+      "title": "아주 크게 저장",
+      "file": "app.js",
+      "probe": "var nv = v === 'large' || v === 'xlarge' ? v : 'normal';"
+    },
+    {
+      "id": "V33-126",
+      "area": "접근성",
+      "title": "아주 크게 안내 토스트",
+      "file": "app.js",
+      "probe": "글자를 아주 크게 했어요"
+    },
+    {
+      "id": "V33-127",
+      "area": "접근성",
+      "title": "설정 시트에 아주 크게 버튼",
+      "file": "app.js",
+      "probe": "data-act=\"fs\" data-fs=\"xlarge\">아주 크게</button></div></div>"
+    },
+    {
+      "id": "V33-128",
+      "area": "접근성",
+      "title": "아주 크게 글자 변수",
+      "file": "style.css",
+      "probe": "html[data-fs=\"xlarge\"]"
+    },
+    {
+      "id": "V33-129",
+      "area": "접근성",
+      "title": "이번 주 한 줄 화면 읽기 문구",
+      "file": "app.js",
+      "probe": "role=\"img\" aria-label=\"이번 주: "
+    },
+    {
+      "id": "V33-130",
+      "area": "접근성",
+      "title": "이번 주 기호는 화면 읽기에서 숨김",
+      "file": "app.js",
+      "probe": "<b aria-hidden=\"true\">' + mark + '</b>"
+    },
+    {
+      "id": "V33-131",
+      "area": "접근성",
+      "title": "자라는 나무 aria-label",
+      "file": "app.js",
+      "probe": "aria-label=\"자라는 나무 ' + n + '/30\""
+    },
+    {
+      "id": "V33-132",
+      "area": "접근성",
+      "title": "취소 이력 aria-label",
+      "file": "app.js",
+      "probe": "aria-label=\"취소 이력\""
+    },
+    {
+      "id": "V33-133",
+      "area": "접근성",
+      "title": "빠른 응원 그룹 aria-label",
+      "file": "app.js",
+      "probe": "aria-label=\"빠른 응원\""
+    },
+    {
+      "id": "V33-134",
+      "area": "접근성",
+      "title": "토글은 aria-pressed",
+      "file": "app.js",
+      "probe": "data-act=\"tiers-toggle\" aria-pressed="
+    },
+    {
+      "id": "V33-135",
+      "area": "접근성",
+      "title": "이번 주 요일 글자 13px (최소 글자 규칙)",
+      "file": "style.css",
+      "probe": ".ws-c em { font-style: normal; font-size: var(--fs-xs);"
+    },
+    {
+      "id": "V33-136",
+      "area": "접근성",
+      "title": "낮 테마 ✓ 대비 (연두 1.2:1 → 진한 초록)",
+      "file": "style.css",
+      "probe": "html[data-theme=\"photo\"][data-day=\"1\"] .ws-c.ok b { color: var(--ok); }"
+    },
+    {
+      "id": "V33-137",
+      "area": "접근성",
+      "title": "낮 테마 나무 잎 대비",
+      "file": "style.css",
+      "probe": "html[data-theme=\"photo\"][data-day=\"1\"] .grow-svg .lf.on { fill: var(--ok); }"
+    },
+    {
+      "id": "V33-138",
+      "area": "접근성",
+      "title": "영수증 테마 나무 잎",
+      "file": "style.css",
+      "probe": "html[data-theme=\"receipt\"] .grow-svg .lf.on { fill: var(--ink); }"
+    },
+    {
+      "id": "V33-139",
+      "area": "접근성",
+      "title": "세 테마 글자 대비 4.5:1 자동 측정 (#47)",
+      "file": "tests/v33/features.py",
+      "probe": "v3.3 글자 대비 4.5:1 이상"
+    },
+    {
+      "id": "V33-140",
+      "area": "접근성",
+      "title": "세 테마 13px 이상 자동 측정",
+      "file": "tests/v33/features.py",
+      "probe": "v3.3 글자 13px 이상"
+    },
+    {
+      "id": "V33-141",
+      "area": "접근성",
+      "title": "아주 크게에서 가로 넘침 없음 테스트",
+      "file": "tests/v33/features.py",
+      "probe": "아주 크게에서도 360px 가로 넘침 없음"
+    },
+    {
+      "id": "V33-142",
+      "area": "버그",
+      "title": "달력 칸을 누르면 낮 테마가 바뀌고 설정이 열리던 v3.0 버그 (data-act 이름 겹침)",
+      "file": "app.js",
+      "probe": "case 'day-theme': V30.setDay(!V30.day()); moreSheet(); break;"
+    },
+    {
+      "id": "V33-143",
+      "area": "버그",
+      "title": "낮 테마 스위치 이름 변경",
+      "file": "app.js",
+      "probe": "data-act=\"day-theme\" aria-pressed="
+    },
+    {
+      "id": "V33-144",
+      "area": "버그",
+      "title": "회귀 테스트: 달력 칸 → 그날 기록",
+      "file": "tests/v33/features.py",
+      "probe": "달력 칸 → 그날 기록 시트 (테마 전환 아님)"
+    },
+    {
+      "id": "V33-145",
+      "area": "버그",
+      "title": "v30 테스트 선택자 갱신",
+      "file": "tests/v30/features.py",
+      "probe": ".switch-btn[data-act=\"day-theme\"]"
+    },
+    {
+      "id": "V33-146",
+      "area": "버그",
+      "title": "홈 하단 버전을 상수에서 (하드코딩 v3.2 제거)",
+      "file": "app.js",
+      "probe": "작심삼공일 v' + V30.VERSION + ' · 부모 ↔ 자녀 30일 보상 계약"
+    },
+    {
+      "id": "V33-147",
+      "area": "기록",
+      "title": "취소 이력 상태",
+      "file": "app.js",
+      "probe": "audit: [] };"
+    },
+    {
+      "id": "V33-148",
+      "area": "기록",
+      "title": "인증 기록 취소 이력",
+      "file": "app.js",
+      "probe": "kind: unWas === 'skip' ? 'skip_undo' : 'undo'"
+    },
+    {
+      "id": "V33-149",
+      "area": "기록",
+      "title": "건너뛰기 취소도 구분",
+      "file": "app.js",
+      "probe": "var unWas = st.rec[unDate] && st.rec[unDate].skip ? 'skip' : 'check';"
+    },
+    {
+      "id": "V33-150",
+      "area": "기록",
+      "title": "확인 도장 취소 이력",
+      "file": "app.js",
+      "probe": "st.audit.push({ kind: 'approve_undo'"
+    },
+    {
+      "id": "V33-151",
+      "area": "기록",
+      "title": "보상 도장 취소 이력",
+      "file": "app.js",
+      "probe": "st.audit.push({ kind: 'reward_undo'"
+    },
+    {
+      "id": "V33-152",
+      "area": "기록",
+      "title": "서버 시각(ts) 우선 (#36)",
+      "file": "app.js",
+      "probe": "function auditT(op)"
+    },
+    {
+      "id": "V33-153",
+      "area": "기록",
+      "title": "서버가 붙인 역할(r) 우선",
+      "file": "app.js",
+      "probe": "function auditBy(op, dflt)"
+    },
+    {
+      "id": "V33-154",
+      "area": "기록",
+      "title": "이력 문장: '○○가 ○시에 … 취소했어요'",
+      "file": "app.js",
+      "probe": "function auditLine(a)"
+    },
+    {
+      "id": "V33-155",
+      "area": "기록",
+      "title": "이력 조사(이/가) 처리",
+      "file": "app.js",
+      "probe": "esc(josa(nameOf(a.by), '이', '가'))"
+    },
+    {
+      "id": "V33-156",
+      "area": "기록",
+      "title": "그날 칸에 최근 3건 표시",
+      "file": "app.js",
+      "probe": "dayAudit.slice(-3)"
+    },
+    {
+      "id": "V33-157",
+      "area": "기록",
+      "title": "건너뛴 날 칸에도 이력",
+      "file": "app.js",
+      "probe": "건너뛰기 취소</button>' : '') + auditHtml;"
+    },
+    {
+      "id": "V33-158",
+      "area": "기록",
+      "title": "취소 이력 스타일",
+      "file": "style.css",
+      "probe": ".audit-list"
+    },
+    {
+      "id": "V33-159",
+      "area": "기록",
+      "title": "취소 이력 화면 테스트",
+      "file": "tests/v33/features.py",
+      "probe": "인증 기록을 취소했어요"
+    },
+    {
+      "id": "V33-160",
+      "area": "계약",
+      "title": "더 정하기(선택) 접는 영역",
+      "file": "app.js",
+      "probe": "<details class=\"field more-terms\""
+    },
+    {
+      "id": "V33-161",
+      "area": "계약",
+      "title": "조항을 골랐으면 펼친 채로",
+      "file": "app.js",
+      "probe": "(d.tiers || d.match || d.pledge ? ' open' : '')"
+    },
+    {
+      "id": "V33-162",
+      "area": "계약",
+      "title": "달성률 보너스 토글 (챌린저스 차용 ①)",
+      "file": "app.js",
+      "probe": "<span><b>달성률 보너스</b><em>27일 이상 +10% · 30일 모두 +20%"
+    },
+    {
+      "id": "V33-163",
+      "area": "계약",
+      "title": "저축 매칭 칩 0·10·20·50% (BusyKid 차용 ④)",
+      "file": "app.js",
+      "probe": "[0, 10, 20, 50].map(function (m)"
+    },
+    {
+      "id": "V33-164",
+      "area": "계약",
+      "title": "부모도 지킬 약속 입력 (바이럴 2)",
+      "file": "app.js",
+      "probe": "부모도 30일 지킬 약속"
+    },
+    {
+      "id": "V33-165",
+      "area": "계약",
+      "title": "약속 입력 실시간 반영",
+      "file": "app.js",
+      "probe": "pli.addEventListener('input', function () { d.pledge = pli.value.slice(0, 24); });"
+    },
+    {
+      "id": "V33-166",
+      "area": "계약",
+      "title": "초안 기본값",
+      "file": "app.js",
+      "probe": "tiers: false, match: 0, pledge: '',"
+    },
+    {
+      "id": "V33-167",
+      "area": "계약",
+      "title": "계약 설정에 저장",
+      "file": "app.js",
+      "probe": "tiers: !!d.tiers, match: [10, 20, 30, 50].indexOf(Number(d.match)) >= 0 ? Number(d.match) : 0,"
+    },
+    {
+      "id": "V33-168",
+      "area": "계약",
+      "title": "토글 동작",
+      "file": "app.js",
+      "probe": "case 'tiers-toggle':"
+    },
+    {
+      "id": "V33-169",
+      "area": "계약",
+      "title": "매칭 동작",
+      "file": "app.js",
+      "probe": "case 'match': App.draft.match"
+    },
+    {
+      "id": "V33-170",
+      "area": "계약",
+      "title": "계약서 조항: 달성률 보너스",
+      "file": "app.js",
+      "probe": "<b>달성률 보너스</b> 27일 이상 +10% · 30일 +20%"
+    },
+    {
+      "id": "V33-171",
+      "area": "계약",
+      "title": "계약서 조항: 저축 매칭",
+      "file": "app.js",
+      "probe": "<b>저축 매칭</b> 모은 돈의 "
+    },
+    {
+      "id": "V33-172",
+      "area": "계약",
+      "title": "계약서 조항: 부모의 약속",
+      "file": "app.js",
+      "probe": "(cfg.pledge ? '<div><em>♡</em>"
+    },
+    {
+      "id": "V33-173",
+      "area": "계약",
+      "title": "오늘 화면에 부모 약속 한 줄",
+      "file": "app.js",
+      "probe": "function pledgeLine(rs)"
+    },
+    {
+      "id": "V33-174",
+      "area": "계약",
+      "title": "약속 한 줄 배치",
+      "file": "app.js",
+      "probe": "todayBlock(rs) + pledgeLine(rs) + confirmCard(rs)"
+    },
+    {
+      "id": "V33-175",
+      "area": "계약",
+      "title": "조항 사용 통계",
+      "file": "app.js",
+      "probe": "if (cfg.tiers) track('tiers_on');"
+    },
+    {
+      "id": "V33-176",
+      "area": "계약",
+      "title": "더 정하기 스타일",
+      "file": "style.css",
+      "probe": ".more-terms"
+    },
+    {
+      "id": "V33-177",
+      "area": "계약",
+      "title": "토글 줄 스타일",
+      "file": "style.css",
+      "probe": ".toggle-line"
+    },
+    {
+      "id": "V33-178",
+      "area": "계약",
+      "title": "약속 한 줄 스타일",
+      "file": "style.css",
+      "probe": ".pledge-line"
+    },
+    {
+      "id": "V33-179",
+      "area": "계약",
+      "title": "조항 저장 테스트",
+      "file": "tests/v33/features.py",
+      "probe": "계약 설정에 tiers · match · pledge 저장"
+    },
+    {
+      "id": "V33-180",
+      "area": "정산",
+      "title": "추가 보상 계산 함수",
+      "file": "app.js",
+      "probe": "function extraPay(rs)"
+    },
+    {
+      "id": "V33-181",
+      "area": "정산",
+      "title": "27일 이상 +10%, 30일 +20%",
+      "file": "app.js",
+      "probe": "(rs.done >= 30 ? 20 : (rs.done >= 27 ? 10 : 0))"
+    },
+    {
+      "id": "V33-182",
+      "area": "정산",
+      "title": "10원 단위 반올림",
+      "file": "app.js",
+      "probe": "Math.round(base * tierPct / 100 / 10) * 10"
+    },
+    {
+      "id": "V33-183",
+      "area": "정산",
+      "title": "매칭 금액",
+      "file": "app.js",
+      "probe": "Math.round(base * (c.match || 0) / 100 / 10) * 10"
+    },
+    {
+      "id": "V33-184",
+      "area": "정산",
+      "title": "추가 보상 카드",
+      "file": "app.js",
+      "probe": "<section class=\"card extra-card fade-up\">"
+    },
+    {
+      "id": "V33-185",
+      "area": "정산",
+      "title": "27일 전 안내 (지금 ○일)",
+      "file": "app.js",
+      "probe": "27일을 채우면 +10%, 30일 모두 채우면 +20%가 붙어요 · 지금 "
+    },
+    {
+      "id": "V33-186",
+      "area": "정산",
+      "title": "받을 돈 나눠 보기 (모으기·쓰기·나누기, 아이부자 차용 ⑤)",
+      "file": "app.js",
+      "probe": "names = ['모으기', '쓰기', '나누기']"
+    },
+    {
+      "id": "V33-187",
+      "area": "정산",
+      "title": "나눠 보기 3가지 비율",
+      "file": "app.js",
+      "probe": "var presets = [[50, 30, 20], [70, 20, 10], [34, 33, 33]];"
+    },
+    {
+      "id": "V33-188",
+      "area": "정산",
+      "title": "나눠 보기 이 기기에만 저장",
+      "file": "app.js",
+      "probe": "localStorage.setItem('jaksim301:split:' + App.room, spv.join('-'))"
+    },
+    {
+      "id": "V33-189",
+      "area": "정산",
+      "title": "나눠 보기 통계",
+      "file": "app.js",
+      "probe": "track('split_set');"
+    },
+    {
+      "id": "V33-190",
+      "area": "정산",
+      "title": "두 테마 모두 정산 탭에 배치",
+      "file": "app.js",
+      "probe": "        extraBlock(rs) +"
+    },
+    {
+      "id": "V33-191",
+      "area": "정산",
+      "title": "지급 시트 금액에 추가 보상 포함",
+      "file": "app.js",
+      "probe": "var amt = xp.total;                 /* v3.3 : 달성률 보너스·저축 매칭 포함 */"
+    },
+    {
+      "id": "V33-192",
+      "area": "정산",
+      "title": "지급 시트에 추가분 표시",
+      "file": "app.js",
+      "probe": "' + 추가 보상 ' + won(amt - rs.saved) + '원'"
+    },
+    {
+      "id": "V33-193",
+      "area": "정산",
+      "title": "아이 받을 돈 금액에 포함",
+      "file": "app.js",
+      "probe": "'<p class=\"receive-amt\">' + won(extraPay(rs).total)"
+    },
+    {
+      "id": "V33-194",
+      "area": "정산",
+      "title": "장부에 '추가 보상 포함' 줄",
+      "file": "app.js",
+      "probe": "['추가 보상 포함', won(extraPay(rs).total) + '원', 'big']"
+    },
+    {
+      "id": "V33-195",
+      "area": "정산",
+      "title": "추가 보상 카드 스타일",
+      "file": "style.css",
+      "probe": ".extra-card"
+    },
+    {
+      "id": "V33-196",
+      "area": "정산",
+      "title": "나눠 보기 격자",
+      "file": "style.css",
+      "probe": ".split-grid"
+    },
+    {
+      "id": "V33-197",
+      "area": "정산",
+      "title": "합계 테스트 (기본+보너스+매칭)",
+      "file": "tests/v33/features.py",
+      "probe": "모두 합쳐 = 기본 + 보너스 + 매칭"
+    },
+    {
+      "id": "V33-198",
+      "area": "정산",
+      "title": "나눠 보기 저장 테스트",
+      "file": "tests/v33/features.py",
+      "probe": "나눠 보기 70·20·10 저장"
+    },
+    {
+      "id": "V33-199",
+      "area": "아이",
+      "title": "이번 주 한 줄 ✓ – ✕ · (#43)",
+      "file": "app.js",
+      "probe": "function weekStrip(rs)"
+    },
+    {
+      "id": "V33-200",
+      "area": "아이",
+      "title": "이번 주 7칸 (오늘 포함)",
+      "file": "app.js",
+      "probe": "for (var i = 6; i >= 0; i--)"
+    },
+    {
+      "id": "V33-201",
+      "area": "아이",
+      "title": "연속 기록 아래 배치 (아이·부모·영수증 3곳)",
+      "file": "app.js",
+      "probe": "streakRow(rs) + weekStrip(rs) +"
+    },
+    {
+      "id": "V33-202",
+      "area": "아이",
+      "title": "이번 주 스타일",
+      "file": "style.css",
+      "probe": ".week-strip"
+    },
+    {
+      "id": "V33-203",
+      "area": "아이",
+      "title": "자라는 나무 (Forest 차용 ⑪)",
+      "file": "app.js",
+      "probe": "function growCard(rs)"
+    },
+    {
+      "id": "V33-204",
+      "area": "아이",
+      "title": "잎 30개 위치 (3겹 원 · 겹치지 않게)",
+      "file": "app.js",
+      "probe": "rings = [[6, 6], [30, 10], [52, 14]]"
+    },
+    {
+      "id": "V33-205",
+      "area": "아이",
+      "title": "나무 단계 문구",
+      "file": "app.js",
+      "probe": "n >= 30 ? '꽃이 피었어요!'"
+    },
+    {
+      "id": "V33-206",
+      "area": "아이",
+      "title": "30일이면 꽃",
+      "file": "app.js",
+      "probe": "class=\"flower\""
+    },
+    {
+      "id": "V33-207",
+      "area": "아이",
+      "title": "포토 테마 아이 화면에 배치",
+      "file": "app.js",
+      "probe": "potBlock(rs) + growCard(rs) + photoBoardCard(rs)"
+    },
+    {
+      "id": "V33-208",
+      "area": "아이",
+      "title": "나무 그림 스타일",
+      "file": "style.css",
+      "probe": ".grow-svg"
+    },
+    {
+      "id": "V33-209",
+      "area": "아이",
+      "title": "잎 아이콘 추가",
+      "file": "app.js",
+      "probe": "leaf: '<path d=\"M5 19c0-8"
+    },
+    {
+      "id": "V33-210",
+      "area": "아이",
+      "title": "나눠 보기 아이콘 추가",
+      "file": "app.js",
+      "probe": "pie: '<path d=\"M12 3.5a8.5"
+    },
+    {
+      "id": "V33-211",
+      "area": "아이",
+      "title": "잔소리 없이 ○일째 (#51)",
+      "file": "app.js",
+      "probe": "function calmDays(rs)"
+    },
+    {
+      "id": "V33-212",
+      "area": "아이",
+      "title": "부모 찌르기만 센다",
+      "file": "app.js",
+      "probe": "if (n.from !== 'sponsor' || !n.t) return;"
+    },
+    {
+      "id": "V33-213",
+      "area": "아이",
+      "title": "2일부터 표시",
+      "file": "app.js",
+      "probe": "(calm >= 2 ? '<div class=\"calm-line\">"
+    },
+    {
+      "id": "V33-214",
+      "area": "아이",
+      "title": "잔소리 없이 자랑하기",
+      "file": "app.js",
+      "probe": "case 'calm-share':"
+    },
+    {
+      "id": "V33-215",
+      "area": "아이",
+      "title": "자랑 유입 ref=calm",
+      "file": "app.js",
+      "probe": "'?ref=calm'"
+    },
+    {
+      "id": "V33-216",
+      "area": "아이",
+      "title": "잔소리 없이 스타일",
+      "file": "style.css",
+      "probe": ".calm-line"
+    },
+    {
+      "id": "V33-217",
+      "area": "아이",
+      "title": "어제 놓침 안내 스타일",
+      "file": "style.css",
+      "probe": ".yday-line"
+    },
+    {
+      "id": "V33-218",
+      "area": "아이",
+      "title": "나무·잔소리 테스트",
+      "file": "tests/v33/features.py",
+      "probe": "잔소리 없이 ○일째"
+    },
+    {
+      "id": "V33-219",
+      "area": "바이럴",
+      "title": "설 시즌 팩: 세뱃돈 대신 30일 계약서 (#52)",
+      "file": "app.js",
+      "probe": "lunar: { label: '설맞이', sub: '세뱃돈 대신 30일 계약서'"
+    },
+    {
+      "id": "V33-220",
+      "area": "바이럴",
+      "title": "설 팩 약속 3종",
+      "file": "app.js",
+      "probe": "goal: '용돈 기록장 쓰기'"
+    },
+    {
+      "id": "V33-221",
+      "area": "바이럴",
+      "title": "1/25~2/15 자동 설 시즌",
+      "file": "app.js",
+      "probe": "if ((m === 1 && dd >= 25) || (m === 2 && dd <= 15)) return 'lunar';"
+    },
+    {
+      "id": "V33-222",
+      "area": "바이럴",
+      "title": "?season=lunar 주소",
+      "file": "app.js",
+      "probe": "s === 'spring' || s === 'lunar'"
+    },
+    {
+      "id": "V33-223",
+      "area": "바이럴",
+      "title": "설 홈 문구",
+      "file": "app.js",
+      "probe": "세뱃돈 대신,<br>아이와 <em>30일 계약서</em>"
+    },
+    {
+      "id": "V33-224",
+      "area": "바이럴",
+      "title": "설 홈 버튼 문구",
+      "file": "app.js",
+      "probe": "cta: '설맞이 30일 계약서 쓰기'"
+    },
+    {
+      "id": "V33-225",
+      "area": "바이럴",
+      "title": "시즌별 버튼 문구 지원",
+      "file": "app.js",
+      "probe": "(hero.cta || (hero.season ?"
+    },
+    {
+      "id": "V33-226",
+      "area": "바이럴",
+      "title": "QR 카드 3종 (냉장고·약국·학원, #54 · 바이럴 7 8)",
+      "file": "app.js",
+      "probe": "var QR_CARDS = ["
+    },
+    {
+      "id": "V33-227",
+      "area": "바이럴",
+      "title": "냉장고 QR 자석",
+      "file": "app.js",
+      "probe": "key: 'fridge', img: 'qr-fridge.png'"
+    },
+    {
+      "id": "V33-228",
+      "area": "바이럴",
+      "title": "약국 봉투 인서트",
+      "file": "app.js",
+      "probe": "key: 'pharmacy', img: 'qr-pharmacy.png'"
+    },
+    {
+      "id": "V33-229",
+      "area": "바이럴",
+      "title": "학원 안내문",
+      "file": "app.js",
+      "probe": "key: 'academy', img: 'qr-academy.png'"
+    },
+    {
+      "id": "V33-230",
+      "area": "바이럴",
+      "title": "A4 한 장에 4장 인쇄",
+      "file": "app.js",
+      "probe": "one + one + one + one"
+    },
+    {
+      "id": "V33-231",
+      "area": "바이럴",
+      "title": "QR 그림을 다 받은 뒤 인쇄",
+      "file": "app.js",
+      "probe": "if (im && !im.complete) { im.onload = go; im.onerror = go; } else go();"
+    },
+    {
+      "id": "V33-232",
+      "area": "바이럴",
+      "title": "인쇄 시트에 QR 카드 섹션",
+      "file": "app.js",
+      "probe": "<h3>QR 카드</h3><span>A4 한 장에 4장</span>"
+    },
+    {
+      "id": "V33-233",
+      "area": "바이럴",
+      "title": "QR 인쇄 통계",
+      "file": "app.js",
+      "probe": "track('qr_print');"
+    },
+    {
+      "id": "V33-234",
+      "area": "바이럴",
+      "title": "QR 인쇄 스타일",
+      "file": "style.css",
+      "probe": "print-qr"
+    },
+    {
+      "id": "V33-235",
+      "area": "바이럴",
+      "title": "오프라인에서도 QR 그림 (SW 캐시)",
+      "file": "sw.js",
+      "probe": "'./qr-pharmacy.png',\n  './qr-academy.png'"
+    },
+    {
+      "id": "V33-236",
+      "area": "바이럴",
+      "title": "QR 카드 테스트",
+      "file": "tests/v33/features.py",
+      "probe": "QR 카드 인쇄 영역에 카드 4장"
+    },
+    {
+      "id": "V33-237",
+      "area": "버전",
+      "title": "앱 빌드 v3.3",
+      "file": "app.js",
+      "probe": "VERSION: '3.3',"
+    },
+    {
+      "id": "V33-238",
+      "area": "버전",
+      "title": "정적 자원 ?v=38",
+      "file": "index.html",
+      "probe": "app.js?v=38"
+    },
+    {
+      "id": "V33-239",
+      "area": "버전",
+      "title": "스타일 ?v=38",
+      "file": "index.html",
+      "probe": "style.css?v=38"
+    },
+    {
+      "id": "V33-240",
+      "area": "버전",
+      "title": "SW 캐시 이름 v33-38",
+      "file": "sw.js",
+      "probe": "jaksim301-v33-38"
+    },
+    {
+      "id": "V33-241",
+      "area": "버전",
+      "title": "새 기능 시트 v3.3 7줄",
+      "file": "app.js",
+      "probe": "['leaf', '자라는 나무', '인증할 때마다 잎이 하나씩"
+    },
+    {
+      "id": "V33-242",
+      "area": "버전",
+      "title": "도움말 버튼 v3.3",
+      "file": "app.js",
+      "probe": "' v3.3 새 기능</button>'"
+    },
+    {
+      "id": "V33-243",
+      "area": "문서",
+      "title": "실기기 점검표 (#44)",
+      "file": "docs/DEVICE_CHECKLIST.md",
+      "probe": "실기기 점검표 (v3.3"
+    },
+    {
+      "id": "V33-244",
+      "area": "문서",
+      "title": "점검표: 카톡 인앱 칸",
+      "file": "docs/DEVICE_CHECKLIST.md",
+      "probe": "카톡 인앱 브라우저"
+    },
+    {
+      "id": "V33-245",
+      "area": "문서",
+      "title": "점검표: 알려진 제한",
+      "file": "docs/DEVICE_CHECKLIST.md",
+      "probe": "## 알려진 제한"
+    },
+    {
+      "id": "V33-246",
+      "area": "테스트",
+      "title": "v3.3 기능 브라우저 테스트",
+      "file": "tests/v33/features.py",
+      "probe": "작심삼공일 v3.3 신규 기능 검사"
+    },
+    {
+      "id": "V33-247",
+      "area": "테스트",
+      "title": "SQL 시나리오 테스트 (#37)",
+      "file": "tests/v33/sql_scenario.sql",
+      "probe": "실제 이벤트 순서 시나리오 SQL 테스트"
+    },
+    {
+      "id": "V33-248",
+      "area": "테스트",
+      "title": "시나리오: 역할 위반 거절 3종",
+      "file": "tests/v33/sql_scenario.sql",
+      "probe": "3c approve on unchecked day accepted"
+    },
+    {
+      "id": "V33-249",
+      "area": "테스트",
+      "title": "시나리오: 쉼표 요청·수락",
+      "file": "tests/v33/sql_scenario.sql",
+      "probe": "4b pause_ok+approve_undo"
+    },
+    {
+      "id": "V33-250",
+      "area": "테스트",
+      "title": "시나리오: 증인 호칭 저장·치환",
+      "file": "tests/v33/sql_scenario.sql",
+      "probe": "5d unsafe who not replaced"
+    },
+    {
+      "id": "V33-251",
+      "area": "테스트",
+      "title": "시나리오: 증인은 사진 행 못 읽음",
+      "file": "tests/v33/sql_scenario.sql",
+      "probe": "5e witness read photo row"
+    },
+    {
+      "id": "V33-252",
+      "area": "테스트",
+      "title": "시나리오: 서버 역할·시각 도장",
+      "file": "tests/v33/sql_scenario.sql",
+      "probe": "6b approve_undo missing server role/time stamp"
+    },
+    {
+      "id": "V33-253",
+      "area": "테스트",
+      "title": "시나리오: anon 파기 거절",
+      "file": "tests/v33/sql_scenario.sql",
+      "probe": "7 anon could call jaksim_purge"
+    },
+    {
+      "id": "V33-254",
+      "area": "테스트",
+      "title": "시나리오: 오래된 방·사진만 파기",
+      "file": "tests/v33/sql_scenario.sql",
+      "probe": "8a old room survived purge"
+    },
+    {
+      "id": "V33-255",
+      "area": "테스트",
+      "title": "이전 테스트 버전 고정 해제 (v30)",
+      "file": "tests/v30/features.py",
+      "probe": "v3.1 이상 표기(홈 하단)"
+    },
+    {
+      "id": "V33-256",
+      "area": "테스트",
+      "title": "이전 테스트 버전 고정 해제 (v32)",
+      "file": "tests/v32/features.py",
+      "probe": "홈 하단 v3.2 이상 표기"
+    },
+    {
+      "id": "V33-257",
+      "area": "테스트",
+      "title": "v3.3 목록 대조 스크립트",
+      "file": "tests/v33/verify_manifest.py",
+      "probe": "200"
+    }
+  ]
+}

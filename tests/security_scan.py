@@ -73,6 +73,7 @@ def static_scan():
     sql30 = read_opt("supabase/jaksim301_v30_update.sql")
     sql31 = read_opt("supabase/jaksim301_v31_update.sql")
     sql32 = read_opt("supabase/jaksim301_v32_update.sql")
+    sql33 = read_opt("supabase/jaksim301_v33_update.sql")
 
     # 0. 문법 — 깨진 파일이 배포되지 않게
     try:
@@ -168,10 +169,10 @@ def static_scan():
     # 6. 서비스 워커
     check("서비스 워커는 Supabase 응답을 캐시하지 않는다", "url.pathname.indexOf('/rest/v1/') >= 0) return;" in sw, file="sw.js")
     check("서비스 워커는 사진 행을 캐시하지 않는다", "url.pathname.indexOf('~') >= 0) return;" in sw, file="sw.js")
-    check("정적 자원 버전이 v37로 올라갔다", "?v=37" in html and "jaksim301-v32-37" in sw, file="sw.js")
+    check("정적 자원 버전이 v38로 올라갔다", "?v=38" in html and "jaksim301-v33-38" in sw, file="sw.js")
     check("boot.js 도 캐시 목록에 있다", "./boot.js?v=1" in sw, file="sw.js")
-    check("앱 빌드 표기 v3.2", "VERSION: '3.2'" in js, file="app.js")
-    check("잠금 화면 숨김이면 알림 제목에도 이름을 넣지 않는다", "hide ? '30일 약속 · 확인할 시간이에요'" in js, file="app.js")
+    check("앱 빌드 표기 v3.3", "VERSION: '3.3'" in js, file="app.js")
+    check("잠금 화면 숨김이면 알림 제목에도 이름을 넣지 않는다", "(hide ? '오늘 인증을 확인할 시간이에요'" in js, file="app.js")
     check("서비스 워커도 숨김이면 이름을 넣지 않는다", "it.hide ? '30일 약속" in sw, file="sw.js")
 
     # 7. SQL
@@ -190,9 +191,21 @@ def static_scan():
     check("v3.2 SQL: search_path 고정", sql32.count("set search_path = public") >= 6, f"{sql32.count('set search_path = public')}곳", file="jaksim301_v32_update.sql")
     check("v3.2 SQL: 두 번 실행해도 안전", "add column if not exists" in sql32 and "create or replace function" in sql32, file="jaksim301_v32_update.sql")
 
+    # 7-b. v3.3 (안심핑 #1·#2·#26·#31·#38·#39)
+    check("v3.3 SQL: 예전 표 RLS 켜고 anon·authenticated 권한 회수", "jaksim301_rooms enable row level security" in sql33 and "revoke all on table public.jaksim301_rooms from anon, authenticated" in sql33, file="jaksim301_v33_update.sql")
+    check("v3.3 SQL: 자동 파기 함수는 anon 이 부를 수 없다", "revoke all on function public.jaksim_purge(int) from public, anon, authenticated" in sql33, file="jaksim301_v33_update.sql")
+    check("v3.3 SQL: 파기 기준 최소 60일", "greatest(coalesce(p_days, 400), 60)" in sql33, file="jaksim301_v33_update.sql")
+    check("v3.3 SQL: 증인 호칭은 정해진 글자만 · 아니면 '가족'", "v_who" in sql33 and "{1,8}$" in sql33 and "'가족'" in sql33, file="jaksim301_v33_update.sql")
+    check("v3.3 SQL: 머리말에 기반 버전·적용 순서", "기반" in sql33[:1500] and "v32" in sql33[:1500], file="jaksim301_v33_update.sql")
+    check("v3.3 SQL: search_path 고정", sql33.count("set search_path = public") >= 3, f"{sql33.count('set search_path = public')}곳", file="jaksim301_v33_update.sql")
+    check("v3.3: REST 예비 경로(표 직접 쓰기) 제거", "mode = 'rest'" not in js and "SUPA.table" not in js and "/rest/v1/' + SUPA" not in js, file="app.js")
+    check("v3.3: 동의 기록에 문구 버전", "ver: 'v' + V30.VERSION" in js, file="app.js")
+    check("v3.3: QR 카드 그림 주소도 esc()", "esc(q.img)" in js, file="app.js")
+    check("v3.3: 증인 호칭은 8자로 자른다", "cleanText(op.who, 8)" in js, file="app.js")
+
     # 8. 문서
-    check("개인정보처리방침 v3.2·서울 리전·IP 해시·증인", "개정 v3.2" in privacy and "ap-northeast-2" in privacy and "해시" in privacy and "가족 증인" in privacy, file="privacy.html")
-    check("약관 v3.2·쉼표·반 링크·증인 조항", "개정 v3.2" in terms and "3일 쉼표" in terms and "반 단위 링크" in terms and "가족 증인" in terms, file="terms.html")
+    check("개인정보처리방침 v3.2+·서울 리전·IP 해시·증인", bool(re.search(r"개정 v3\.[2-9]", privacy)) and "ap-northeast-2" in privacy and "해시" in privacy and "가족 증인" in privacy, file="privacy.html")
+    check("약관 v3.2+·쉼표·반 링크·증인 조항", bool(re.search(r"개정 v3\.[2-9]", terms)) and "3일 쉼표" in terms and "반 단위 링크" in terms and "가족 증인" in terms, file="terms.html")
 
     # 9. 비밀키 패턴 — 공개 저장소에 서비스 키가 섞이지 않게
     secret_pat = [
@@ -271,6 +284,10 @@ def live_scan():
         except Exception:  # noqa: BLE001
             pass
         leaked = [i for i in ids if not i.startswith("demo301")]
+        # v3.3 : 자동 파기 함수는 anon 에게 막혀 있어야 한다 (p_days 를 아주 크게 줘서 혹시 열려 있어도 아무것도 지우지 않게)
+        st_p, j_p = rpc("jaksim_purge", {"p_days": 100000})
+        check("anon 은 자동 파기 함수를 부를 수 없다(v3.3 SQL 전이면 함수 없음)", st_p in (401, 403, 404) or j_p.get("code") in ("42501", "PGRST202"),
+              f"status={st_p} body={str(j_p)[:80]}", group="live")
         check("예전 표(jaksim301_rooms)는 데모 행만 읽힌다", st in (401, 403, 404) or not leaked,
               f"status={st} leaked={leaked[:3]}", group="live")
 

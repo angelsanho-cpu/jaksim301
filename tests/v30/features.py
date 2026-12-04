@@ -12,6 +12,7 @@ import functools
 import http.server
 import json
 import os
+import re
 import socketserver
 import threading
 from playwright.sync_api import sync_playwright
@@ -56,12 +57,12 @@ def main():
         pg.goto(BASE, wait_until="load")
         pg.wait_for_timeout(600)
         csp = pg.get_attribute('meta[http-equiv="Content-Security-Policy"]', "content") or ""
-        check("CSP: object-src/base-uri/form-action 금지 + 프레임 차단", all(x in csp for x in ["object-src 'none'", "base-uri 'none'", "form-action 'none'"]) and "window.top !== window.self" in pg.content())
+        check("CSP: object-src/base-uri/form-action 금지 + 프레임 차단", all(x in csp for x in ["object-src 'none'", "base-uri 'none'", "form-action 'none'"]) and ("window.top !== window.self" in pg.content() or "window.top !== window.self" in open(os.path.join(REPO, "boot.js"), encoding="utf-8").read()))
         check("본문 바로가기 링크", pg.query_selector(".skip-link") is not None)
         pg.keyboard.press("Tab")
         check("첫 Tab이 본문 바로가기로", pg.evaluate("document.activeElement.className") == "skip-link")
-        check("v3.1 표기(홈 하단)", "작심삼공일 v3.1" in pg.inner_text("#app"))
-        check("앱 빌드 v3.1", pg.evaluate("document.documentElement.outerHTML.indexOf('app.js?v=36') > 0"))
+        check("v3.1 이상 표기(홈 하단)", bool(re.search(r"작심삼공일 v3\.[1-9]", pg.inner_text("#app"))))
+        check("앱 빌드 v3.1 이상 (app.js?v=36+)", bool(re.search(r"app\.js\?v=(3[6-9]|[4-9]\d)", pg.content())))
 
         # ---------- 학원 반 링크 · 시즌 ----------
         pg.goto(BASE + "?class=" + "초등 3-2" + "&teacher=" + "김선생" + "&season=winter", wait_until="load")
@@ -71,7 +72,7 @@ def main():
         check("시즌 인쇄 템플릿 버튼", pg.query_selector('[data-act="tpl"]') is not None)
         pg.click('[data-act="tpl"]')
         pg.wait_for_timeout(300)
-        check("인쇄 템플릿 3종", len(pg.query_selector_all(".tpl-row")) == 3)
+        check("인쇄 템플릿 3종", len(pg.query_selector_all(".tpl-row:not(.qr-row)")) == 3)
         pg.click('[data-act="close"]')
         check("반 정보가 기기에 저장됨", pg.evaluate("JSON.parse(localStorage.getItem('jaksim301:class')).name") == "초등 3-2")
 
@@ -100,7 +101,7 @@ def main():
         check("글자 크게가 실제로 커진다", after > before, f"{before}→{after}")
         check("글자 크기 저장", pg.evaluate("localStorage.getItem('jaksim301:fs')") == "large")
         # 낮 테마는 초대 전 잠김
-        check("낮 테마는 초대 전 잠김", pg.get_attribute('.switch-btn[data-act="day"]', "disabled") is not None)
+        check("낮 테마는 초대 전 잠김", pg.get_attribute('.switch-btn[data-act="day-theme"]', "disabled") is not None)
         pg.click('[data-act="close"]')
         pg.evaluate("localStorage.removeItem('jaksim301:fs')")
 
@@ -112,7 +113,7 @@ def main():
         pg.wait_for_timeout(150)
         pg.click('[data-act="more"]')
         pg.wait_for_timeout(250)
-        pg.click('.switch-btn[data-act="day"]')
+        pg.click('.switch-btn[data-act="day-theme"]')
         pg.wait_for_timeout(400)
         check("낮 테마 켜짐(data-day)", pg.evaluate("document.documentElement.dataset.day") == "1")
         check("낮 테마 배경이 밝다", pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--card').trim()") == "#FFFFFF")
@@ -257,7 +258,7 @@ def main():
         # 퍼널·플랜·도움말
         pg.click('[data-act="help"]')
         pg.wait_for_timeout(300)
-        check("도움말에 버전 3.1", "v3.1" in pg.inner_text("#sheet"))
+        check("도움말에 버전 3.1 이상", bool(re.search(r"v3\.[1-9]", pg.inner_text("#sheet"))))
         pg.click('[data-act="close"]')
         pg.evaluate("window.__jaksim.App && (window.__jaksim.App.route='room')")
 

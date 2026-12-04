@@ -525,7 +525,7 @@
       "area": "성능",
       "title": "app.js preload v37",
       "file": "index.html",
-      "probe": "rel=\"preload\" as=\"script\" href=\"app.js?v=37\""
+      "probe": "rel=\"preload\" as=\"script\" href=\"app.js?v="
     },
     {
       "id": "V32-076",
@@ -854,7 +854,7 @@
       "area": "개인정보",
       "title": "잠금 화면 숨김이면 알림 제목에서도 아이 이름 제거",
       "file": "app.js",
-      "probe": "hide ? '30일 약속 · 확인할 시간이에요'"
+      "probe": "(hide ? '오늘 인증을 확인할 시간이에요'"
     },
     {
       "id": "V32-123",
@@ -1106,14 +1106,14 @@
       "area": "문서",
       "title": "개인정보처리방침 v3.2(증인·확인·편지·IP 해시)",
       "file": "privacy.html",
-      "probe": "개정 v3.2"
+      "probe": "시행일 2026년 12월 4일 · 개정 v3."
     },
     {
       "id": "V32-159",
       "area": "문서",
       "title": "이용약관 v3.2(증인·확인 도장·편지)",
       "file": "terms.html",
-      "probe": "개정 v3.2"
+      "probe": "시행일 2026년 12월 4일 · 개정 v3."
     },
     {
       "id": "V32-160",

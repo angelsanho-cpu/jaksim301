@@ -2675,3 +2675,105 @@ html[data-fs="large"] .witness-note-row .wn-d { font-size: 14px; }
 @media print {
   #printArea .contract-actions, #printArea .menu-list, #printArea .fineprint a { display: none !important; }
 }
+
+/* ============ v3.3 ============ */
+/* 글자 '아주 크게' (조부모·증인) */
+html[data-fs="xlarge"] { --fs-xs: 16px; --fs-s: 16.5px; --fs-m: 17px; --fs-b: 18px; --fs-l: 20px; }
+html[data-fs="xlarge"] body { font-size: 18px; }
+html[data-fs="xlarge"] .fineprint, html[data-fs="xlarge"] .share-d, html[data-fs="xlarge"] .wn-d,
+html[data-fs="xlarge"] .set-sub, html[data-fs="xlarge"] .wh-d, html[data-fs="xlarge"] .witness-lock span,
+html[data-fs="xlarge"] .tc-sub, html[data-fs="xlarge"] .soft-note, html[data-fs="xlarge"] .faq details p { font-size: 17px; line-height: 1.7; }
+html[data-fs="xlarge"] .wn-t, html[data-fs="xlarge"] .wh-t { font-size: 22px; }
+html[data-fs="xlarge"] .cta, html[data-fs="xlarge"] .gbtn, html[data-fs="xlarge"] .chip { font-size: 18px; min-height: 52px; }
+html[data-fs="xlarge"] .input, html[data-fs="xlarge"] .memo-input { font-size: 18px; min-height: 52px; }
+
+/* 증인 화면 */
+.wfs-ask { margin: 12px 0; padding: 14px; }
+.wfs-ask p { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+.wfs-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.wfs-btns button { min-height: 48px; margin: 0; }
+.wchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+.wchips .chip { min-height: 44px; }
+.wwho { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 14px; color: var(--ink-2); }
+.wwho span { flex: 0 0 auto; }
+.wwho .input { flex: 1; min-height: 44px; }
+
+/* 이번 주 한 줄 */
+.week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 10px 0 4px; }
+.ws-c { display: grid; justify-items: center; gap: 2px; padding: 6px 0; border-radius: 10px; background: var(--chip); }
+.ws-c b { font-size: 15px; font-weight: 800; line-height: 1; }
+.ws-c em { font-style: normal; font-size: var(--fs-xs); color: var(--ink-3); }   /* v3.3 : 13px 아래로 내려가지 않게 */
+.ws-c.ok b { color: var(--lime); }
+.ws-c.miss b { color: var(--warn); }
+.ws-c.skip b, .ws-c.wait b, .ws-c.none b { color: var(--ink-3); }
+html[data-theme="receipt"] .ws-c { border-radius: 3px; background: transparent; border: 1px dashed var(--line-2); }
+html[data-theme="receipt"] .ws-c.ok b { color: var(--ink); }
+/* v3.3 : 낮 테마(흰 바탕)에서 연두색 ✓ 은 대비 1.2 — 진한 초록으로 */
+html[data-theme="photo"][data-day="1"] .ws-c.ok b { color: var(--ok); }
+
+/* 더 정하기 (선택 조항) */
+.more-terms > summary { display: flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; font-size: 14.5px; cursor: pointer; }
+.toggle-line { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; padding: 12px; margin: 6px 0 10px; border-radius: 12px; border: 1px solid var(--line-2); background: transparent; color: inherit; font: inherit; cursor: pointer; min-height: 44px; }
+.toggle-line .tl-box { flex: 0 0 22px; height: 22px; border-radius: 6px; border: 1.5px solid var(--line-2); display: grid; place-items: center; }
+.toggle-line[aria-pressed="true"] .tl-box { background: var(--lime); border-color: var(--lime); color: #0A0B0E; }
+.toggle-line b { display: block; font-size: 14px; }
+.toggle-line em { display: block; font-style: normal; font-size: 13px; color: var(--ink-2); margin-top: 2px; line-height: 1.5; }
+.sub-label { display: block; margin: 12px 0 6px; font-size: 13.5px; font-weight: 700; }
+html[data-theme="receipt"] .toggle-line { border-radius: 3px; border-style: dashed; }
+html[data-theme="receipt"] .toggle-line[aria-pressed="true"] .tl-box { background: var(--ink); border-color: var(--ink); color: var(--paper, #fff); }
+
+/* 추가 보상 · 나눠 보기 */
+.extra-card .row, .split-card .row { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.extra-card .row:first-of-type { border-top: 0; }
+.extra-card .row.total b.big { font-size: 18px; }
+.split-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 10px; }
+.split-cell { display: grid; justify-items: center; gap: 2px; padding: 10px 4px; border-radius: 12px; background: var(--chip); text-align: center; }
+.split-cell b { font-size: 13.5px; }
+.split-cell em { font-style: normal; font-size: 12px; color: var(--ink-3); }
+.split-cell strong { font-size: 14px; font-weight: 800; }
+.split-cell .sc-ico { color: var(--lime); }
+html[data-theme="receipt"] .split-cell { border-radius: 3px; background: transparent; border: 1px dashed var(--line-2); }
+html[data-theme="receipt"] .split-cell .sc-ico { color: var(--ink); }
+
+/* 부모 약속 한 줄 */
+.pledge-line { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line-2); font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.pledge-line b { color: var(--ink); margin-right: 4px; }
+.pledge-line .ic { flex: 0 0 auto; margin-top: 2px; color: var(--warn); }
+
+/* QR 카드 인쇄 (A4 한 장 4장) */
+@media print {
+  body.printing #printArea.print-qr { display: block !important; }
+  #printArea .pq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }
+  #printArea .pq-card { border: 1.5px dashed #000; border-radius: 4mm; padding: 6mm; text-align: center; break-inside: avoid; }
+  #printArea .pq-h { font-size: 18px; font-weight: 800; margin: 0 0 4mm; }
+  #printArea .pq-card img { width: 42mm; height: 42mm; }
+  #printArea .pq-b { font-size: 12px; line-height: 1.5; margin: 3mm 0 2mm; }
+  #printArea .pq-f { font-size: 10px; color: #444; margin: 0; }
+}
+#printArea.print-qr { display: none; }
+
+/* 알림 도움말 · 어제 한 줄 */
+.remind-help { margin-top: 14px; font-size: 13.5px; }
+.remind-help summary { display: flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; cursor: pointer; }
+.remind-help ul { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 6px; color: var(--ink-2); line-height: 1.55; }
+.remind-opt .seg { margin: 4px 0; }
+.yday-line { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: var(--chip); font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.yday-line .ic { flex: 0 0 auto; margin-top: 2px; color: var(--warn); }
+html[data-theme="receipt"] .yday-line { border-radius: 3px; background: transparent; border: 1px dashed var(--line-2); }
+
+/* 자라는 나무 */
+.grow-svg { display: block; width: 100%; max-width: 280px; margin: 4px auto 0; }
+.grow-svg .trunk { fill: #7A5A3A; }
+.grow-svg .lf { fill: var(--chip); stroke: var(--line-2); stroke-width: 1; }
+.grow-svg .lf.on { fill: var(--lime); stroke: none; }
+.grow-svg .flower { fill: var(--warn); }
+.grow-t { text-align: center; font-size: 14px; font-weight: 700; margin-top: 4px; }
+
+/* v3.3 (2) : 취소 이력 · 잔소리 없이 ○일째 */
+.audit-list { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--card-2); }
+.audit-row { display: flex; align-items: center; gap: 6px; margin: 2px 0; font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+.calm-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line-2); font-size: 14px; }
+.calm-line b { font-weight: 800; }
+/* v3.3 : 낮 테마 — 자라는 나무 잎도 흰 바탕에서 보이게 (그래픽 대비 3:1 이상) */
+html[data-theme="photo"][data-day="1"] .grow-svg .lf.on { fill: var(--ok); }
+html[data-theme="receipt"] .grow-svg .lf.on { fill: var(--ink); }

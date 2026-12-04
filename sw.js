@@ -1,23 +1,26 @@
-/* 작심삼공일 v3.2 — 오프라인 셸 + 홈 화면 설치(PWA) + 알림
+/* 작심삼공일 v3.3 — 오프라인 셸 + 홈 화면 설치(PWA) + 알림
    · 정적 파일만 캐시한다. Supabase(/rest/v1/) 응답은 절대 캐시하지 않는다.
    · 앱 버전을 올릴 때 CACHE 이름과 index.html 의 ?v= 를 함께 올린다.
    · 알림 설정 요약은 'jaksim301-meta' 캐시의 remind.json (앱이 써 둔다 · 토큰 없음)
    · V32-155 : 잠금 화면 숨김이면 제목에도 아이 이름을 넣지 않는다 */
-var CACHE = 'jaksim301-v32-37';
+var CACHE = 'jaksim301-v33-38';
 var META = 'jaksim301-meta';
 var ASSETS = [
   './',
   './index.html',
   './boot.js?v=1',
-  './app.js?v=37',
-  './style.css?v=37',
+  './app.js?v=38',
+  './style.css?v=38',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
   './icon-512-maskable.png',
   './qr-home.png',
   './privacy.html',
-  './terms.html'
+  './terms.html',
+  './qr-fridge.png',
+  './qr-pharmacy.png',
+  './qr-academy.png'
 ];
 
 self.addEventListener('install', function (e) {
@@ -116,15 +119,34 @@ function remindDue() {
     var now = new Date(), tk = todayKey(now), hm = two(now.getHours()) + ':' + two(now.getMinutes());
     var jobs = [];
     (m.list || []).forEach(function (it) {
-      if (!it || !it.time || hm < it.time) return;
+      if (!it || !it.time) return;
       if (it.start && tk < it.start) return;
-      if (it.done === tk || it.notified === tk) return;
+      if (it.done === tk) return;
+      /* v3.3 : 아이 23시 2차 알림 */
+      if (it.role !== 'sponsor' && it.late !== false && hm >= '23:00' && it.notified === tk && it.notified2 !== tk) {
+        it.notified2 = tk;
+        jobs.push(self.registration.showNotification('자정까지 1시간 남았어요', {
+          body: (it.hide ? '30일 약속' : (it.goal || '30일 약속')) + ' · 오늘 인증이 아직이면 지금 해요',
+          icon: 'icon-192.png', badge: 'icon-192.png', tag: 'remind-' + it.room,
+          data: { url: './?room=' + encodeURIComponent(it.room) + '&role=challenger&act=check' }
+        }));
+        return;
+      }
+      if (hm < it.time || it.notified === tk) return;
+      /* v3.3 : 부모 '이틀 연속 놓칠 때만' — 앱이 마지막으로 본 어제 상태 기준 */
+      if (it.role === 'sponsor' && it.freq === 'two' && !it.yMiss) return;
+      /* v3.3 : 조용한 시간은 받는 쪽(부모)만 (안심핑 #6) */
+      if (it.role === 'sponsor' && it.quiet === true && (hm >= '22:00' || hm < '07:00')) return;
       it.notified = tk;
       /* V32-155 : 숨김이면 아이 이름도 제목에 넣지 않는다 */
-      var title = it.hide ? '30일 약속 · 확인할 시간이에요'
-        : (it.role === 'sponsor' ? (it.name || '아이') + '의 오늘 인증을 확인해 보세요' : '오늘 인증할 시간이에요');
+      /* v3.3 : 이름이 들어가는 건 부모 제목뿐 — 아이 제목은 그대로 */
+      var title = it.role === 'sponsor'
+        ? (it.hide ? '오늘 인증을 확인할 시간이에요' : (it.name || '아이') + '의 오늘 인증을 확인해 보세요')
+        : '오늘 인증할 시간이에요';
       jobs.push(self.registration.showNotification(title, {
-        body: (it.hide ? '30일 약속' : (it.goal || '30일 약속')) + ' · 자정 전에 기록해요',
+        /* v3.3 : 부모 기기는 앱이 마지막으로 본 상태라 단정하지 않는다 (안심핑 #3) */
+        body: it.role === 'sponsor' ? '아직 인증 전일 수 있어요 · 눌러서 확인해 보세요'
+          : (it.hide ? '30일 약속' : (it.goal || '30일 약속')) + ' · 자정 전에 기록해요',
         icon: 'icon-192.png', badge: 'icon-192.png', tag: 'remind-' + it.room,
         data: { url: './?room=' + encodeURIComponent(it.room) + '&role=' + (it.role || 'challenger') }
       }));

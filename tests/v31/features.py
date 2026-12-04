@@ -57,7 +57,7 @@ def main():
         t = pg.inner_text("details.data-table")
         check("표 내용: 실명·전화번호 저장 안 함 · 서울 리전", "실명·전화번호" in t and "서울" in t, t[:80])
         check("FAQ: 냉장고 QR (열쇠 없는 주소)", "?last=1&amp;act=check" in html)
-        check("홈 하단 v3.1", "작심삼공일 v3.1" in pg.inner_text("#app"))
+        check("홈 하단 버전 v3.1 이상", bool(__import__('re').search(r"작심삼공일 v3\.[1-9]", pg.inner_text("#app"))))
         over = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
         check("360px 가로 넘침 없음", not over)
 
