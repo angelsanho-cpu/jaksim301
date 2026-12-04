@@ -24,7 +24,7 @@
 - **안정성**: 두 번 눌러도 1회 저장, `?act=check` 준비 후 열기, 방 삭제 시 내 계약서·알림 정리, 손상된 목록 복구, 15초 저장 안전장치, 사진 LRU 8장·화면 근처만 로드, 파생 상태 캐시, IndexedDB 대기 사진 메모리 절약.
 - **보안**: CSP `script-src 'unsafe-inline'` 제거(인라인 스크립트 → `boot.js`), 서버 이벤트 날짜/길이/이름 검증, 방 번호 48비트 난수, 앱 열기 주소 허용목록, CSV 수식 인젝션 방지, 증인은 사진 행 읽기 거부.
 - **검증**: 기능 41/41 (`tests/v32/features.py`) · 화면 324/324 (`tests/v32/audit.py`, 부모·아이·증인 × 포토/영수증 × 390·360) · 구현 160/160 (`tests/v32/verify_manifest.py`) · 보안 정적 79/79 (`tests/security_scan.py --offline`). SQL v3.2는 **실제 PostgreSQL 16.2**에 v24→v30→v31→v32를 두 번 실행해 확인.
-- **자동 점검**: `.github/workflows/security-scan.yml` — 매 푸시/PR 마다 자체 스캔(SARIF) · Playwright 화면 검사 · Semgrep · gitleaks · CodeQL.
+- **자동 점검**: `ci/security-scan.yml` — 자체 스캔(SARIF) · Playwright 화면 검사 · Semgrep · gitleaks · CodeQL. GitHub 앱에 workflows 권한이 없어 `ci/`에 두었고, `.github/workflows/`로 옮기면 매 푸시/PR마다 자동 실행됩니다 (`ci/README.md`).
 - **배포**: `app.js?v=37` · `style.css?v=37` · SW `jaksim301-v32-37`
 - ⚠️ Supabase에서 [`supabase/jaksim301_v32_update.sql`](supabase/jaksim301_v32_update.sql) 실행 권장 (증인 열쇠·확인 도장·소원권·편지). 실행 전에도 앱은 동작하며, 확인 도장·편지는 이 기기에만 남고 증인 링크는 요약 복사로 대체 안내.
 

@@ -1055,8 +1055,8 @@
     {
       "id": "V32-151",
       "area": "CI",
-      "title": "보안 워크플로 생성",
-      "file": ".github/workflows/security-scan.yml",
+      "title": "보안 워크플로 정의(활성화 권한 대기)",
+      "file": "ci/security-scan.yml",
       "probe": "name: Security"
     },
     {

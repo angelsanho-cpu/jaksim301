@@ -212,16 +212,16 @@ def static_scan():
     check("공개 파일에 서비스 키·프라이빗 키가 없다", not found, str(found[:3]), file="")
 
     # 10. CI 워크플로 — 권한 최소화·핀 고정·보안 작업 존재
-    ci = read_opt(".github/workflows/security-scan.yml")
-    check("보안 CI 워크플로가 있다", bool(ci), file=".github/workflows/security-scan.yml")
+    ci = read_opt(".github/workflows/security-scan.yml") or read_opt("ci/security-scan.yml")
+    check("보안 CI 워크플로 정의가 있다", bool(ci), file="ci/security-scan.yml")
     if ci:
-        check("CI 권한이 읽기 전용(security-events 만 쓰기)", "permissions:" in ci and "contents: read" in ci, file=".github/workflows/security-scan.yml")
-        check("CI 가 security_scan.py 를 실행한다", "security_scan.py" in ci, file=".github/workflows/security-scan.yml")
-        check("CI 가 CodeQL 을 실행한다", "codeql" in ci.lower(), file=".github/workflows/security-scan.yml")
-        check("CI 가 Semgrep 을 실행한다", "semgrep" in ci.lower(), file=".github/workflows/security-scan.yml")
-        check("CI 가 비밀키 스캔(gitleaks)을 실행한다", "gitleaks" in ci.lower(), file=".github/workflows/security-scan.yml")
-        check("액션은 버전을 고정했다(@v4 등)", re.search(r"uses:\s*[\w./-]+@v\d", ci) is not None, file=".github/workflows/security-scan.yml")
-        check("동시 실행을 묶는다(concurrency)", "concurrency:" in ci, file=".github/workflows/security-scan.yml")
+        check("CI 권한이 읽기 전용(security-events 만 쓰기)", "permissions:" in ci and "contents: read" in ci, file="ci/security-scan.yml")
+        check("CI 가 security_scan.py 를 실행한다", "security_scan.py" in ci, file="ci/security-scan.yml")
+        check("CI 가 CodeQL 을 실행한다", "codeql" in ci.lower(), file="ci/security-scan.yml")
+        check("CI 가 Semgrep 을 실행한다", "semgrep" in ci.lower(), file="ci/security-scan.yml")
+        check("CI 가 비밀키 스캔(gitleaks)을 실행한다", "gitleaks" in ci.lower(), file="ci/security-scan.yml")
+        check("액션은 버전을 고정했다(@v4 등)", re.search(r"uses:\s*[\w./-]+@v\d", ci) is not None, file="ci/security-scan.yml")
+        check("동시 실행을 묶는다(concurrency)", "concurrency:" in ci, file="ci/security-scan.yml")
 
 
 # ---------------------------------------------------------------- 라이브 점검

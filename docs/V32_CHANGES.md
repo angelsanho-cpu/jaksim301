@@ -15,7 +15,7 @@
 | 구현 대조 | 160/160 (`tests/v32/verify_manifest.py`) |
 | 보안 정적 | 79/79 (`tests/security_scan.py --offline`, SARIF 출력) |
 | SQL | v24→v30→v31→v32 를 실제 PostgreSQL 16.2 에서 **두 번 실행**해 오류 0 · 역할/증인/확인/편지 동작 확인 |
-| 자동 점검 | `.github/workflows/security-scan.yml` — 자체 스캔 · Playwright · Semgrep · gitleaks · CodeQL |
+| 자동 점검 | `ci/security-scan.yml` — 자체 스캔 · Playwright · Semgrep · gitleaks · CodeQL (GitHub workflows 권한이 없어 활성화만 남음) |
 
 ## 1. v3.1 검토에서 새로 찾은 결함 (v3.2에서 수정)
 
