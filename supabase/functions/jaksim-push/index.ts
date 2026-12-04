@@ -1,10 +1,11 @@
 // ============================================================
-// 작심삼공일 v3.4 — 서버 웹 푸시 함수 (Supabase Edge Function · Deno)
+// 작심삼공일 v3.5 — 서버 웹 푸시 함수 (Supabase Edge Function · Deno)
 //   10분마다 크론이 부른다 → jaksim_push_due() 로 보낼 알림을 받고 → Web Push 로 보내고
 //   → jaksim_push_report() 로 결과(성공·구독 끝·실패)와 함수 버전·공개 키를 남긴다.
 //
 //   필요한 비밀값 (Supabase → Edge Functions → Secrets):
 //     VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY   npx web-push generate-vapid-keys 로 만든 한 쌍
+//                                           (v3.5 : VAPID_PRIVATE_JWK 만 넣어 둔 프로젝트도 d 값을 꺼내 쓴다)
 //     VAPID_SUBJECT                         mailto:운영 연락 주소 (푸시 서비스가 문제 있을 때 연락)
 //     JAKSIM_CRON_SECRET                    크론만 부를 수 있게 하는 임의 문자열 (32자 이상)
 //   SUPABASE_URL · SUPABASE_SERVICE_ROLE_KEY 는 Supabase 가 자동으로 넣어 준다.
@@ -14,11 +15,28 @@
 // ============================================================
 import webpush from 'npm:web-push@3.6.7';
 
-export const FN_VERSION = 'v3.4.0';
+export const FN_VERSION = 'v3.5.0';
 
 type Due = { id: number; endpoint: string; p256dh: string; auth: string; title: string; body: string; url: string; kind: string };
 
 const env = (k: string) => Deno.env.get(k) || '';
+
+/* v3.5 : Supabase Secrets 에 VAPID_PRIVATE_KEY 대신 VAPID_PRIVATE_JWK(JSON)만 들어 있는
+   프로젝트가 있어 둘 다 받는다. JWK 는 d(개인 키, base64url)만 꺼내 web-push 에 넘긴다.
+   둘 다 없거나 모양이 틀리면 '' → 아래에서 500(vapid_missing)으로 돌려준다. */
+function vapidPrivate(): string {
+  const raw = env('VAPID_PRIVATE_KEY');
+  if (raw) return raw;
+  const jwk = env('VAPID_PRIVATE_JWK');
+  if (!jwk) return '';
+  try {
+    const o = JSON.parse(jwk);
+    const d = o && typeof o.d === 'string' ? o.d : '';
+    return /^[A-Za-z0-9_-]{40,90}$/.test(d) ? d : '';
+  } catch (_e) {
+    return '';
+  }
+}
 
 async function rpc(name: string, body: unknown) {
   const r = await fetch(env('SUPABASE_URL') + '/rest/v1/rpc/' + name, {
@@ -66,7 +84,7 @@ Deno.serve(async (req) => {
   if (secret.length < 32 || !same(req.headers.get('x-cron-secret') || '', secret)) {
     return new Response(JSON.stringify({ ok: false, err: 'denied', fnVersion: FN_VERSION }), { status: 401, headers: { 'content-type': 'application/json' } });
   }
-  const pub = env('VAPID_PUBLIC_KEY'), priv = env('VAPID_PRIVATE_KEY'), subj = env('VAPID_SUBJECT');
+  const pub = env('VAPID_PUBLIC_KEY'), priv = vapidPrivate(), subj = env('VAPID_SUBJECT');
   if (!pub || !priv || !/^(mailto:|https:)/.test(subj)) {
     return new Response(JSON.stringify({ ok: false, err: 'vapid_missing', fnVersion: FN_VERSION }), { status: 500, headers: { 'content-type': 'application/json' } });
   }

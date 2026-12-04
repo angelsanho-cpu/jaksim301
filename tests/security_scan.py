@@ -74,6 +74,9 @@ def static_scan():
     sql31 = read_opt("supabase/jaksim301_v31_update.sql")
     sql32 = read_opt("supabase/jaksim301_v32_update.sql")
     sql33 = read_opt("supabase/jaksim301_v33_update.sql")
+    sql34 = read_opt("supabase/jaksim301_v34_update.sql")
+    sql35 = read_opt("supabase/jaksim301_v35_update.sql")
+    fnpush = read_opt("supabase/functions/jaksim-push/index.ts")
 
     # 0. 문법 — 깨진 파일이 배포되지 않게
     try:
@@ -90,7 +93,8 @@ def static_scan():
     try:
         import pglast
         for name in ["jaksim301_v24_secure.sql", "jaksim301_v30_update.sql",
-                     "jaksim301_v31_update.sql", "jaksim301_v32_update.sql"]:
+                     "jaksim301_v31_update.sql", "jaksim301_v32_update.sql",
+                     "jaksim301_v33_update.sql", "jaksim301_v34_update.sql", "jaksim301_v35_update.sql"]:
             src = read_opt("supabase/" + name)
             if not src:
                 continue
@@ -169,9 +173,13 @@ def static_scan():
     # 6. 서비스 워커
     check("서비스 워커는 Supabase 응답을 캐시하지 않는다", "url.pathname.indexOf('/rest/v1/') >= 0) return;" in sw, file="sw.js")
     check("서비스 워커는 사진 행을 캐시하지 않는다", "url.pathname.indexOf('~') >= 0) return;" in sw, file="sw.js")
-    check("정적 자원 버전이 v39로 올라갔다", "?v=39" in html and "jaksim301-v34-39" in sw, file="sw.js")
+    mqv = re.search(r"app\.js\?v=(\d+)", html)
+    qv = mqv.group(1) if mqv else ""
+    check("정적 자원·SW 캐시 번호가 서로 맞는다", bool(qv) and "style.css?v=" + qv in html
+          and re.search(r"jaksim301-v\d+-" + qv + "'", sw) is not None, f"v{qv}", file="sw.js")
     check("boot.js 도 캐시 목록에 있다", "./boot.js?v=1" in sw, file="sw.js")
-    check("앱 빌드 표기 v3.4", "VERSION: '3.4'" in js, file="app.js")
+    mv5 = re.search(r"VERSION: '(\d+)\.(\d+)'", js)
+    check("앱 빌드 표기 v3.5 이상", mv5 and (int(mv5.group(1)), int(mv5.group(2))) >= (3, 5), mv5.group(0) if mv5 else "", file="app.js")
     check("잠금 화면 숨김이면 알림 제목에도 이름을 넣지 않는다", "(hide ? '오늘 인증을 확인할 시간이에요'" in js, file="app.js")
     check("서비스 워커도 숨김이면 이름을 넣지 않는다", "it.hide ? '30일 약속" in sw, file="sw.js")
 
@@ -202,6 +210,21 @@ def static_scan():
     check("v3.3: 동의 기록에 문구 버전", "ver: 'v' + V30.VERSION" in js, file="app.js")
     check("v3.3: QR 카드 그림 주소도 esc()", "esc(q.img)" in js, file="app.js")
     check("v3.3: 증인 호칭은 8자로 자른다", "cleanText(op.who, 8)" in js, file="app.js")
+
+    # 7-c. v3.5 (출시 전 마감)
+    check("v3.5: 알림 함수가 VAPID_PRIVATE_JWK 도 받는다", "VAPID_PRIVATE_JWK" in fnpush and "vapidPrivate" in fnpush, file="jaksim-push/index.ts")
+    check("v3.5: 알림 함수가 비밀값 없으면 401·키 없으면 500", "status: 401" in fnpush and "vapid_missing" in fnpush, file="jaksim-push/index.ts")
+    check("v3.5 SQL: 기한 연장은 부모만", "jaksim__role(p_room, p_token) is distinct from 'sponsor'" in sql35, file="jaksim301_v35_update.sql")
+    check("v3.5 SQL: 기한은 오늘+400일을 넘지 않는다", "now() + interval '400 days'" in sql35 and "make_interval(days => v_add)" in sql35, file="jaksim301_v35_update.sql")
+    check("v3.5 SQL: 해제된 링크는 늘릴 수 없다", "revoked_at is null" in sql35 and "'not_found'" in sql35, file="jaksim301_v35_update.sql")
+    check("v3.5 SQL: 복구 코드 해시는 돌려주지 않는다", "'has', v_at is not null" in sql35 and "'at'," in sql35 and "'h'," not in sql35, file="jaksim301_v35_update.sql")
+    check("v3.5 SQL: 새 함수는 실행 권한만 부여", "grant execute on function public.jaksim_witness_extend" in sql35 and "revoke all on function public.jaksim_witness_extend" in sql35, file="jaksim301_v35_update.sql")
+    check("v3.5 SQL: 두 번 실행해도 안전", "create or replace function" in sql35, file="jaksim301_v35_update.sql")
+    check("v3.5: 확인 창(confirm) 없이 앱 안 시트", not re.search(r"(^|[^.\w])(confirm|alert)\(", js), file="app.js")
+    check("v3.5: 나무 잎은 키보드로 열 수 있는 단추", 'role="button"' in js and 'tabindex="0"' in js and "rect class=\"hit\"" in js, file="app.js")
+    check("v3.5: 인쇄물은 흰 바탕 검정 글자", "#printArea .cert-sheet" in css and "body.printing #printArea" in css, file="style.css")
+    check("v3.5: 낮 테마 날짜 배지 대비 보정", '[data-day="1"] .mcell.skip' in css and '[data-day="1"] .mcell .num' in css, file="style.css")
+    check("v3.5: 개인정보처리방침·약관 v3.5", "v3.5" in privacy and "v3.5" in terms, file="privacy.html")
 
     # 8. 문서
     check("개인정보처리방침 v3.2+·서울 리전·IP 해시·증인", bool(re.search(r"개정 v3\.[2-9]", privacy)) and "ap-northeast-2" in privacy and "해시" in privacy and "가족 증인" in privacy, file="privacy.html")

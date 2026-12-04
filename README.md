@@ -1,4 +1,4 @@
-# 작심삼공일 (jaksim301) — v3.2
+# 작심삼공일 (jaksim301) — v3.5
 
 > 부모와 아이가 30일 동안 지키는 **보상 계약서**.
 > 아이는 하루 5초 인증 → 30칸 보드가 채워지고, 30일 뒤 부모가 보상을 건넵니다.
@@ -14,6 +14,31 @@
 - 인쇄용 계약서: 앱 → 화면·글자 → 계약서 인쇄 템플릿 3종
 
 
+
+## v3.5 — 출시 전 마지막 점검 · 대규모 마감 (2026-12-05)
+
+자세한 항목: [`docs/V35_CHANGES.md`](docs/V35_CHANGES.md) · v3.4 [`docs/V34_CHANGES.md`](docs/V34_CHANGES.md) · v3.3 [`docs/V33_CHANGES.md`](docs/V33_CHANGES.md)
+
+- **v3.4 검증**: 나무·편지 200자·증인 링크·열람 기록·복구 코드·서버 푸시·보안 스캔이 보고서와 코드에 1:1로 맞는지 확인(브라우저 54/54, 실제 Postgres 시나리오 PASS, 푸시 E2E PASS). 검증 중 찾은 10가지(잎 접근성·터치 27px·낮 테마 2.32:1·`confirm()` 창·쓴 소원권 열매·끝난 계약 목표 칩·편지 초안 유실·봉인 편지 무반응·푸시 테스트 인증서·서버-저장소 키 불일치)를 v3.5에서 고쳤습니다.
+- **30일 나무**: 잎이 44px 투명 판을 가진 키보드 단추가 됐고(Enter·Space·낭독기), 열매는 **남은** 소원권, 끝난 계약엔 다음 목표 칩 없음, 쉼표 안내.
+- **낮 포토 테마**: 날짜 배지·건너뛴 칸·라임 글자·탭·경고색 대비를 4.5:1 이상으로.
+- **편지**: 쓰다 만 글 임시저장(새로고침 유지) · 전화번호/메일/주소 안내(막지 않음) · 봉인 편지를 누르면 봉투 시트 · "쓴 날로부터 N일 뒤" 표기.
+- **증인**: 번호·마지막 열람·기한 D-day, **기한 +60일**(서버), 해제는 앱 안 확인 시트, 이 기기 링크 아님 안내, 열람 없음 안내, 연 횟수 표시.
+- **복구 코드**: 새로 만들기 전 경고(다른 기기 코드도 서버로 확인), 입력 공백·줄표·대소문자 정리.
+- **인쇄물(A4)**: 30일 완주 인증서 · 미달 영수증 · 소원권 종이. 흰 바탕 검정 글자, `@page A4`.
+- **화면**: 768px 이상 본문 520px·탭 480px, 340px 이하 증인 단추 줄바꿈, 움직임 줄이기에서 나무 정지, 포커스 링.
+- **서버**: `supabase/jaksim301_v35_update.sql` (기한 연장·복구 코드 상태) · `jaksim-push` **v3.5.0** (`VAPID_PRIVATE_JWK` 폴백 — 서버 배포본과 동일).
+- **검증**: 기능 35/35 · 화면 **1081/0** (3스킨 × 360·390·1024 × 역할·시트) · 구현 목록 110+ 1:1 PASS · SQL v34/v35 시나리오 PASS · 푸시 E2E JWK 18/18 · 보안 **105/105**.
+- **배포**: `app.js?v=40` · `style.css?v=40` · SW `jaksim301-v35-40`.
+- ⚠️ Supabase에서 [`supabase/jaksim301_v35_update.sql`](supabase/jaksim301_v35_update.sql) 실행 권장. 적용 전에는 '기한 +60일'이 안내만 됩니다.
+
+## v3.4 — 30일 나무 다시 그림 · 편지 200자 · 안심핑 보류 24개 처리 (2026-12-04)
+
+자세한 항목: [`docs/V34_CHANGES.md`](docs/V34_CHANGES.md)
+
+## v3.3 — 피클 v3.2 분석 반영 · 자체 보완 257항목 (2026-12-04)
+
+자세한 항목: [`docs/V33_CHANGES.md`](docs/V33_CHANGES.md)
 
 ## v3.2 — v3.1 검토 · 보안 CI · 160가지 업데이트 (2026-12-04)
 
@@ -220,13 +245,15 @@ v2.4를 **로컬 PostgreSQL 16에 SQL을 실제로 실행**해서 검증했고, 
 ## 5. 배포
 
 GitHub Pages(`main` 브랜치 루트) — `angelsanho-cpu/jaksim301`. 정적 파일만 있어 빌드가 없습니다.
-`index.html`의 `style.css?v=` · `app.js?v=` · `boot.js?v=`를 함께 올려야 캐시에 걸리지 않습니다. (v3.2 = `?v=37`)
+`index.html`의 `style.css?v=` · `app.js?v=` · `boot.js?v=`를 함께 올려야 캐시에 걸리지 않습니다. (v3.5 = `?v=40`)
 
 ## 6. 검수 파일
 
-- v3.2 라이브 화면·전수 점검: `../reports/jaksim-v32/` (390×844 · 360×800, 포토·영수증, 부모·아이·증인)
-- `tests/v32/features.py` 기능 41 · `tests/v32/audit.py` 화면 324 · `tests/v32/verify_manifest.py` 구현 160
-- `tests/security_scan.py` 정적 79 (라이브는 Supabase 설정 후)
+- v3.5 라이브 화면·전수 점검: `../reports/jaksim-v35/` (360·390·1024, 밤·낮·영수증, 부모·아이·증인)
+- `tests/v35/features.py` 기능 35 · `tests/v35/audit.py` 화면 1081 · `tests/v35/verify_manifest.py` 구현 110+
+- `tests/v35/sql_scenario.sql` · `tests/v35/push_e2e_jwk.js` (실제 Postgres·Deno·JWK)
+- `tests/security_scan.py` 정적 105 (라이브는 Supabase 설정 후)
+- 예전 검사: `tests/v34/features.py` 54 · `tests/v33/verify_manifest.py` 257 · `tests/v32/audit.py` 360
 
 - `preview_v23_today.png` · `preview_v23_receipt.png` · `preview_v23_create.png` — 390×844 (v2.3)
 - `og-image.png` — 1200×630 공유 미리보기

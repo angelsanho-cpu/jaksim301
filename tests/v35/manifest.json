@@ -1,0 +1,803 @@
+{
+ "version": "v3.5",
+ "items": [
+  {
+   "id": "V35-001",
+   "area": "버전",
+   "file": "app.js",
+   "probe": "VERSION: '3.5'"
+  },
+  {
+   "id": "V35-002",
+   "area": "버전",
+   "file": "index.html",
+   "probe": "app.js?v=40"
+  },
+  {
+   "id": "V35-003",
+   "area": "버전",
+   "file": "index.html",
+   "probe": "style.css?v=40"
+  },
+  {
+   "id": "V35-004",
+   "area": "버전",
+   "file": "sw.js",
+   "probe": "jaksim301-v35-40"
+  },
+  {
+   "id": "V35-005",
+   "area": "버전",
+   "file": "sw.js",
+   "probe": "작심삼공일 v3.5"
+  },
+  {
+   "id": "V35-006",
+   "area": "문서",
+   "file": "docs/V35_CHANGES.md",
+   "probe": "v3.5 — 출시 전 마지막 점검"
+  },
+  {
+   "id": "V35-007",
+   "area": "문서",
+   "file": "README.md",
+   "probe": "# 작심삼공일 (jaksim301) — v3.5"
+  },
+  {
+   "id": "V35-008",
+   "area": "문서",
+   "file": "privacy.html",
+   "probe": "개정 v3.5"
+  },
+  {
+   "id": "V35-009",
+   "area": "문서",
+   "file": "terms.html",
+   "probe": "개정 v3.5"
+  },
+  {
+   "id": "V35-010",
+   "area": "문서",
+   "file": "docs/V35_CHANGES.md",
+   "probe": "VAPID_PRIVATE_JWK"
+  },
+  {
+   "id": "V35-011",
+   "area": "나무",
+   "file": "app.js",
+   "probe": "function treeLeaf(x, y, a, cls, day, size, label)"
+  },
+  {
+   "id": "V35-012",
+   "area": "나무",
+   "file": "app.js",
+   "probe": "tabindex=\"0\" role=\"button\""
+  },
+  {
+   "id": "V35-013",
+   "area": "나무",
+   "file": "app.js",
+   "probe": "rect class=\"hit\""
+  },
+  {
+   "id": "V35-014",
+   "area": "나무",
+   "file": "app.js",
+   "probe": "d.i + '일차 · ' + fmtMD(d.date)"
+  },
+  {
+   "id": "V35-015",
+   "area": "나무",
+   "file": "app.js",
+   "probe": "rs.wishLeft != null ? rs.wishLeft"
+  },
+  {
+   "id": "V35-016",
+   "area": "나무",
+   "file": "app.js",
+   "probe": "'열매 = 남은 소원권 '"
+  },
+  {
+   "id": "V35-017",
+   "area": "나무",
+   "file": "app.js",
+   "probe": "if (!rs.over && !rs.beforeStart && !rs.pausedNow)"
+  },
+  {
+   "id": "V35-018",
+   "area": "나무",
+   "file": "app.js",
+   "probe": "쉼표 중이에요 — 오늘은 세지 않아요"
+  },
+  {
+   "id": "V35-019",
+   "area": "나무",
+   "file": "app.js",
+   "probe": "rs.success ? '30일 약속을 지켰어요"
+  },
+  {
+   "id": "V35-020",
+   "area": "나무",
+   "file": "app.js",
+   "probe": "var kb = t && t.closest ? t.closest('[data-act][tabindex=\"0\"]')"
+  },
+  {
+   "id": "V35-021",
+   "area": "나무",
+   "file": "style.css",
+   "probe": ".grow-svg .tl.tap:focus-visible .lf"
+  },
+  {
+   "id": "V35-022",
+   "area": "나무",
+   "file": "style.css",
+   "probe": ".grow-svg .tl .hit { pointer-events: all; }"
+  },
+  {
+   "id": "V35-023",
+   "area": "낮테마",
+   "file": "style.css",
+   "probe": "html[data-theme=\"photo\"][data-day=\"1\"] .mcell .num"
+  },
+  {
+   "id": "V35-024",
+   "area": "낮테마",
+   "file": "style.css",
+   "probe": "html[data-theme=\"photo\"][data-day=\"1\"] .mcell.skip { background: #DDD6C6; }"
+  },
+  {
+   "id": "V35-025",
+   "area": "낮테마",
+   "file": "style.css",
+   "probe": "html[data-theme=\"photo\"][data-day=\"1\"] .tabbar button.on { color: #33510A; }"
+  },
+  {
+   "id": "V35-026",
+   "area": "낮테마",
+   "file": "style.css",
+   "probe": "html[data-theme=\"photo\"][data-day=\"1\"] .cta.alt { color: #4F6A00; }"
+  },
+  {
+   "id": "V35-027",
+   "area": "낮테마",
+   "file": "style.css",
+   "probe": "--ink-3: #5E574B"
+  },
+  {
+   "id": "V35-028",
+   "area": "낮테마",
+   "file": "style.css",
+   "probe": "--warn: #A2401F"
+  },
+  {
+   "id": "V35-029",
+   "area": "낮테마",
+   "file": "style.css",
+   "probe": ".mcell .today-txt { color: #33450A; }"
+  },
+  {
+   "id": "V35-030",
+   "area": "낮테마",
+   "file": "style.css",
+   "probe": "html[data-theme=\"photo\"][data-day=\"1\"] .mcell .memosnip"
+  },
+  {
+   "id": "V35-031",
+   "area": "접근성",
+   "file": "style.css",
+   "probe": "button, [role=\"button\"] { min-width: 44px; }"
+  },
+  {
+   "id": "V35-032",
+   "area": "접근성",
+   "file": "style.css",
+   "probe": ".mail-link { min-width: 44px"
+  },
+  {
+   "id": "V35-033",
+   "area": "접근성",
+   "file": "style.css",
+   "probe": ":focus-visible { outline: 2px solid var(--lime)"
+  },
+  {
+   "id": "V35-034",
+   "area": "접근성",
+   "file": "style.css",
+   "probe": "@media (prefers-reduced-motion: reduce)"
+  },
+  {
+   "id": "V35-035",
+   "area": "접근성",
+   "file": "style.css",
+   "probe": ".grow-svg *, .grow-svg .lf.new"
+  },
+  {
+   "id": "V35-036",
+   "area": "접근성",
+   "file": "style.css",
+   "probe": "@media (min-width: 768px)"
+  },
+  {
+   "id": "V35-037",
+   "area": "접근성",
+   "file": "style.css",
+   "probe": ".tabbar .inner { max-width: 480px; }"
+  },
+  {
+   "id": "V35-038",
+   "area": "접근성",
+   "file": "style.css",
+   "probe": "@media (max-width: 340px)"
+  },
+  {
+   "id": "V35-039",
+   "area": "접근성",
+   "file": "style.css",
+   "probe": ".wl-row { flex-wrap: wrap"
+  },
+  {
+   "id": "V35-040",
+   "area": "접근성",
+   "file": "style.css",
+   "probe": ".promo-line a { min-width: 44px"
+  },
+  {
+   "id": "V35-041",
+   "area": "편지",
+   "file": "app.js",
+   "probe": "function letterPII"
+  },
+  {
+   "id": "V35-042",
+   "area": "편지",
+   "file": "app.js",
+   "probe": "return '전화번호';"
+  },
+  {
+   "id": "V35-043",
+   "area": "편지",
+   "file": "app.js",
+   "probe": "return '메일 주소';"
+  },
+  {
+   "id": "V35-044",
+   "area": "편지",
+   "file": "app.js",
+   "probe": "return '집 주소 같은 곳';"
+  },
+  {
+   "id": "V35-045",
+   "area": "편지",
+   "file": "app.js",
+   "probe": "function letterDraftKey"
+  },
+  {
+   "id": "V35-046",
+   "area": "편지",
+   "file": "app.js",
+   "probe": "function letterDraftSet"
+  },
+  {
+   "id": "V35-047",
+   "area": "편지",
+   "file": "app.js",
+   "probe": "letterDraftGet()"
+  },
+  {
+   "id": "V35-048",
+   "area": "편지",
+   "file": "app.js",
+   "probe": "d.letter = v.slice(0, LETTER_MAX); saveDraftSoon();"
+  },
+  {
+   "id": "V35-049",
+   "area": "편지",
+   "file": "app.js",
+   "probe": "봉인된 편지"
+  },
+  {
+   "id": "V35-050",
+   "area": "편지",
+   "file": "app.js",
+   "probe": "class=\"envelope big\""
+  },
+  {
+   "id": "V35-051",
+   "area": "편지",
+   "file": "app.js",
+   "probe": "var back = wroteK ? Math.max(0, diffDays(wroteK, rs.today))"
+  },
+  {
+   "id": "V35-052",
+   "area": "편지",
+   "file": "app.js",
+   "probe": "data-act=\"letter-open\" role=\"button\" tabindex=\"0\""
+  },
+  {
+   "id": "V35-053",
+   "area": "편지",
+   "file": "app.js",
+   "probe": "봉인한 뒤에는 고칠 수 없어요"
+  },
+  {
+   "id": "V35-054",
+   "area": "편지",
+   "file": "app.js",
+   "probe": "letterDraftSet('');"
+  },
+  {
+   "id": "V35-055",
+   "area": "증인",
+   "file": "app.js",
+   "probe": "expiryText: function (w)"
+  },
+  {
+   "id": "V35-056",
+   "area": "증인",
+   "file": "app.js",
+   "probe": "'까지 · D-' + left"
+  },
+  {
+   "id": "V35-057",
+   "area": "증인",
+   "file": "app.js",
+   "probe": "revokeAsk: function (id)"
+  },
+  {
+   "id": "V35-058",
+   "area": "증인",
+   "file": "app.js",
+   "probe": "extendWitness: async function (id)"
+  },
+  {
+   "id": "V35-059",
+   "area": "증인",
+   "file": "app.js",
+   "probe": "jaksim_witness_extend"
+  },
+  {
+   "id": "V35-060",
+   "area": "증인",
+   "file": "app.js",
+   "probe": "case 'wl-extend'"
+  },
+  {
+   "id": "V35-061",
+   "area": "증인",
+   "file": "app.js",
+   "probe": "case 'wl-revoke-yes'"
+  },
+  {
+   "id": "V35-062",
+   "area": "증인",
+   "file": "app.js",
+   "probe": "이 기기에서 만든 링크가 아니에요"
+  },
+  {
+   "id": "V35-063",
+   "area": "증인",
+   "file": "app.js",
+   "probe": "해제한 링크는 30일 동안 목록에 남아요"
+  },
+  {
+   "id": "V35-064",
+   "area": "증인",
+   "file": "app.js",
+   "probe": "active.length + ' / 5명"
+  },
+  {
+   "id": "V35-065",
+   "area": "증인",
+   "file": "app.js",
+   "probe": "아직 증인이 열어 본 기록이 없어요"
+  },
+  {
+   "id": "V35-066",
+   "area": "증인",
+   "file": "app.js",
+   "probe": "count[n] > 1 ? ' · ' + count[n] + '번'"
+  },
+  {
+   "id": "V35-067",
+   "area": "복구",
+   "file": "app.js",
+   "probe": "recoveryMadeKey: function"
+  },
+  {
+   "id": "V35-068",
+   "area": "복구",
+   "file": "app.js",
+   "probe": "jaksim_recovery_info"
+  },
+  {
+   "id": "V35-069",
+   "area": "복구",
+   "file": "app.js",
+   "probe": "복구 코드를 새로 만들까요?"
+  },
+  {
+   "id": "V35-070",
+   "area": "복구",
+   "file": "app.js",
+   "probe": "case 'recovery-make-yes'"
+  },
+  {
+   "id": "V35-071",
+   "area": "복구",
+   "file": "app.js",
+   "probe": "예전 코드는 바로 쓸 수 없게"
+  },
+  {
+   "id": "V35-072",
+   "area": "복구",
+   "file": "app.js",
+   "probe": "class=\"input code-input\""
+  },
+  {
+   "id": "V35-073",
+   "area": "복구",
+   "file": "app.js",
+   "probe": "replace(/[\\u2010-\\u2015]/g, '-')"
+  },
+  {
+   "id": "V35-074",
+   "area": "복구",
+   "file": "app.js",
+   "probe": "코드에는 숫자와 영문만 들어가요"
+  },
+  {
+   "id": "V35-075",
+   "area": "복구",
+   "file": "app.js",
+   "probe": "makeRecovery: async function"
+  },
+  {
+   "id": "V35-076",
+   "area": "복구",
+   "file": "app.js",
+   "probe": "띄어쓰기·하이픈은 넣어도 돼요"
+  },
+  {
+   "id": "V35-077",
+   "area": "인쇄",
+   "file": "app.js",
+   "probe": "function printChrome"
+  },
+  {
+   "id": "V35-078",
+   "area": "인쇄",
+   "file": "app.js",
+   "probe": "function printCertificate"
+  },
+  {
+   "id": "V35-079",
+   "area": "인쇄",
+   "file": "app.js",
+   "probe": "function printMissReceipt"
+  },
+  {
+   "id": "V35-080",
+   "area": "인쇄",
+   "file": "app.js",
+   "probe": "function printWishes"
+  },
+  {
+   "id": "V35-081",
+   "area": "인쇄",
+   "file": "app.js",
+   "probe": "30일 약속 인증서"
+  },
+  {
+   "id": "V35-082",
+   "area": "인쇄",
+   "file": "app.js",
+   "probe": "30일 영수증"
+  },
+  {
+   "id": "V35-083",
+   "area": "인쇄",
+   "file": "app.js",
+   "probe": "wish-ticket"
+  },
+  {
+   "id": "V35-084",
+   "area": "인쇄",
+   "file": "app.js",
+   "probe": "data-act=\"cert-print\""
+  },
+  {
+   "id": "V35-085",
+   "area": "인쇄",
+   "file": "app.js",
+   "probe": "data-act=\"miss-print\""
+  },
+  {
+   "id": "V35-086",
+   "area": "인쇄",
+   "file": "app.js",
+   "probe": "data-act=\"wish-print\""
+  },
+  {
+   "id": "V35-087",
+   "area": "인쇄",
+   "file": "style.css",
+   "probe": "#printArea.print-cert"
+  },
+  {
+   "id": "V35-088",
+   "area": "인쇄",
+   "file": "style.css",
+   "probe": "@page { size: A4; margin: 14mm; }"
+  },
+  {
+   "id": "V35-089",
+   "area": "인쇄",
+   "file": "style.css",
+   "probe": "#printArea .wish-ticket"
+  },
+  {
+   "id": "V35-090",
+   "area": "인쇄",
+   "file": "app.js",
+   "probe": "인쇄용 인증서 (A4)"
+  },
+  {
+   "id": "V35-091",
+   "area": "인쇄",
+   "file": "app.js",
+   "probe": "인쇄용 영수증 (A4)"
+  },
+  {
+   "id": "V35-092",
+   "area": "인쇄",
+   "file": "app.js",
+   "probe": "종이로 인쇄"
+  },
+  {
+   "id": "V35-093",
+   "area": "서버",
+   "file": "supabase/jaksim301_v35_update.sql",
+   "probe": "create or replace function public.jaksim_witness_extend"
+  },
+  {
+   "id": "V35-094",
+   "area": "서버",
+   "file": "supabase/jaksim301_v35_update.sql",
+   "probe": "least(now() + interval '400 days'"
+  },
+  {
+   "id": "V35-095",
+   "area": "서버",
+   "file": "supabase/jaksim301_v35_update.sql",
+   "probe": "if v_new is null then return jsonb_build_object('ok', false, 'err', 'not_found'); end if;"
+  },
+  {
+   "id": "V35-096",
+   "area": "서버",
+   "file": "supabase/jaksim301_v35_update.sql",
+   "probe": "create or replace function public.jaksim_recovery_info"
+  },
+  {
+   "id": "V35-097",
+   "area": "서버",
+   "file": "supabase/jaksim301_v35_update.sql",
+   "probe": "'has', v_at is not null"
+  },
+  {
+   "id": "V35-098",
+   "area": "서버",
+   "file": "supabase/jaksim301_v35_update.sql",
+   "probe": "grant execute on function public.jaksim_witness_extend"
+  },
+  {
+   "id": "V35-099",
+   "area": "서버",
+   "file": "supabase/jaksim301_v35_update.sql",
+   "probe": "revoke all on function public.jaksim_witness_extend"
+  },
+  {
+   "id": "V35-100",
+   "area": "서버",
+   "file": "supabase/jaksim301_v35_update.sql",
+   "probe": "'we:' || md5"
+  },
+  {
+   "id": "V35-101",
+   "area": "서버",
+   "file": "supabase/functions/jaksim-push/index.ts",
+   "probe": "VAPID_PRIVATE_JWK"
+  },
+  {
+   "id": "V35-102",
+   "area": "서버",
+   "file": "supabase/functions/jaksim-push/index.ts",
+   "probe": "FN_VERSION = 'v3.5.0'"
+  },
+  {
+   "id": "V35-103",
+   "area": "서버",
+   "file": "supabase/functions/jaksim-push/index.ts",
+   "probe": "/^[A-Za-z0-9_-]{40,90}$/"
+  },
+  {
+   "id": "V35-104",
+   "area": "서버",
+   "file": "supabase/functions/jaksim-push/index.ts",
+   "probe": "vapid_missing"
+  },
+  {
+   "id": "V35-105",
+   "area": "서버",
+   "file": "supabase/jaksim301_v35_update.sql",
+   "probe": "security definer"
+  },
+  {
+   "id": "V35-106",
+   "area": "서버",
+   "file": "supabase/jaksim301_v35_update.sql",
+   "probe": "set search_path = public"
+  },
+  {
+   "id": "V35-107",
+   "area": "문구",
+   "file": "app.js",
+   "probe": "아직 증인이 없어요. 아래에 호칭을 적고 링크를 만들면"
+  },
+  {
+   "id": "V35-108",
+   "area": "문구",
+   "file": "app.js",
+   "probe": "오늘은 세지 않아요"
+  },
+  {
+   "id": "V35-109",
+   "area": "문구",
+   "file": "app.js",
+   "probe": "기한을 60일 더 늘렸어요"
+  },
+  {
+   "id": "V35-110",
+   "area": "문구",
+   "file": "app.js",
+   "probe": "링크 기한을 60일 더 늘렸어요"
+  },
+  {
+   "id": "V35-111",
+   "area": "안정성",
+   "file": "app.js",
+   "probe": "function queueBar"
+  },
+  {
+   "id": "V35-112",
+   "area": "안정성",
+   "file": "app.js",
+   "probe": "보낼 기록 "
+  },
+  {
+   "id": "V35-113",
+   "area": "안정성",
+   "file": "app.js",
+   "probe": "지금 보내기"
+  },
+  {
+   "id": "V35-114",
+   "area": "안정성",
+   "file": "app.js",
+   "probe": "navigator.onLine === false ? 'offline'"
+  },
+  {
+   "id": "V35-115",
+   "area": "안정성",
+   "file": "app.js",
+   "probe": "function letterDraftGet"
+  },
+  {
+   "id": "V35-116",
+   "area": "문구",
+   "file": "app.js",
+   "probe": "v3.5 새 기능"
+  },
+  {
+   "id": "V35-117",
+   "area": "문구",
+   "file": "app.js",
+   "probe": "나무 잎 하나하나 누를 수 있게"
+  },
+  {
+   "id": "V35-118",
+   "area": "테스트",
+   "file": "tests/v35/audit.py",
+   "probe": "def main"
+  },
+  {
+   "id": "V35-119",
+   "area": "테스트",
+   "file": "tests/v35/features.py",
+   "probe": "VAPID_PRIVATE_JWK"
+  },
+  {
+   "id": "V35-120",
+   "area": "테스트",
+   "file": "tests/v35/sql_scenario.sql",
+   "probe": "V35 SCENARIO PASS"
+  },
+  {
+   "id": "V35-121",
+   "area": "테스트",
+   "file": "tests/v35/push_e2e_jwk.js",
+   "probe": "VAPID_PRIVATE_JWK"
+  },
+  {
+   "id": "V35-122",
+   "area": "테스트",
+   "file": "ci/security-scan.yml",
+   "probe": "tests/v35/features.py"
+  },
+  {
+   "id": "V35-123",
+   "area": "테스트",
+   "file": "ci/security-scan.yml",
+   "probe": "tests/v35/audit.py"
+  },
+  {
+   "id": "V35-124",
+   "area": "테스트",
+   "file": "ci/security-scan.yml",
+   "probe": "tests/v35/verify_manifest.py"
+  },
+  {
+   "id": "V35-125",
+   "area": "테스트",
+   "file": "tests/v35/sql_scenario.sql",
+   "probe": "jaksim_witness_extend"
+  },
+  {
+   "id": "V35-126",
+   "area": "테스트",
+   "file": "tests/v35/sql_scenario.sql",
+   "probe": "jaksim_recovery_info"
+  },
+  {
+   "id": "V35-127",
+   "area": "테스트",
+   "file": "tests/v35/features.py",
+   "probe": "봉인 봉투"
+  },
+  {
+   "id": "V35-128",
+   "area": "테스트",
+   "file": "tests/v35/features.py",
+   "probe": "기한 연장"
+  },
+  {
+   "id": "V35-129",
+   "area": "보안",
+   "file": "tests/security_scan.py",
+   "probe": "VAPID_PRIVATE_JWK"
+  },
+  {
+   "id": "V35-130",
+   "area": "보안",
+   "file": "tests/security_scan.py",
+   "probe": "v3.5: 확인 창(confirm) 없이 앱 안 시트"
+  },
+  {
+   "id": "V35-131",
+   "area": "보안",
+   "file": "supabase/jaksim301_v35_update.sql",
+   "probe": "revoke all on function public.jaksim_recovery_info"
+  },
+  {
+   "id": "V35-132",
+   "area": "보안",
+   "file": "supabase/jaksim301_v35_update.sql",
+   "probe": "grant execute on function public.jaksim_recovery_info"
+  },
+  {
+   "id": "V35-133",
+   "area": "보안",
+   "file": "app.js",
+   "probe": "letterPII(v)"
+  }
+ ]
+}

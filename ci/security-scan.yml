@@ -1,12 +1,14 @@
 name: Security
 
-# 작심삼공일 v3.2 — 매 푸시·PR 마다 자체 보안 점검 + 무료 오픈소스 스캔
+# 작심삼공일 v3.5 — 매 푸시·PR 마다 자체 보안 점검 + 무료 오픈소스 스캔
 #   static   : tests/security_scan.py (정적 100+) · JS/SQL 구문 · SARIF 업로드
-#   browser  : 실제 Chromium 으로 v3.2 기능·화면 전수 점검 (Playwright)
+#   browser  : 실제 Chromium 으로 전 버전 기능·화면 전수 점검 (Playwright · v3.5 3스킨 × 360/390/1024)
 #   semgrep  : 우리 규칙(tests/semgrep-rules.yml)으로 XSS·비밀키 패턴
 #   gitleaks : 커밋에 섞인 비밀키
 #   codeql   : GitHub CodeQL (JavaScript/TypeScript)
 #   zap      : OWASP ZAP 기본 스캔 (무료 · 실제 페이지를 띄워 헤더·쿠키·CSP·노출 점검)  — v3.4
+#   sql      : 실제 PostgreSQL 에 v24→v35 SQL 을 올리고 서버 시나리오(v3.4·v3.5)를 돌린다 — v3.5
+#   push     : Deno 로 알림 함수를 띄워 Web Push 암호화·발송·정리를 확인 (VAPID_PRIVATE_JWK 폴백) — v3.5
 
 on:
   push:
@@ -75,15 +77,101 @@ jobs:
         run: python3 tests/v33/features.py
       - name: v3.4 기능 검사 (나무 · 편지 200자 · 증인·복구·알림)
         run: python3 tests/v34/features.py
+      - name: v3.5 기능 검사 (잎 키보드 · 낮 테마 · 편지 · 인쇄 · 증인 · 복구)
+        run: python3 tests/v35/features.py
+      - name: v3.5 전수 점검 (밤·낮·영수증 × 360·390·1024 · 44px · 대비 4.5:1)
+        run: python3 tests/v35/audit.py
       - name: 구현 목록 1:1 대조
-        run: python3 tests/v32/verify_manifest.py && python3 tests/v33/verify_manifest.py
+        run: python3 tests/v32/verify_manifest.py && python3 tests/v33/verify_manifest.py && python3 tests/v35/verify_manifest.py
       - name: 스크린샷 보관
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jaksim-v32-screens
-          path: reports/jaksim-v32/
+          name: jaksim-v35-screens
+          path: |
+            reports/jaksim-v32/
+            reports/jaksim-v35/
           if-no-files-found: warn
+
+  sql:
+    name: 서버 시나리오 (PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Supabase 역할 흉내 (anon·authenticated)
+        run: psql -U postgres -c "create role anon nologin; create role authenticated nologin;"
+      - name: SQL 적용 (v24 → v35, 두 번 실행해도 안전한지 함께 확인)
+        run: |
+          for pass in 1 2; do
+            for f in jaksim301_v24_secure.sql jaksim301_v30_update.sql jaksim301_v31_update.sql \
+                     jaksim301_v32_update.sql jaksim301_v33_update.sql jaksim301_v34_update.sql \
+                     jaksim301_v35_update.sql; do
+              psql -v ON_ERROR_STOP=1 -q -f supabase/$f
+            done
+          done
+      - name: v3.4 서버 시나리오
+        run: psql -v ON_ERROR_STOP=1 -q -f tests/v34/sql_scenario.sql
+      - name: v3.5 서버 시나리오 (기한 연장 · 복구 코드 상태)
+        run: psql -v ON_ERROR_STOP=1 -q -f tests/v35/sql_scenario.sql
+      - name: 증인 링크 기한이 오늘+400일을 넘지 않는지
+        run: test "$(psql -At -c "select count(*) from public.jaksim_witness where expires_at > now() + interval '401 days'")" = "0"
+
+  push:
+    name: 알림 함수 (Deno · JWK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5499:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: web-push 설치 (테스트용)
+        run: npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/pushdeps" web-push@3.6.7
+      - name: Supabase 역할 흉내 + SQL 적용
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -p 5499 -U postgres -c "create role anon nologin; create role authenticated nologin;"
+          for f in jaksim301_v24_secure.sql jaksim301_v30_update.sql jaksim301_v31_update.sql \
+                   jaksim301_v32_update.sql jaksim301_v33_update.sql jaksim301_v34_update.sql \
+                   jaksim301_v35_update.sql; do
+            psql -h 127.0.0.1 -p 5499 -U postgres -v ON_ERROR_STOP=1 -q -f supabase/$f
+          done
+      - name: 암호화 왕복 (RFC 8291 · VAPID ES256)
+        run: node tests/v34/push_crypto.js "$RUNNER_TEMP/pushdeps/node_modules"
+      - name: 실제 함수 실행 (VAPID_PRIVATE_JWK 만으로)
+        run: node tests/v35/push_e2e_jwk.js "$(command -v deno)" "$RUNNER_TEMP/pushdeps/node_modules" 127.0.0.1 postgres
 
   semgrep:
     name: Semgrep (XSS·비밀키 규칙)

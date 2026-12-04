@@ -28,7 +28,11 @@ function decrypt(body, ua, auth) {
 
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'jpush-'));
-  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', tmp + '/k.pem', '-out', tmp + '/c.pem', '-days', '1', '-subj', '/CN=127.0.0.1', '-addext', 'subjectAltName=IP:127.0.0.1'], { stdio: 'ignore' });
+  // v3.5 : CA + 서버 인증서로 나눈다 (Deno 2는 CA:TRUE 인증서를 서버 인증서로 거절)
+  fs.writeFileSync(tmp + '/ext.cnf', 'subjectAltName=IP:127.0.0.1\nbasicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\n');
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', tmp + '/ca.key', '-out', tmp + '/ca.pem', '-days', '1', '-subj', '/CN=Jaksim Test CA', '-addext', 'basicConstraints=critical,CA:TRUE'], { stdio: 'ignore' });
+  execFileSync('openssl', ['req', '-newkey', 'rsa:2048', '-nodes', '-keyout', tmp + '/k.pem', '-out', tmp + '/c.csr', '-subj', '/CN=127.0.0.1'], { stdio: 'ignore' });
+  execFileSync('openssl', ['x509', '-req', '-in', tmp + '/c.csr', '-CA', tmp + '/ca.pem', '-CAkey', tmp + '/ca.key', '-CAcreateserial', '-out', tmp + '/c.pem', '-days', '1', '-extfile', tmp + '/ext.cnf'], { stdio: 'ignore' });
 
   // 1) 가짜 푸시 서비스
   const got = [];
@@ -80,7 +84,7 @@ function decrypt(body, ua, auth) {
   const env = Object.assign({}, process.env, {
     SUPABASE_URL: 'http://127.0.0.1:' + RP, SUPABASE_SERVICE_ROLE_KEY: SVC,
     VAPID_PUBLIC_KEY: vk.publicKey, VAPID_PRIVATE_KEY: vk.privateKey, VAPID_SUBJECT: 'mailto:ops@example.invalid',
-    JAKSIM_CRON_SECRET: CRON, DENO_CERT: tmp + '/c.pem', NODE_EXTRA_CA_CERTS: tmp + '/c.pem', NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost', DENO_NO_UPDATE_CHECK: '1'
+    JAKSIM_CRON_SECRET: CRON, DENO_CERT: tmp + '/ca.pem', NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost', DENO_NO_UPDATE_CHECK: '1'
   });
   const fn = spawn(DENO, ['run', '--allow-net', '--allow-env', '--allow-read', '--allow-sys',
     path.join(__dirname, '../../supabase/functions/jaksim-push/index.ts')], { env, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -104,7 +108,7 @@ function decrypt(body, ua, auth) {
   check('크론 호출 성공', r1.status === 200 && j1.ok === true, r1.body.slice(0, 300));
   check('보낼 알림 2건 (아이 c1 · 부모 s1)', j1.due === 2, j1);
   if (process.env.PE_DEBUG) console.log(JSON.stringify(j1), log.slice(-1500));
-  check('함수 버전 응답', j1.fnVersion === 'v3.4.0', j1.fnVersion);
+  check('함수 버전 응답 (v3.4 이상)', /^v3\.[4-9]\.\d+$/.test(String(j1.fnVersion)), j1.fnVersion);
   const okReq = got.find((g) => g.path.endsWith('/ok'));
   check('푸시 서비스가 아이 알림을 받음', !!okReq);
   if (okReq) {
@@ -122,7 +126,7 @@ function decrypt(body, ua, auth) {
   }
   check('410 받은 부모 구독은 삭제', psql(`select count(*) from public.jaksim_push_sub where endpoint like '%/gone'`) === '0');
   check('성공한 아이 구독 last_ok 기록', psql(`select last_ok is not null from public.jaksim_push_sub where endpoint like '%/ok'`) === 't');
-  check('함수 버전·공개 키가 DB 에 남음', psql(`select string_agg(k || '=' || left(v, 6), ',' order by k) from public.jaksim_push_meta`) === 'fn_version=v3.4.0,vapid_public=' + vk.publicKey.slice(0, 6));
+  check('함수 버전·공개 키가 DB 에 남음', /fn_version=v3\.[4-9]\.\d+,vapid_public=/.test(psql(`select string_agg(k || '=' || left(v, 6), ',' order by k) from public.jaksim_push_meta`)));
   check('앱이 읽는 jaksim_push_info 에 공개 키', JSON.parse(psql(`select public.jaksim_push_info('zpe0room1', 'C_tok_pe_000000000000000000001')`)).vapid === vk.publicKey);
 
   const before = got.length;

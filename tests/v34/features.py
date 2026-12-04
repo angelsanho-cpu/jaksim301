@@ -85,7 +85,16 @@ def main():
     fn = open(os.path.join(REPO, "supabase", "functions", "jaksim-push", "index.ts"), encoding="utf-8").read()
 
     print("[정적]")
-    check("앱 v3.4 · 자원 v39 · SW 캐시 v34-39", "VERSION: '3.4'" in js and "jaksim301-v34-39" in sw)
+    # v3.5 부터는 '현재 버전' 기준 (v3.4 이상이면 통과 · 자원 번호와 SW 캐시는 서로 맞아야 한다)
+    import re as _re
+    _mv = _re.search(r"VERSION: '(\d+)\.(\d+)'", js)
+    CUR = "v%s.%s" % (_mv.group(1), _mv.group(2)) if _mv else "v?"
+    _mq = _re.search(r"app\.js\?v=(\d+)", open(os.path.join(REPO, "index.html"), encoding="utf-8").read())
+    QV = _mq.group(1) if _mq else "?"
+    check("앱 v3.4 이상 (" + CUR + ") · 자원 v" + QV + " · SW 캐시 일치",
+          _mv and (int(_mv.group(1)), int(_mv.group(2))) >= (3, 4)
+          and "app.js?v=" + QV in open(os.path.join(REPO, "index.html"), encoding="utf-8").read()
+          and _re.search(r"jaksim301-v\d+-" + QV + "'", sw) is not None)
     check("SW: push 수신 → 알림 + 기록", "addEventListener('push'" in sw and "showNotification" in sw and "pushlog.json" in sw)
     check("함수: 크론 비밀값 없으면 401 · JWT 검사 끔 안내", "x-cron-secret" in fn and "status: 401" in fn and "--no-verify-jwt" in fn)
     check("함수: 구독 주소를 로그에 남기지 않음", "console.error('push error', d.kind" in fn and "d.endpoint" not in fn.split("console.error")[1][:80])

@@ -2914,3 +2914,183 @@ html[data-theme="receipt"] .envelope .seal { background: var(--red); }
 .promo-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: var(--chip); font-size: 13px; color: var(--ink-2); }
 .promo-line a { color: inherit; font-weight: 700; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
 .promo-line .linkbtn { min-height: 44px; padding: 0 6px; flex: none; }
+
+/* =========================================================================
+   v3.5 — 출시 전 마지막 점검 : 낮 테마 대비 · 나무 잎 터치/키보드 ·
+   인쇄물(인증서·미달 영수증·소원권) · 증인 링크 관리 · 넓은 화면
+   ========================================================================= */
+
+/* (1) 낮 포토 테마 — 날짜 숫자 배지가 어두운 채로 남아 읽기 어렵던 것 */
+html[data-theme="photo"][data-day="1"] .mcell .num {
+  color: #15120E; background: rgba(255, 255, 255, 0.86); text-shadow: none;
+}
+html[data-theme="photo"][data-day="1"] .mcell.future .num,
+html[data-theme="photo"][data-day="1"] .mcell.miss .num {
+  color: #3C4553; background: rgba(255, 255, 255, 0.62);
+}
+html[data-theme="photo"][data-day="1"] .mcell.done .num {
+  color: #253300; background: rgba(255, 255, 255, 0.9);
+}
+html[data-theme="photo"][data-day="1"] .mcell.today .num {
+  color: #15120E; background: rgba(200, 255, 0, 0.92);
+}
+html[data-theme="photo"][data-day="1"] .mcell.skip { background: #DDD6C6; }
+html[data-theme="photo"][data-day="1"] .mcell.skip::after {
+  background: repeating-linear-gradient(135deg, rgba(20, 17, 13, 0.18) 0 2px, transparent 2px 6px);
+}
+html[data-theme="photo"][data-day="1"] .mcell.future,
+html[data-theme="photo"][data-day="1"] .mcell.miss { background: #EEE9DE; }
+html[data-theme="photo"][data-day="1"] .mcell .today-txt { color: #33450A; }
+html[data-theme="photo"][data-day="1"] .mcell .memosnip {
+  color: #15120E; background: linear-gradient(transparent, rgba(255, 255, 255, 0.9));
+}
+html[data-theme="photo"][data-day="1"] .mcell .cam { background: rgba(255, 255, 255, 0.85); color: #15120E; }
+
+/* (2) 30일 나무 잎 — 투명한 44px 판 + 키보드 포커스 */
+.grow-svg .tl.tap { cursor: pointer; }
+.grow-svg .tl .hit { pointer-events: all; }
+.grow-svg .tl.tap:focus { outline: none; }
+.grow-svg .tl.tap:focus-visible .lf { stroke: #FFFFFF; stroke-width: 1.6; }
+html[data-theme="receipt"] .grow-svg .tl.tap:focus-visible .lf { stroke: #15120E; }
+.grow-svg .tl.tap:hover .lf { filter: brightness(1.12); }
+
+/* (3) 키보드 포커스 — 마우스로 눌렀을 때는 테두리가 생기지 않게 */
+:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; border-radius: 8px; }
+html[data-theme="receipt"] :focus-visible { outline-color: var(--red); border-radius: 3px; }
+html[data-theme="photo"][data-day="1"] :focus-visible { outline-color: #3F6B00; }
+
+/* (4) 증인 링크 관리 — 줄이 좁은 화면에서 넘치지 않게 */
+.wl-row { flex-wrap: wrap; row-gap: 6px; }
+.wl-row > div { min-width: 0; flex: 1 1 150px; }
+.wl-acts { flex-wrap: wrap; justify-content: flex-end; row-gap: 2px; }
+.wl-num { margin-left: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
+.wl-note { font-size: 12.5px; color: var(--ink-3); align-self: center; }
+.wl-acts .linkbtn { padding: 0 6px; }
+.envelope.big { transform: scale(1.35); margin: 30px auto 26px; }
+.center { text-align: center; }
+.views-line.soft { color: var(--ink-3); }
+.code-input { font-family: var(--print); font-size: 15px; letter-spacing: 0.03em; }
+
+/* (5) 인쇄물 — 인증서 · 미달 영수증 · 소원권 */
+#printArea.print-cert, #printArea.print-miss, #printArea.print-wish {
+  display: none; color: #000; background: #fff; padding: 18px;
+}
+#printArea .cert-sheet, #printArea .receipt-sheet, #printArea .wish-sheet { color: #000; }
+#printArea .cert-k { font-size: 11px; letter-spacing: 0.16em; color: #444; margin: 0 0 4px; }
+#printArea .cert-lead { font-size: 20px; font-weight: 800; margin: 2px 0 2px; }
+#printArea .cert-msg { margin: 12px 0 0; font-size: 12px; line-height: 1.7; color: #222; }
+#printArea .cert-sign { display: flex; gap: 40px; margin-top: 20px; font-size: 12px; }
+#printArea .cert-sign div { flex: 1; }
+#printArea .cert-sign span { display: block; height: 42px; border-bottom: 1px solid #000; margin-top: 4px; }
+#printArea .pc-30 i { position: relative; }
+#printArea .pc-30 i.on { border-width: 2px; font-weight: 800; }
+#printArea .pc-30 i.sk { border-style: dashed; color: #777; }
+#printArea .pc-30 i b { position: absolute; right: 2px; bottom: 0; font-size: 9px; }
+#printArea .cert-30 { grid-template-columns: repeat(10, 1fr); }
+#printArea .receipt-30 { grid-template-columns: repeat(10, 1fr); }
+#printArea .receipt-sheet { font-family: var(--print, monospace); }
+#printArea .receipt-table th { width: 18%; }
+#printArea .wish-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+#printArea .wish-ticket {
+  border: 1.5px dashed #000; border-radius: 6px; padding: 14px 12px; min-height: 120px;
+  display: flex; flex-direction: column; justify-content: space-between; break-inside: avoid;
+}
+#printArea .wish-ticket .wt-k { font-size: 10px; letter-spacing: 0.12em; color: #555; }
+#printArea .wish-ticket .wt-t { font-size: 22px; font-weight: 800; margin: 6px 0 2px; }
+#printArea .wish-ticket .wt-d { font-size: 11px; }
+#printArea .wish-ticket .wt-f { font-size: 9px; color: #666; margin-top: 8px; }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body.printing #printArea.print-cert,
+  body.printing #printArea.print-miss,
+  body.printing #printArea.print-wish { display: block !important; }
+  body.printing #printArea,
+  body.printing #printArea * { background: #fff !important; color: #000 !important; box-shadow: none !important; }
+  body.printing #printArea .cert-sheet { border: 1.5px solid #000; padding: 22px; }
+  body.printing #printArea .wish-ticket { border-color: #000 !important; }
+}
+
+/* (6) 움직임 줄이기 — 나무의 새 잎·새·나비·반짝임까지 모두 멈춘다 */
+@media (prefers-reduced-motion: reduce) {
+  .grow-svg *, .grow-svg .lf.new, .grow-svg .bird, .grow-svg .bfly, .grow-svg .spark { animation: none !important; transition: none !important; }
+  .fade-up, .card { animation: none !important; }
+}
+
+/* (7) 태블릿·가로 화면 — 본문 폭과 하단 탭을 같은 폭으로 */
+@media (min-width: 768px) {
+  .app { max-width: 520px; }
+  .tabbar .inner { max-width: 480px; }
+  .sheet-panel { max-width: 600px; }
+}
+
+/* (8) 아주 작은 화면(≤340px) — 증인 관리·코드가 넘치지 않게 */
+@media (max-width: 340px) {
+  .wl-acts { width: 100%; justify-content: flex-start; }
+  .code-box { font-size: 13.5px; }
+}
+
+/* (9) v3.5 점검에서 나온 마감 */
+.mail-link { min-width: 44px; justify-content: center; }
+html[data-theme="photo"][data-day="1"] .tabbar button { color: #4A4438; }
+html[data-theme="photo"][data-day="1"] .tabbar button.on { color: #33510A; }
+html[data-theme="photo"][data-day="1"] .tabbar .tab-dot { background: #4F6A00; box-shadow: none; }
+
+/* (10) 낮 포토 — 라임은 '어두운 올리브'로 (흰 카드 위 라임 글자는 1.2:1밖에 안 됐다)
+   배경으로 쓰는 라임(버튼·도장)은 그대로 두고, 글자·아이콘만 바꾼다 */
+html[data-theme="photo"][data-day="1"] .kicker,
+html[data-theme="photo"][data-day="1"] .hero-eyebrow,
+html[data-theme="photo"][data-day="1"] .hero-title em,
+html[data-theme="photo"][data-day="1"] .pot-right b,
+html[data-theme="photo"][data-day="1"] .tc-kicker,
+html[data-theme="photo"][data-day="1"] .mcell .check,
+html[data-theme="photo"][data-day="1"] .done-badge,
+html[data-theme="photo"][data-day="1"] .done-foot .plus,
+html[data-theme="photo"][data-day="1"] .sp-status.ok,
+html[data-theme="photo"][data-day="1"] .pass-badge,
+html[data-theme="photo"][data-day="1"] .pass-badge.ok,
+html[data-theme="photo"][data-day="1"] .ledger .row b.big,
+html[data-theme="photo"][data-day="1"] .tl-amt.plus,
+html[data-theme="photo"][data-day="1"] .cc-seal,
+html[data-theme="photo"][data-day="1"] .tp-tag,
+html[data-theme="photo"][data-day="1"] .tp-amount b,
+html[data-theme="photo"][data-day="1"] .tp-bonus,
+html[data-theme="photo"][data-day="1"] .stamp-btn,
+html[data-theme="photo"][data-day="1"] .paid-stamp,
+html[data-theme="photo"][data-day="1"] .chip.on,
+html[data-theme="photo"][data-day="1"] .stk-chip.on,
+html[data-theme="photo"][data-day="1"] .stk-chip.on .stk-dot,
+html[data-theme="photo"][data-day="1"] .mine-filter button.on,
+html[data-theme="photo"][data-day="1"] .mine-item .mi-today.ok,
+html[data-theme="photo"][data-day="1"] .ms.got .ms-dot,
+html[data-theme="photo"][data-day="1"] .amend-btn,
+html[data-theme="photo"][data-day="1"] .amend-card .ac-k,
+html[data-theme="photo"][data-day="1"] .pill.on,
+html[data-theme="photo"][data-day="1"] .ws-c.ok b,
+html[data-theme="photo"][data-day="1"] .streak-row .sf,
+html[data-theme="photo"][data-day="1"] .wish-line .ic,
+html[data-theme="photo"][data-day="1"] .split-cell .sc-ico,
+html[data-theme="photo"][data-day="1"] .ms-tip .ic,
+html[data-theme="photo"][data-day="1"] .rec-t .ic,
+html[data-theme="photo"][data-day="1"] .round-note .ic,
+html[data-theme="photo"][data-day="1"] .shot-guide .ic,
+html[data-theme="photo"][data-day="1"] .trust-row .ic,
+html[data-theme="photo"][data-day="1"] .update-bar .ic,
+html[data-theme="photo"][data-day="1"] .week-note .ic,
+html[data-theme="photo"][data-day="1"] .ref-banner .rb-ico,
+html[data-theme="photo"][data-day="1"] .preset-card .em .ic,
+html[data-theme="photo"][data-day="1"] .hs-ico,
+html[data-theme="photo"][data-day="1"] .cta.alt { color: #4F6A00; }
+html[data-theme="photo"][data-day="1"] .cta.alt { border-color: rgba(63, 107, 0, 0.55); }
+html[data-theme="photo"][data-day="1"] .chip.on { background: rgba(63, 107, 0, 0.08); border-color: #4F6A00; }
+html[data-theme="photo"][data-day="1"] .pass-badge,
+html[data-theme="photo"][data-day="1"] .done-badge { background: rgba(63, 107, 0, 0.12); }
+html[data-theme="photo"][data-day="1"] .stamp-btn { border-color: rgba(63, 107, 0, 0.45); background: rgba(63, 107, 0, 0.06); }
+html[data-theme="photo"][data-day="1"] .mcell .check { color: #33510A; }
+/* (11) 손가락으로 누르는 단추는 가로도 44px 이상 (36px짜리 작은 단추 보완) */
+button, [role="button"] { min-width: 44px; }
+.mcell, .tabbar button, .pc-30 i, .hs-row, .wl-row button { min-width: 0; }
+/* (12) 좁은 곳의 작은 글자·아이콘 대비 마무리 */
+.promo-line a { min-width: 44px; justify-content: center; }
+html[data-theme="photo"][data-day="1"] { --ink-3: #5E574B; }
+html[data-theme="photo"][data-day="1"] { --warn: #A2401F; }
