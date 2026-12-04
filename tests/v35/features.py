@@ -73,8 +73,8 @@ def main():
     print("[정적]")
     mv = re.search(r"VERSION: '(\d+)\.(\d+)'", jsrc)
     qv = re.search(r"app\.js\?v=(\d+)", html).group(1)
-    check("앱 v3.5 · 자원 v40 · SW 캐시 v35-40",
-          mv and mv.group(1) == "3" and int(mv.group(2)) >= 5 and qv == "40"
+    check("앱 v3.5 · 자원 v" + qv + " · SW 캐시 v35-" + qv,
+          mv and mv.group(1) == "3" and int(mv.group(2)) >= 5 and int(qv) >= 40
           and f"jaksim301-v35-{qv}" in sw and f"style.css?v={qv}" in html)
     check("confirm/alert/prompt 창 0 (앱 안 확인 시트)", not re.search(r"(^|[^.\w])(confirm|alert)\(", jsrc), re.findall(r"(?:confirm|alert)\(", jsrc)[:3])
     check("서버 함수: VAPID_PRIVATE_JWK 폴백", "VAPID_PRIVATE_JWK" in fn and "vapidPrivate" in fn and "o.d" in fn)

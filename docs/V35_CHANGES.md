@@ -1,7 +1,7 @@
 # 작심삼공일 v3.5 — 출시 전 마지막 점검 · 대규모 마감 업데이트
 
 - 기반: v3.4 (app.js?v=39, SW `jaksim301-v34-39`)
-- 이번 버전: **v3.5** (app.js?v=40, SW `jaksim301-v35-40`)
+- 이번 버전: **v3.5** (app.js?v=41, SW `jaksim301-v35-41`)
 - 새 파일
   - `supabase/jaksim301_v35_update.sql`
   - `tests/v35/` 아래 5개 (`audit.py` · `features.py` · `sql_scenario.sql` · `push_e2e_jwk.js` · `manifest.json`/`verify_manifest.py`)
@@ -204,7 +204,7 @@ supabase functions deploy jaksim-push --no-verify-jwt
 |---|---|
 | `app.js` | VERSION 3.5 · 나무 잎 단추/키보드 · 열매=남은 소원권 · 편지 임시저장·개인정보 안내·봉인 시트 · 증인 기한 연장/확인 시트 · 복구 코드 경고·입력 정리 · 인쇄물 3종 · 낮 테마 문구 |
 | `style.css` | 낮 테마 대비(배지·칸·라임 글자·탭·경고) · 44px 최소 폭 · 포커스 링 · 증인 줄바꿈 · 인쇄 CSS · 768/340px 미디어쿼리 · 움직임 줄이기 |
-| `index.html` · `sw.js` | 자원 v40 · 캐시 `jaksim301-v35-40` |
+| `index.html` · `sw.js` | 자원 v40 · 캐시 `jaksim301-v35-41` |
 | `privacy.html` · `terms.html` | v3.5 · 링크 기한 연장 · 복구 코드 상태 확인 |
 | `supabase/jaksim301_v35_update.sql` | 기한 연장 · 복구 코드 상태 · 권한 |
 | `supabase/functions/jaksim-push/index.ts` | v3.5.0 · `VAPID_PRIVATE_JWK` 폴백 |

@@ -3,14 +3,14 @@
    · 앱 버전을 올릴 때 CACHE 이름과 index.html 의 ?v= 를 함께 올린다.
    · 알림 설정 요약은 'jaksim301-meta' 캐시의 remind.json (앱이 써 둔다 · 토큰 없음)
    · V32-155 : 잠금 화면 숨김이면 제목에도 아이 이름을 넣지 않는다 */
-var CACHE = 'jaksim301-v35-40';
+var CACHE = 'jaksim301-v35-41';
 var META = 'jaksim301-meta';
 var ASSETS = [
   './',
   './index.html',
   './boot.js?v=1',
-  './app.js?v=40',
-  './style.css?v=40',
+  './app.js?v=41',
+  './style.css?v=41',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',

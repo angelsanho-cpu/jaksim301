@@ -29,7 +29,7 @@
 - **화면**: 768px 이상 본문 520px·탭 480px, 340px 이하 증인 단추 줄바꿈, 움직임 줄이기에서 나무 정지, 포커스 링.
 - **서버**: `supabase/jaksim301_v35_update.sql` (기한 연장·복구 코드 상태) · `jaksim-push` **v3.5.0** (`VAPID_PRIVATE_JWK` 폴백 — 서버 배포본과 동일).
 - **검증**: 기능 36/36 · 화면 **1081/0** (3스킨 × 360·390·1024 × 역할·시트) · 구현 목록 110+ 1:1 PASS · SQL v34/v35 시나리오 PASS · 푸시 E2E JWK 18/18 · 보안 **105/105**.
-- **배포**: `app.js?v=40` · `style.css?v=40` · SW `jaksim301-v35-40`.
+- **배포**: `app.js?v=41` · `style.css?v=41` · SW `jaksim301-v35-41`.
 - ⚠️ Supabase에서 [`supabase/jaksim301_v35_update.sql`](supabase/jaksim301_v35_update.sql) 실행 권장. 적용 전에는 '기한 +60일'이 안내만 됩니다.
 
 ## v3.4 — 30일 나무 다시 그림 · 편지 200자 · 안심핑 보류 24개 처리 (2026-12-04)
@@ -245,7 +245,7 @@ v2.4를 **로컬 PostgreSQL 16에 SQL을 실제로 실행**해서 검증했고, 
 ## 5. 배포
 
 GitHub Pages(`main` 브랜치 루트) — `angelsanho-cpu/jaksim301`. 정적 파일만 있어 빌드가 없습니다.
-`index.html`의 `style.css?v=` · `app.js?v=` · `boot.js?v=`를 함께 올려야 캐시에 걸리지 않습니다. (v3.5 = `?v=40`)
+`index.html`의 `style.css?v=` · `app.js?v=` · `boot.js?v=`를 함께 올려야 캐시에 걸리지 않습니다. (v3.5 = `?v=41`)
 
 ## 6. 검수 파일
 
