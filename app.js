@@ -3109,9 +3109,10 @@
     var days = Math.ceil((start - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
     var label = days > 0 ? 'D-' + days : '함께하는 중';
     return '<div class="challenge-bar" role="status">' +
-      '<span class="cb2-k">겨울방학 공식 챌린지 · ' + label + '</span>' +
-      '<span class="cb2-t">' + year + '년 1월 1일, 같이 30일 시작</span>' +
-      '<span class="cb2-d">같은 날 시작한 가족끼리 순위 없이 ‘함께 하는 중’</span>' +
+      '<span class="cb2-ico">' + ic('spark', 15) + '</span>' +
+      '<div class="cb2-body"><span class="cb2-k">겨울방학 공식 챌린지 · ' + label + '</span>' +
+        '<span class="cb2-t">' + year + '년 1월 1일, 같이 30일 시작</span>' +
+        '<span class="cb2-d">같은 날 시작한 가족끼리 순위 없이 ‘함께 하는 중’</span></div>' +
       '<button class="cb2-x" data-act="challenge-close" aria-label="챌린지 안내 닫기">✕</button></div>';
   }
 

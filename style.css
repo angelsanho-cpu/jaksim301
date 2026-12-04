@@ -2637,9 +2637,11 @@ html[data-theme="receipt"] .team-stamp { border-radius: 2px; background: var(--r
 
 /* V32-059 겨울방학 공식 챌린지 띠 */
 .challenge-bar { display: flex; align-items: center; gap: 10px; padding: 11px 13px; margin: 2px 0 12px; border-radius: 14px; background: var(--chip); border: 1px solid var(--line); }
-.challenge-bar .cb2-k { font-size: 12px; font-weight: 800; color: var(--ink-3); }
-.challenge-bar .cb2-t { font-size: 13.5px; font-weight: 800; margin-top: 2px; }
-.challenge-bar .cb2-d { font-size: 12px; color: var(--ink-2); }
+.challenge-bar .cb2-ico { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--ink-2); }
+.challenge-bar .cb2-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.challenge-bar .cb2-k { display: block; font-size: 12px; font-weight: 800; color: var(--ink-3); }
+.challenge-bar .cb2-t { display: block; font-size: 13.5px; font-weight: 800; }
+.challenge-bar .cb2-d { display: block; font-size: 12px; line-height: 1.45; color: var(--ink-2); }
 .challenge-bar .cb2-x { margin-left: auto; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 10px; font-size: 13px; color: var(--ink-3); }
 html[data-theme="receipt"] .challenge-bar { border-radius: 3px; border-style: dashed; background: transparent; }
 

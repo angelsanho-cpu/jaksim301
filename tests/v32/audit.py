@@ -44,7 +44,7 @@ def check(cond, msg, where="", sample=""):
 
 AUDIT_JS = r"""
 () => {
-  const out = {overflow: [], small: [], tap: [], dupIds: [], noAlt: [], noName: [], clipped: [], contrast: []};
+  const out = {overflow: [], small: [], tap: [], dupIds: [], noAlt: [], noName: [], clipped: [], contrast: [], layout: []};
   const vw = document.documentElement.clientWidth;
   if (document.documentElement.scrollWidth > vw + 1) out.overflow.push('document ' + document.documentElement.scrollWidth + '>' + vw);
   const seen = {};
@@ -69,6 +69,10 @@ AUDIT_JS = r"""
     if (el.tagName === 'BUTTON' || el.tagName === 'A') { if (!label) out.noName.push(el.outerHTML.slice(0, 60)); }
   });
   document.querySelectorAll('img').forEach(im => { if (!im.hasAttribute('alt')) out.noAlt.push(im.src.slice(0, 40)); });
+  document.querySelectorAll('.challenge-bar').forEach(b => {
+    const body = b.querySelector('.cb2-body');
+    if (!body || body.getBoundingClientRect().width < b.getBoundingClientRect().width * 0.55) out.layout.push('challenge-bar text squeezed');
+  });
 
   const parse = c => { const m = String(c).match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(',').map(Number); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}; };
   const blend = (fg, bg) => ({ r: fg.r*fg.a + bg.r*(1-fg.a), g: fg.g*fg.a + bg.g*(1-fg.a), b: fg.b*fg.a + bg.b*(1-fg.a), a: 1 });
@@ -145,6 +149,7 @@ def run_scenario(pg, name, url, w, h, actions=None, shot=False, witness=False):
     check(not data["noName"], "접근 이름", tag, "; ".join(data["noName"][:3]))
     check(not data["clipped"], "글자 잘림 — 0", tag, "; ".join(data["clipped"][:3]))
     check(not data["contrast"], "주요 글자 대비 4.5:1", tag, "; ".join(data["contrast"][:4]))
+    check(not data["layout"], "새 카드 레이아웃", tag, "; ".join(data["layout"][:3]))
     if shot:
         path = os.path.join(OUT, f"{name.replace(' ', '_')}_{w}.png")
         pg.screenshot(path=path)
