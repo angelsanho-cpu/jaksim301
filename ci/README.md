@@ -31,10 +31,11 @@
 | 작업 | 내용 |
 |---|---|
 | static | `tests/security_scan.py --offline --sarif` (정적 79) · JS/SQL 문법 · 비밀키 패턴 · SARIF 업로드 |
-| browser | Playwright 로 `tests/v32/features.py`(41) + `tests/v32/audit.py`(324) |
+| browser | Playwright 로 v3.2 기능·화면 + v3.3·v3.4 기능 검사 + 구현 목록 대조 |
 | semgrep | `tests/semgrep-rules.yml` 자체 규칙 |
 | gitleaks | 커밋에 섞인 비밀키 |
 | codeql | GitHub CodeQL (JavaScript/TypeScript) |
+| zap | OWASP ZAP baseline — 앱을 띄워 보안 헤더·CSP·쿠키·정보 노출을 수동 스캔 (무료, StackHawk 키 불필요) |
 
 매 푸시·PR·주 1회(월 05:00 KST) 실행됩니다. 권한은 `contents: read` + `security-events: write` 만 씁니다.
 
@@ -45,4 +46,5 @@ python3 tests/v32/verify_manifest.py         # 구현 160 대조
 python3 tests/security_scan.py --offline     # 보안 정적 79
 python3 tests/v32/features.py                # 기능 41 (Playwright)
 python3 tests/v32/audit.py                   # 화면 324 (390×844 · 360×800)
+python3 tests/v34/features.py                # v3.4 기능 54
 ```

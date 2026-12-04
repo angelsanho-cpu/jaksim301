@@ -6,6 +6,7 @@ name: Security
 #   semgrep  : 우리 규칙(tests/semgrep-rules.yml)으로 XSS·비밀키 패턴
 #   gitleaks : 커밋에 섞인 비밀키
 #   codeql   : GitHub CodeQL (JavaScript/TypeScript)
+#   zap      : OWASP ZAP 기본 스캔 (무료 · 실제 페이지를 띄워 헤더·쿠키·CSP·노출 점검)  — v3.4
 
 on:
   push:
@@ -70,6 +71,12 @@ jobs:
         run: python3 tests/v32/features.py
       - name: 화면 전수 검사 (390×844 · 360×800)
         run: python3 tests/v32/audit.py
+      - name: v3.3 기능 검사
+        run: python3 tests/v33/features.py
+      - name: v3.4 기능 검사 (나무 · 편지 200자 · 증인·복구·알림)
+        run: python3 tests/v34/features.py
+      - name: 구현 목록 1:1 대조
+        run: python3 tests/v32/verify_manifest.py && python3 tests/v33/verify_manifest.py
       - name: 스크린샷 보관
         if: always()
         uses: actions/upload-artifact@v4
@@ -126,3 +133,22 @@ jobs:
       - uses: github/codeql-action/analyze@v3
         with:
           category: /language:javascript-typescript
+
+  zap:
+    name: OWASP ZAP 기본 스캔
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: 앱 띄우기 (정적 서버)
+        run: |
+          nohup python3 -m http.server 8080 --bind 0.0.0.0 >/dev/null 2>&1 &
+          for i in $(seq 1 20); do curl -sf http://localhost:8080/index.html >/dev/null && break; sleep 1; done
+      - name: ZAP baseline (수동 스캔 · 공격 없음)
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: 'http://localhost:8080/index.html'
+          allow_issue_writing: false
+          fail_action: false
+          artifact_name: zap-report
+          cmd_options: '-a -j'
