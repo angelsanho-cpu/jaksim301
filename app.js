@@ -2257,7 +2257,8 @@
         ? '<button class="consent-row ' + (d.consent ? 'on' : '') + '" data-act="consent-toggle" role="checkbox" aria-checked="' + (d.consent ? 'true' : 'false') + '">' +
             '<span class="cbox">' + (d.consent ? ic('check', 14) : '') + '</span>' +
             '<span><b>보호자로서 동의해요</b><em>아이의 이름·인증 사진·메모를 이 계약에 기록하는 데 동의합니다. 만 14세 미만 아이는 보호자 동의가 꼭 필요해요.</em></span>' +
-          '</button>'
+          '</button>' +
+          (App.formErr && App.formErr.consent ? '<p class="field-err" id="errConsent" role="alert">' + ic('help', 12) + ' ' + esc(App.formErr.consent) + '</p>' : '')
         : '<p class="hint consent-wait">' + ic('shield', 14) + ' 부모님이 링크를 열고 동의하면 사진을 올릴 수 있어요. 그 전에는 체크로 인증해요.</p>') +
 
       '<div class="create-actions">' +
@@ -3498,7 +3499,14 @@
     if (!d.goal || !d.goal.trim()) { App.formErr = { goal: '아이와 지킬 약속을 먼저 적어 주세요' }; render(); document.getElementById('goalInput') && document.getElementById('goalInput').focus(); return; }
     if (!d.perDay || d.perDay < 1000) { App.formErr = { amt: '하루 보상 금액을 1,000원 이상으로 정해 주세요' }; render(); toast('하루 보상 금액을 1,000원 이상으로 정해 주세요', false, 'error'); return; }
     var creator = d.creator === 'challenger' ? 'challenger' : 'sponsor';
-    if (creator === 'sponsor' && !d.consent) { App.formErr = { consent: '보호자 동의에 체크해 주세요' }; render(); return; }
+    if (creator === 'sponsor' && !d.consent) {
+      /* v3.0.3 : 동의 오류가 화면 어디에도 안 보여 '눌러도 반응 없음'이던 것 — 안내 + 동의 칸으로 이동 */
+      App.formErr = { consent: '보호자 동의에 체크해 주세요' }; render();
+      toast('보호자 동의에 체크해 주세요', false, 'error');
+      var crw = document.querySelector('.consent-row[data-act="consent-toggle"]');
+      if (crw) { try { crw.scrollIntoView({ block: 'center' }); crw.focus(); } catch (e) {} }
+      return;
+    }
 
     var sig = null;
     if (useSig) {
