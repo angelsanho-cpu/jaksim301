@@ -2710,8 +2710,8 @@
         ? '<div class="field' + (App.formErr && App.formErr.letter ? ' err' : '') + '" id="letterFieldWrap">' +
             '<label for="letterInput">30일 뒤 나에게 편지 <span class="counter">필수 · ' + LETTER_MIN + '자 이상</span></label>' +
             letterField('letterInput', d.letter || '') +
-            (App.formErr && App.formErr.letter ? '<p class="err-msg" role="alert">' + App.formErr.letter + '</p>' : '') +
-            '<p class="hint">30일이 끝나는 날 자동으로 열려요. 그 전에는 아무도 못 읽어요.</p>' +
+            (App.formErr && App.formErr.letter ? '<p class="err-msg lf-err" role="alert">' + ic('pen', 13) + ' ' + App.formErr.letter + '</p>' : '') +
+            '<p class="hint">30일이 끝나는 날 열려요. 그 전엔 아무도 못 읽어요.</p>' +
           '</div>'
         : '<div class="field"><p class="hint">' + ic('pen', 13) + ' ' + (adult ? '도전자는' : '아이는') + ' 서명할 때 <b>30일 뒤 나에게 편지</b>(' + LETTER_MIN + '자 이상)를 써요. 30일이 끝나는 날 열려요.</p></div>') +
 
@@ -3898,7 +3898,27 @@
     var n = letterLen(v), pii = letterPII(v);
     var tail = pii ? ' · ' + pii + '는 빼는 게 안전해요' : '';
     return n >= LETTER_MIN ? (letterOk(v) ? '✓ ' + n + '자 · 봉인할 수 있어요' : n + '자 · 같은 말 반복은 빼고 조금 더 적어 주세요')
-      : n + ' / ' + LETTER_MIN + '자 · ' + (LETTER_MIN - n) + '자 더' + tail;
+      : n + ' / ' + LETTER_MIN + '자' + tail;
+  }
+  /* v3.7 : 모자랄 때 한 줄 안내 — 무엇이 모자란지만 */
+  function letterShortMsg(v) {
+    var n = letterLen(v);
+    if (n === 0) return '편지를 먼저 써 주세요. 위 질문을 눌러도 돼요';
+    if (n < LETTER_MIN) return (LETTER_MIN - n) + '자만 더 써 주세요';
+    return '같은 말 반복 말고, 내 마음을 조금 더 써 주세요';
+  }
+  /* 칸을 살짝 흔들고, 막대·글자 수를 빨갛게, 커서를 칸으로 */
+  function letterNudge(id) {
+    var ta = document.getElementById(id); if (!ta) return;
+    var f = ta.closest('.letter-field');
+    if (f) {
+      f.classList.remove('bad'); void f.offsetWidth; f.classList.add('bad');
+      /* 아래 빨간 안내 줄이 이미 있으면(만들기 화면) 글자 수만, 없으면(선서·편지 시트) 안내 한 줄 */
+      var c = document.getElementById(id + 'N');
+      if (c) c.textContent = (ta.closest('.field.err') ? '' : letterShortMsg(ta.value) + ' · ') + letterLen(ta.value) + ' / ' + LETTER_MIN + '자';
+    }
+    try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
+    try { ta.focus({ preventScroll: true }); ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { ta.focus(); }
   }
   function bindLetterField(id, onChange) {
     var ta = document.getElementById(id); if (!ta) return;
@@ -3908,6 +3928,12 @@
       if (m) m.style.width = Math.min(100, Math.round(letterLen(ta.value) / LETTER_MIN * 100)) + '%';
       var btn = document.querySelector('[data-letter-gate="' + id + '"]');
       if (btn) btn.classList.toggle('dim', !letterOk(ta.value));
+      /* v3.7 : 다 채우면 빨간 표시를 바로 거둔다 */
+      if (letterOk(ta.value)) {
+        var lf = ta.closest('.letter-field'); if (lf) lf.classList.remove('bad');
+        var wrap = ta.closest('.field.err'); if (wrap) { wrap.classList.remove('err'); var em = wrap.querySelector('.lf-err'); if (em) em.remove(); }
+        if (App.formErr && App.formErr.letter) App.formErr = null;
+      }
       if (onChange) onChange(ta.value);
     };
     ta.addEventListener('input', upd);
@@ -5173,9 +5199,10 @@
     var creator = d.creator === 'challenger' ? 'challenger' : 'sponsor';
     if (creator === 'challenger' && !letterOk(d.letter || '')) {
       /* v3.4 : 아이가 직접 만들 때는 시작 전에 편지 200자 */
-      App.formErr = { letter: '30일 뒤 나에게 편지를 ' + LETTER_MIN + '자 이상 적어 주세요 · ' + letterCountText(d.letter || '') };
+      /* v3.7 : 빨간 토스트 대신 칸 안에서만 — 짧은 한 줄 + 글자 수는 아래 막대가 보여 준다 */
+      App.formErr = { letter: letterShortMsg(d.letter || '') };
       render();
-      toast('편지를 ' + LETTER_MIN + '자 이상 적어 주세요', false, 'error');
+      letterNudge('letterInput');
       var lfw = document.getElementById('letterFieldWrap');
       if (lfw) { try { lfw.scrollIntoView({ block: 'center' }); document.getElementById('letterInput').focus(); } catch (e) {} }
       return;
@@ -7556,7 +7583,7 @@
           /* v3.4 : 편지 단계 — 200자를 채워야 서명으로 */
           var pnT = document.getElementById('pledgeLetter');
           var pnV = cleanLetter(pnT ? pnT.value : App.letterDraft);
-          if (!letterOk(pnV)) { toast(letterCountText(pnV)); if (pnT) pnT.focus(); break; }
+          if (!letterOk(pnV)) { letterNudge('pledgeLetter'); break; }
           Sync.send({ k: 'letter', text: pnV });
           track('letter');
           App.letterDraft = '';
@@ -7962,7 +7989,7 @@
       case 'letter-save': {
         var lt0 = document.getElementById('letterText');
         var ltxt = cleanLetter(lt0 ? lt0.value : '');
-        if (!letterOk(ltxt)) { toast(letterCountText(ltxt)); if (lt0) lt0.focus(); break; }
+        if (!letterOk(ltxt)) { letterNudge('letterText'); break; }
         Sync.send({ k: 'letter', text: ltxt });
         track('letter');
         App.letterDraft = '';

@@ -2568,7 +2568,8 @@ button, a, [role="checkbox"], label.photo-drop { -webkit-tap-highlight-color: tr
 }
 
 /* V32-054 알림 문구가 홈 인디케이터에 가리지 않게 */
-.toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
+/* v3.7 : top 과 bottom 을 함께 주면 키보드가 올라온 짧은 화면에서 토스트가 세로로 늘어났다 — 위쪽 한 줄로 고정 */
+.toast { top: calc(14px + env(safe-area-inset-top)); bottom: auto; height: auto; max-height: 30vh; overflow: hidden; }
 
 /* V32-055 확인 도장 — 부모가 한 번 누르는 도장 */
 .confirm-card {
@@ -3264,3 +3265,15 @@ html[data-theme="photo"][data-day="1"] .uc-status.ok { color: #3F6B00; }
 html[data-theme="receipt"] .uc-status.ok { color: #B5342A; }
 .uc-note { margin-top: 6px; font-size: 13px; color: var(--ink-3); }
 html[data-theme="receipt"] .uc-line b, html[data-theme="receipt"] .uc-note { font-family: var(--mono); }
+
+/* v3.7 : 편지가 모자랄 때 — 칸 안에서만 조용히 알려 준다 */
+.letter-field.bad .letter-ta, .field.err .letter-ta { border-color: #E5484D; box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.18); }
+.letter-field.bad .letter-ta:focus, .field.err .letter-ta:focus, .letter-field.bad .letter-ta:focus-visible, .field.err .letter-ta:focus-visible { outline-color: #E5484D; border-color: #E5484D; }
+.letter-field.bad .lf-meter i, .field.err .lf-meter i { background: #E5484D; }
+.letter-field.bad .lf-count, .field.err .lf-count { color: #E5484D; }
+.letter-field.bad { animation: lf-shake 0.36s ease; }
+@keyframes lf-shake { 0%, 100% { transform: none; } 25% { transform: translateX(-5px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+@media (prefers-reduced-motion: reduce) { .letter-field.bad { animation: none; } }
+.err-msg.lf-err { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 9px 12px; border-radius: 10px; background: rgba(229, 72, 77, 0.12); color: #FF8A8E; font-size: 13.5px; font-weight: 700; }
+html[data-theme="photo"][data-day="1"] .err-msg.lf-err, html[data-theme="receipt"] .err-msg.lf-err { color: #B4232A; }
+html[data-theme="receipt"] .letter-field.bad .letter-ta, html[data-theme="receipt"] .field.err .letter-ta { border-color: #B4232A; }
