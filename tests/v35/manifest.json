@@ -5,31 +5,56 @@
    "id": "V35-001",
    "area": "버전",
    "file": "app.js",
-   "probe": "VERSION: '3.5'"
+   "probe": "VERSION: '3.5'",
+   "next": {
+    "ver": "v3.6",
+    "file": "app.js",
+    "probe": "VERSION: '3.6'"
+   }
   },
   {
    "id": "V35-002",
    "area": "버전",
    "file": "index.html",
-   "probe": "app.js?v=42"
+   "probe": "app.js?v=42",
+   "next": {
+    "ver": "v3.6",
+    "file": "index.html",
+    "probe": "app.js?v=43"
+   }
   },
   {
    "id": "V35-003",
    "area": "버전",
    "file": "index.html",
-   "probe": "style.css?v=42"
+   "probe": "style.css?v=42",
+   "next": {
+    "ver": "v3.6",
+    "file": "index.html",
+    "probe": "style.css?v=43"
+   }
   },
   {
    "id": "V35-004",
    "area": "버전",
    "file": "sw.js",
-   "probe": "jaksim301-v35-42"
+   "probe": "jaksim301-v35-42",
+   "next": {
+    "ver": "v3.6",
+    "file": "sw.js",
+    "probe": "jaksim301-v36-43"
+   }
   },
   {
    "id": "V35-005",
    "area": "버전",
    "file": "sw.js",
-   "probe": "작심삼공일 v3.5"
+   "probe": "작심삼공일 v3.5",
+   "next": {
+    "ver": "v3.6",
+    "file": "sw.js",
+    "probe": "작심삼공일 v3.6"
+   }
   },
   {
    "id": "V35-006",
@@ -41,19 +66,34 @@
    "id": "V35-007",
    "area": "문서",
    "file": "README.md",
-   "probe": "# 작심삼공일 (jaksim301) — v3.5"
+   "probe": "# 작심삼공일 (jaksim301) — v3.5",
+   "next": {
+    "ver": "v3.6",
+    "file": "README.md",
+    "probe": "# 작심삼공일 (jaksim301) — v3.6"
+   }
   },
   {
    "id": "V35-008",
    "area": "문서",
    "file": "privacy.html",
-   "probe": "개정 v3.5"
+   "probe": "개정 v3.5",
+   "next": {
+    "ver": "v3.6",
+    "file": "privacy.html",
+    "probe": "개정 v3.6"
+   }
   },
   {
    "id": "V35-009",
    "area": "문서",
    "file": "terms.html",
-   "probe": "개정 v3.5"
+   "probe": "개정 v3.5",
+   "next": {
+    "ver": "v3.6",
+    "file": "terms.html",
+    "probe": "개정 v3.6"
+   }
   },
   {
    "id": "V35-010",
@@ -695,7 +735,12 @@
    "id": "V35-116",
    "area": "문구",
    "file": "app.js",
-   "probe": "v3.5 새 기능"
+   "probe": "v3.5 새 기능",
+   "next": {
+    "ver": "v3.6",
+    "file": "app.js",
+    "probe": "v3.6 새 기능"
+   }
   },
   {
    "id": "V35-117",

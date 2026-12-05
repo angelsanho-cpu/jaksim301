@@ -3152,3 +3152,115 @@ html[data-theme="photo"][data-day="1"] .sp-answer { border-color: rgba(63, 107, 
 html[data-theme="receipt"] .sp-answer { border-radius: 2px; border-style: solid; background: #F3EEE2; }
 .sp-answer b { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; color: var(--ink); }
 .sp-answer p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.65; color: var(--ink-2); white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* ============================================================
+   v3.6 — 추천 팩 4대상 · FAQ 기본 접힘 · 보드 확대 · 보상 티켓
+   ============================================================ */
+
+/* 1) 포토 보드 · 도장 카드 : 모바일에서 화면 폭에 가깝게 (칸이 눈에 띄게 커진다) */
+.board-card {
+  margin: 12px -18px 0;
+  padding: 16px 10px 14px;
+  border-radius: 16px;
+}
+.mosaic { gap: 4px; }
+.mcell { border-radius: 12px; }
+.mcell .num { font-size: 15px; left: 6px; top: 5px; }
+html[data-theme="receipt"] .mcell .num { font-size: 14.5px; left: 5px; top: 4px; }
+.mcell .check { font-size: 24px; }
+.mcell .today-txt { font-size: 14px; }
+.mcell .cam { width: 16px; height: 16px; font-size: 14px; right: 4px; bottom: 4px; }
+.mcell .alb { font-size: 11px; right: 4px; bottom: 4px; }
+.board-top { margin-bottom: 12px; }
+.board-top .t { font-size: 14px; }
+.board-top .c { font-size: 14.5px; }
+.board-legend { margin-top: 12px; }
+/* 영수증 스킨 '오늘' 탭의 도장 카드도 같은 폭으로 */
+.today-rcpt .rcpt-paper { padding-left: 10px; padding-right: 10px; }
+.today-rcpt .mosaic { margin: 0; }
+@media (max-width: 430px) {
+  .board-card { margin-left: -18px; margin-right: -18px; }
+  html[data-theme="receipt"] .rcpt-wrap.today-rcpt { margin-left: -18px; margin-right: -18px; }
+  html[data-theme="receipt"] .room .rcpt-wrap.today-rcpt { margin-top: 18px; }
+}
+@media (max-width: 340px) {
+  .mosaic { gap: 3px; }
+  .mcell .num { font-size: 14px; }
+}
+
+/* 2) 자주 묻는 질문 — 기본 접힘 요약 바 */
+.faq > details.faq-acc {
+  content-visibility: visible;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 0;
+}
+.faq > details.faq-acc > summary {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 52px; padding: 4px 2px;
+  font-size: 14px; font-weight: 800; letter-spacing: -0.02em;
+  cursor: pointer; list-style: none;
+}
+.faq > details.faq-acc > summary::-webkit-details-marker { display: none; }
+.faq > details.faq-acc > summary::after {
+  content: "+"; margin-left: 0; font-size: 17px; font-weight: 500; color: var(--ink-3);
+}
+.faq > details.faq-acc[open] > summary::after { content: "−"; }
+/* 안쪽 질문은 자기 열림 상태만 따른다 (바깥이 열렸다고 전부 '−'가 되지 않게) */
+.faq .faq-list > details > summary::after { content: "+"; }
+.faq .faq-list > details[open] > summary::after { content: "−"; }
+.faq > details.faq-acc[open] > summary { border-bottom: 1px solid var(--line); }
+.faq-tt { display: inline-flex; align-items: center; gap: 6px; }
+.faq-n { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--ink-3); font-family: var(--mono); }
+.faq-list { padding-bottom: 2px; }
+
+/* 3) 비금전 보상 — 보상 티켓 */
+.pot-name { margin-top: 6px; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; word-break: keep-all; }
+html[data-theme="photo"] .pot-name { color: var(--lime); }
+html[data-theme="photo"][data-day="1"] .pot-name { color: #4F6A00; }
+.unlock-bar, .uc-bar {
+  margin-top: 8px; height: 6px; border-radius: 999px; background: var(--chip); overflow: hidden;
+}
+.unlock-bar i, .uc-bar i { display: block; height: 100%; border-radius: 999px; background: var(--lime); }
+html[data-theme="photo"][data-day="1"] .unlock-bar i,
+html[data-theme="photo"][data-day="1"] .uc-bar i { background: #7FA800; }
+html[data-theme="receipt"] .unlock-bar, html[data-theme="receipt"] .uc-bar { border-radius: 2px; background: rgba(20, 17, 13, 0.10); }
+html[data-theme="receipt"] .unlock-bar i, html[data-theme="receipt"] .uc-bar i { background: #B5342A; }
+
+.unlock-card {
+  margin-top: 14px; padding: 20px 18px 18px;
+  border: 1px solid var(--line-2);
+  position: relative; overflow: hidden;
+}
+html[data-theme="photo"] .unlock-card {
+  background: linear-gradient(160deg, #1B2311 0%, #111620 58%, #0B0E14 100%);
+  border-color: rgba(200, 255, 0, 0.34);
+}
+html[data-theme="photo"] .unlock-card.open {
+  box-shadow: 0 0 0 1px var(--lime), 0 16px 44px rgba(200, 255, 0, 0.20);
+}
+html[data-theme="photo"][data-day="1"] .unlock-card {
+  background: linear-gradient(160deg, #FFFFFF 0%, #F3F7E6 100%);
+  border-color: rgba(63, 107, 0, 0.35);
+}
+.uc-kicker { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.02em; }
+html[data-theme="receipt"] .uc-kicker { font-family: var(--mono); }
+.uc-name { margin-top: 10px; font-size: 28px; font-weight: 800; letter-spacing: -0.045em; line-height: 1.2; word-break: keep-all; }
+html[data-theme="photo"] .uc-name { color: var(--lime); }
+html[data-theme="photo"][data-day="1"] .uc-name { color: #4F6A00; }
+.uc-cells { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 16px; }
+.uc-cells i { width: 12px; height: 12px; border-radius: 4px; background: var(--chip); border: 1px solid var(--line-2); }
+.uc-cells i.on { background: var(--lime); border-color: var(--lime); }
+html[data-theme="photo"][data-day="1"] .uc-cells i.on { background: #7FA800; border-color: #7FA800; }
+html[data-theme="receipt"] .uc-cells i { border-radius: 2px; background: transparent; }
+html[data-theme="receipt"] .uc-cells i.on { background: #B5342A; border-color: #B5342A; }
+.uc-line { display: flex; align-items: baseline; justify-content: space-between; margin-top: 14px; }
+.uc-line b { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.uc-line span { font-size: 14px; font-weight: 700; color: var(--ink-3); font-family: var(--mono); }
+.uc-bar { margin-top: 8px; height: 8px; }
+.uc-status { margin-top: 14px; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink-2); }
+.uc-status.ok { color: var(--lime); }
+html[data-theme="photo"][data-day="1"] .uc-status.ok { color: #3F6B00; }
+html[data-theme="receipt"] .uc-status.ok { color: #B5342A; }
+.uc-note { margin-top: 6px; font-size: 13px; color: var(--ink-3); }
+html[data-theme="receipt"] .uc-line b, html[data-theme="receipt"] .uc-note { font-family: var(--mono); }

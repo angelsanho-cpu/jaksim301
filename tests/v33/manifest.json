@@ -436,9 +436,9 @@
       "file": "privacy.html",
       "probe": "개정 v3.3",
       "next": {
-        "ver": "v3.5",
+        "ver": "v3.6",
         "file": "privacy.html",
-        "probe": "개정 v3.5"
+        "probe": "개정 v3.6"
       }
     },
     {
@@ -476,9 +476,9 @@
       "file": "terms.html",
       "probe": "개정 v3.3",
       "next": {
-        "ver": "v3.5",
+        "ver": "v3.6",
         "file": "terms.html",
-        "probe": "개정 v3.5"
+        "probe": "개정 v3.6"
       }
     },
     {
@@ -1706,9 +1706,9 @@
       "file": "app.js",
       "probe": "VERSION: '3.3',",
       "next": {
-        "ver": "v3.5",
+        "ver": "v3.6",
         "file": "app.js",
-        "probe": "VERSION: '3.5',"
+        "probe": "VERSION: '3.6',"
       }
     },
     {
@@ -1718,9 +1718,9 @@
       "file": "index.html",
       "probe": "app.js?v=38",
       "next": {
-        "ver": "v3.5",
+        "ver": "v3.6",
         "file": "index.html",
-        "probe": "app.js?v=42"
+        "probe": "app.js?v=43"
       }
     },
     {
@@ -1730,9 +1730,9 @@
       "file": "index.html",
       "probe": "style.css?v=38",
       "next": {
-        "ver": "v3.5",
+        "ver": "v3.6",
         "file": "index.html",
-        "probe": "style.css?v=42"
+        "probe": "style.css?v=43"
       }
     },
     {
@@ -1742,9 +1742,9 @@
       "file": "sw.js",
       "probe": "jaksim301-v33-38",
       "next": {
-        "ver": "v3.5",
+        "ver": "v3.6",
         "file": "sw.js",
-        "probe": "jaksim301-v35-42"
+        "probe": "jaksim301-v36-43"
       }
     },
     {
@@ -1773,9 +1773,9 @@
       "file": "docs/DEVICE_CHECKLIST.md",
       "probe": "실기기 점검표 (v3.3",
       "next": {
-        "ver": "v3.5",
+        "ver": "v3.6",
         "file": "docs/DEVICE_CHECKLIST.md",
-        "probe": "실기기 점검표 (v3.5"
+        "probe": "실기기 점검표 (v3.6"
       }
     },
     {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""작심삼공일 v3.5 — 1:1 오류 문의 검사 (브라우저에서 실제로 눌러 확인)
+"""작심삼공일 v3.6 — 1:1 오류 문의 검사 (브라우저에서 실제로 눌러 확인)
 
     LD_LIBRARY_PATH=/workspace/.libs/root/usr/lib/x86_64-linux-gnu python3 tests/v36/support.py
 
@@ -112,7 +112,7 @@ def mock_rpc(route):
         route.fulfill(status=200, content_type="application/json", body=json.dumps({
             "ok": True, "ticket": {"no": "JS-9A1B2C3D", "cat": "screen", "title": "인증 사진이 안 올라가요",
                                    "body": "사진을 고르면 아무 반응이 없어요.", "photos": [],
-                                   "meta": {"ver": "v3.5", "role": "challenger", "theme": "photo", "px": "390x844"},
+                                   "meta": {"ver": "v3.6", "role": "challenger", "theme": "photo", "px": "390x844"},
                                    "status": "answered", "answer": "사진을 다시 올려 주시면 바로 확인할게요.",
                                    "at": 1796400000000, "ansAt": 1796410000000, "expAt": 1798992000000}}))
         return
@@ -142,7 +142,7 @@ def main():
 
     print("[정적]")
     qv = re.search(r"app\.js\?v=(\d+)", html).group(1)
-    check(f"자원 v{qv} · SW 캐시 v35-{qv}", int(qv) >= 42 and f"jaksim301-v35-{qv}" in sw
+    check(f"자원 v{qv} · SW 캐시 v36-{qv}", int(qv) >= 43 and f"jaksim301-v36-{qv}" in sw
           and f"style.css?v={qv}" in html, qv)
     check("alert/confirm/prompt 0", not re.search(r"(^|[^.\w])(confirm|alert|prompt)\(", jsrc),
           re.findall(r"(?:confirm|alert|prompt)\(", jsrc)[:3])
@@ -281,7 +281,7 @@ def main():
         check("사진이 함께 전송 (1장)", len(sent.get("p_photos") or []) == 1)
         meta = sent.get("p_meta") or {}
         check("환경 자동 첨부 (버전·역할·테마·화면)",
-              meta.get("ver") == "v3.5" and meta.get("role") == "challenger" and meta.get("theme", "").startswith("photo")
+              meta.get("ver") == "v3.6" and meta.get("role") == "challenger" and meta.get("theme", "").startswith("photo")
               and "x" in str(meta.get("px")), meta)
         done = js(pg, "() => document.getElementById('sheet').innerText")
         check("접수 완료 · 접수번호 표시", "문의를 보냈어요" in done and "JS-9A1B2C3D" in done, done[:80])
