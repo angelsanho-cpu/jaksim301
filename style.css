@@ -3094,3 +3094,61 @@ button, [role="button"] { min-width: 44px; }
 .promo-line a { min-width: 44px; justify-content: center; }
 html[data-theme="photo"][data-day="1"] { --ink-3: #5E574B; }
 html[data-theme="photo"][data-day="1"] { --warn: #A2401F; }
+
+/* =========================================================================
+   v3.5 · 1:1 오류 문의 (더보기 · 도움말 · 계약서 메뉴)
+   세 스킨(딥블랙 포토 · 낮 포토 · 영수증) 모두에서 본문 대비 4.5:1 이상
+   ========================================================================= */
+.sp-label { margin-top: 14px; font-size: 13px; font-weight: 800; color: var(--ink-2); letter-spacing: 0.01em; }
+html[data-theme="receipt"] .sp-label { font-family: var(--mono); letter-spacing: 0.02em; }
+.sp-cats { margin-top: 8px; gap: 6px; }
+.sp-cats .chip.sp-cat { min-height: 44px; min-width: 44px; padding: 10px 13px; display: inline-flex; align-items: center; justify-content: center; }
+.sp-body { height: auto; min-height: 112px; padding: 12px 14px; line-height: 1.6; resize: vertical; font-weight: 500; }
+html[data-theme="receipt"] .sp-body { font-family: var(--font); font-size: 13.5px; }
+.sp-photos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.sp-thumb { position: relative; width: 96px; height: 96px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--card-2); }
+html[data-theme="receipt"] .sp-thumb { border-radius: 2px; border-style: dashed; }
+.sp-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.sp-del { position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: grid; place-items: center; background: transparent; }
+.sp-del::before { content: ""; position: absolute; width: 26px; height: 26px; border-radius: 50%; background: rgba(10, 11, 14, 0.66); }
+.sp-del span { position: relative; color: #fff; font-size: 12.5px; font-weight: 700; }
+html[data-theme="receipt"] .sp-del::before { background: rgba(20, 17, 13, 0.72); border-radius: 2px; }
+.sp-add { position: relative; width: 96px; height: 96px; border-radius: 12px; border: 1px dashed var(--line-2); background: var(--card); display: grid; place-items: center; align-content: center; gap: 3px; text-align: center; color: var(--ink-2); font-size: 13px; font-weight: 700; cursor: pointer; }
+html[data-theme="receipt"] .sp-add { border-radius: 2px; }
+.sp-add input { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.sp-add .ic { color: var(--ink-2); }
+.sp-add em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.sp-auto { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--card); }
+html[data-theme="receipt"] .sp-auto { border-radius: 2px; border-style: dashed; background: transparent; }
+.sp-auto summary { font-size: 13px; font-weight: 700; color: var(--ink-2); list-style: none; cursor: pointer; }
+.sp-auto summary::-webkit-details-marker { display: none; }
+.sp-auto summary::after { content: " ▾"; color: var(--ink-3); }
+.sp-auto p { margin: 6px 0 0; font-size: 13px; color: var(--ink-3); line-height: 1.55; word-break: keep-all; }
+.sp-done { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; margin: 4px auto 14px; background: var(--card-2); color: var(--ink); }
+html[data-theme="photo"] .sp-done { color: var(--lime); }
+html[data-theme="receipt"] .sp-done { border-radius: 2px; border: 1px dashed var(--line-2); background: transparent; color: var(--red); }
+.sp-list { display: grid; gap: 8px; margin-top: 4px; }
+.sp-item { display: block; width: 100%; min-height: 44px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+html[data-theme="receipt"] .sp-item { border-radius: 2px; border-style: dashed; background: transparent; }
+.sp-item .ic { color: var(--ink-3); }
+.sp-item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.sp-item-top b { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.45; word-break: keep-all; }
+.sp-badge { flex: 0 0 auto; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.sp-badge.on { color: var(--ink); border-color: var(--ink-3); background: var(--chip); }
+html[data-theme="photo"] .sp-badge.on { color: var(--lime); border-color: var(--lime-dim); background: rgba(200, 255, 0, 0.08); }
+html[data-theme="photo"][data-day="1"] .sp-badge.on { color: #3F6B00; border-color: rgba(63, 107, 0, 0.55); background: rgba(63, 107, 0, 0.10); }
+html[data-theme="receipt"] .sp-badge { border-radius: 2px; border-style: dashed; font-family: var(--mono); }
+html[data-theme="receipt"] .sp-badge.on { color: var(--red); border-color: var(--red); border-style: solid; }
+.sp-item-sub { display: block; margin-top: 4px; font-size: 13px; color: var(--ink-3); font-weight: 600; }
+.sp-item-ans { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-2); line-height: 1.55; word-break: keep-all; }
+.sp-list .sp-item-top { margin-top: 0; }
+.sp-body-view { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--card-2); font-size: 13.5px; line-height: 1.65; color: var(--ink-2); white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+html[data-theme="receipt"] .sp-body-view { border-radius: 2px; background: transparent; border: 1px dashed var(--line-2); }
+.sp-full-wrap { display: grid; gap: 8px; margin-top: 10px; }
+.sp-full { width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+.sp-answer { margin-top: 14px; padding: 14px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--card); }
+html[data-theme="photo"] .sp-answer { border-color: rgba(200, 255, 0, 0.45); background: rgba(200, 255, 0, 0.06); }
+html[data-theme="photo"][data-day="1"] .sp-answer { border-color: rgba(63, 107, 0, 0.45); background: rgba(63, 107, 0, 0.06); }
+html[data-theme="receipt"] .sp-answer { border-radius: 2px; border-style: solid; background: #F3EEE2; }
+.sp-answer b { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; color: var(--ink); }
+.sp-answer p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.65; color: var(--ink-2); white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }

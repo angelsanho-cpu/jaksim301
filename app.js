@@ -4482,6 +4482,7 @@
         (demo ? '' : '<button class="menu-item" data-act="remind"><span class="mi-ico">' + ic('bell', 18) + '</span><span class="mi-t">알림 설정' + ((Remind.get(App.room) || {}).on ? ' · ' + Remind.get(App.room).time : '') + '</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>') +
         '<button class="menu-item" data-act="export-json"><span class="mi-ico">' + ic('save', 18) + '</span><span class="mi-t">기록 파일로 저장</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
         '<button class="menu-item" data-act="help"><span class="mi-ico">' + ic('help', 18) + '</span><span class="mi-t">' + roleLabel(App.role) + ' 15초 사용법</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
+        '<button class="menu-item" data-act="support"><span class="mi-ico">' + ic('shield', 18) + '</span><span class="mi-t">1:1 오류 문의</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
         ((demo || own) ? '<button class="menu-item" data-act="switch-role"><span class="mi-ico">' + ic('eye', 18) + '</span><span class="mi-t">' + esc(nameOf(otherRole(App.role))) + ' 화면 미리보기</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' : '') +
         (demo ? '' : '<button class="menu-item" data-act="new"><span class="mi-ico">' + ic('plus', 18) + '</span><span class="mi-t">새 계약 만들기</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>') +
         '<div class="menu-item static"><span class="mi-ico">' + (isR() ? ic('receipt', 18) : ic('camera', 18)) + '</span><span class="mi-t">화면 스타일</span>' + themeSwitch() + '</div>' +
@@ -5707,9 +5708,330 @@
         '<button class="gbtn sm" data-act="tpl">' + ic('receipt', 14) + ' 인쇄용 계약서 3종</button>' +
         '<button class="gbtn sm" data-act="funnel">' + ic('spark', 14) + ' 이 기기 퍼널</button>' +
       '</div>' +
+      '<button class="gbtn" data-act="support">🛠️ 1:1 오류 문의</button>' +
       '<p class="fineprint">작심삼공일 v' + V30.VERSION + ' · ' + privacyLink() + ' · ' + termsLink() + '</p>'
     );
   }
+
+  /* ---------------- 1:1 오류 문의 (공통 Supabase RPC · support_*) -------------
+     · 문의 열쇠 = SHA-256('jaksim301|방 번호|이 기기의 문의 코드')
+       문의 코드는 이 기기에만 있으므로, 같은 열쇠로 보낸 문의와 운영자 답변만 보인다.
+     · 사진은 가로 1000px 이하 · JPEG 0.72 · 300KB 이하로 줄여 최대 2장
+     · 보낸 문의·사진은 서버가 30일 뒤 자동으로 지운다 (support_purge)
+     · 안심핑과 같은 Supabase 프로젝트의 같은 함수를 p_app='jaksim' 으로 부른다 */
+  var Support = {
+    CATS: [['screen', '화면 오류'], ['notify', '알림'], ['tree', '나무·편지'], ['witness', '증인·공유'], ['other', '기타']],
+    cat: 'screen', photos: [], busy: false, view: 'form', no: '', items: null, item: null,
+    err: '', _title: '', _body: '',
+
+    /* 이 기기의 문의 코드 (32자리 hex · 앱을 지우면 사라진다) */
+    code: function () {
+      try {
+        var c = localStorage.getItem('jaksim301:supportcode') || '';
+        if (/^[0-9a-f]{32}$/.test(c)) return c;
+        var a = new Uint8Array(16);
+        crypto.getRandomValues(a);
+        c = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+        localStorage.setItem('jaksim301:supportcode', c);
+        return c;
+      } catch (e) { return ''; }
+    },
+    base: function () { return String(App.room || 'none').split('~')[0]; },
+    hash: async function () {
+      var t = 'jaksim301|' + this.base() + '|' + (this.code() || 'nocode');
+      var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    },
+    /* 함께 보내는 환경 — 사람을 알아볼 수 있는 값은 넣지 않는다 */
+    metaObj: function () {
+      return {
+        ver: 'v' + V30.VERSION,
+        role: App.role === 'sponsor' ? 'sponsor' : (App.role === 'witness' ? 'witness' : 'challenger'),
+        theme: App.theme + (App.theme === 'photo' && V30.day() ? '-day' : ''),
+        fs: V30.fs(),
+        px: (window.innerWidth || 0) + 'x' + (window.innerHeight || 0),
+        lang: String(navigator.language || 'ko').slice(0, 8),
+        ua: String(navigator.userAgent || '').slice(0, 160)
+      };
+    },
+    /* 사진 → 가로 1000px 이하 · JPEG 0.72 · 300KB 이하 (넘으면 화질·크기를 더 낮춘다) */
+    compress: function (file, cb) {
+      var MAXW = 1000, MAXB = 300 * 1024;
+      function bytesOf(du) { var i = String(du).indexOf(','); return Math.max(0, Math.floor((String(du).length - i - 1) * 3 / 4)); }
+      function encode(cv) {
+        var q = 0.72, out = cv.toDataURL('image/jpeg', q);
+        while (bytesOf(out) > MAXB && q > 0.46) { q -= 0.06; out = cv.toDataURL('image/jpeg', q); }
+        return out;
+      }
+      function draw(src, w, h) {
+        var sc = Math.min(1, MAXW / Math.max(1, w || 1));
+        var cw = Math.max(1, Math.round((w || 1) * sc)), ch = Math.max(1, Math.round((h || 1) * sc));
+        var cv = document.createElement('canvas');
+        cv.width = cw; cv.height = ch;
+        var ctx = cv.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(src, 0, 0, cw, ch);
+        var out = encode(cv);
+        if (bytesOf(out) > MAXB && cw > 320) {
+          var cv2 = document.createElement('canvas');
+          cv2.width = Math.max(1, Math.round(cw * 0.7)); cv2.height = Math.max(1, Math.round(ch * 0.7));
+          var c2 = cv2.getContext('2d');
+          c2.fillStyle = '#fff'; c2.fillRect(0, 0, cv2.width, cv2.height);
+          c2.drawImage(cv, 0, 0, cv2.width, cv2.height);
+          out = encode(cv2);
+          cv2.width = cv2.height = 0;
+        }
+        cv.width = cv.height = 0;
+        return out;
+      }
+      function viaUrl() {
+        var url;
+        try { url = URL.createObjectURL(file); } catch (e) { cb(null); return; }
+        var img = new Image();
+        img.onerror = function () { try { URL.revokeObjectURL(url); } catch (e) {} cb(null); };
+        img.onload = function () {
+          var out = null;
+          try { out = draw(img, img.naturalWidth || img.width, img.naturalHeight || img.height); } catch (e) { out = null; }
+          try { URL.revokeObjectURL(url); } catch (e) {}
+          cb(out);
+        };
+        img.src = url;
+      }
+      if (typeof createImageBitmap === 'function') {
+        createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bm) {
+          var out = null;
+          try { out = draw(bm, bm.width, bm.height); } catch (e) { out = null; }
+          if (bm.close) bm.close();
+          if (out) cb(out); else viaUrl();
+        }).catch(viaUrl);
+      } else {
+        viaUrl();
+      }
+    },
+
+    grab: function () {
+      var t = document.getElementById('spTitle'), b = document.getElementById('spBody');
+      if (t) this._title = t.value;
+      if (b) this._body = b.value;
+    },
+    open: function (view) {
+      this.view = view || 'form';
+      this.err = '';
+      this.render();
+    },
+    render: function () {
+      if (this.view === 'list') { this.listSheet(); return; }
+      if (this.view === 'item') { this.itemSheet(this.no); return; }
+      if (this.view === 'done') { this.doneSheet(); return; }
+      this.formSheet();
+    },
+
+    formSheet: function () {
+      var self = this;
+      var cats = this.CATS.map(function (c) {
+        var on = self.cat === c[0];
+        return '<button class="chip sm sp-cat' + (on ? ' on' : '') + '" data-act="sp-cat" data-c="' + c[0] + '" aria-pressed="' + on + '">' + esc(c[1]) + '</button>';
+      }).join('');
+      var thumbs = this.photos.map(function (p, i) {
+        return '<div class="sp-thumb"><img src="' + p + '" alt="첨부 사진 ' + (i + 1) + ' · ' + dataSize(p) + '">' +
+          '<button class="sp-del" data-act="sp-photo-del" data-i="' + i + '" aria-label="사진 ' + (i + 1) + ' 빼기"><span>✕</span></button></div>';
+      }).join('');
+      var add = this.photos.length < 2
+        ? '<label class="sp-add"><input type="file" accept="image/*" id="spPhoto" aria-label="사진 붙이기">' +
+            ic('camera', 18) + '<span>사진 붙이기</span><em>' + (this.photos.length ? '1장 더' : '최대 2장') + '</em></label>'
+        : '';
+      var m = this.metaObj();
+      openSheet(
+        '<div class="sheet-head"><h3>🛠️ 1:1 오류 문의</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+        '<p class="slead">화면이 이상하거나 알림이 안 올 때 알려 주세요. 사진을 붙이면 훨씬 빨리 확인할 수 있어요.</p>' +
+        '<div class="sp-label" id="spCatLabel">어떤 문제인가요?</div>' +
+        '<div class="chips sp-cats" role="group" aria-labelledby="spCatLabel">' + cats + '</div>' +
+        '<label class="sp-label" for="spTitle">제목</label>' +
+        '<input class="input" id="spTitle" maxlength="80" autocomplete="off" placeholder="예) 인증 사진이 안 올라가요" value="' + esc(this._title) + '">' +
+        '<label class="sp-label" for="spBody">내용</label>' +
+        '<textarea class="input sp-body" id="spBody" maxlength="2000" rows="5" placeholder="무엇을 하다가, 어느 화면에서, 어떻게 됐는지 적어 주세요 (5자 이상)">' + esc(this._body) + '</textarea>' +
+        '<div class="sp-label">사진 (선택)</div>' +
+        '<div class="sp-photos">' + thumbs + add + '</div>' +
+        '<details class="sp-auto"><summary>함께 보내는 정보</summary>' +
+          '<p>앱 ' + esc(m.ver) + ' · ' + (m.role === 'sponsor' ? '부모' : m.role === 'witness' ? '증인' : '아이') + ' 화면 · ' +
+          esc(m.theme) + ' 테마 · 화면 ' + esc(m.px) + '</p></details>' +
+        (this.err ? '<p class="field-err" role="alert">' + ic('help', 12) + ' ' + esc(this.err) + '</p>' : '') +
+        '<button class="cta" data-act="sp-send"' + (this.busy ? ' disabled' : '') + '>' + (this.busy ? '보내는 중…' : '문의 보내기') + '</button>' +
+        '<button class="gbtn" data-act="sp-list">' + ic('list', 15) + ' 내 문의 내역</button>' +
+        '<p class="fineprint">' + ic('shield', 12) + ' 캡처 사진·문의 내역은 30일 후 자동 삭제됩니다 · 이름·전화번호는 보내지 않아요</p>'
+      );
+      var inp = document.getElementById('spPhoto');
+      /* 고치기 시작하면 지난 안내는 바로 지운다 (화면을 다시 그리지 않아 커서가 튀지 않게) */
+      ['spTitle', 'spBody'].forEach(function (id) {
+        var f = document.getElementById(id);
+        if (!f || f.dataset.cleared) return;
+        f.dataset.cleared = '1';
+        f.addEventListener('input', function () {
+          self.err = '';
+          var fe = document.querySelector('#sheet .field-err');
+          if (fe) fe.remove();
+        });
+      });
+      if (inp && !inp.dataset.wired) {
+        inp.dataset.wired = '1';
+        inp.addEventListener('change', function () {
+          var f = inp.files && inp.files[0];
+          if (!f) return;
+          if (f.type && !/^image\//.test(f.type)) { toast('사진 파일만 붙일 수 있어요'); return; }
+          if (f.size > 25 * 1024 * 1024) { toast('사진이 너무 커요 · 25MB 이하로 골라 주세요'); return; }
+          self.grab();
+          self.err = '';
+          toast('사진을 줄이는 중…');
+          self.compress(f, function (du) {
+            if (!du) {
+              var heic = /heic|heif/i.test(f.type || '') || /\.hei[cf]$/i.test(f.name || '');
+              toast(heic ? '이 브라우저가 HEIC 사진을 못 읽어요 · JPEG로 골라 주세요'
+                : '사진을 읽지 못했어요 · 다른 사진으로 해보세요', false, 'error');
+              return;
+            }
+            self.photos = self.photos.concat([du]).slice(0, 2);
+            self.render();
+          });
+        });
+      }
+    },
+
+    send: async function () {
+      if (this.busy) return;
+      this.grab();
+      var title = String(this._title || '').trim();
+      var body = String(this._body || '').trim();
+      this.err = '';
+      if (title.length < 2) { this.err = '제목을 2자 이상 적어 주세요'; this.render(); return; }
+      if (body.length < 5) { this.err = '내용을 5자 이상 적어 주세요'; this.render(); return; }
+      if (!(window.crypto && crypto.subtle)) { toast('이 브라우저에서는 문의를 보낼 수 없어요'); return; }
+      this.busy = true;
+      this.render();
+      var h = '';
+      try { h = await this.hash(); } catch (e) { h = ''; }
+      if (!h) {
+        this.busy = false;
+        this.err = '문의 열쇠를 만들지 못했어요 · 잠시 뒤 다시 시도해 주세요';
+        this.render();
+        return;
+      }
+      var res = await rpc('support_submit', {
+        p_app: 'jaksim', p_room: this.base(), p_lookup_hash: h,
+        p_category: this.cat, p_title: title.slice(0, 80), p_body: body.slice(0, 2000),
+        p_photos: this.photos, p_meta: this.metaObj()
+      });
+      this.busy = false;
+      if (res && res.ok === true) {
+        this.no = String(res.no || '');
+        this._title = ''; this._body = ''; this.photos = []; this.items = null;
+        track('support_send');
+        this.view = 'done';
+        this.render();
+        return;
+      }
+      var e = (res && res.err) || '';
+      this.err = e === 'nofunc' ? '문의 접수 서버가 아직 준비 중이에요 · 잠시 뒤 다시 시도해 주세요'
+        : e === 'slow_down' ? '문의가 너무 잦았어요 · 1시간 뒤에 다시 보내 주세요'
+        : e === 'photos' ? '사진이 너무 커요 · 사진을 빼거나 한 장만 붙여 주세요'
+        : e === 'title' ? '제목을 2~80자로 적어 주세요'
+        : e === 'body' ? '내용을 5~2,000자로 적어 주세요'
+        : '보내지 못했어요 · 연결을 확인하고 다시 시도해 주세요';
+      this.render();
+    },
+
+    doneSheet: function () {
+      openSheet(
+        '<div class="sheet-head"><h3>🛠️ 문의를 보냈어요</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+        '<div class="sp-done">' + ic('check', 26) + '</div>' +
+        '<p class="slead">확인하고 답변을 남겨 드릴게요. 답변은 <b>내 문의 내역</b>에서 볼 수 있어요.</p>' +
+        (this.no ? '<div class="code-box" aria-label="접수번호">' + esc(this.no) + '</div>' : '') +
+        '<button class="cta" data-act="sp-list">' + ic('list', 16) + ' 내 문의 내역 보기</button>' +
+        '<button class="gbtn" data-act="support">새 문의 보내기</button>' +
+        '<p class="fineprint">사진과 문의 내역은 30일 뒤 자동으로 지워져요.</p>'
+      );
+    },
+
+    listSheet: async function () {
+      this.view = 'list';
+      openSheet(
+        '<div class="sheet-head"><h3>내 문의 내역</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+        '<p class="slead">이 기기에서 보낸 문의만 보여요. 30일이 지난 문의는 자동으로 지워집니다.</p>' +
+        '<p class="hint" id="spListWait">불러오는 중…</p>'
+      );
+      var h = '';
+      try { h = await this.hash(); } catch (e) { h = ''; }
+      var res = h ? await rpc('support_my_list', { p_app: 'jaksim', p_lookup_hash: h }) : null;
+      if (!res || res.ok !== true) {
+        var e = (res && res.err) || '';
+        openSheet(
+          '<div class="sheet-head"><h3>내 문의 내역</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+          '<p class="slead">' + (e === 'nofunc' ? '문의 서버가 아직 준비 중이에요 · 잠시 뒤 다시 열어 주세요'
+            : e === 'slow_down' ? '잠시 뒤에 다시 불러와 주세요'
+            : '내역을 불러오지 못했어요 · 연결을 확인해 주세요') + '</p>' +
+          '<button class="gbtn" data-act="support">문의 화면으로</button>'
+        );
+        return;
+      }
+      this.items = Array.isArray(res.list) ? res.list : [];
+      var rows = this.items.map(function (t) {
+        var ans = t.status === 'answered' && t.answer;
+        return '<button class="sp-item" data-act="sp-item" data-no="' + esc(t.no) + '">' +
+          '<span class="sp-item-top"><b>' + esc(t.title) + '</b>' +
+          '<span class="sp-badge' + (ans ? ' on' : '') + '">' + (ans ? '답변 완료' : '접수됨') + '</span></span>' +
+          '<span class="sp-item-sub">' + esc(t.no) + ' · ' + fmtMD(dateKey(new Date(Number(t.at) || Date.now()))) +
+          (Number(t.photos) ? ' · 사진 ' + Number(t.photos) + '장' : '') + '</span>' +
+          (ans ? '<span class="sp-item-ans">' + esc(String(t.answer).slice(0, 60)) + '</span>' : '') +
+          '</button>';
+      }).join('');
+      openSheet(
+        '<div class="sheet-head"><h3>내 문의 내역</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+        '<p class="slead">이 기기에서 보낸 문의만 보여요. 30일이 지난 문의는 자동으로 지워집니다.</p>' +
+        (this.items.length ? '<div class="sp-list">' + rows + '</div>'
+          : '<p class="soft-note">' + ic('list', 14) + ' 아직 보낸 문의가 없어요</p>') +
+        '<button class="cta" data-act="support">' + ic('pen', 16) + ' 새 문의 보내기</button>' +
+        '<button class="gbtn" data-act="close">닫기</button>'
+      );
+    },
+
+    itemSheet: async function (no) {
+      no = String(no || '').trim();
+      if (!/^(JS|AN)-[A-Z0-9]{8}$/.test(no)) { this.view = 'list'; this.listSheet(); return; }
+      this.view = 'item'; this.no = no;
+      openSheet(
+        '<div class="sheet-head"><h3>' + esc(no) + '</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+        '<p class="hint" id="spItemWait">불러오는 중…</p>'
+      );
+      var h = '';
+      try { h = await this.hash(); } catch (e) { h = ''; }
+      var res = h ? await rpc('support_ticket_get', { p_app: 'jaksim', p_lookup_hash: h, p_no: no }) : null;
+      var t = res && res.ok === true ? res.ticket : null;
+      if (!t) {
+        openSheet(
+          '<div class="sheet-head"><h3>' + esc(no) + '</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+          '<p class="slead">' + ((res && res.err === 'not_found') ? '이 문의를 찾을 수 없어요 · 30일이 지났거나 다른 기기에서 보낸 문의예요'
+            : '문의를 불러오지 못했어요 · 연결을 확인해 주세요') + '</p>' +
+          '<button class="gbtn" data-act="sp-list">내 문의 내역</button>'
+        );
+        return;
+      }
+      var cat = (this.CATS.filter(function (c) { return c[0] === t.cat; })[0] || ['other', '기타'])[1];
+      var photos = (Array.isArray(t.photos) ? t.photos : []).map(function (p, i) {
+        return '<img class="sp-full" src="' + safeImg(p) + '" alt="보낸 사진 ' + (i + 1) + '">';
+      }).join('');
+      openSheet(
+        '<div class="sheet-head"><h3>' + esc(no) + '</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+        '<div class="sp-item-top"><b>' + esc(t.title) + '</b>' +
+          '<span class="sp-badge' + (t.status === 'answered' ? ' on' : '') + '">' + (t.status === 'answered' ? '답변 완료' : '접수됨') + '</span></div>' +
+        '<p class="sp-item-sub">' + esc(cat) + ' · ' + fmtMD(dateKey(new Date(Number(t.at) || Date.now()))) + '</p>' +
+        '<div class="sp-body-view">' + esc(t.body) + '</div>' +
+        (photos ? '<div class="sp-full-wrap">' + photos + '</div>' : '') +
+        (t.answer ? '<div class="sp-answer"><b>' + ic('check', 13) + ' 운영자 답변</b><p>' + esc(t.answer) + '</p></div>'
+          : '<p class="soft-note">' + ic('help', 14) + ' 아직 답변이 없어요 · 확인하고 답변을 남겨 드릴게요</p>') +
+        '<button class="gbtn" data-act="sp-list">내 문의 내역</button>' +
+        '<p class="fineprint">이 문의와 사진은 ' + (t.expAt ? fmtMD(dateKey(new Date(Number(t.expAt)))) : '30일 뒤') + '에 자동으로 지워져요.</p>'
+      );
+    }
+  };
 
   function installGuideSheet() {
     openSheet(
@@ -7021,6 +7343,20 @@
         break;
       case 'banner-close': App.bannerClosed = true; render(); break;
       case 'help': App.lastHelp = Date.now(); helpSheet(); break;
+      /* v3.5 : 1:1 오류 문의 (공통 support_* RPC) */
+      case 'support': Support.open('form'); break;
+      case 'sp-cat':
+        if (d.c) { Support.grab(); Support.cat = d.c; Support.render(); }
+        break;
+      case 'sp-photo-del':
+        Support.grab();
+        Support.err = '';
+        Support.photos.splice(Math.max(0, Number(d.i) || 0), 1);
+        Support.render();
+        break;
+      case 'sp-send': Support.send(); break;
+      case 'sp-list': Support.grab(); Support.listSheet(); break;
+      case 'sp-item': Support.itemSheet(d.no); break;
       case 'install-guide': installGuideSheet(); break;
       case 'my-link': myLinkSheet(); break;
       case 'my-link-copy': {
@@ -8503,6 +8839,7 @@
       out += '<button class="pill" data-act="album">' + ic('image', 13) + ' 30일 앨범</button>';
       out += '<button class="pill" data-act="guide">' + ic('camera', 13) + ' 이렇게 찍어요</button>';
       out += '<button class="pill" data-act="report-open">' + ic('shield', 13) + ' 신고·삭제 요청</button>';
+      out += '<button class="pill" data-act="support">🛠️ 1:1 오류 문의</button>';
       if (!demo && ownRole(App.room) === 'sponsor' && App.role === 'sponsor') {
         out += '<button class="pill" data-act="witness-open">' + ic('users', 13) + ' 가족 증인</button>';
         out += '<button class="pill" data-act="recovery-open">' + ic('key', 13) + ' 복구 코드</button>';

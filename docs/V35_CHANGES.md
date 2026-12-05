@@ -211,3 +211,23 @@ supabase functions deploy jaksim-push --no-verify-jwt
 | `tests/v35/*` | 기능·전수·SQL·푸시(JWK)·구현 목록 검사 |
 | `tests/security_scan.py` | v3.5 항목 12개 추가 · 버전 판정을 현재 버전 기준으로 |
 | `ci/security-scan.yml` | v3.5 검사·SQL 시나리오 작업 추가 |
+
+---
+
+## 9. v3.5 추가 — 1:1 오류 문의 (2026-12-05)
+
+출시 전에 **이용자가 오류를 알릴 창구**가 없던 것을 채웠습니다. 안심핑과 같은 Supabase 프로젝트의
+같은 함수를 `p_app` 만 바꿔 쓰는 공통 구조입니다(자세한 문서: [`docs/SUPPORT_1TO1.md`](SUPPORT_1TO1.md)).
+
+| 파일 | 무엇이 바뀌었나 |
+|---|---|
+| `app.js` | `Support` 모듈 — 문의 시트(분류 5종·제목·내용·사진 2장)·사진 압축(1000px·0.72·300KB)·`support_submit`/`support_my_list`/`support_ticket_get`·내 문의 내역·답변 표시 · 더보기/도움말/계약서 메뉴 진입 |
+| `style.css` | `.sp-*` — 세 스킨(딥블랙·낮·영수증) 분류 칩·사진 타일·목록·답변 상자, 44px |
+| `index.html` · `sw.js` | 자원 **v42** · 캐시 `jaksim301-v35-42` |
+| `privacy.html` · `terms.html` | 문의로 받는 정보(사진·환경 정보·SHA-256 열쇠)·**30일 자동 삭제**·문의 창구 |
+| `supabase/support_1to1.sql` | `support_ticket`·`support_rate` 표(RLS·권한 회수) · `support_submit`·`support_my_list`·`support_ticket_get`·`support_answer`(운영자만)·`support_purge` · 크론 `support-purge`(04:40) |
+| `tests/v36/support.py` | 390px 브라우저 76항목 — 세 스킨 대비·44px·가로 넘침·JS 오류·사진 압축·서버로 가는 값·답변 표시 |
+| `docs/SUPPORT_1TO1.md` | 운영자 답변 SQL·삭제 확인·안심핑 사용법 |
+
+**서버 실행 상태(2026-12-05)**: 함수 8종 생성·실행 확인 · 시험 접수 `JS-750C37AE`·`JS-0A159D17`(사진 1장 373,775자 ≈ 280KB)로
+접수→답변→내역 확인 후 **시험 행 삭제**(남은 문의 0건) · `support-purge` 크론 등록(active) · 만료 행 정리 동작 확인.
