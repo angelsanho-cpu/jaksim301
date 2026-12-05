@@ -14,7 +14,12 @@
    "area": "버그",
    "title": "iOS 14.4에서 :has() 선택자 때문에 토스트 위치 규칙까지 사라지던 문제 분리",
    "file": "style.css",
-   "probe": "@supports selector(body:has("
+   "probe": "@supports selector(body:has(",
+   "next": {
+    "file": "style.css",
+    "probe": ".toast { bottom: auto; top: calc(14px + env(safe-area-inset-top));",
+    "why": "v3.7: 토스트를 늘 화면 위쪽에 띄우므로 시트·탭바 피하기 규칙이 필요 없어 정리(R3 일관)"
+   }
   },
   {
    "id": "V32-003",
@@ -396,8 +401,8 @@
    "probe": ".toast { bottom: calc(86px + env(safe-area-inset-bottom)); }",
    "next": {
     "file": "style.css",
-    "probe": ".toast { top: calc(14px + env(safe-area-inset-top)); bottom: auto;",
-    "why": "v3.7 최종 검토에서 문구·위치 정리"
+    "probe": ".toast { bottom: auto; top: calc(14px + env(safe-area-inset-top));",
+    "why": "v3.7: 토스트를 늘 화면 위쪽에 띄우므로 시트·탭바 피하기 규칙이 필요 없어 정리(R3 일관)"
    }
   },
   {

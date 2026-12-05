@@ -85,7 +85,7 @@ def main():
         pg.wait_for_timeout(700)
         t = pg.inner_text("#app")
         check("홈 하단 " + CUR, "작심삼공일 " + CUR in t, t[-200:])
-        check("홈: '돈을 받지도, 맡지도 않아요' 안내", "돈을 받지도, 맡지도 않아요" in t)
+        check("홈: '돈은 앱이 만지지 않아요' 안내", "돈은 앱이 만지지 않아요" in t)
 
         print("[설 시즌]")
         pg.goto(BASE + "?season=lunar", wait_until="load")

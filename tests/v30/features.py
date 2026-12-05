@@ -141,7 +141,10 @@ def main():
         check("앨범 인쇄용 영역 생성", pg.evaluate("window.__printed===true"))
         pg.evaluate("document.getElementById('printArea') && document.getElementById('printArea').remove(); document.body.classList.remove('printing')")
 
-        # 카드뉴스
+        # 카드뉴스 (v3.7: 아이 화면에서는 숨김 — 부모 화면에서 확인)
+        check("아이 정산 탭엔 카드뉴스 없음", pg.query_selector('[data-act="cardnews"]') is None)
+        pg.goto(BASE + "?room=demo301&role=sponsor&tab=settle", wait_until="load")
+        pg.wait_for_timeout(900)
         pg.click('[data-act="cardnews"]')
         pg.wait_for_timeout(2200)
         check("카드뉴스 4장", len(pg.query_selector_all(".news-grid img")) == 4)
@@ -156,7 +159,7 @@ def main():
         check("계약서 탭 신고 창구", pg.query_selector('[data-act="report-open"]') is not None)
         pg.click('[data-act="report-open"]')
         pg.wait_for_timeout(300)
-        pg.click('.chip[data-r="집 구조·개인정보가 보여요"]')
+        pg.click('.chip[data-r="우리 집이나 내 정보가 보여요"]')
         pg.click('[data-act="rep-send"]')
         pg.wait_for_timeout(500)
         check("신고가 목록에 남는다", pg.query_selector(".rep-row") is not None)
@@ -181,7 +184,7 @@ def main():
         pg.evaluate("window.__jaksim.App.draft.perDay = 5000")
         pg.click('[data-act="create-nosig"]')
         pg.wait_for_timeout(800)
-        check("계약서 완성 화면", "완성" in pg.inner_text("#app"))
+        check("계약서 완성 화면 (v3.7: 서버 저장 전엔 '거의 다 됐어요')", any(w in pg.inner_text("#app") for w in ("완성", "거의 다 됐어요")))
         check("만든 계약서에 반 정보가 남는다", pg.evaluate("(function(){var id=window.__jaksim.App.created.id;var a=JSON.parse(localStorage.getItem('jaksim301:ops:'+id));return a[0].v.className==='초등 3-2';})()"))
         pg.click('[data-act="enter-room"]')
         pg.wait_for_timeout(1100)
@@ -202,7 +205,7 @@ def main():
         pg.wait_for_timeout(700)
         check("오프라인 인증에 찍은 시각(offT)", pg.evaluate(
             "(function(){var id=window.__jaksim.App.room;var a=JSON.parse(localStorage.getItem('jaksim301:ops:'+id));var c=a.filter(o=>o.k==='check');return c.length>0 && c[c.length-1].offT>0;})()"))
-        check("인증 완료 + 오프라인 안내", "오프라인에서 찍은 기록" in pg.inner_text("#app"))
+        check("인증 완료 + 오프라인 안내", "찍은 시각으로 남아요" in pg.inner_text("#app"))  # v3.7 아이 말로
 
         # 3일 쉼표 제안 → 다른 역할 수락
         pg.click('[data-act="tools"]')
@@ -261,7 +264,7 @@ def main():
         # 퍼널·플랜·도움말
         pg.click('[data-act="help"]')
         pg.wait_for_timeout(300)
-        check("도움말에 버전 3.1 이상", bool(re.search(r"v3\.[1-9]", pg.inner_text("#sheet"))))
+        check("도움말 시트가 열림 (v3.7: 아이 화면엔 버전 표기 없음)", len(pg.inner_text("#sheet")) > 50 and not re.search(r"v3\.[0-9]", pg.inner_text("#sheet")))
         pg.click('[data-act="close"]')
         pg.evaluate("window.__jaksim.App && (window.__jaksim.App.route='room')")
 

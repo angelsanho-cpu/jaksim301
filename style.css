@@ -3432,3 +3432,6 @@ html[data-role="challenger"] .tc-row .skipbtn, html[data-role="challenger"] .tc-
 .photo-drop .pd-change { top: 10px; bottom: auto; }
 /* T1-83 : 좁은 카드에서 '요' 한 글자만 줄바꿈되지 않게 */
 .photo-drop .pd-empty span { word-break: keep-all; }
+/* v3.7 : '오늘 건너뛰기 n번 남음'이 좁은 화면·큰 글씨에서 잘리지 않게 — 넘치면 두 줄로 */
+.tc-row .skipbtn { white-space: normal; flex-wrap: wrap; height: auto; min-height: 44px; line-height: 1.25; padding-block: 6px; text-align: center; }
+.tc-row .skipbtn em { margin-left: 0; }
