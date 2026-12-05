@@ -174,6 +174,7 @@ def main():
         pg.click('[data-act="verify"][data-verify="check"]')
         # 폼 오류: 금액을 0으로
         pg.evaluate("window.__jaksim.App.draft.perDay = 0")
+        pg.click('[data-act="consent-toggle"]')  # v3.7 보호자 확인
         pg.click('[data-act="create-nosig"]')
         pg.wait_for_timeout(400)
         check("금액 오류를 칸 아래에 보여줌", pg.query_selector(".field-err") is not None)

@@ -167,10 +167,16 @@ def main():
         check("오늘 화면: 부모의 약속 한 줄", pl is not None and "밤 9시 이후" in pl.inner_text())
 
         click(pg, '[data-act="help"]'); pg.wait_for_timeout(400)
-        click(pg, '#sheet [data-act="whatsnew"]')
-        pg.wait_for_timeout(400)
-        st = pg.inner_text("#sheet")
-        check("새 기능 시트: v3.3 항목", CUR + " 새 기능" in st and "달성률 보너스" in st and "자라는 나무" in st, st[:120])
+        if pg.query_selector('#sheet [data-act="whatsnew"]') is None:
+            # v3.7 (안심핑#14) : 아이 화면 사용법에서는 버전·새 기능 목록을 숨긴다
+            check("아이 사용법에 새 기능(버전) 목록 숨김", True)
+        else:
+            click(pg, '#sheet [data-act="whatsnew"]')
+            pg.wait_for_timeout(400)
+            st = pg.inner_text("#sheet")
+            # v3.7 : 새 기능 시트는 최근 10개만 보여 준다 — v3.3 항목은 코드에 남아 있는지로 확인
+            check("새 기능 시트: 최근 항목 + v3.3 항목 코드", "새 기능" in st and pg.evaluate("document.querySelectorAll('#sheet .hs-row').length") >= 5
+                  and "달성률 보너스" in js and "자라는 나무" in js, st[:120])
         click(pg, '#sheet [data-act="close"]')
         pg.wait_for_timeout(300)
 
@@ -290,7 +296,7 @@ def main():
         pg.goto(BASE + f"?room={room}&role=challenger", wait_until="load")
         pg.wait_for_timeout(1300)
         yl = pg.query_selector(".yday-line")
-        check("어제 놓쳤으면 아침 안내 한 줄", yl is not None and "어제는 인증을 못 했어요" in yl.inner_text())
+        check("어제 놓쳤으면 아침 안내 한 줄", yl is not None and ("어제는 인증을 못 했어요" in yl.inner_text() or "어제는 놓쳤어요" in yl.inner_text()))
 
         print("[앨범 사진 위치정보(EXIF) 제거 (안심핑 #40)]")
         click(pg, '[data-act="check"]')

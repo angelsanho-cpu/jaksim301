@@ -9,7 +9,7 @@
 - 직장인·부모 예시 3종(안부 인사 · 엄마 운동 → 자녀 용돈 · 미라클 모닝 → 전공 찬성)
 - 자주 묻는 질문: 첫 화면 기본 접힘 → 누르면 8가지 펼쳐짐
 - 포토 보드 · 도장 카드: 360·390px 에서 칸이 커지고 가로 넘침 0
-- 비금전 계약(하루 0원): '✓ 오늘 인증 · 보상 해금 +1칸' · '13 / 27 완성 (48%)' · 진행 바 ·
+- 비금전 계약(하루 0원): '✓ 오늘 인증 · 보상 +1칸' · '13 / 27 완성 (48%)' · 진행 바 ·
   탭 '받을 보상' · 해금 카드(티켓 이름 · N/목표일 · XX% · 🔓 보상 열림!)
 - 금전 계약(하루 5,000원 이상)은 기존 표기 그대로 (회귀 없음)
 - 스크린샷: /workspace/reports/jaksim-v36/
@@ -125,13 +125,13 @@ def main():
           all(s in jsrc for s in ["부모님께 하루 1번 안부 인사 드리기", "엄마 매일 30분 운동", "한 달 미라클 모닝"])
           and "자녀가 용돈 보내드리기" in jsrc and "전공 도전 찬성" in jsrc)
     check("비금전 보상 티켓 로직 (0원 · 해금)",
-          "function isTicket(rs)" in jsrc and "보상 해금 +1칸" in jsrc and "완성 (" in jsrc
+          "function isTicket(rs)" in jsrc and "보상 +1칸" in jsrc and "완성 (" in jsrc
           and "🔓 보상 열림!" in jsrc and "받을 보상" in jsrc)
     check("FAQ 기본 접힘 구조", "class=\"faq-acc\"" in jsrc and "faq-list" in jsrc
           and "자주 묻는 질문" in jsrc)
     check("CSS: 보드 확대 · FAQ · 해금 카드", "v3.6" in css and ".board-card {" in css
           and ".uc-cells" in css and ".faq > details.faq-acc" in css)
-    check("개인정보처리방침: 보상 티켓 이름 (돈 아님)", "보상 티켓 이름" in priv and "개정 v3.6" in priv
+    check("개인정보처리방침: 보상 티켓 이름 (돈 아님)", "보상 티켓 이름" in priv and re.search(r"개정 v3\.[6-9]", priv)
 
           and "카드·결제 정보는 받지 않습니다" in priv)
     check("alert/confirm/prompt 창 0", not re.search(r"(^|[^.\w])(confirm|alert|prompt)\(", jsrc),
@@ -288,7 +288,7 @@ def main():
                      tab: (document.querySelector('.tabbar') || {}).innerText || '',
                      hasMoney: /[+]?[\\d,]+원/.test(txt),
                      docW: document.documentElement.scrollWidth, winW: innerWidth }; }""")
-        check("배지 · '보상 해금 +1칸'", td and td["badge"] == "✓ 오늘 인증 · 보상 해금 +1칸", td and td["badge"])
+        check("배지 · '보상 +1칸'", td and td["badge"] == "✓ 오늘 인증 · 보상 +1칸", td and td["badge"])
         check("'13 / 27 완성 (48%)'", td and td["plus"] == "13 / 27 완성 (48%)", td and td["plus"])
         check("얇은 진행 바 1줄 (aria 48)", td and td["bar"] and td["pct"] in ("48", 48), td and td["pct"])
         check("아래 탭 '받을 보상'", td and "받을 보상" in td["tab"] and "받을 돈" not in td["tab"], td and td["tab"])
@@ -418,7 +418,7 @@ def main():
                      total: tot ? tot.innerText.replace(/\\n/g, ' ') : '',
                      hasMoney: /[\\d,]{3,}원/.test(t),
                      docW: document.documentElement.scrollWidth, winW: innerWidth }; }""")
-        check("영수증: 배지 '보상 해금 +1칸' · 합계는 %", rc and rc["badge"] == "✓ 오늘 인증 · 보상 해금 +1칸"
+        check("영수증: 배지 '보상 +1칸' · 합계는 %", rc and rc["badge"] == "✓ 오늘 인증 · 보상 +1칸"
               and "48%" in rc["total"], rc)
         check("영수증: 금액 표기 없음 · 가로 넘침 0", rc and not rc["hasMoney"]
               and rc["docW"] <= rc["winW"] + 1, rc)

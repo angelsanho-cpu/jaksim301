@@ -147,7 +147,12 @@
    "id": "V35-018",
    "area": "나무",
    "file": "app.js",
-   "probe": "쉼표 중이에요 — 오늘은 세지 않아요"
+   "probe": "쉼표 중이에요 — 오늘은 세지 않아요",
+   "next": {
+    "file": "app.js",
+    "probe": ": rs.pausedNow ? '쉬는 중이에요. 쉼표가 끝나면 다시 자라요'",
+    "why": "v3.7 최종 검토에서 문구 정리"
+   }
   },
   {
    "id": "V35-019",
@@ -333,7 +338,12 @@
    "id": "V35-049",
    "area": "편지",
    "file": "app.js",
-   "probe": "봉인된 편지"
+   "probe": "봉인된 편지",
+   "next": {
+    "file": "app.js",
+    "probe": "'<section class=\"card letter-card sealed fade-up\" data-act=\"letter-open\" role=\"button\" tabindex=\"0\" aria-label=\"잠긴 편지 · 지금은 열 수 없어요\">",
+    "why": "v3.7 최종 검토에서 문구 정리"
+   }
   },
   {
    "id": "V35-050",
@@ -357,7 +367,12 @@
    "id": "V35-053",
    "area": "편지",
    "file": "app.js",
-   "probe": "봉인한 뒤에는 고칠 수 없어요"
+   "probe": "봉인한 뒤에는 고칠 수 없어요",
+   "next": {
+    "file": "app.js",
+    "probe": "'<p class=\"fineprint center\">그날 전에는 나도 부모님도 못 봐요. 고칠 수도 없어요.</p>",
+    "why": "v3.7 최종 검토에서 문구 정리"
+   }
   },
   {
    "id": "V35-054",
@@ -417,7 +432,12 @@
    "id": "V35-063",
    "area": "증인",
    "file": "app.js",
-   "probe": "해제한 링크는 30일 동안 목록에 남아요"
+   "probe": "해제한 링크는 30일 동안 목록에 남아요",
+   "next": {
+    "file": "app.js",
+    "probe": "'<p class=\"fineprint\">링크가 퍼진 것 같으면 \\'해제\\'를 누르세요. 바로 닫혀요.</p>');",
+    "why": "v3.7 최종 검토에서 문구 정리"
+   }
   },
   {
    "id": "V35-064",
@@ -429,7 +449,12 @@
    "id": "V35-065",
    "area": "증인",
    "file": "app.js",
-   "probe": "아직 증인이 열어 본 기록이 없어요"
+   "probe": "아직 증인이 열어 본 기록이 없어요",
+   "next": {
+    "file": "app.js",
+    "probe": "' 아직 증인이 안 봤어요 <button",
+    "why": "v3.7 최종 검토에서 문구 정리"
+   }
   },
   {
    "id": "V35-066",
@@ -465,7 +490,12 @@
    "id": "V35-071",
    "area": "복구",
    "file": "app.js",
-   "probe": "예전 코드는 바로 쓸 수 없게"
+   "probe": "예전 코드는 바로 쓸 수 없게",
+   "next": {
+    "file": "app.js",
+    "probe": "'<p class=\"slead\">새로 만들면 <b>예전 코드는 바로 못 써요</b>.</p>'",
+    "why": "v3.7 최종 검토에서 문구 정리"
+   }
   },
   {
    "id": "V35-072",
@@ -495,7 +525,12 @@
    "id": "V35-076",
    "area": "복구",
    "file": "app.js",
-   "probe": "띄어쓰기·하이픈은 넣어도 돼요"
+   "probe": "띄어쓰기·하이픈은 넣어도 돼요",
+   "next": {
+    "file": "app.js",
+    "probe": "'<p class=\"fineprint\">틀린 코드는 1시간에 10번까지 넣을 수 있어요.</p>'",
+    "why": "v3.7 최종 검토에서 문구 정리"
+   }
   },
   {
    "id": "V35-077",
@@ -525,7 +560,12 @@
    "id": "V35-081",
    "area": "인쇄",
    "file": "app.js",
-   "probe": "30일 약속 인증서"
+   "probe": "30일 약속 인증서",
+   "next": {
+    "file": "app.js",
+    "probe": "(pass ? '30일 약속 증명서' : '30일 약속 기록증')",
+    "why": "v3.7 최종 검토에서 문구 정리"
+   }
   },
   {
    "id": "V35-082",
@@ -579,7 +619,12 @@
    "id": "V35-090",
    "area": "인쇄",
    "file": "app.js",
-   "probe": "인쇄용 인증서 (A4)"
+   "probe": "인쇄용 인증서 (A4)",
+   "next": {
+    "file": "app.js",
+    "probe": "'<div class=\"section-h\"><h3>증명서</h3><span>세로 이미지</span></div>",
+    "why": "v3.7 최종 검토에서 문구 정리"
+   }
   },
   {
    "id": "V35-091",
@@ -681,13 +726,23 @@
    "id": "V35-107",
    "area": "문구",
    "file": "app.js",
-   "probe": "아직 증인이 없어요. 아래에 호칭을 적고 링크를 만들면"
+   "probe": "아직 증인이 없어요. 아래에 호칭을 적고 링크를 만들면",
+   "next": {
+    "file": "app.js",
+    "probe": "'<p class=\"empty-note\">아직 증인이 없어요. 아래에 호칭(예: 할머니)을 적고 링크를 만들어 보내세요.</p>'",
+    "why": "v3.7 최종 검토에서 문구 정리"
+   }
   },
   {
    "id": "V35-108",
    "area": "문구",
    "file": "app.js",
-   "probe": "오늘은 세지 않아요"
+   "probe": "오늘은 세지 않아요",
+   "next": {
+    "file": "app.js",
+    "probe": ": rs.pausedNow ? '쉬는 중이에요. 쉼표가 끝나면 다시 자라요'",
+    "why": "v3.7 최종 검토에서 문구 정리"
+   }
   },
   {
    "id": "V35-109",
@@ -737,9 +792,9 @@
    "file": "app.js",
    "probe": "v3.5 새 기능",
    "next": {
-    "ver": "v3.6",
     "file": "app.js",
-    "probe": "v3.6 새 기능"
+    "probe": "data-act=\"whatsnew\">' + ic('spark', 14) + ' 새 기능</button>",
+    "why": "v3.7 최종 검토에서 문구·위치 정리"
    }
   },
   {

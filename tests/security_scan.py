@@ -177,7 +177,7 @@ def static_scan():
     qv = mqv.group(1) if mqv else ""
     check("정적 자원·SW 캐시 번호가 서로 맞는다", bool(qv) and "style.css?v=" + qv in html
           and re.search(r"jaksim301-v\d+-" + qv + "'", sw) is not None, f"v{qv}", file="sw.js")
-    check("boot.js 도 캐시 목록에 있다", "./boot.js?v=1" in sw, file="sw.js")
+    check("boot.js 도 캐시 목록에 있다", "./boot.js?v=" in sw, file="sw.js")
     mv5 = re.search(r"VERSION: '(\d+)\.(\d+)'", js)
     check("앱 빌드 표기 v3.5 이상", mv5 and (int(mv5.group(1)), int(mv5.group(2))) >= (3, 5), mv5.group(0) if mv5 else "", file="app.js")
     check("잠금 화면 숨김이면 알림 제목에도 이름을 넣지 않는다", "(hide ? '오늘 인증을 확인할 시간이에요'" in js, file="app.js")
@@ -224,7 +224,7 @@ def static_scan():
     check("v3.5: 나무 잎은 키보드로 열 수 있는 단추", 'role="button"' in js and 'tabindex="0"' in js and "rect class=\"hit\"" in js, file="app.js")
     check("v3.5: 인쇄물은 흰 바탕 검정 글자", "#printArea .cert-sheet" in css and "body.printing #printArea" in css, file="style.css")
     check("v3.5: 낮 테마 날짜 배지 대비 보정", '[data-day="1"] .mcell.skip' in css and '[data-day="1"] .mcell .num' in css, file="style.css")
-    check("v3.5: 개인정보처리방침·약관 v3.5", "v3.5" in privacy and "v3.5" in terms, file="privacy.html")
+    check("v3.5+: 개인정보처리방침·약관 개정 표시", bool(re.search(r"개정 v3\.[5-9]", privacy)) and bool(re.search(r"개정 v3\.[5-9]", terms)), file="privacy.html")
 
     # 8. 문서
     check("개인정보처리방침 v3.2+·서울 리전·IP 해시·증인", bool(re.search(r"개정 v3\.[2-9]", privacy)) and "ap-northeast-2" in privacy and "해시" in privacy and "가족 증인" in privacy, file="privacy.html")

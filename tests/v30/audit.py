@@ -162,6 +162,7 @@ def main():
                 pg.dispatch_event("#letterInput", "input")
                 pg.click('[data-act="startday"][data-start="0"]')
                 pg.click('[data-act="verify"][data-verify="check"]')
+                pg.click('[data-act="consent-toggle"]')  # v3.7 보호자 확인
                 pg.click('[data-act="create-nosig"]')
                 pg.wait_for_timeout(700)
                 pg.click('[data-act="enter-room"]')

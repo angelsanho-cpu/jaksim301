@@ -1,16 +1,16 @@
-/* 작심삼공일 v3.6 — 오프라인 셸 + 홈 화면 설치(PWA) + 알림
+/* 작심삼공일 v3.7 — 오프라인 셸 + 홈 화면 설치(PWA) + 알림
    · 정적 파일만 캐시한다. Supabase(/rest/v1/) 응답은 절대 캐시하지 않는다.
    · 앱 버전을 올릴 때 CACHE 이름과 index.html 의 ?v= 를 함께 올린다.
    · 알림 설정 요약은 'jaksim301-meta' 캐시의 remind.json (앱이 써 둔다 · 토큰 없음)
    · V32-155 : 잠금 화면 숨김이면 제목에도 아이 이름을 넣지 않는다 */
-var CACHE = 'jaksim301-v36-43';
+var CACHE = 'jaksim301-v37-44';
 var META = 'jaksim301-meta';
+/* 안심핑#111 : './' 는 따로 저장하지 않는다 (옛 버전이 남던 원인) — 셸은 './index.html' 하나 */
 var ASSETS = [
-  './',
   './index.html',
-  './boot.js?v=1',
-  './app.js?v=43',
-  './style.css?v=43',
+  './boot.js?v=2',
+  './app.js?v=44',
+  './style.css?v=44',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
@@ -26,7 +26,8 @@ var ASSETS = [
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE)
-      .then(function (c) { return c.addAll(ASSETS).catch(function () {}); })
+      /* 안심핑#8 : 하나가 실패해도 나머지는 캐시 (addAll 은 전부 아니면 전무) */
+      .then(function (c) { return Promise.all(ASSETS.map(function (a) { return c.add(a).catch(function () {}); })); })
       .then(function () { return self.skipWaiting(); })
   );
 });
@@ -50,8 +51,11 @@ self.addEventListener('message', function (e) {
 function trimCache(name, max) {
   return caches.open(name).then(function (c) {
     return c.keys().then(function (keys) {
-      if (keys.length <= max) return;
-      return Promise.all(keys.slice(0, keys.length - max).map(function (k) { return c.delete(k); }));
+      /* 안심핑#7 : 셸 파일(ASSETS)은 지우지 않는다 — 오래된 그 밖의 항목만 */
+      var shell = ASSETS.map(function (a) { return new URL(a, self.registration.scope).href; });
+      var extra = keys.filter(function (k) { return shell.indexOf(k.url) < 0; });
+      if (keys.length <= max || !extra.length) return;
+      return Promise.all(extra.slice(0, Math.min(extra.length, keys.length - max)).map(function (k) { return c.delete(k); }));
     });
   });
 }
@@ -64,6 +68,17 @@ self.addEventListener('fetch', function (e) {
   if (url.pathname.indexOf('/rest/v1/') >= 0) return;              /* 서버 데이터는 캐시 금지 */
   if (url.pathname.indexOf('~') >= 0) return;                      /* 사진 행은 캐시 금지 */
   if (/\/sw\.js$/.test(url.pathname)) return;                     /* 서비스 워커 자체는 캐시 금지 */
+
+  /* 안심핑#48 : 개인정보처리방침·약관은 늘 최신이 먼저 (오프라인일 때만 캐시) */
+  if (/\/(privacy|terms)\.html$/.test(url.pathname)) {
+    e.respondWith(
+      fetch(req).then(function (r) {
+        if (r && r.ok && r.type === 'basic') { var cp = r.clone(); caches.open(CACHE).then(function (c) { c.put(req, cp); }); }
+        return r;
+      }).catch(function () { return caches.match(req, { ignoreSearch: true }); })
+    );
+    return;
+  }
 
   if (req.mode === 'navigate') {
     e.respondWith(
@@ -127,7 +142,8 @@ function remindDue() {
         it.notified2 = tk;
         jobs.push(self.registration.showNotification('자정까지 1시간 남았어요', {
           body: (it.hide ? '30일 약속' : (it.goal || '30일 약속')) + ' · 오늘 인증이 아직이면 지금 해요',
-          icon: 'icon-192.png', badge: 'icon-192.png', tag: 'remind-' + it.room,
+          /* 안심핑#52 : 1차 알림과 태그를 나눠, 2차가 1차를 조용히 덮어쓰지 않게 */
+          icon: 'icon-192.png', badge: 'icon-192.png', tag: 'remind-late-' + it.room, renotify: true,
           data: { url: './?room=' + encodeURIComponent(it.room) + '&role=challenger&act=check' }
         }));
         return;
@@ -165,7 +181,7 @@ self.addEventListener('push', function (e) {
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = {}; }
   var title = String(d.title || '작심삼공일').slice(0, 60);
   var body = String(d.body || '').slice(0, 140);
-  var url = /^\.\/\?room=[a-z0-9]{4,64}$/.test(String(d.url || '')) ? d.url : './';
+  var url = /^\.\/\?room=[a-z0-9]{4,64}(&role=(challenger|sponsor|witness))?(&act=check)?$/.test(String(d.url || '')) ? d.url : './';  /* 안심핑#114 */
   var room = (/room=([a-z0-9]{4,64})/.exec(url) || [])[1] || '';
   var tag = /^jaksim-[a-z0-9]{1,8}$/.test(String(d.tag || '')) ? d.tag : 'jaksim-push';
   e.waitUntil(Promise.all([

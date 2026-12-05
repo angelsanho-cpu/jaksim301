@@ -158,6 +158,7 @@ const text = p => p.innerText('body');
   await kid2.click('button[data-act="creator"][data-who="challenger"]');
   await kid2.fill('#letterInput', "30일 뒤의 나야, 매일 조금씩 해낸 게 자랑스러워. 처음 시작할 때는 귀찮아서 그만두고 싶을 것 같았는데 엄마랑 같이 정한 약속이라 끝까지 해 보기로 했어. 힘든 날엔 조금만 해도 괜찮다고 나에게 말해 줄게. 이 편지를 읽을 때 나는 어떤 사람이 되어 있을까? 다 끝나면 받은 돈으로 서점에 가서 읽고 싶던 책을 살 거야. 포기하고 싶어지는 날에는 오늘 쓴 이 마음을 꼭 기억하자. 할 수 있어!"); // v3.4 : 편지 200자 필수
   await kid2.dispatchEvent('#letterInput', 'input');
+  await kid2.click('button[data-act="consent-toggle"]');  // v3.7 보호자 확인
   await kid2.click('button[data-act="create-nosig"]');
   await kid2.waitForSelector('.link-box');
   const link2 = (await kid2.innerText('.link-box')).trim();

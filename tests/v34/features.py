@@ -57,8 +57,8 @@ def make_room(pg, creator="sponsor", letter=None):
         if letter is not None:
             typed(pg, "#letterInput", letter)
     click(pg, 'button[data-act="startday"][data-start="0"]')
-    if creator == "sponsor":
-        click(pg, 'button[data-act="consent-toggle"]')
+    # v3.7 : 아이가 만들 때도 보호자 확인 체크가 필요하다 (안심핑#2)
+    click(pg, 'button[data-act="consent-toggle"]')
     click(pg, 'button[data-act="create-nosig"]')
     pg.wait_for_timeout(1200)
     click(pg, 'button[data-act="enter-room"]')

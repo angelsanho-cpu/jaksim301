@@ -45,8 +45,8 @@ def new_room(pg, creator="challenger", letter="", goal="매일 책 20분 읽기"
     pg.wait_for_timeout(450)
     if creator == "challenger":
         pg.click('[data-act="creator"][data-who="challenger"]')
-    else:
-        pg.click('[data-act="consent-toggle"]')
+    # v3.7 : 아이가 만들 때도 보호자 확인 체크 (안심핑#2)
+    pg.click('[data-act="consent-toggle"]')
     pg.click('[data-act="verify"][data-verify="check"]')
     pg.click('[data-act="startday"][data-start="0"]')
     g = pg.query_selector("#goalInput")
@@ -195,7 +195,7 @@ def main():
         # ---------- 미달 영수증 · 편지 열림 ----------
         pg.goto(BASE + f"?room={room}&role=challenger&tab=settle", wait_until="load")
         pg.wait_for_timeout(900)
-        check("편지 봉인 상태", "봉인" in pg.inner_text("#app"))
+        check("편지 봉인 상태", "봉인" in pg.inner_text("#app") or "잠김" in pg.inner_text("#app"))
         ops = json.loads(pg.evaluate("localStorage.getItem('jaksim301:ops:'+window.__jaksim.App.room)"))
         for o in ops:
             if o.get("k") == "config":
@@ -213,7 +213,8 @@ def main():
             if o.get("k") == "check":
                 o["memo"] = "=1+1"
         pg.evaluate("([k,v])=>localStorage.setItem(k,v)", [f"jaksim301:ops:{room}", json.dumps(ops)])
-        pg.goto(BASE + f"?room={room}&role=challenger&tab=settle", wait_until="load")
+        # v3.7 (안심핑#13) : 기록 파일·엑셀 저장은 부모 화면에만
+        pg.goto(BASE + f"?room={room}&role=sponsor&tab=settle", wait_until="load")
         pg.wait_for_timeout(800)
         try:
             with pg.expect_download(timeout=5000) as dl:
@@ -251,6 +252,10 @@ def main():
         check("두 번 눌러도 오늘 기록 1개", n == 1, n)
 
         # ---------- 냉장고 QR ----------
+        # 오늘 기록을 다시 비우고 연다 (이미 인증한 날에는 인증 시트 대신 완료 안내)
+        ops = json.loads(pg.evaluate("localStorage.getItem('jaksim301:ops:'+window.__jaksim.App.room)"))
+        ops = [o for o in ops if not (o.get("k") == "check" and o.get("date") == today)]
+        pg.evaluate("([k,v])=>localStorage.setItem(k,v)", [f"jaksim301:ops:{room3}", json.dumps(ops)])
         pg.goto(BASE + f"?room={room3}&role=challenger&act=check", wait_until="load")
         pg.wait_for_timeout(1300)
         check("냉장고 QR → 상태 준비 뒤 인증 시트", pg.query_selector("#submitCheck") is not None)

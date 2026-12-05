@@ -6,7 +6,21 @@
 (function () {
   'use strict';
   /* 다른 사이트 틀 안에 들어가면 최상위로 나간다 */
-  try { if (window.top !== window.self) { window.top.location = window.self.location; } } catch (e) {}
+  /* 안심핑#1 : 최상위 이동은 브라우저가 막는 경우가 많다 — 틀 안이면 화면을 감추고 '새 창에서 열기'만 */
+  var framed = false;
+  try { framed = window.top !== window.self; } catch (e) { framed = true; }
+  if (framed) {
+    try { window.top.location = window.self.location; } catch (e) {}
+    document.documentElement.style.visibility = 'hidden';
+    addEventListener('DOMContentLoaded', function () {
+      var a = document.createElement('a');
+      a.href = location.href; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = '작심삼공일을 새 창에서 열기';
+      a.setAttribute('style', 'visibility:visible;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#111;color:#fff;font:600 18px sans-serif;text-decoration:underline;z-index:2147483647');
+      document.body.innerHTML = '';
+      document.body.appendChild(a);
+    });
+  }
 
   /* 테마·글자 크기·낮 테마를 첫 페인트 전에 결정 */
   try {
