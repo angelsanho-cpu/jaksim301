@@ -122,7 +122,7 @@ def main():
           and "univ: '대학생·취준'" in jsrc and "work: '직장인·부모'" in jsrc
           and "low: '초등 저학년'" not in jsrc)
     check("사용자 지정 예시 3종 (역방향 · 보상 티켓)",
-          all(s in jsrc for s in ["부모님께 하루 1번 안부", "엄마 매일 30분 운동", "한 달 미라클 모닝"])
+          all(s in jsrc for s in ["부모님께 하루 1번 안부 인사 드리기", "엄마 매일 30분 운동", "한 달 미라클 모닝"])
           and "자녀가 용돈 보내드리기" in jsrc and "전공 도전 찬성" in jsrc)
     check("비금전 보상 티켓 로직 (0원 · 해금)",
           "function isTicket(rs)" in jsrc and "보상 해금 +1칸" in jsrc and "완성 (" in jsrc
@@ -225,7 +225,7 @@ def main():
         pg.wait_for_timeout(400)
         life = js(pg, """() => [...document.querySelectorAll('.pack-list .preset-card')].map(c => ({
               goal: c.getAttribute('data-goal'), cn: c.getAttribute('data-cn'), tk: c.getAttribute('data-tk') }))""")
-        check("생활습관 팩에 '부모님께 하루 1번 안부'", any(c["goal"] == "부모님께 하루 1번 안부" for c in life), life)
+        check("생활습관 팩에 '부모님께 하루 1번 안부'", any(c["goal"].startswith("부모님께 하루 1번 안부") for c in life), life)
         click(pg, '.chip[data-act="pack-cat"][data-cat="health"]')
         pg.wait_for_timeout(400)
         health = js(pg, """() => [...document.querySelectorAll('.pack-list .preset-card')].map(c => ({

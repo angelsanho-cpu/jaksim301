@@ -410,7 +410,7 @@
     { cat: 'study', ages: ['work'], goal: '한 달 미라클 모닝', icon: 'sun', sub: '성공하면 전공 도전 찬성', ticket: '전공 도전 찬성권', cn: '나', sn: '부모님', hot: 1, passDays: 27 },
     { cat: 'study', ages: ['work'], goal: '자기 전 20분 책 읽기', icon: 'book', sub: '하루 마무리', perDay: 5000, passDays: 27 },
     { cat: 'study', ages: ['work'], goal: '하루 15분 배우기', icon: 'type', sub: '온라인 강의', perDay: 5000, passDays: 27 },
-    { cat: 'life', ages: ['work'], goal: '부모님께 하루 1번 안부', icon: 'heart', sub: '전화 한 통', ticket: '부모님과 저녁 한 끼', cn: '나', sn: '부모님', hot: 1, passDays: 27 },
+    { cat: 'life', ages: ['work'], goal: '부모님께 하루 1번 안부 인사 드리기', icon: 'heart', sub: '전화 한 통', ticket: '부모님과 저녁 한 끼', cn: '나', sn: '부모님', hot: 1, passDays: 27 },
     { cat: 'life', ages: ['work'], goal: '아침 10분 명상', icon: 'moon', sub: '하루 시작', perDay: 5000, passDays: 27 },
     { cat: 'life', ages: ['work'], goal: '집안일 15분', icon: 'broom', sub: '매일 한 번', perDay: 5000, passDays: 27 },
     { cat: 'health', ages: ['work'], goal: '엄마 매일 30분 운동', icon: 'flame', sub: '자녀가 용돈 보내드리기', perDay: 5000, passDays: 27, cn: '엄마', sn: '자녀', hot: 1 },
