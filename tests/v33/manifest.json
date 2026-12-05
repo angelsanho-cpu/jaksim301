@@ -436,9 +436,9 @@
    "file": "privacy.html",
    "probe": "개정 v3.3",
    "next": {
-    "ver": "v3.6",
     "file": "privacy.html",
-    "probe": "개정 v3.6"
+    "probe": "개정 v3.7",
+    "why": "버전은 v3.7 에서 올라감"
    }
   },
   {
@@ -476,9 +476,9 @@
    "file": "terms.html",
    "probe": "개정 v3.3",
    "next": {
-    "ver": "v3.6",
     "file": "terms.html",
-    "probe": "개정 v3.6"
+    "probe": "개정 v3.7",
+    "why": "버전은 v3.7 에서 올라감"
    }
   },
   {
@@ -1731,9 +1731,9 @@
    "file": "app.js",
    "probe": "VERSION: '3.3',",
    "next": {
-    "ver": "v3.6",
     "file": "app.js",
-    "probe": "VERSION: '3.6',"
+    "probe": "VERSION: '3.7'",
+    "why": "버전은 v3.7 에서 올라감"
    }
   },
   {
@@ -1743,9 +1743,9 @@
    "file": "index.html",
    "probe": "app.js?v=38",
    "next": {
-    "ver": "v3.6",
     "file": "index.html",
-    "probe": "app.js?v=43"
+    "probe": "app.js?v=44",
+    "why": "버전은 v3.7 에서 올라감"
    }
   },
   {
@@ -1755,9 +1755,9 @@
    "file": "index.html",
    "probe": "style.css?v=38",
    "next": {
-    "ver": "v3.6",
     "file": "index.html",
-    "probe": "style.css?v=43"
+    "probe": "style.css?v=44",
+    "why": "버전은 v3.7 에서 올라감"
    }
   },
   {
@@ -1767,9 +1767,9 @@
    "file": "sw.js",
    "probe": "jaksim301-v33-38",
    "next": {
-    "ver": "v3.6",
     "file": "sw.js",
-    "probe": "jaksim301-v36-43"
+    "probe": "jaksim301-v37-44",
+    "why": "버전은 v3.7 에서 올라감"
    }
   },
   {

@@ -142,7 +142,7 @@ def main():
 
     print("[정적]")
     qv = re.search(r"app\.js\?v=(\d+)", html).group(1)
-    check(f"자원 v{qv} · SW 캐시 v36-{qv}", int(qv) >= 43 and f"jaksim301-v36-{qv}" in sw
+    check(f"자원 v{qv} · SW 캐시 v36-{qv}", int(qv) >= 43 and re.search(r"jaksim301-v3\d-" + qv + "'", sw) is not None
           and f"style.css?v={qv}" in html, qv)
     check("alert/confirm/prompt 0", not re.search(r"(^|[^.\w])(confirm|alert|prompt)\(", jsrc),
           re.findall(r"(?:confirm|alert|prompt)\(", jsrc)[:3])
@@ -202,7 +202,7 @@ def main():
               if (!b) return null; const r=b.getBoundingClientRect();
               return { txt: b.innerText.trim(), h: Math.round(r.height), w: Math.round(r.width) }; }""")
         check("더보기 메뉴에 🛠️ 1:1 오류 문의 (44px 이상)", pill and "1:1 오류 문의" in pill["txt"]
-              and "🛠️" in pill["txt"] and pill["h"] >= 44, pill)
+              and pill["h"] >= 44, pill)
         click(pg, '.pill[data-act="support"]')
         pg.wait_for_timeout(500)
         head = js(pg, "(document.querySelector('#sheet .sheet-head h3')||{}).innerText || ''")

@@ -114,7 +114,7 @@ def main():
     qv = re.search(r"app\.js\?v=(\d+)", html).group(1)
     check(f"앱 v3.6 · 자원 v{qv} · SW 캐시 v36-{qv}",
           mv and mv.group(1) == "3" and int(mv.group(2)) >= 6 and int(qv) >= 43
-          and f"jaksim301-v36-{qv}" in sw and f"style.css?v={qv}" in html
+          and re.search(r"jaksim301-v3\d-" + qv + "'", sw) is not None and f"style.css?v={qv}" in html
           and f"./app.js?v={qv}" in sw, (mv and mv.group(0), qv))
     check("추천 팩 4개 대상 (초등·청소년·대학생·취준·직장인·부모)",
           "var AGE_KEYS = ['elem', 'teen', 'univ', 'work']" in jsrc
@@ -253,7 +253,8 @@ def main():
         check("미리보기에 보상 티켓 이름", draft and "전공 도전 찬성권" in draft["preview"], draft and draft["preview"])
         check("성인 계약 이름 (나 / 부모님)", draft and draft["nameC"] == "나" and draft["nameS"] == "부모님", draft)
         check("계약 만들기 예시에 사용자 지정 3종",
-              draft and all(any(k in c for c in draft["chips"]) for k in ["안부", "미라클 모닝", "엄마 매일 30분 운동"]),
+              # v3.7 : 입력칸에 이미 들어간 약속(미라클 모닝)은 칩에서 빠진다
+              draft and all(any(k in c for c in draft["chips"]) for k in ["안부", "엄마 매일 30분 운동"]),
               draft and draft["chips"])
         pg.screenshot(path=os.path.join(OUT, "04-create-ticket-390.png"))
         pg.fill("#ticketInput", "오디션 지원권")
