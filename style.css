@@ -220,7 +220,7 @@ html[data-theme="receipt"] .kicker { font-family: var(--mono); letter-spacing: 0
   font-size: 13px; line-height: 1.65; color: var(--ink-3);
   text-align: center; margin: 12px 0 0; word-break: keep-all;
 }
-html[data-theme="receipt"] .fineprint { font-family: var(--mono); font-size: 13.5px; }
+html[data-theme="receipt"] .fineprint { font-family: var(--mono); font-size: 13px; }
 
 /* ---------- 공통 : 버튼 ---------- */
 .cta {
@@ -269,7 +269,7 @@ html[data-theme="photo"] .hero-eyebrow { color: var(--lime); }
 .hero-title em { font-style: normal; }
 html[data-theme="photo"] .hero-title em { color: var(--lime); }
 html[data-theme="receipt"] .hero-title em { color: var(--red); }
-html[data-theme="receipt"] .hero-title { font-family: var(--mono); font-size: 28px; line-height: 1.34; letter-spacing: -0.02em; }
+html[data-theme="receipt"] .hero-title { font-family: var(--mono); font-size: 30px; line-height: 1.34; letter-spacing: -0.02em; }
 .hero-sub {
   margin-top: 13px; font-size: 14px; line-height: 1.65; color: var(--ink-2);
   letter-spacing: -0.01em; word-break: keep-all;
@@ -321,12 +321,12 @@ html[data-theme="receipt"] .hero-board-cap { font-family: var(--mono); }
 }
 html[data-theme="receipt"] .preset-card { border-radius: 3px; background: transparent; border: 1px dashed var(--line-2); }
 .preset-card .em { font-size: 20px; width: 26px; text-align: center; flex: 0 0 auto; }
-.preset-card b { display: block; font-size: 14px; letter-spacing: -0.02em; }
+.preset-card b { display: block; font-size: 15px; letter-spacing: -0.02em; }
 .preset-card span { display: block; font-size: 13px; color: var(--ink-3); margin-top: 3px; }
 .preset-card .idx { margin-left: auto; font-size: 13.5px; font-weight: 700; color: var(--ink-3); font-family: var(--mono); }
 
 .how { margin-top: 28px; }
-.how h3 { font-size: 13px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.02em; }
+.how h3 { font-size: 15px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.02em; }
 html[data-theme="receipt"] .how h3 { font-family: var(--mono); letter-spacing: 0.02em; }
 .how ol { list-style: none; padding: 0; margin: 11px 0 0; display: grid; gap: 1px; }
 .how li {
@@ -353,8 +353,8 @@ html[data-theme="receipt"] .how li .n { border: 1px solid var(--line-2); border-
   display: block; font-size: 14px; font-weight: 700; letter-spacing: -0.03em;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-html[data-theme="receipt"] .room-name b { font-family: var(--mono); font-size: 13px; letter-spacing: 0; }
-.room-name span { display: block; font-size: 13.5px; color: var(--ink-3); margin-top: 3px; font-family: var(--mono); letter-spacing: 0.02em; }
+html[data-theme="receipt"] .room-name b { font-family: var(--mono); font-size: 15px; letter-spacing: 0; }
+.room-name span { display: block; font-size: 13px; color: var(--ink-3); margin-top: 3px; font-family: var(--mono); letter-spacing: 0.02em; }
 .room-head .theme-sw { margin-left: auto; }
 
 .role-row {
@@ -372,7 +372,7 @@ html[data-theme="receipt"] .room-name b { font-family: var(--mono); font-size: 1
 }
 html[data-theme="photo"] .role-chip i { background: var(--blue); color: #fff; }
 html[data-theme="receipt"] .role-chip i { background: var(--ink); color: var(--paper); border-radius: 2px; }
-.role-row .switch { margin-left: auto; font-size: 13.5px; color: var(--ink-3); font-weight: 600; padding: 6px 2px; }
+.role-row .switch { margin-left: auto; font-size: 13px; color: var(--ink-3); font-weight: 600; padding: 0 4px; }
 html[data-theme="receipt"] .role-chip { border-radius: 3px; border: 1px dashed var(--line-2); background: transparent; font-family: var(--mono); }
 
 /* ---------- 저금통 ---------- */
@@ -390,7 +390,7 @@ html[data-theme="receipt"] .pot-amount { font-family: var(--print); font-size: 3
 .pot-right { text-align: right; flex: 0 0 auto; }
 .pot-right b { display: block; font-size: 22px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; }
 html[data-theme="photo"] .pot-right b { color: var(--lime); }
-.pot-right span { font-size: 13.5px; color: var(--ink-3); font-weight: 600; }
+.pot-right span { font-size: 13px; color: var(--ink-3); font-weight: 600; }
 .pot-bar {
   margin-top: 15px; height: 8px; border-radius: 999px; overflow: hidden;
   background: rgba(255, 255, 255, 0.07);
@@ -401,17 +401,17 @@ html[data-theme="receipt"] .pot-bar { height: 10px; border-radius: 2px; backgrou
 }
 html[data-theme="photo"] .pot-bar i { background: linear-gradient(90deg, var(--blue), var(--lime)); }
 html[data-theme="receipt"] .pot-bar i { background: repeating-linear-gradient(135deg, var(--ink) 0 6px, #3a332a 6px 7px); border-radius: 1px; }
-.pot-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 9px; font-size: 13.5px; color: var(--ink-3); font-weight: 600; }
+.pot-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 9px; font-size: 13px; color: var(--ink-3); font-weight: 600; }
 html[data-theme="receipt"] .pot-foot { font-family: var(--mono); font-size: 13.5px; }
 .pot-foot .r { color: var(--ink-2); }
 
 /* ---------- 30칸 : 포토 모자이크 / 스탬프 ---------- */
-.board-card { margin-top: 12px; padding: 15px 15px 14px; }
+.board-card { margin-top: 12px; padding: 16px 10px 14px; }
 html[data-theme="photo"] .board-card { background: linear-gradient(180deg, #12151B 0%, #0D0F14 100%); }
 .board-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; }
-.board-top .t { font-size: 13px; font-weight: 700; letter-spacing: -0.02em; }
+.board-top .t { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; }
 html[data-theme="receipt"] .board-top .t { font-family: var(--mono); font-size: 13px; letter-spacing: 0.02em; }
-.board-top .c { font-size: 13.5px; font-weight: 700; color: var(--ink-3); font-family: var(--mono); }
+.board-top .c { font-size: 14.5px; font-weight: 700; color: var(--ink-3); font-family: var(--mono); }
 
 .mosaic { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
 .mcell {
@@ -430,7 +430,7 @@ html[data-theme="receipt"] .board-top .t { font-family: var(--mono); font-size: 
 .mcell.done { box-shadow: inset 0 0 0 1px rgba(200,255,0,0.28); }
 .mcell.done .num { color: #EAFFB0; }
 .mcell.done-ph { background: linear-gradient(150deg, #2B3A12, #10140B); }
-.mcell .check { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center; font-size: 16px; color: var(--lime); font-weight: 700; }
+.mcell .check { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center; font-size: 24px; color: var(--lime); font-weight: 700; }
 .mcell .memosnip {
   position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 5px 4px;
   font-size: 13.5px; line-height: 1.25; color: rgba(255,255,255,0.86);
@@ -465,9 +465,9 @@ html[data-theme="receipt"] .board-top .t { font-family: var(--mono); font-size: 
   position: absolute; right: 3px; bottom: 3px; width: 13px; height: 13px; border-radius: 4px;
   display: grid; place-items: center; font-size: 13.5px; background: rgba(0,0,0,0.55); color: #fff;
 }
-.board-legend { display: flex; gap: 12px; margin-top: 11px; font-size: 13.5px; color: var(--ink-3); font-weight: 600; }
+.board-legend { display: flex; gap: 14px; margin-top: 11px; font-size: 13px; color: var(--ink-3); font-weight: 600; }
 .board-legend span { display: inline-flex; align-items: center; gap: 4px; }
-.board-legend i { width: 8px; height: 8px; border-radius: 3px; display: block; }
+.board-legend i { width: 10px; height: 10px; border-radius: 3px; display: block; }
 .board-legend i.d { background: var(--lime); }
 .board-legend i.s { background: repeating-linear-gradient(135deg, #3D4653 0 2px, #1E232B 2px 4px); }
 .board-legend i.t { border: 1px solid var(--lime); }
@@ -478,7 +478,7 @@ html[data-theme="receipt"] .mcell img { display: none; }
 html[data-theme="receipt"] .mcell {
   border-radius: 2px; background: transparent; border: 1px dashed rgba(20,17,13,0.22); overflow: visible;
 }
-html[data-theme="receipt"] .mcell .num { left: 3px; top: 2px; font-size: 13.5px; color: var(--ink-3); text-shadow: none; }
+html[data-theme="receipt"] .mcell .num { left: 5px; top: 4px; font-size: 14.5px; color: var(--ink-3); text-shadow: none; }
 html[data-theme="receipt"] .mcell.done { box-shadow: none; background: transparent; }
 html[data-theme="receipt"] .mcell.done::before {
   content: ""; position: absolute; top: 5px; bottom: 5px; left: 4px; right: 4px; border: 1.5px solid var(--red);
@@ -519,10 +519,10 @@ html[data-theme="photo"] .today-card {
 .tc-kicker { font-size: 13.5px; font-weight: 700; letter-spacing: 0.02em; color: var(--ink-3); }
 html[data-theme="photo"] .tc-kicker { color: var(--lime); }
 html[data-theme="receipt"] .tc-kicker { font-family: var(--mono); letter-spacing: 0.02em; }
-.tc-title { margin-top: 7px; font-size: 20px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.35; }
-html[data-theme="receipt"] .tc-title { font-family: var(--mono); font-size: 15px; letter-spacing: -0.01em; }
+.tc-title { margin-top: 7px; font-size: clamp(21px, 6.4vw, 27px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.35; }
+html[data-theme="receipt"] .tc-title { font-family: var(--mono); font-size: 20px; letter-spacing: -0.01em; }
 .tc-sub { margin-top: 6px; font-size: 13px; line-height: 1.6; color: var(--ink-2); word-break: keep-all; }
-html[data-theme="receipt"] .tc-sub { font-family: var(--mono); font-size: 13.5px; }
+html[data-theme="receipt"] .tc-sub { font-family: var(--mono); font-size: 13px; }
 .big-btn {
   width: 100%; margin-top: 15px; padding: 14px 16px; border-radius: 16px;
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
@@ -535,8 +535,8 @@ html[data-theme="receipt"] .big-btn {
 }
 .big-btn:active { transform: scale(0.99); }
 .big-btn .m { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 7px; }
-html[data-theme="receipt"] .big-btn .m { font-family: var(--mono); font-size: 13px; letter-spacing: 0.02em; }
-.big-btn .s { font-size: 13.5px; font-weight: 600; opacity: 0.68; }
+html[data-theme="receipt"] .big-btn .m { font-family: var(--mono); font-size: 16px; letter-spacing: 0.02em; }
+.big-btn .s { font-size: 13px; font-weight: 600; opacity: 0.68; }
 .tc-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .tc-row .skipbtn {
   flex: 1; height: 40px; border-radius: 12px; font-size: 13px; font-weight: 600;
@@ -591,14 +591,14 @@ html[data-theme="receipt"] .sp-ico { border-radius: 3px; border: 1px dashed var(
 html[data-theme="photo"] .sp-status.ok { color: var(--lime); }
 html[data-theme="receipt"] .sp-status { font-family: var(--mono); font-size: 14px; }
 .sp-desc { margin-top: 6px; font-size: 13px; line-height: 1.65; color: var(--ink-2); word-break: keep-all; }
-html[data-theme="receipt"] .sp-desc { font-family: var(--mono); font-size: 13.5px; }
+html[data-theme="receipt"] .sp-desc { font-family: var(--mono); font-size: 13px; }
 .sp-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
 html[data-theme="receipt"] .sp-stats { border-top: 1px dashed var(--line-2); }
 .sp-stats div + div { border-left: 1px solid var(--line); }
 html[data-theme="receipt"] .sp-stats div + div { border-left: 1px dashed var(--line-2); }
 .sp-stats b { display: block; font-size: 15px; font-weight: 700; letter-spacing: -0.03em; }
 html[data-theme="receipt"] .sp-stats b { font-family: var(--mono); font-size: 13px; }
-.sp-stats span { display: block; font-size: 13.5px; color: var(--ink-3); margin-top: 3px; }
+.sp-stats span { display: block; font-size: 13px; color: var(--ink-3); margin-top: 3px; }
 
 .nudge-banner {
   display: flex; align-items: center; gap: 9px; margin-top: 12px;
@@ -629,11 +629,11 @@ html[data-theme="receipt"] .tabbar { border-top: 1px dashed var(--line-2); }
 .tabbar button.on .ti { filter: none; }
 html[data-theme="photo"] .tabbar button.on { color: var(--lime); }
 html[data-theme="receipt"] .tabbar button.on { color: var(--red); }
-html[data-theme="receipt"] .tabbar button { font-family: var(--mono); font-size: 13.5px; }
+html[data-theme="receipt"] .tabbar button { font-family: var(--mono); font-size: 13px; }
 
 /* =========================  정산 · 영수증  ========================= */
 .settle-top { padding: 22px 18px; }
-.set-label { font-size: 13.5px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.02em; }
+.set-label { font-size: 13px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.02em; }
 html[data-theme="receipt"] .set-label { font-family: var(--mono); }
 .set-amount {
   margin-top: 8px; font-size: 44px; font-weight: 800; letter-spacing: -0.05em; line-height: 1;
@@ -660,7 +660,7 @@ html[data-theme="receipt"] .ledger .row { border-bottom: 1px dashed var(--line-2
 .ledger .row:last-child { border-bottom: 0; }
 .ledger .row span { color: var(--ink-2); }
 .ledger .row b { font-weight: 700; letter-spacing: -0.01em; text-align: right; }
-.ledger .row b.big { font-size: 17px; }
+.ledger .row b.big { font-size: 18px; }
 html[data-theme="photo"] .ledger .row b.big { color: var(--lime); }
 html[data-theme="receipt"] .ledger .row b.big { color: var(--red); font-size: 14px; }
 
@@ -687,8 +687,8 @@ html[data-theme="receipt"] .section-h h3 { font-family: var(--mono); font-size: 
 .tl-body { flex: 1; min-width: 0; padding-bottom: 9px; border-bottom: 1px solid var(--line); }
 html[data-theme="receipt"] .tl-body { border-bottom: 1px dashed var(--line-2); }
 .tl-item:last-child .tl-body { border-bottom: 0; }
-.tl-body b { display: block; font-size: 13px; font-weight: 600; }
-.tl-body span { display: block; font-size: 13.5px; color: var(--ink-3); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-body b { display: block; font-size: 14px; font-weight: 600; }
+.tl-body span { display: block; font-size: 13px; color: var(--ink-3); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tl-amt { flex: 0 0 auto; font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--ink-2); padding-top: 2px; }
 html[data-theme="photo"] .tl-amt.plus { color: var(--lime); }
 
@@ -704,7 +704,7 @@ html[data-theme="receipt"] .cc-head { border-bottom: 1px dashed var(--line-2); }
 html[data-theme="photo"] .cc-seal { border: 1.5px solid var(--lime); color: var(--lime); }
 html[data-theme="receipt"] .cc-seal { border: 2px solid var(--red); color: var(--red); }
 .cc-title { margin-top: 14px; font-size: 20px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.35; word-break: keep-all; }
-html[data-theme="receipt"] .cc-title { font-family: var(--mono); font-size: 16px; }
+html[data-theme="receipt"] .cc-title { font-family: var(--mono); font-size: 20px; }
 .cc-parties { display: flex; gap: 14px; margin-top: 10px; font-size: 13px; color: var(--ink-2); flex-wrap: wrap; }
 .cc-parties b { color: var(--ink); }
 .cc-clauses { margin-top: 14px; display: grid; gap: 9px; }
@@ -715,10 +715,10 @@ html[data-theme="receipt"] .cc-title { font-family: var(--mono); font-size: 16px
 }
 html[data-theme="receipt"] .cc-clauses em { border: 1px solid var(--line-2); background: transparent; border-radius: 2px; }
 .cc-clauses b { color: var(--ink); font-weight: 700; }
-.cc-note { margin-top: 14px; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.6; color: var(--ink-3); background: var(--chip); }
+.cc-note { margin-top: 14px; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.6; color: var(--ink-3); background: var(--chip); }
 html[data-theme="receipt"] .cc-note { border: 1px dashed var(--line-2); background: transparent; font-family: var(--mono); }
 .cc-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
-.cc-sign span { display: block; font-size: 13.5px; color: var(--ink-3); font-weight: 600; }
+.cc-sign span { display: block; font-size: 13px; color: var(--ink-3); font-weight: 600; }
 .cc-sign .line { margin-top: 8px; height: 62px; border-bottom: 1px solid var(--line-2); position: relative; }
 .cc-sign .line img { position: absolute; left: 0; bottom: 4px; max-height: 56px; max-width: 100%; }
 html[data-theme="photo"] .cc-sign .line img { filter: invert(1) brightness(1.35); }
@@ -756,7 +756,7 @@ html[data-theme="receipt"] .rcpt-wrap::after {
 .rc-head { text-align: center; padding-bottom: 12px; border-bottom: 1px dashed var(--line-2); }
 .rc-brand { font-family: var(--print); font-size: 15px; font-weight: 600; letter-spacing: 0.28em; }
 .rc-sub { margin-top: 5px; font-family: var(--print); font-size: 13.5px; color: var(--ink-3); letter-spacing: 0.14em; }
-.rc-meta { margin-top: 12px; display: grid; gap: 4px; font-family: var(--print); font-size: 13.5px; color: var(--ink-2); }
+.rc-meta { margin-top: 12px; display: grid; gap: 4px; font-family: var(--print); font-size: 13px; color: var(--ink-2); }
 .rc-meta div { display: flex; justify-content: space-between; gap: 10px; }
 .rc-hr { margin: 12px 0; border: 0; border-top: 1px dashed var(--line-2); }
 .rc-line { display: flex; justify-content: space-between; gap: 10px; font-family: var(--print); font-size: 13px; padding: 5px 0; }
@@ -779,7 +779,7 @@ html[data-theme="receipt"] .rcpt-wrap::after {
   transform: rotate(-11deg); opacity: 0.72; pointer-events: none;
 }
 .rc-stamp b { display: block; font-family: var(--print); font-size: 13px; color: var(--red); letter-spacing: 0.06em; }
-.rc-stamp span { display: block; font-family: var(--print); font-size: 13.5px; color: var(--red); margin-top: 2px; }
+.rc-stamp span { display: block; font-family: var(--print); font-size: 13.5px; color: var(--red); margin-top: 2px; white-space: nowrap; letter-spacing: -0.02em; }
 
 /* photo 테마의 정산·계약 카드 */
 html[data-theme="photo"] .glow-card {
@@ -792,7 +792,7 @@ html[data-theme="photo"] .glow-card {
 /* ============================  CREATE  ============================ */
 .create-head { padding: 4px 0 6px; }
 .create-head h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.045em; line-height: 1.3; }
-html[data-theme="receipt"] .create-head h2 { font-family: var(--mono); font-size: 20px; letter-spacing: -0.01em; }
+html[data-theme="receipt"] .create-head h2 { font-family: var(--mono); font-size: 24px; letter-spacing: -0.01em; }
 .create-head p { margin-top: 7px; font-size: 13px; color: var(--ink-2); line-height: 1.6; }
 
 .ticket-preview {
@@ -829,7 +829,7 @@ html[data-theme="receipt"] .tp-tag { color: var(--ink-3); }
   margin-top: 12px; font-size: 22px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.3;
   word-break: keep-all; min-height: 58px;
 }
-html[data-theme="receipt"] .tp-title { font-family: var(--mono); font-size: 17px; letter-spacing: -0.02em; }
+html[data-theme="receipt"] .tp-title { font-family: var(--mono); font-size: 20px; letter-spacing: -0.02em; }
 .tp-meta { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
 .tp-meta span {
   font-size: 13.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
@@ -875,7 +875,7 @@ html[data-theme="photo"] .theme-pick button.on { border-color: var(--lime); back
   font-size: 13px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.04em;
 }
 html[data-theme="receipt"] .field > label { font-family: var(--mono); letter-spacing: 0.02em; }
-.field .counter { font-size: 13.5px; color: var(--ink-3); font-family: var(--mono); font-weight: 600; }
+.field .counter { font-size: 13px; color: var(--ink-3); font-family: var(--mono); font-weight: 600; }
 .input {
   width: 100%; margin-top: 9px; height: 48px; padding: 0 14px;
   border-radius: 12px; border: 1px solid var(--line); background: var(--card);
@@ -911,12 +911,12 @@ html[data-theme="receipt"] .chip { border-radius: 2px; border-style: dashed; fon
 html[data-theme="receipt"] .chip.on { border-style: solid; border-color: var(--red); color: var(--red); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 9px; padding: 4px; border-radius: 12px; background: var(--chip); }
 html[data-theme="receipt"] .seg { border-radius: 2px; background: transparent; border: 1px dashed var(--line-2); }
-.seg button { height: 40px; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.seg button { height: 44px; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--ink-3); }
 .seg button.on { background: var(--card-2); color: var(--ink); }
 html[data-theme="photo"] .seg button.on { background: var(--lime); color: #0A0B0E; }
 html[data-theme="receipt"] .seg button.on { background: var(--ink); color: var(--paper); border-radius: 1px; font-family: var(--mono); }
 .hint { margin-top: 8px; font-size: 13.5px; color: var(--ink-3); line-height: 1.55; word-break: keep-all; }
-html[data-theme="receipt"] .hint { font-family: var(--mono); font-size: 13.5px; }
+html[data-theme="receipt"] .hint { font-family: var(--mono); font-size: 13px; }
 
 .sign-box {
   position: relative; margin-top: 9px; height: 150px; border-radius: 12px;
@@ -965,12 +965,12 @@ html[data-theme="receipt"] .sheet-panel { border-radius: 3px 3px 0 0; border-top
 @keyframes sheetUp { from { transform: translateY(30px); opacity: .5; } to { transform: none; opacity: 1; } }
 .sheet-grab { width: 38px; height: 4px; border-radius: 2px; background: var(--line-2); margin: 4px auto 12px; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 0 12px; }
-.sheet-head h3 { font-size: 16px; font-weight: 700; letter-spacing: -0.03em; }
-html[data-theme="receipt"] .sheet-head h3 { font-family: var(--mono); font-size: 13px; letter-spacing: 0.02em; }
-.sheet-head .x { width: 32px; height: 32px; border-radius: 50%; background: var(--chip); color: var(--ink-2); font-size: 13px; }
+.sheet-head h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.03em; }
+html[data-theme="receipt"] .sheet-head h3 { font-family: var(--mono); font-size: 17px; letter-spacing: 0.02em; }
+.sheet-head .x { width: 44px; height: 44px; border-radius: 50%; background: var(--chip); color: var(--ink-2); font-size: 13px; }
 html[data-theme="receipt"] .sheet-head .x { border-radius: 2px; border: 1px dashed var(--line-2); background: transparent; }
 .slead { font-size: 13px; line-height: 1.6; color: var(--ink-2); margin-bottom: 12px; word-break: keep-all; }
-html[data-theme="receipt"] .slead { font-family: var(--mono); font-size: 13.5px; }
+html[data-theme="receipt"] .slead { font-family: var(--mono); font-size: 13px; }
 .photo-drop {
   display: block; position: relative; border-radius: 16px; overflow: hidden;
   border: 1px dashed var(--line-2); background: var(--card); min-height: 150px;
@@ -979,8 +979,8 @@ html[data-theme="receipt"] .slead { font-family: var(--mono); font-size: 13.5px;
 .photo-drop input { display: none; }
 .photo-drop .pd-empty { padding: 22px; display: grid; gap: 4px; justify-items: center; }
 .photo-drop .cam { font-size: 24px; }
-.photo-drop b { font-size: 13px; font-weight: 700; }
-.photo-drop span { font-size: 13.5px; color: var(--ink-3); }
+.photo-drop b { font-size: 14px; font-weight: 700; }
+.photo-drop span { font-size: 13px; color: var(--ink-3); }
 .photo-drop img { width: 100%; max-height: 300px; object-fit: cover; }
 .photo-drop .pd-change {
   position: absolute; right: 10px; bottom: 10px; padding: 5px 9px; border-radius: 999px;
@@ -1022,14 +1022,14 @@ html[data-theme="receipt"] .invite-msg { background: transparent; border: 1px da
 
 /* ---------- 토스트 ---------- */
 .toast {
-  position: fixed; left: 50%; bottom: 86px; transform: translate(-50%, 12px);
+  position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translate(-50%, -12px);
   z-index: 120; max-width: 86vw; padding: 11px 16px; border-radius: 999px;
   font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none;
   transition: opacity .22s, transform .22s;
   background: rgba(20, 22, 28, 0.94); color: #fff;
   box-shadow: 0 12px 30px rgba(0,0,0,0.35);
 }
-html[data-theme="receipt"] .toast { border-radius: 2px; background: var(--ink); font-family: var(--mono); font-size: 13.5px; }
+html[data-theme="receipt"] .toast { border-radius: 2px; background: var(--ink); font-family: var(--mono); font-size: 13px; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.big { padding: 13px 20px; font-size: 13px; }
 
@@ -1186,7 +1186,7 @@ html[data-theme="receipt"] .ledger .row b.big,
 html[data-theme="receipt"] .done-foot .plus { color: var(--ink); }
 
 /* --- 30칸: 아직 오지 않은 날은 가볍게 --- */
-.mcell .num { font-size: 13.5px; font-weight: 600; left: 6px; top: 5px; }
+.mcell .num { font-size: 15px; font-weight: 600; left: 6px; top: 5px; }
 html[data-theme="photo"] .mcell.future { background: rgba(255,255,255,0.025); border-color: transparent; }
 html[data-theme="photo"] .mcell.future .num { color: #6B7484; }
 html[data-theme="photo"] .mcell.miss { background: rgba(255,255,255,0.04); border-color: transparent; }
@@ -1194,9 +1194,9 @@ html[data-theme="photo"] .mcell.miss .num { color: #5C6573; }
 html[data-theme="photo"] .mcell.skip { border-color: transparent; }
 html[data-theme="photo"] .mcell .today-txt { font-size: 13.5px; letter-spacing: 0.04em; font-weight: 700; }
 html[data-theme="receipt"] .mcell.future { border-color: rgba(20,17,13,0.10); }
-html[data-theme="receipt"] .mcell .num { font-family: var(--print); font-size: 13.5px; }
+html[data-theme="receipt"] .mcell .num { font-family: var(--print); font-size: 14.5px; }
 html[data-theme="receipt"] .mcell.today .num { font-size: 13.5px; }
-html[data-theme="receipt"] .mcell.done::after { font-family: var(--print); font-size: 13.5px; font-weight: 600; letter-spacing: 0; }
+html[data-theme="receipt"] .mcell.done::after { font-family: var(--print); font-size: 13px; font-weight: 600; letter-spacing: 0; }
 html[data-theme="receipt"] .mcell.today:not(.done)::after { font-family: var(--print); font-size: 13.5px; letter-spacing: 0; }
 html[data-theme="receipt"] .mcell .cam { display: none; }
 .board-legend { font-size: 13px; gap: 14px; }
@@ -1231,7 +1231,7 @@ html[data-theme="receipt"] .preview-bar button { background: var(--ink); color: 
 .room .today-card, .room .sp-card { margin-top: 4px; }
 .room .pot { margin-top: 12px; }
 html[data-theme="receipt"] .room .rcpt-wrap { margin-top: 22px; }
-.tc-title { font-size: 20px; font-weight: 700; }
+.tc-title { font-size: clamp(21px, 6.4vw, 27px); font-weight: 700; }
 .tc-sub { font-size: 13px; }
 .big-btn .m { font-size: 16px; font-weight: 700; }
 .big-btn .s { font-size: 13px; font-weight: 500; opacity: .72; }
@@ -1356,7 +1356,7 @@ html[data-theme="receipt"] .menu-item.danger .mi-t, html[data-theme="receipt"] .
 .contract-actions .cta { font-size: 15px; }
 
 /* --- 기타 크기 바로잡기 --- */
-.theme-sw button { font-size: 13px; font-weight: 600; height: 30px; padding: 0 10px; }
+.theme-sw button { font-size: 13px; font-weight: 600; height: 44px; padding: 0 12px; }
 .hero-eyebrow { font-size: 13px; letter-spacing: 0.02em; font-weight: 600; }
 .hero-board-cap { font-size: 13px; font-weight: 500; }
 .preset-card b { font-size: 15px; font-weight: 600; }
@@ -1860,8 +1860,8 @@ html[data-theme="receipt"] :focus-visible { outline-color: var(--red); }
 /* v2.5 : 남은 터치 타겟 보정 */
 .pill { min-height: 44px; }
 .role-row .switch { min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; }
-.theme-sw { padding: 5px; }
-.theme-sw button { height: 34px; padding: 0 10px; position: relative; }
+.theme-sw { padding: 2px; }
+.theme-sw button { height: 44px; padding: 0 12px; position: relative; }
 .theme-sw button::after { content: ""; position: absolute; left: 0; right: 0; top: -5px; bottom: -5px; }
 .mine-filter button { min-height: 44px; }
 
@@ -1946,7 +1946,7 @@ html[data-theme="receipt"] .amend-btn { border-radius: 3px; color: var(--ink); }
 
 /* =========================  v2.7  안정성 · 카메라 · 알림  ========================= */
 .fail-bar.soft { background: var(--chip); color: var(--ink-2); border-color: var(--line-2); }
-.sync-health { display: flex; align-items: center; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 14px; font-size: 12px; color: var(--ink-3); text-align: center; }
+.sync-health { display: flex; align-items: center; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 14px; font-size: var(--fs-xs); color: var(--ink-3); text-align: center; }
 
 /* 앱 카메라 */
 .cam-open {
@@ -1962,7 +1962,7 @@ html[data-theme="receipt"] .cam-open { background: var(--ink); color: var(--pape
 .cam-layer video { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
 .cam-layer video.mirror { transform: scaleX(-1); }
 .cam-top { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(12px + env(safe-area-inset-top)) 16px 10px; background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,0)); }
-.cam-x { width: 42px; height: 42px; border-radius: 50%; background: rgba(0,0,0,.45); color: #fff; display: grid; place-items: center; }
+.cam-x { width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,.45); color: #fff; display: grid; place-items: center; }
 .cam-stamp { font-size: 13px; font-weight: 600; color: #fff; background: rgba(0,0,0,.45); padding: 6px 11px; border-radius: 999px; }
 .cam-guide { position: relative; z-index: 1; flex: 1; margin: 8% 8%; border: 2px dashed rgba(255,255,255,.35); border-radius: 18px; pointer-events: none; }
 .cam-bar { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 18px 28px calc(22px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.65)); }
@@ -1971,13 +1971,13 @@ html[data-theme="receipt"] .cam-open { background: var(--ink); color: var(--pape
 .cam-shutter:active i { transform: scale(.9); }
 .cam-flip { justify-self: end; width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.18); color: #fff; display: grid; place-items: center; }
 .cam-msg { position: absolute; left: 0; right: 0; bottom: calc(118px + env(safe-area-inset-bottom)); z-index: 2; text-align: center; color: #fff; font-size: 14px; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
-.pd-src { position: absolute; left: 10px; top: 10px; padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(255,122,89,.92); color: #fff; }
+.pd-src { position: absolute; left: 10px; top: 10px; padding: 4px 9px; border-radius: 999px; font-size: var(--fs-xs); font-weight: 700; background: rgba(255,122,89,.92); color: #fff; }
 .pd-src.ok { background: rgba(200,255,0,.92); color: #0A0B0E; }
 .mcell .alb { position: absolute; right: 3px; bottom: 3px; padding: 1px 4px; border-radius: 4px; font-size: 11px; line-height: 1.2; background: rgba(0,0,0,.62); color: #fff; }
 html[data-theme="receipt"] .mcell .alb { background: transparent; color: var(--ink-2); }
 .sp-card .photo-hero { position: relative; margin: -18px -18px 14px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r) var(--r) 0 0; background: var(--card-3); }
 .sp-card .photo-hero img { width: 100%; height: 100%; object-fit: cover; }
-.sp-card .photo-hero .glass { position: absolute; left: 12px; bottom: 12px; padding: 6px 10px; border-radius: 999px; background: rgba(0,0,0,.5); color: #fff; font-size: 12px; font-weight: 700; }
+.sp-card .photo-hero .glass { position: absolute; left: 12px; bottom: 12px; padding: 6px 10px; border-radius: 999px; background: rgba(0,0,0,.5); color: #fff; font-size: var(--fs-xs); font-weight: 700; }
 html[data-theme="receipt"] .sp-card .photo-hero { border-radius: 0; }
 .cam-open[hidden] { display: none; }
 
@@ -1985,7 +1985,7 @@ html[data-theme="receipt"] .sp-card .photo-hero { border-radius: 0; }
 .remind-opt { margin-top: 14px; padding: 14px; border-radius: 14px; background: var(--card); display: grid; gap: 8px; }
 html[data-theme="receipt"] .remind-opt { background: transparent; border: 1px dashed var(--line-2); border-radius: 3px; }
 .remind-opt b { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; }
-.remind-opt b em { font-style: normal; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--chip); color: var(--ink-2); }
+.remind-opt b em { font-style: normal; font-size: var(--fs-xs); font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--chip); color: var(--ink-2); }
 .remind-opt b em.on { background: var(--lime); color: #0A0B0E; }
 html[data-theme="receipt"] .remind-opt b em.on { background: var(--ink); color: var(--paper); }
 .remind-opt span { font-size: 13px; line-height: 1.55; color: var(--ink-2); }
@@ -2000,10 +2000,10 @@ html[data-theme="receipt"] .pill.on { border-color: var(--ink); }
 .hero.compact .hero-title { font-size: 26px; }
 .cta.danger { background: var(--warn); color: #fff; box-shadow: none; }
 html[data-theme="receipt"] .cta.danger { background: var(--red); color: #fff; }
-.remind-prompt { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; padding: 10px 10px 10px 12px; border-radius: 12px; background: var(--chip); font-size: 13px; color: var(--ink-2); }
+.remind-prompt { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; padding: 6px 8px 6px 12px; border-radius: 12px; background: var(--chip); font-size: 13px; color: var(--ink-2); }
 .remind-prompt span { flex: 1; }
-.remind-prompt button { flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--ink); color: var(--bg); }
-.remind-prompt button.x { padding: 6px 9px; background: transparent; color: var(--ink-3); }
+.remind-prompt button { flex: 0 0 auto; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--ink); color: var(--bg); }
+.remind-prompt button.x { padding: 0; background: transparent; color: var(--ink-3); }
 html[data-theme="receipt"] .remind-prompt { background: transparent; border: 1px dashed var(--line-2); border-radius: 3px; }
 .sheet-head h3:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -2013,10 +2013,7 @@ html[data-theme="receipt"] .remind-prompt { background: transparent; border: 1px
 /* 시트가 열려 있으면 알림 문구를 위쪽에 (버튼을 가리지 않게) */
 /* v3.2 : :has() 를 못 읽는 iOS 14.4 에서는 선택자 목록 전체가 무효가 되어
    sheet-lock 규칙까지 사라졌다 — 두 규칙을 나눈다 (V32-002) */
-body.sheet-lock .toast { bottom: auto; top: calc(14px + env(safe-area-inset-top)); }
-@supports selector(body:has(#sheet:not([hidden]))) {
-  body:has(#sheet:not([hidden])) .toast { bottom: auto; top: calc(14px + env(safe-area-inset-top)); }
-}
+
 
 /* =========================================================================
    v2.8 — 접근성·인쇄·가독성 보완
@@ -2036,8 +2033,7 @@ html[data-theme="photo"] .mcell .num {
 html[data-theme="photo"] .mcell.future .num,
 html[data-theme="photo"] .mcell.miss .num { color: #B9C3D0; background: rgba(255, 255, 255, 0.05); }
 html[data-theme="photo"] .mcell.today .num { color: #C8FF00; background: rgba(0, 0, 0, 0.55); }
-html[data-theme="receipt"] .mcell.done::after { font-size: 12px; }
-.mcell .alb { font-size: 12px; }
+html[data-theme="receipt"] .mcell.done::after { font-size: 13px; }
 /* 3) 알림 권유·닫기 터치 44px */
 .remind-prompt { padding: 6px 8px 6px 12px; }
 .remind-prompt button { min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; }
@@ -2095,9 +2091,9 @@ html[data-theme="photo"] .trust-row .ic { color: var(--lime); }
 .trust-line { margin: 16px 0 0; text-align: center; font-size: 13px; color: var(--ink-3); display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap; }
 .update-bar { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; padding: 6px 8px 6px 12px; border-radius: 12px; background: var(--chip); border: 1px solid var(--line-2); font-size: 13px; font-weight: 600; color: var(--ink-2); }
 .update-bar span { flex: 1; }
-.update-bar button { min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 700; }
+.update-bar button { min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 700; }
 html[data-theme="photo"] .update-bar .ic { color: var(--lime); }
-.tl-meta { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-3); font-style: normal; }
+.tl-meta { display: block; margin-top: 2px; font-size: var(--fs-xs); color: var(--ink-3); font-style: normal; }
 .form-note { margin: 6px 0 0; font-size: 13px; color: var(--ink-3); }
 .form-note.warn { color: var(--warn); }
 html[data-theme="receipt"] .form-note.warn { color: var(--red); }
@@ -2117,7 +2113,7 @@ html[data-theme="photo"] .cta.danger { background: #FF7A59; }
 /* =========================  v2.9  부모·아이 2회 점검 수정  ========================= */
 /* 버튼·범례가 글자 중간에서 줄바꿈되던 것 (건너뛰 / 기, 인 / 증) */
 .tc-row .skipbtn { white-space: nowrap; gap: 6px; }
-.tc-row .skipbtn em { font-style: normal; font-size: 13px; opacity: .75; white-space: nowrap; }
+.tc-row .skipbtn em { font-style: normal; font-size: var(--fs-xs); opacity: .75; white-space: nowrap; }
 .board-legend { flex-wrap: wrap; row-gap: 6px; }
 .board-legend > span { white-space: nowrap; }
 /* 안내 띠·권유 문장은 단어 단위로 줄바꿈 (360px에서 '맞 춰', '서명하 기' 끊김) */
@@ -2128,7 +2124,6 @@ html[data-theme="photo"] .cta.danger { background: #FF7A59; }
 html[data-theme="receipt"] .sign-go { border-radius: 3px; }
 /* 알림 문구가 버튼·금액을 가리지 않게 화면 위쪽으로 */
 .toast { bottom: auto; top: calc(14px + env(safe-area-inset-top)); transform: translate(-50%, -12px); }
-.toast.show { transform: translate(-50%, 0); }
 /* 제목은 줄 길이를 고르게, 문단은 마지막 줄에 한 글자만 남지 않게 */
 .tc-title, .hero-title, .create-head h2, .cc-title, .done-hero h2, .sp-status, .consent-card .cc-t, .notice-card .nc-t { text-wrap: balance; }
 .tc-sub, .sp-desc, .rb-note, .slead, .hint, .hero-sub, .fineprint { text-wrap: pretty; }
@@ -2136,10 +2131,10 @@ html[data-theme="receipt"] .sign-go { border-radius: 3px; }
 .prep-list { list-style: none; margin: 12px 0 4px; padding: 0; display: grid; gap: 8px; }
 .prep-list li { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2); }
 .prep-list li.ok { color: var(--ink); }
-.prep-list li.ok::after { content: "완료"; margin-left: auto; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--chip); }
+.prep-list li.ok::after { content: "완료"; margin-left: auto; font-size: var(--fs-xs); font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--chip); }
 .ended-acts .gbtn { margin-top: 8px; display: inline-flex; gap: 6px; align-items: center; justify-content: center; }
-.next-remind { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: var(--ink-3); }
-.day-photo .noimg small { font-size: 12px; color: var(--ink-3); }
+.next-remind { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: var(--fs-xs); color: var(--ink-3); }
+.day-photo .noimg small { font-size: var(--fs-xs); color: var(--ink-3); }
 .day-photo { flex-direction: column; gap: 10px; }
 .day-photo .gbtn { width: auto; padding: 0 16px; min-height: 44px; }
 
@@ -2569,7 +2564,7 @@ button, a, [role="checkbox"], label.photo-drop { -webkit-tap-highlight-color: tr
 
 /* V32-054 알림 문구가 홈 인디케이터에 가리지 않게 */
 /* v3.7 : top 과 bottom 을 함께 주면 키보드가 올라온 짧은 화면에서 토스트가 세로로 늘어났다 — 위쪽 한 줄로 고정 */
-.toast { top: calc(14px + env(safe-area-inset-top)); bottom: auto; height: auto; max-height: 30vh; overflow: hidden; }
+.toast { height: auto; max-height: 30vh; overflow: hidden; }
 
 /* V32-055 확인 도장 — 부모가 한 번 누르는 도장 */
 .confirm-card {
@@ -2585,7 +2580,7 @@ button, a, [role="checkbox"], label.photo-drop { -webkit-tap-highlight-color: tr
 html[data-theme="receipt"] .confirm-card { border-radius: 3px; border-style: dashed; background: transparent; }
 html[data-theme="receipt"] .confirm-card.on .cf-ico { background: var(--red); color: #fff; }
 .confirm-card .cf-t { font-size: 14px; font-weight: 700; line-height: 1.4; }
-.confirm-card .cf-d { font-size: 12.5px; color: var(--ink-2); line-height: 1.5; margin-top: 2px; }
+.confirm-card .cf-d { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.5; margin-top: 2px; }
 .confirm-card .cf-act { margin-left: auto; flex: 0 0 auto; }
 .confirm-card .cf-act button { min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 800; background: var(--ink); color: var(--bg); }
 .confirm-card.on .cf-act button { background: transparent; color: var(--ink-2); border: 1px solid var(--line-2); }
@@ -2609,8 +2604,8 @@ html[data-theme="photo"][data-day="1"] .confirm-badge { background: rgba(63, 107
 .witness-note-row:first-of-type { border-top: 0; }
 .witness-note-row .wn-ico { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--ink-3); }
 .witness-note-row .wn-t { font-size: 13.5px; line-height: 1.5; }
-.witness-note-row .wn-d { font-size: 12px; color: var(--ink-3); }
-.witness-lock { display: flex; gap: 8px; align-items: flex-start; padding: 12px; border-radius: 12px; background: var(--chip); font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+.witness-note-row .wn-d { font-size: var(--fs-xs); color: var(--ink-3); }
+.witness-lock { display: flex; gap: 8px; align-items: flex-start; padding: 12px; border-radius: 12px; background: var(--chip); font-size: 14px; color: var(--ink-2); line-height: 1.5; }
 html[data-theme="receipt"] .witness-lock { border-radius: 3px; border: 1px dashed var(--line-2); background: transparent; }
 
 /* V32-057 형제·자매 팀 도장 */
@@ -2626,13 +2621,13 @@ html[data-theme="receipt"] .team-stamp { border-radius: 2px; background: var(--r
 .team-pick { display: flex; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
 .team-pick:first-of-type { border-top: 0; }
 .team-pick .tp-n { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 700; }
-.team-pick .tp-d { font-size: 12px; color: var(--ink-3); }
+.team-pick .tp-d { font-size: var(--fs-xs); color: var(--ink-3); }
 .team-pick button { flex: 0 0 auto; min-height: 44px; }
 
 /* V32-058 소원권 사용 표시 */
 .wish-card { border: 1px solid var(--line); }
 .wish-used { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-.wish-used span { display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 999px; background: var(--chip); font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.wish-used span { display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 999px; background: var(--chip); font-size: var(--fs-xs); font-weight: 700; color: var(--ink-2); }
 .wish-actions { display: flex; gap: 8px; margin-top: 10px; }
 .wish-actions button { flex: 1; min-height: 44px; }
 
@@ -2640,9 +2635,9 @@ html[data-theme="receipt"] .team-stamp { border-radius: 2px; background: var(--r
 .challenge-bar { display: flex; align-items: center; gap: 10px; padding: 11px 13px; margin: 2px 0 12px; border-radius: 14px; background: var(--chip); border: 1px solid var(--line); }
 .challenge-bar .cb2-ico { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--ink-2); }
 .challenge-bar .cb2-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.challenge-bar .cb2-k { display: block; font-size: 12px; font-weight: 800; color: var(--ink-3); }
+.challenge-bar .cb2-k { display: block; font-size: var(--fs-xs); font-weight: 800; color: var(--ink-3); }
 .challenge-bar .cb2-t { display: block; font-size: 13.5px; font-weight: 800; }
-.challenge-bar .cb2-d { display: block; font-size: 12px; line-height: 1.45; color: var(--ink-2); }
+.challenge-bar .cb2-d { display: block; font-size: var(--fs-xs); line-height: 1.45; color: var(--ink-2); }
 .challenge-bar .cb2-x { margin-left: auto; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 10px; font-size: 13px; color: var(--ink-3); }
 html[data-theme="receipt"] .challenge-bar { border-radius: 3px; border-style: dashed; background: transparent; }
 
@@ -2650,7 +2645,7 @@ html[data-theme="receipt"] .challenge-bar { border-radius: 3px; border-style: da
 .letter-card { border: 1px solid var(--line); }
 .letter-paper { margin-top: 10px; padding: 14px 16px; border-radius: 10px; background: var(--card-2); font-size: 14px; line-height: 1.75; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
 html[data-theme="receipt"] .letter-paper { border-radius: 2px; background: #F3EEE2; border: 1px dashed var(--line-2); font-family: var(--mono); font-size: 13px; }
-.letter-sealed { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 12.5px; color: var(--ink-3); }
+.letter-sealed { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: var(--fs-xs); color: var(--ink-3); }
 
 /* V32-061 미달 영수증 — 성공하지 못해도 남는 기록 */
 .miss-card { border: 1px solid var(--line); }
@@ -2683,8 +2678,13 @@ html[data-fs="xlarge"] { --fs-xs: 16px; --fs-s: 16.5px; --fs-m: 17px; --fs-b: 18
 html[data-fs="xlarge"] body { font-size: 18px; }
 html[data-fs="xlarge"] .fineprint, html[data-fs="xlarge"] .share-d, html[data-fs="xlarge"] .wn-d,
 html[data-fs="xlarge"] .set-sub, html[data-fs="xlarge"] .wh-d, html[data-fs="xlarge"] .witness-lock span,
-html[data-fs="xlarge"] .tc-sub, html[data-fs="xlarge"] .soft-note, html[data-fs="xlarge"] .faq details p { font-size: 17px; line-height: 1.7; }
-html[data-fs="xlarge"] .wn-t, html[data-fs="xlarge"] .wh-t { font-size: 22px; }
+html[data-fs="xlarge"] .tc-sub, html[data-fs="xlarge"] .soft-note, html[data-fs="xlarge"] .faq details p,
+html[data-fs="xlarge"] .sp-desc, html[data-fs="xlarge"] .slead, html[data-fs="xlarge"] .hint, html[data-fs="xlarge"] .rb-note,
+html[data-fs="xlarge"] .rc-line, html[data-fs="xlarge"] .rc-meta, html[data-fs="xlarge"] .tl-body span, html[data-fs="xlarge"] .mi-meta,
+html[data-fs="xlarge"] .ms-l, html[data-fs="xlarge"] .done-memo, html[data-fs="xlarge"] .week-row, html[data-fs="xlarge"] .next-item em,
+html[data-fs="xlarge"] .rep-row, html[data-fs="xlarge"] .lf-count, html[data-fs="xlarge"] .shot-guide { font-size: 17px; line-height: 1.7; }
+html[data-fs="xlarge"] .wn-t { font-size: 22px; }
+html[data-fs="xlarge"] .wh-t { font-size: 27px; }
 html[data-fs="xlarge"] .cta, html[data-fs="xlarge"] .gbtn, html[data-fs="xlarge"] .chip { font-size: 18px; min-height: 52px; }
 html[data-fs="xlarge"] .input, html[data-fs="xlarge"] .memo-input { font-size: 18px; min-height: 52px; }
 
@@ -2692,7 +2692,7 @@ html[data-fs="xlarge"] .input, html[data-fs="xlarge"] .memo-input { font-size: 1
 .wfs-ask { margin: 12px 0; padding: 14px; }
 .wfs-ask p { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 15px; margin-bottom: 10px; }
 .wfs-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.wfs-btns button { min-height: 48px; margin: 0; }
+.wfs-btns button { height: 48px; min-height: 48px; margin: 0; }
 .wchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
 .wchips .chip { min-height: 44px; }
 .wwho { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 14px; color: var(--ink-2); }
@@ -2730,7 +2730,7 @@ html[data-theme="receipt"] .toggle-line[aria-pressed="true"] .tl-box { backgroun
 .split-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 10px; }
 .split-cell { display: grid; justify-items: center; gap: 2px; padding: 10px 4px; border-radius: 12px; background: var(--chip); text-align: center; }
 .split-cell b { font-size: 13.5px; }
-.split-cell em { font-style: normal; font-size: 13px; color: var(--ink-3); }
+.split-cell em { font-style: normal; font-size: var(--fs-xs); color: var(--ink-3); }
 .split-cell strong { font-size: 14px; font-weight: 800; }
 .split-cell .sc-ico { color: var(--lime); }
 html[data-theme="receipt"] .split-cell { border-radius: 3px; background: transparent; border: 1px dashed var(--line-2); }
@@ -2911,7 +2911,7 @@ html[data-theme="receipt"] .envelope .seal { background: var(--red); }
 .wl-add .cta { flex: 0 0 auto; width: auto; margin: 0; padding: 0 16px; }
 .code-box { margin: 12px 0; padding: 14px; border-radius: 12px; background: var(--card-2); border: 1px dashed var(--line-2); font-family: var(--mono, ui-monospace, monospace); font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-align: center; word-break: break-all; user-select: all; }
 .remind-opt.spush { border: 1px solid var(--line-2); }
-.spush-meta { display: block; margin-top: 6px; font-size: 12.5px; color: var(--ink-3); }
+.spush-meta { display: block; margin-top: 6px; font-size: var(--fs-xs); color: var(--ink-3); }
 .promo-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: var(--chip); font-size: 13px; color: var(--ink-2); }
 .promo-line a { color: inherit; font-weight: 700; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
 .promo-line .linkbtn { min-height: 44px; padding: 0 6px; flex: none; }
@@ -2964,8 +2964,8 @@ html[data-theme="photo"][data-day="1"] :focus-visible { outline-color: #3F6B00; 
 .wl-row { flex-wrap: wrap; row-gap: 6px; }
 .wl-row > div { min-width: 0; flex: 1 1 150px; }
 .wl-acts { flex-wrap: wrap; justify-content: flex-end; row-gap: 2px; }
-.wl-num { margin-left: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
-.wl-note { font-size: 12.5px; color: var(--ink-3); align-self: center; }
+.wl-num { margin-left: 6px; font-size: var(--fs-xs); font-weight: 600; color: var(--ink-3); }
+.wl-note { font-size: var(--fs-xs); color: var(--ink-3); align-self: center; }
 .wl-acts .linkbtn { padding: 0 6px; }
 .envelope.big { transform: scale(1.35); margin: 30px auto 26px; }
 .center { text-align: center; }
@@ -3112,7 +3112,7 @@ html[data-theme="receipt"] .sp-thumb { border-radius: 2px; border-style: dashed;
 .sp-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .sp-del { position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: grid; place-items: center; background: transparent; }
 .sp-del::before { content: ""; position: absolute; width: 26px; height: 26px; border-radius: 50%; background: rgba(10, 11, 14, 0.66); }
-.sp-del span { position: relative; color: #fff; font-size: 12.5px; font-weight: 700; }
+.sp-del span { position: relative; color: #fff; font-size: var(--fs-xs); font-weight: 700; }
 html[data-theme="receipt"] .sp-del::before { background: rgba(20, 17, 13, 0.72); border-radius: 2px; }
 .sp-add { position: relative; width: 96px; height: 96px; border-radius: 12px; border: 1px dashed var(--line-2); background: var(--card); display: grid; place-items: center; align-content: center; gap: 3px; text-align: center; color: var(--ink-2); font-size: 13px; font-weight: 700; cursor: pointer; }
 html[data-theme="receipt"] .sp-add { border-radius: 2px; }
@@ -3171,7 +3171,7 @@ html[data-theme="receipt"] .mcell .num { font-size: 14.5px; left: 5px; top: 4px;
 .mcell .check { font-size: 24px; }
 .mcell .today-txt { font-size: 14px; }
 .mcell .cam { width: 16px; height: 16px; font-size: 14px; right: 4px; bottom: 4px; }
-.mcell .alb { font-size: 11px; right: 4px; bottom: 4px; }
+.mcell .alb { font-size: 13px; right: 4px; bottom: 4px; }
 .board-top { margin-bottom: 12px; }
 .board-top .t { font-size: 14px; }
 .board-top .c { font-size: 14.5px; }
@@ -3320,3 +3320,115 @@ html[data-theme="receipt"] .mcell.done::after { content: "완료"; font-size: 13
 
 /* v3.7 (5차 검토) : 글자 링크 버튼의 아이콘과 글자 사이가 붙어 보이던 것 */
 .linkbtn { display: inline-flex; align-items: center; gap: 5px; }
+/* R3 : 글자 크게·아주 크게에서도 상단 버튼 줄이 같이 커지게 (보통 크기는 그대로 · 방 이름 밑 줄은 한 줄 유지 위해 제외) */
+.role-row .switch, .room-tools .pill, .sign-go { font-size: var(--fs-xs); }
+.demo-tag { font-size: var(--fs-s); }
+/* R3 : 찌르기 띠 글자도 크기 단계에 맞춤 */
+.nb-top b, .nb-note, .nb-acts .gbtn.sm { font-size: var(--fs-xs); }
+.nb-top .ago { font-size: var(--fs-s); }
+/* R3 : 오늘 카드 보조 글자 — 마감 시간·큰 버튼 아랫줄·주간 줄 */
+.countdown .cd-txt, .big-btn .s { font-size: var(--fs-xs); }
+.tc-kicker, .sp-kicker, .streak-row, .sp-cheer { font-size: var(--fs-s); }
+/* R3 : 큰 버튼 밑 보조 버튼·'이렇게 찍어요'도 크기 단계에 맞춤 */
+.tc-row .skipbtn, .tc-row .nudgebtn, .today-card .guide-link, .sp-acts .linkbtn { font-size: var(--fs-xs); }
+/* R3 : 도전 배지 카드 글자 */
+.ms-head b, .ms-dot { font-size: var(--fs-xs); }
+.ms-head span, .wish-line, .ms-tip { font-size: var(--fs-s); }
+/* R3 : 저금통 작은 글자 */
+.pot-label, .pot-right span, .pot-foot { font-size: var(--fs-xs); }
+/* R3 : 나무 카드 글자 */
+.grow-head .gk, .grow-head .gn span, .grow-goals span, .grow-legend { font-size: var(--fs-xs); }
+.grow-t { font-size: var(--fs-m); }
+/* R3 : 포토 보드 머리·범례 */
+.board-legend { font-size: var(--fs-xs); }
+.board-top .t { font-size: var(--fs-m); }
+/* R3 : 하단 탭 글자도 크기 단계에 맞춤 (탭 폭 108px 이라 16px 까지 한 줄) */
+.tabbar button { font-size: var(--fs-xs); }
+/* R3 : 증인 화면 — 아주 크게를 가장 많이 쓰는 화면인데 남아 있던 13~14px */
+.witness-hero .wh-k, .witness-card .set-label, .empty-note { font-size: var(--fs-xs); }
+.share-head span { font-size: var(--fs-s); }
+.share-head b, .wwho { font-size: var(--fs-m); }
+/* R3 : '설정·기능' 시트 — 아주 크게를 고르는 바로 그 화면의 글자도 커지게 ('크게'만 있던 규칙을 아주 크게에도) */
+html[data-fs="xlarge"] .opt-row span { font-size: 16px; line-height: 1.5; }
+html[data-fs="xlarge"] .opt-row b { font-size: 18px; }
+.switch-btn { font-size: var(--fs-xs); }
+/* R3 : 약속 선서 요약 표·머리글도 크기 단계에 맞춤 */
+.sign-sum .ss-row, .sign-sum .ss-row b, .pledge-k { font-size: var(--fs-xs); }
+.pledge-step { font-size: var(--fs-s); }
+/* R3 : 만들기 화면 칸 이름·글자 수·호칭 이름표 */
+.field > label, .field .counter, .name-role, .sub-label, .step-sub, .create-head p { font-size: var(--fs-xs); }
+/* R3 : 두 칸 고르기(오늘부터/내일부터, 보통/크게) 버튼 글자 */
+.seg button { font-size: var(--fs-xs); }
+/* R3 : 추천 상자·금액 줄·칩 아랫줄·동의 설명 */
+.rec-t, .rec-d, .amount-line, .consent-row em, .consent-sum, .sign-tools .linkbtn, .sign-box .ph { font-size: var(--fs-xs); }
+.chip small { font-size: var(--fs-s); }
+/* R3 : 인증 시트 사진 칸 글자 */
+.photo-drop b { font-size: var(--fs-m); }
+.photo-drop span { font-size: var(--fs-xs); }
+/* R3 : 시트 제목도 아주 크게에서 한 단계 (보통·크게는 17px 그대로) */
+.sheet-head h3 { font-size: var(--fs-l); }
+/* R3 : 증인 첫 줄 안내가 '남겨 주 / 세요.'로 끊기지 않게 */
+.witness-hero .wh-d { word-break: keep-all; text-wrap: balance; }
+/* R3 : 동의 요약 3줄이 마지막 한 단어만 다음 줄로 떨어지지 않게 */
+.consent-sum li { word-break: keep-all; text-wrap: pretty; }
+/* R3 : 설정 시트 항목 설명이 마지막 한 단어만 떨어지지 않게 */
+.opt-row span { text-wrap: balance; }
+/* R3 : 부모 오늘 카드 머리줄 '(토)'만 떨어지지 않게 */
+.sp-kicker { text-wrap: balance; word-break: keep-all; }
+/* R3 : 찍는 법 시트 안심 문구가 '봐요.'만 다음 줄로 가지 않게 */
+.soft-note { text-wrap: balance; }
+/* R3 : 안심핑 소개 줄 '(같은 운영 / 자)' 끊김 */
+.promo-line span { word-break: keep-all; }
+/* R3 : 영수증 '목표' 값이 아주 크게에서 마지막 단어만 떨어지지 않게 */
+.rc-line .v { text-wrap: balance; }
+/* R3 : 나무 카드 안내 한 줄이 '…잎이 / 나요'로 끊기지 않게 */
+.grow-t { text-wrap: balance; word-break: keep-all; }
+/* R3 : 증인 안내 끝 '요.'만 다음 줄로 가지 않게 */
+.witness-lock span { text-wrap: pretty; word-break: keep-all; }
+/* R3 : 인증 시트 '앨범에서 고르기' 칸 설명이 '표시돼 / 요'로 끊기지 않게 */
+.photo-pick .pd-empty span { word-break: keep-all; text-wrap: balance; }
+/* R3 : 계약서 조항 줄이 '10,000 / 원'처럼 끊기지 않게 */
+.cc-clauses div { word-break: keep-all; }
+.cc-note, .rc-note { text-wrap: pretty; }
+/* R3 : 빠른 응원 칩 5개가 2/2/1 로 '자랑스러워'만 혼자 남던 줄 → 줄마다 폭을 채워 고르게 */
+.wchips .chip { flex: 1 1 auto; }
+/* R3 : 시트 안 빠른 문구 칩이 '2개 + 1개'로 남을 때 줄을 채워 정돈 */
+.sheet-panel .chips .chip { flex: 1 1 auto; }
+/* R3 : 하루 보상 금액 칩 4개는 2×2 로 (360px 에서 3+1 로 '직접 입력'만 떨어지던 것) */
+.field .chips:has(> [data-act="amount"]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* R3 : 성공 기준 칩 3개는 한 줄 3칸 */
+.field .chips:has(> [data-act="pass"]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* R3 : 편지 질문 칩 5개 — 390px 에서 4+1 로 '+ 보상'만 떨어지던 것 → 3칸 격자 (아주 크게는 제외) */
+html:not([data-fs="xlarge"]) .lf-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html:not([data-fs="xlarge"]) .lf-chips .chip { padding-left: 6px; padding-right: 6px; justify-content: center; }
+/* R3 : 도움말 아래 버튼 3개가 2+1 로 떨어질 때 마지막 줄도 꽉 차게 */
+@media (max-width: 420px) { .help-foot .gbtn:last-child:nth-child(odd) { flex-basis: 100%; } }
+/* R3 : 앨범 메모가 '…' 로 잘리던 것 → 두 줄까지 보이게 */
+.album-cell figcaption em { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: keep-all; }
+/* R3 : 도장 원이 왼쪽 위 날짜 번호와 겹치던 것 → 원을 번호 아래로 */
+html[data-theme="receipt"] .mcell.done::before { top: 20px; bottom: 3px; left: 7px; right: 7px; }
+/* R3 : 서명 1단계 — 요약 표 바로 밑 안내가 표에 붙어 있던 것 */
+.sign-sum + .slead { margin-top: 12px; }
+/* R3 : 응원 입력칸과 '한마디 남기기' 버튼이 맞붙어 있던 것 */
+.witness-card .memo-input + .cta { margin-top: 10px; }
+/* R3 : 태블릿·PC 에서 포토 보드만 양옆으로 18px 튀어나와 다른 카드와 폭이 달라 보이던 것 */
+@media (min-width: 700px) { .board-card { margin-left: 0; margin-right: 0; } }
+
+/* v3.7 : 낮 테마 홈 예시 보드 '13' (오늘 칸) — 연두 글자가 밝은 바탕에서 거의 안 보이던 것 (대비 1.01 → 7:1+) */
+html[data-theme="photo"][data-day="1"] .hero-board .hb-today { color: #3A4A00; }
+/* T1-63 : 서명 없이 만들기는 작은 글자 링크로 */
+.create-actions .ghost.nosig-link { height: auto; min-height: 44px; border: 0; background: none; font-size: 14px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; }
+/* T1-97 : 만들기 라벨·칩 13px → 14px (작은 설명은 13px 유지) */
+.create .field > label { font-size: 14px; }
+.create .chip { font-size: 14px; }
+.create .chip small { font-size: 13px; }
+/* T1-22 : 아이 오늘 카드 본문·보조 버튼을 조금 크게 */
+html[data-role="challenger"] .tc-sub, html[data-role="challenger"] .done-memo { font-size: 15px; }
+html[data-role="challenger"] .big-btn .s { font-size: 14px; }
+html[data-role="challenger"] .tc-row .skipbtn, html[data-role="challenger"] .tc-row .nudgebtn { font-size: 14px; height: 44px; }
+/* T1-25 : 사진을 골라도 인증 버튼이 시트 아래에 보이게 */
+.sheet-panel #submitCheck { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -12px 16px var(--sheet); }
+/* T1-53 : '다시 고르기'가 아래 날짜 각인을 가리지 않게 위로 */
+.photo-drop .pd-change { top: 10px; bottom: auto; }
+/* T1-83 : 좁은 카드에서 '요' 한 글자만 줄바꿈되지 않게 */
+.photo-drop .pd-empty span { word-break: keep-all; }

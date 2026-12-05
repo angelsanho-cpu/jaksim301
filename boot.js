@@ -33,10 +33,9 @@
     var day = localStorage.getItem('jaksim301:day') === '1' && t === 'photo';
     document.documentElement.setAttribute('data-day', day ? '1' : '0');
     if (day) {
-      var mc = document.createElement('meta');
-      mc.setAttribute('name', 'theme-color');
-      mc.setAttribute('content', '#F4F1EA');
-      document.head.appendChild(mc);
+      var mc = document.querySelector('meta[name="theme-color"]');
+      if (!mc) { mc = document.createElement('meta'); mc.setAttribute('name', 'theme-color'); document.head.appendChild(mc); }
+      mc.setAttribute('content', '#F4F1EA');   /* 하나만 두고 고친다 — 앱이 첫 번째만 갱신해서 둘이 어긋났다 */
     }
   } catch (e) {
     document.documentElement.setAttribute('data-theme', 'photo');
