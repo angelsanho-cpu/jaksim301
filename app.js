@@ -6019,7 +6019,7 @@
       '<button class="gbtn" data-act="install-guide">' + ic('plus', 15) + ' 홈 화면에 추가하는 법</button>' +
       '<div class="help-foot">' +
         (child ? '' : '<button class="gbtn sm" data-act="whatsnew">' + ic('spark', 14) + ' 새 기능</button>') +
-        '<button class="gbtn sm" data-act="more">' + ic('type', 14) + ' 글자 크게 · 낮 테마</button>' +
+        '<button class="gbtn sm" data-act="more">' + ic('type', 14) + ' 글자 크기 · 낮/밤 화면</button>' +
         (child ? '' : '<button class="gbtn sm" data-act="tpl">' + ic('receipt', 14) + ' 인쇄용 계약서 3종</button>') +
         (child || !/[?&]debug=1/.test(location.search) ? '' : '<button class="gbtn sm" data-act="funnel">' + ic('spark', 14) + ' 이 기기 퍼널</button>') +
       '</div>' +
@@ -9596,7 +9596,7 @@
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       try {
         /* 안심핑#113 : sw.js?v= 는 앱 버전(VERSION)과 같이 올린다 — 캐시 이름 'jaksim301-v<버전>-<자원번호>' 와 짝 */
-        navigator.serviceWorker.register('sw.js?v=48').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=49').then(function (reg) {
           reg.addEventListener('updatefound', function () {
             var nw = reg.installing;
             if (!nw) return;

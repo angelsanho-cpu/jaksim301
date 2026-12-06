@@ -83,5 +83,5 @@ v3.7.3(`ce08e34`) 위에 사용자가 정한 두 가지를 반영했다.
 - `app.js` — `V30.dayMode/day/setDayMode`, 설정 시트 3단, `certCard/albumCard/foldGroup/recordFoldInner`, 정산 탭 재구성, `App.folds`, `case 'fold'`/`case 'day-mode'`
 - `boot.js` — 첫 페인트 전 `data-day`·`theme-color` (자동 포함)
 - `style.css` — `.set-prog`, `.fold-row`, `.fold-body`, `.album-card`, `.cert-card`, 낮 화면 찌르기 대비
-- `index.html` — `?v=48`, `boot.js?v=3` / `sw.js` — `v38-48`
+- `index.html` — `?v=49`, `boot.js?v=3` / `sw.js` — `v38-49`
 - `tests/v38/` — `features.py`, `mobile_audit.py`
