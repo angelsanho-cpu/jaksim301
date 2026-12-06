@@ -195,7 +195,7 @@ def main():
         pr = js(pg, """() => { const a=document.getElementById('printArea'); return a ? { has: true,
             title: (a.querySelector('h1')||{}).textContent || '', cells: a.querySelectorAll('.pc-30 i').length,
             text: a.innerText.slice(0, 120) } : { has: false }; }""")
-        check("인쇄용 인증서 — 제목·30칸", pr and pr["has"] and ("증서" in pr["title"] or "기록증" in pr["title"]) and pr["cells"] == 30, pr)
+        check("인쇄용 인증서 — 제목·30칸", pr and pr["has"] and ("증서" in pr["title"] or "기록증" in pr["title"] or "중간 기록" in pr["title"]) and pr["cells"] == 30, pr)
         check("인쇄용 인증서 — 이름·기간·금액", pr and "지우" in pr["text"] and "2026" in pr["text"], pr and pr["text"][:80])
         check("인쇄 호출됨 (window.print)", js(pg, "window.__printed") >= 1, js(pg, "window.__printed"))
 

@@ -898,7 +898,13 @@
    "area": "접근성",
    "title": "글자 '아주 크게' 단계 추가",
    "file": "app.js",
-   "probe": "return f === 'large' || f === 'xlarge' ? f : 'normal';"
+   "probe": "return f === 'large' || f === 'xlarge' ? f : 'normal';",
+   "next": {
+    "ver": "v3.7.3",
+    "file": "app.js",
+    "probe": "return f === 'normal' || f === 'xlarge' ? f : 'large';",
+    "why": "v3.7.3 체험 피드백 반영 (기본 글자 크게 · 보너스 문구)"
+   }
   },
   {
    "id": "V33-125",
@@ -1179,7 +1185,13 @@
    "area": "계약",
    "title": "달성률 보너스 토글 (챌린저스 차용 ①)",
    "file": "app.js",
-   "probe": "<span><b>달성률 보너스</b><em>27일 이상 +10% · 30일 모두 +20%"
+   "probe": "<span><b>달성률 보너스</b><em>27일 이상 +10% · 30일 모두 +20%",
+   "next": {
+    "ver": "v3.7.3",
+    "file": "app.js",
+    "probe": "<span><b>달성률 보너스</b><em>27일 이상이면 모은 돈의 10%, 30일 모두면 20%를 더해요(둘 중 하나)</em>",
+    "why": "v3.7.3 체험 피드백 반영 (기본 글자 크게 · 보너스 문구)"
+   }
   },
   {
    "id": "V33-163",
@@ -1240,7 +1252,13 @@
    "area": "계약",
    "title": "계약서 조항: 달성률 보너스",
    "file": "app.js",
-   "probe": "<b>달성률 보너스</b> 27일 이상 +10% · 30일 +20%"
+   "probe": "<b>달성률 보너스</b> 27일 이상 +10% · 30일 +20%",
+   "next": {
+    "ver": "v3.7.3",
+    "file": "app.js",
+    "probe": "<b>달성률 보너스</b> 27일 이상 모은 돈의 10% · 30일이면 20% (둘 중 하나)",
+    "why": "v3.7.3 체험 피드백 반영으로 문구·배치 변경"
+   }
   },
   {
    "id": "V33-171",
@@ -1270,9 +1288,10 @@
    "file": "app.js",
    "probe": "todayBlock(rs) + pledgeLine(rs) + confirmCard(rs)",
    "next": {
-    "ver": "v3.4",
+    "ver": "v3.7.3",
     "file": "app.js",
-    "probe": "todayBlock(rs) + letterToday(rs) + pledgeLine(rs) + confirmCard(rs)"
+    "probe": "todayBlock(rs) + nudgeBanner(rs) : nudgeBanner(rs) + yesterdayLine(rs) + todayBlock(rs)) + letterToday(rs) + pledgeLine(rs) + confirmCard(rs)",
+    "why": "v3.7.3 체험 피드백 반영으로 문구·배치 변경"
    }
   },
   {
@@ -1350,7 +1369,13 @@
    "area": "정산",
    "title": "27일 전 안내 (지금 ○일)",
    "file": "app.js",
-   "probe": "27일을 채우면 +10%, 30일 모두 채우면 +20%가 붙어요 · 지금 "
+   "probe": "27일을 채우면 +10%, 30일 모두 채우면 +20%가 붙어요 · 지금 ",
+   "next": {
+    "ver": "v3.7.3",
+    "file": "app.js",
+    "probe": "27일을 채우면 모은 돈의 10%, 30일 모두면 20%가 붙어요(둘 중 하나) · 지금 ",
+    "why": "v3.7.3 체험 피드백 반영으로 문구·배치 변경"
+   }
   },
   {
    "id": "V33-186",
