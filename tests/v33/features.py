@@ -63,8 +63,12 @@ def main():
     check("SW: QR 그림 3종 캐시", all(q in sw for q in ["qr-fridge.png", "qr-pharmacy.png", "qr-academy.png"]))
     check("QR 그림 파일 3종 존재", all(os.path.exists(os.path.join(REPO, q)) for q in ["qr-fridge.png", "qr-pharmacy.png", "qr-academy.png"]))
     check("REST 예비 경로 제거 (mode 'rest' 없음)", "mode = 'rest'" not in js and "SUPA.table" not in js)
-    check("개인정보처리방침 v3.3 · 400일 자동 삭제", "개정 " + CUR12 in priv and "400일" in priv and "준비 중" not in priv)
-    check("이용약관 v3.3 · 달성률 보너스 · 저축 매칭", "개정 " + CUR12 in terms and "달성률 보너스" in terms and "저축 매칭" in terms)
+    check("개인정보처리방침 개정 v3.3 이상 · 400일 자동 삭제",
+          (lambda dv: bool(dv) and tuple(int(x) for x in dv.group(1).split('.')) >= (3, 3))(re.search(r"개정 v(\d+\.\d+)", priv))
+          and "400일" in priv and "준비 중" not in priv)
+    check("이용약관 개정 v3.3 이상 · 달성률 보너스 · 저축 매칭",
+          (lambda tv: bool(tv) and tuple(int(x) for x in tv.group(1).split('.')) >= (3, 3))(re.search(r"개정 v(\d+\.\d+)", terms))
+          and "달성률 보너스" in terms and "저축 매칭" in terms)
     check("SQL v3.3: 예전 표 잠금 + 자동 정리 함수", "jaksim301_rooms" in sql and "jaksim_purge" in sql and "revoke" in sql.lower())
     check("SQL v3.3: 증인 호칭 검증", "v_who" in sql and "가족" in sql)
     check("SQL v3.3: 새 이벤트 허용 목록", all(e in sql for e in ["witness_brag", "qr_print", "split_set", "calm_share"]))
@@ -146,6 +150,10 @@ def main():
                 print(tab, pg.evaluate("[...document.querySelectorAll('[data-act]')].map(e=>e.dataset.act+(e.dataset.day?':'+e.dataset.day:'')).filter((v,i,a)=>a.indexOf(v)===i).join(',')"))
         click(pg, '[data-act="tab"][data-tab="settle"]')
         pg.wait_for_timeout(600)
+        # v3.8 : 정산 상세(추가 보상·나눠 보기)는 접혀 있다
+        if pg.query_selector('[data-act="fold"][data-fold="detail"]'):
+            click(pg, '[data-act="fold"][data-fold="detail"]')
+            pg.wait_for_timeout(400)
         ex = pg.query_selector(".extra-card")
         et = ex.inner_text() if ex else ""
         per = cfg.get("perDay") or 0

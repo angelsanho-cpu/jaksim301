@@ -55,12 +55,15 @@ def main():
     sw = open(os.path.join(REPO, "sw.js"), encoding="utf-8").read()
 
     print("[정적]")
-    mv = re.search(r"VERSION: '(\d+)\.(\d+)\.(\d+)'", jsrc)
+    mv = re.search(r"VERSION: '(\d+)\.(\d+)(?:\.(\d+))?'", jsrc)
     qv = re.search(r"app\.js\?v=(\d+)", html).group(1)
+    cm = re.search(r"var CACHE = 'jaksim301-v(\d+)-(\d+)'", sw)
+    mvv = tuple(int(x or 0) for x in mv.groups()) if mv else (0, 0, 0)
     check("버전 3.7.1 이상 · 자원 v" + qv + " · SW 캐시 일치",
-          bool(mv) and (mv.group(1), mv.group(2)) == ("3", "7") and int(mv.group(3)) >= 1
-          and int(qv) >= 45 and f"style.css?v={qv}" in html and re.search(r"jaksim301-v37-" + qv + "'", sw) is not None
-          and f"./app.js?v={qv}" in sw)
+          bool(mv) and mvv >= (3, 7, 1)
+          and int(qv) >= 45 and f"style.css?v={qv}" in html
+          and bool(cm) and cm.group(2) == qv and int(cm.group(1)) >= 37
+          and f"./app.js?v={qv}" in sw, (mv and mv.group(0), qv))
     check("「…」 뒤 조사는 받침을 본다 (josaOnly)", "josaOnly(" in jsrc and "'」는 이렇게" not in jsrc)
     check("편지 글자 수는 코드 포인트 기준", "Array.from(cleanLetter(s)" in jsrc)
     check("'0일부터 다시 세요' 문구 제거", "0일부터 다시 세요" not in jsrc)
@@ -78,6 +81,9 @@ def main():
         b = p.chromium.launch()
         ctx = b.new_context(viewport={"width": 360, "height": 800})
         pg = ctx.new_page()
+        # v3.8 : 이번 주 카드는 일요일에만 뜨므로 날짜를 고정한다 (실행 요일에 상관없이 검사)
+        from datetime import datetime as _dt
+        pg.clock.set_fixed_time(_dt(2026, 12, 6, 10, 0, 0))
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.route("**/dvguhjohruxjlynysams.supabase.co/**", lambda r: r.abort())

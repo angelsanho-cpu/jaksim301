@@ -30,13 +30,14 @@
     document.documentElement.setAttribute('data-theme', t);
     var fs = localStorage.getItem('jaksim301:fs');
     document.documentElement.setAttribute('data-fs', fs === 'large' ? 'large' : 'normal');
-    var day = localStorage.getItem('jaksim301:day') === '1' && t === 'photo';
+    /* v3.8 : 낮/밤 — 고른 적이 없으면 기기 라이트·다크 설정을 따른다 */
+    var ds = localStorage.getItem('jaksim301:day');
+    var light = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+    var day = t === 'photo' && (ds === '1' || (ds !== '0' && light));
     document.documentElement.setAttribute('data-day', day ? '1' : '0');
-    if (day) {
-      var mc = document.querySelector('meta[name="theme-color"]');
-      if (!mc) { mc = document.createElement('meta'); mc.setAttribute('name', 'theme-color'); document.head.appendChild(mc); }
-      mc.setAttribute('content', '#F4F1EA');   /* 하나만 두고 고친다 — 앱이 첫 번째만 갱신해서 둘이 어긋났다 */
-    }
+    var mc = document.querySelector('meta[name="theme-color"]');
+    if (!mc) { mc = document.createElement('meta'); mc.setAttribute('name', 'theme-color'); document.head.appendChild(mc); }
+    mc.setAttribute('content', t === 'receipt' ? '#E7E1D4' : (day ? '#F4F1EA' : '#07080B'));
   } catch (e) {
     document.documentElement.setAttribute('data-theme', 'photo');
   }

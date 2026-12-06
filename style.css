@@ -3447,3 +3447,42 @@ html[data-fs="large"] .gbtn, html[data-fs="large"] .today-txt { font-size: var(-
 html[data-theme="receipt"] .toast { background: var(--ink); border-color: transparent; }
 html[data-theme="photo"][data-day="1"] .toast { background: #17150F; }
 .set-rule { margin-top: 6px; font-size: var(--fs-xs); color: var(--ink-2); word-break: keep-all; }
+
+/* ============================================================
+   v3.8 : 정산 탭 — 달성률 바 · 접이식 묶음 · 앨범·증명서 카드
+   · 핵심 요약(금액·달성률·증명서)만 위에 두고, 상세·이력은 접어 둔다
+   ============================================================ */
+.set-prog { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.set-prog .sp-bar { flex: 1 1 auto; height: 8px; border-radius: 999px; background: var(--chip); overflow: hidden; }
+.set-prog .sp-bar i { display: block; height: 100%; border-radius: 999px; background: var(--lime); }
+.set-prog span { flex: 0 0 auto; font-size: var(--fs-xs); color: var(--ink-3); }
+.set-prog b { color: var(--ink); }
+
+.fold-row {
+  display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 14px; padding: 10px 16px; min-height: 52px;
+  border-radius: 14px; border: 1px solid var(--line); background: var(--card);
+  text-align: left;
+}
+html[data-theme="photo"] .fold-row { box-shadow: var(--shadow-s); }
+html[data-theme="receipt"] .fold-row { border: 0; box-shadow: var(--shadow); border-radius: 3px; }
+.fold-row .fr-t { min-width: 0; }
+.fold-row b { display: block; font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.fold-row em { display: block; margin-top: 2px; font-size: var(--fs-xs); font-style: normal; color: var(--ink-3); word-break: keep-all; }
+.fold-row .fr-ic { flex: 0 0 auto; display: flex; color: var(--ink-3); transition: transform 0.15s ease; }
+.fold-row.open .fr-ic { transform: rotate(90deg); }
+.fold-row:active { transform: scale(0.995); }
+.fold-body { padding-top: 4px; }
+.fold-body[hidden] { display: none !important; }
+
+.album-card .share-head { margin-bottom: 10px; }
+.album-card .extra-acts { display: grid; gap: 8px; }
+.cert-card .share-head { margin-bottom: 10px; }
+.cert-card .cta { margin-top: 2px; }
+.cert-card .gbtn { margin-top: 8px; }
+.cert-card .fineprint { margin-top: 10px; }
+
+/* v3.8 : 낮 화면에서도 파란 알림(찌르기) 글자가 읽히게 — 어두운 화면용 연한 파랑을 밝은 배경에 그대로 쓰지 않는다 */
+html[data-theme="photo"][data-day="1"] .nudge-banner { background: rgba(49,130,246,0.10); border-color: rgba(30,80,170,0.38); color: #1B3F7A; }
+html[data-theme="photo"][data-day="1"] .nudge-banner.warm .nb-ico { color: #1B5FBF; }
+html[data-theme="photo"][data-day="1"] .stk.st-nice { background: rgba(49,130,246,0.12); color: #17427F; border-color: rgba(30,80,170,0.4); }

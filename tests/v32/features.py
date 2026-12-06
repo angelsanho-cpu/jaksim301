@@ -216,6 +216,10 @@ def main():
         # v3.7 (안심핑#13) : 기록 파일·엑셀 저장은 부모 화면에만
         pg.goto(BASE + f"?room={room}&role=sponsor&tab=settle", wait_until="load")
         pg.wait_for_timeout(800)
+        # v3.8 : 기록 보관은 '보관 · 더 보기' 묶음 안 — 펼친 뒤 내려받기
+        if pg.query_selector('[data-act="fold"][data-fold="more"]'):
+            pg.click('[data-act="fold"][data-fold="more"]')
+            pg.wait_for_timeout(350)
         try:
             with pg.expect_download(timeout=5000) as dl:
                 pg.click('[data-act="export-csv"]')
