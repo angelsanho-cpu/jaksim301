@@ -9152,10 +9152,20 @@
       return '<i class="' + (ok ? 'on' : sk ? 'sk' : '') + '">' + d.i + '<b>' + (ok ? '✓' : sk ? '–' : '') + '</b></i>';
     }).join('') + '</div>';
   }
-  function printCertificate() {
+  /* v3.8.2 J1 : 인쇄물 QR은 이미 받아 둔 그림을 data URL로 넣어, 오프라인·인쇄 순간에도 비지 않게 */
+  function qrDataUrl(ref) {
+    return qrReady(ref).then(function (im) {
+      var c = document.createElement('canvas');
+      c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height;
+      c.getContext('2d').drawImage(im, 0, 0);
+      try { return c.toDataURL('image/png'); } catch (e) { return ''; }
+    }).catch(function () { return ''; });
+  }
+  async function printCertificate() {
     var rs = roomState(); if (!rs) return;
     var cfg = rs.cfg;
     var kid = nameOf2(cfg, 'challenger'), par = nameOf2(cfg, 'sponsor');
+    var certQr = await qrDataUrl('cert');
     var pass = rs.done >= cfg.passDays;
     var live = !rs.over;                       /* v3.7.3 : 진행 중이면 끝난 계약 문구를 쓰지 않는다 */
     var dayNo = Math.min(30, rs.elapsed + 1);
@@ -9184,14 +9194,16 @@
       }).join('') + '</table>' +
       '<p class="cert-msg">' + certMsg + '</p>' +
       '<div class="pc-sign"><div>' + esc(par) + ' (응원자)<span></span></div><div>' + esc(kid) + ' (도전자)<span></span></div></div>' +
+      '<div class="pc-qr"><img src="' + esc(certQr || 'qr-cert.png') + '" alt="작심삼공일 QR"><p>찍으면 무료 계약서<br>우리 아이도 30일 계약 (무료 · 가입 없음)</p></div>' +
       '<p class="pc-foot">작심삼공일은 돈을 보관하지 않아요. 이 증명서는 두 사람이 함께 확인한 기록입니다. · ' + fmtDot(rs.today) + ' 출력</p>' +
       '</div>', 'print-cert');
     track('cert_print');
   }
-  function printMissReceipt() {
+  async function printMissReceipt() {
     var rs = roomState(); if (!rs) return;
     var cfg = rs.cfg;
     var kid = nameOf2(cfg, 'challenger'), par = nameOf2(cfg, 'sponsor');
+    var missQr = await qrDataUrl('receipt');
     printChrome('<div class="receipt-sheet">' +
       '<p class="cert-k">JAKSIM 301 · 30-DAY RECEIPT</p>' +
       '<h1>30일 영수증</h1>' +
@@ -9205,6 +9217,7 @@
       certCells(rs, 'receipt-30') +
       '<p class="cert-msg">성공 기준에는 닿지 못했지만, ' + rs.done + '일을 채운 기록은 남습니다. 이 영수증을 보며 다음 30일에 무엇을 바꿀지 한 가지만 정해 보세요.</p>' +
       '<div class="pc-sign"><div>' + esc(par) + ' (응원자)<span></span></div><div>' + esc(kid) + ' (도전자)<span></span></div></div>' +
+      '<div class="pc-qr"><img src="' + esc(missQr || 'qr-receipt.png') + '" alt="작심삼공일 QR"><p>찍으면 무료 계약서<br>우리 아이도 30일 계약 (무료 · 가입 없음)</p></div>' +
       '<p class="pc-foot">작심삼공일 · 이 영수증은 보여 주는 용도이고, 돈을 보내는 일은 두 사람이 직접 해요.</p>' +
       '</div>', 'print-miss');
     track('miss_print');

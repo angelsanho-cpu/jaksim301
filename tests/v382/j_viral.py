@@ -136,6 +136,9 @@ def main():
           "ref === 'receipt' ? 'receipt' : 'brag'" in jsrc and 'data-ref="receipt"' in jsrc)
     check("J2 증명서 꼬리말 '우리 아이도 30일 계약 (무료 · 가입 없음)'",
           "우리 아이도 30일 계약 (무료 · 가입 없음)" in jsrc)
+    check("인쇄용 증명서·영수증에도 QR + 꼬리말 (data URL)",
+          jsrc.count('class="pc-qr"') == 2 and "function qrDataUrl" in jsrc
+          and "esc(certQr || 'qr-cert.png')" in jsrc and "esc(missQr || 'qr-receipt.png')" in jsrc)
     check("J1 QR 아래 한 줄 '찍으면 무료 계약서'", "찍으면 무료 계약서" in jsrc and "measureText(cap).width > qs" in jsrc)
     check("J3 증인 화면 '다른 손주에게도 30일 계약 선물하기'",
           'data-act="share-witness"' in jsrc and "다른 손주에게" in jsrc)

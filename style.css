@@ -2411,6 +2411,10 @@ html[data-theme="receipt"] .fn-bar i { background: var(--red); }
   #printArea .pc-sign { display: flex; gap: 40px; margin-top: 22px; font-size: 12px; }
   #printArea .pc-sign span { display: block; width: 160px; border-bottom: 1px solid #000; height: 44px; }
   #printArea .pc-foot { margin-top: 16px; font-size: 10px; color: #444; }
+  /* v3.8.2 J1·J2 : 인쇄물에도 QR + 꼬리말 (출력해 냉장고에 붙이는 증명서·영수증) */
+  #printArea .pc-qr { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+  #printArea .pc-qr img { width: 22mm; height: 22mm; }
+  #printArea .pc-qr p { margin: 0; font-size: 11px; color: #000; line-height: 1.5; }
 }
 
 /* v3.0 : 시트 안 한 줄 설정 — 버튼이 글자를 밀어내지 않게 */
