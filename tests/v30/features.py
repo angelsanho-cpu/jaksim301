@@ -94,6 +94,9 @@ def main():
         # 글자 크게
         pg.click('[data-act="more"]')
         pg.wait_for_timeout(300)
+        # v3.7.3 : 기본이 '크게'라서 '보통'을 먼저 고른 뒤 비교한다
+        pg.click('[data-act="fs"][data-fs="normal"]')
+        pg.wait_for_timeout(400)
         before = pg.evaluate("parseFloat(getComputedStyle(document.querySelector('.opt-row span')).fontSize)")
         pg.click('[data-act="fs"][data-fs="large"]')
         pg.wait_for_timeout(400)

@@ -3438,3 +3438,12 @@ html[data-role="challenger"] .tc-row .skipbtn, html[data-role="challenger"] .tc-
 /* v3.7 : '오늘 건너뛰기 n번 남음'이 좁은 화면·큰 글씨에서 잘리지 않게 — 넘치면 두 줄로 */
 .tc-row .skipbtn { white-space: normal; flex-wrap: wrap; height: auto; min-height: 44px; line-height: 1.25; padding-block: 6px; text-align: center; }
 .tc-row .skipbtn em { margin-left: 0; }
+
+/* v3.7.3 : 기본 '크게'에서도 13px로 남던 글 · 탭바 불투명 · 토스트 불투명 */
+html[data-fs="large"] .wc-d, html[data-fs="large"] .wc-k, html[data-fs="large"] .wc-d .nw,
+html[data-fs="large"] .gbtn, html[data-fs="large"] .today-txt { font-size: var(--fs-xs); }
+.tabbar { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.toast { background: #14161C; border: 1px solid rgba(255,255,255,0.12); }
+html[data-theme="receipt"] .toast { background: var(--ink); border-color: transparent; }
+html[data-theme="photo"][data-day="1"] .toast { background: #17150F; }
+.set-rule { margin-top: 6px; font-size: var(--fs-xs); color: var(--ink-2); word-break: keep-all; }
