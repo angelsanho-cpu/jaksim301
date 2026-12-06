@@ -95,6 +95,7 @@ v3.8.1(`bcccda0`) 위에 얹었고, 낮/밤 테마·정산 탭 접이식 개편�
 | `tests/v38/features.py` (회귀 — 테마·정산 탭) | **63 통과 · 0 실패** |
 | `tests/v38/mobile_audit.py` (회귀 — 3기기×2스킨×3탭 + 오프라인) | **204 통과 · 0 실패** |
 | `tests/security_scan.py --offline` | **105/105 통과 · 치명 0** |
+| GitHub Actions `Security` (정적·Semgrep·CodeQL·gitleaks·ZAP·화면 전수) | **전 항목 success** (main `a481b17`) |
 
 J1 검사는 저장된 PNG 를 실제로 디코딩해 QR 주소가 `?ref=cert|receipt|brag|contract` 인지 본다.
 J3·J4 는 공유 시트에 넘어간 문구에 각자의 `?ref=` 가 들어 있는지, J4 카드가 한 번 본 뒤
