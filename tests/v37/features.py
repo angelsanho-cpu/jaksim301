@@ -57,8 +57,8 @@ def main():
     print("[정적]")
     mv = re.search(r"VERSION: '(\d+)\.(\d+)\.(\d+)'", jsrc)
     qv = re.search(r"app\.js\?v=(\d+)", html).group(1)
-    check("버전 3.7.1 · 자원 v" + qv + " · SW 캐시 일치",
-          bool(mv) and (mv.group(1), mv.group(2), mv.group(3)) == ("3", "7", "1")
+    check("버전 3.7.1 이상 · 자원 v" + qv + " · SW 캐시 일치",
+          bool(mv) and (mv.group(1), mv.group(2)) == ("3", "7") and int(mv.group(3)) >= 1
           and int(qv) >= 45 and f"style.css?v={qv}" in html and re.search(r"jaksim301-v37-" + qv + "'", sw) is not None
           and f"./app.js?v={qv}" in sw)
     check("「…」 뒤 조사는 받침을 본다 (josaOnly)", "josaOnly(" in jsrc and "'」는 이렇게" not in jsrc)

@@ -129,7 +129,11 @@
     if (!label) return;
     try {
       var ctx = cv.getContext('2d'), w = cv.width, h = cv.height;
-      var fs = Math.max(13, Math.round(w * 0.032)), padY = Math.round(fs * 0.9);
+      var fs = Math.max(14, Math.round(w * 0.04));
+      /* v3.7.2 : 화면에서 읽히게 키우되(3.2%→4%), 좁은 사진에선 한 줄에 들어가게 줄인다 */
+      ctx.font = '600 ' + fs + 'px ' + FONT;
+      while (fs > 14 && ctx.measureText(label).width + fs * 0.82 * 5.6 + fs * 2.6 > w) { fs--; ctx.font = '600 ' + fs + 'px ' + FONT; }
+      var padY = Math.round(fs * 0.9);
       var bandH = fs + padY * 2;
       var g = ctx.createLinearGradient(0, h - bandH * 1.6, 0, h);
       g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.62)');
@@ -6541,7 +6545,7 @@
 
     spaced(x, R ? 'JAKSIM 301' : '작심삼공일', W / 2, 148, R ? 10 : 12, '800 30px ' + (R ? MONO : FONT), accent);
     x.textAlign = 'center';
-    x.fillStyle = sub; x.font = '700 19px ' + MONO;
+    x.fillStyle = sub; x.font = '700 24px ' + MONO;
     x.fillText('30-DAY CONTRACT · ' + (rs.round > 1 ? rs.round + 'ROUND' : 'IN PROGRESS'), W / 2, 186);
 
     x.fillStyle = ink; x.font = '900 54px ' + FONT;
@@ -6549,7 +6553,7 @@
     lines.slice(0, 2).forEach(function (l, i) { x.fillText(l, W / 2, 272 + i * 66); });
     var ty = 272 + (Math.min(2, lines.length) - 1) * 66;
 
-    x.fillStyle = sub; x.font = '700 22px ' + FONT;
+    x.fillStyle = sub; x.font = '700 30px ' + FONT;
     x.fillText(nameOf2(cfg, 'challenger') + '의 ' + (rs.done >= 1 ? '30일 중 ' + Math.min(30, rs.elapsed + 1) + '일째' : '시작하는 날'), W / 2, ty + 74);
 
     /* 큰 숫자 */
@@ -6557,16 +6561,16 @@
     var sy = ty + 176;
     stats.forEach(function (s, i) {
       var cx = [W * 0.22, W * 0.5, W * 0.78][i];
-      x.fillStyle = i === 1 ? accent : ink; x.font = '900 46px ' + FONT;
+      x.fillStyle = i === 1 ? accent : ink; x.font = '900 54px ' + FONT;
       x.fillText(s[0], cx, sy);
-      x.fillStyle = sub; x.font = '700 18px ' + FONT;
-      x.fillText(s[1], cx, sy + 30);
+      x.fillStyle = sub; x.font = '700 26px ' + FONT;
+      x.fillText(s[1], cx, sy + 40);
     });
 
     /* 30칸 (10×3) */
     var cols = 10, cell = 88, gap = 8;
     var gx = (W - (cols * cell + (cols - 1) * gap)) / 2;
-    var gy = sy + 74;
+    var gy = sy + 82;
     for (var k = 0; k < 30; k++) {
       var dd = rs.days[k];
       var X = gx + (k % cols) * (cell + gap), Y = gy + Math.floor(k / cols) * (cell + gap);
@@ -6575,7 +6579,7 @@
       roundRect(x, X, Y, cell, cell, R ? 6 : 14); x.clip();
       if (done && imgs[dd.date]) drawCover(x, imgs[dd.date], X, Y, cell, cell);
       else if (done) { x.fillStyle = R ? '#EDE6D7' : '#242B14'; x.fillRect(X, Y, cell, cell); x.fillStyle = accent; x.font = '900 30px ' + FONT; x.fillText('✓', X + cell / 2, Y + cell / 2 + 10); }
-      else { x.fillStyle = R ? '#F3EEE2' : '#12151B'; x.fillRect(X, Y, cell, cell); x.fillStyle = sub; x.font = '700 15px ' + MONO; x.fillText(pad(dd.i), X + cell / 2, Y + cell / 2 + 5); }
+      else { x.fillStyle = R ? '#F3EEE2' : '#12151B'; x.fillRect(X, Y, cell, cell); x.fillStyle = sub; x.font = '700 24px ' + MONO; x.fillText(pad(dd.i), X + cell / 2, Y + cell / 2 + 8); }
       x.restore();
       if (dd.date === rs.today) { x.strokeStyle = accent; x.lineWidth = 3; roundRect(x, X + 1.5, Y + 1.5, cell - 3, cell - 3, R ? 5 : 12); x.stroke(); }
     }
@@ -6583,24 +6587,24 @@
 
     /* 마일스톤 */
     var msY = gyEnd + 62;
-    x.textAlign = 'left'; x.fillStyle = sub; x.font = '700 16px ' + MONO;
+    x.textAlign = 'left'; x.fillStyle = sub; x.font = '700 22px ' + MONO;
     x.fillText('MILESTONES', 76, msY - 22);
     rs.badges.forEach(function (b, i) {
       var bx = 76 + i * 190;
       x.beginPath(); x.arc(bx + 26, msY + 22, 22, 0, Math.PI * 2);
       x.fillStyle = b.got ? accent : (R ? '#E4DCCA' : '#1B1F27'); x.fill();
-      x.textAlign = 'center'; x.fillStyle = b.got ? (R ? '#FBF8F0' : '#0A0B0E') : sub; x.font = '800 18px ' + MONO;
+      x.textAlign = 'center'; x.fillStyle = b.got ? (R ? '#FBF8F0' : '#0A0B0E') : sub; x.font = '800 20px ' + MONO;
       x.fillText(b.got ? '✓' : String(b.d), bx + 26, msY + 29);
-      x.textAlign = 'left'; x.fillStyle = b.got ? ink : sub; x.font = '700 17px ' + FONT;
-      x.fillText(b.label + '일', bx + 56, msY + 22);
-      x.fillStyle = sub; x.font = '600 13px ' + FONT;
-      x.fillText(b.got ? '달성' : '예정', bx + 56, msY + 42);
+      x.textAlign = 'left'; x.fillStyle = b.got ? ink : sub; x.font = '700 25px ' + FONT;
+      x.fillText(b.label, bx + 58, msY + 20);
+      x.fillStyle = sub; x.font = '600 20px ' + FONT;
+      x.fillText(b.got ? '달성' : '예정', bx + 58, msY + 46);
     });
 
     x.textAlign = 'center';
-    x.fillStyle = sub; x.font = '600 18px ' + FONT;
-    x.fillText(clipText(x, summaryLine(rs), 860), W / 2, msY + 96);
-    drawProofFooter(x, { W: W, y: H - 160, qr: 112, dark: !R, note: '받은 사람도 30일 계약서를 쓸 수 있어요' });
+    x.fillStyle = sub; x.font = '600 26px ' + FONT;
+    x.fillText(clipText(x, summaryLine(rs), 900), W / 2, msY + 110);
+    drawProofFooter(x, { W: W, y: H - 186, qr: 120, dark: !R, note: '받은 사람도 30일 계약서를 쓸 수 있어요' });
 
     var fname = '작심삼공일_자랑_' + fileNameSafe(cfg.goal) + '_' + rs.done + '일_' + App.todayKey + '.png';
     track('share');
@@ -6960,7 +6964,7 @@
     var pad = 9;
     var dark = !!opt.dark;
     var ink = dark ? '#F5F7FA' : '#15120E';
-    var sub = dark ? '#8A94A6' : '#8B8376';
+    var sub = dark ? '#A3ACBB' : '#6F675B';
     var line = dark ? 'rgba(255,255,255,0.14)' : '#C9C0AE';
 
     x.strokeStyle = line; x.lineWidth = 2;
@@ -6976,16 +6980,17 @@
       x.font = '700 12px ' + MONO; x.textAlign = 'center';
       x.fillText('QR', qx + qs / 2, qy + qs / 2); x.textAlign = 'left';
     }
-    x.textAlign = 'center'; x.fillStyle = sub; x.font = '600 10px ' + FONT;
-    x.fillText('찍으면 30일 계약서가 열려요', qx + qs / 2, qy + qs + pad + 16);
+    x.textAlign = 'center'; x.fillStyle = sub; x.font = '600 16px ' + FONT;
+    x.fillText('찍으면 계약서가 열려요', qx + qs / 2, qy + qs + pad + 22);
     x.textAlign = 'left';
 
-    x.fillStyle = ink; x.font = '800 21px ' + FONT;
-    x.fillText('작심삼공일 · 30일 약속 계약서', 64, y + Math.round(qs * 0.42));
-    x.fillStyle = sub; x.font = '600 14px ' + MONO;
-    x.fillText('angelsanho-cpu.github.io/jaksim301', 64, y + Math.round(qs * 0.42) + 26);
-    x.fillStyle = sub; x.font = '500 13px ' + FONT;
-    x.fillText(opt.note || '부모와 아이가 30일 동안 지키는 보상 계약', 64, y + Math.round(qs * 0.42) + 50);
+    var ty0 = y + Math.round(qs * 0.3);
+    x.fillStyle = ink; x.font = '800 28px ' + FONT;
+    x.fillText('작심삼공일 · 30일 약속 계약서', 64, ty0);
+    x.fillStyle = sub; x.font = '600 20px ' + MONO;
+    x.fillText('angelsanho-cpu.github.io/jaksim301', 64, ty0 + 36);
+    x.fillStyle = sub; x.font = '600 20px ' + FONT;
+    x.fillText(opt.note || '부모와 아이가 30일 동안 지키는 보상 계약', 64, ty0 + 66);
   }
 
   /* ---------------- 증명서 PNG ---------------- */
@@ -7017,7 +7022,7 @@
       x.strokeStyle = '#C9C0AE'; x.lineWidth = 2; x.setLineDash([10, 8]);
       x.beginPath(); x.moveTo(120, 230); x.lineTo(W - 120, 230); x.stroke(); x.setLineDash([]);
 
-      x.fillStyle = '#5A5349'; x.font = '400 21px ' + MONO;
+      x.fillStyle = '#5A5349'; x.font = '400 26px ' + MONO;
       x.fillText(fmtDot(rs.start) + '  —  ' + fmtDot(rs.end) + '   ·   ' + Math.min(30, rs.elapsed + 1) + ' / 30일', W / 2, 272);
 
       x.fillStyle = '#15120E'; x.font = '700 54px ' + FONT;
@@ -7037,11 +7042,11 @@
         x.beginPath(); x.arc(X + cw / 2, Y + cw / 2, cw / 2 - 6, 0, Math.PI * 2); x.stroke();
         x.fillStyle = isDone ? 'rgba(181,52,42,0.9)' : '#B6AD9C';
         x.textAlign = 'center';
-        x.font = '700 ' + (isDone ? '19px' : '23px') + ' ' + MONO;
+        x.font = '700 ' + (isDone ? '21px' : '26px') + ' ' + MONO;
         x.fillText(isDone ? 'DONE' : String(d.i), X + cw / 2, Y + cw / 2 + (isDone ? 0 : 8));
         if (isDone && !isTicket(rs)) {
-          x.font = '400 12px ' + MONO;
-          x.fillText(won(cfg.perDay), X + cw / 2, Y + cw / 2 + 20);
+          x.font = '400 17px ' + MONO;
+          x.fillText(won(cfg.perDay), X + cw / 2, Y + cw / 2 + 24);
         }
       }
       var gyEnd = gy + 6 * (cw + gap) - gap;
@@ -7079,7 +7084,7 @@
       x.beginPath(); x.arc(0, 0, 64, 0, Math.PI * 2); x.stroke();
       x.fillStyle = 'rgba(181,52,42,0.9)'; x.textAlign = 'center';
       x.font = '700 25px ' + MONO; x.fillText('증명', 0, -2);
-      x.font = '400 12px ' + MONO; x.fillText(rs.done >= cfg.passDays ? 'PASSED' : 'ON GOING', 0, 22);
+      x.font = '400 17px ' + MONO; x.fillText(rs.done >= cfg.passDays ? 'PASSED' : 'ON GOING', 0, 26);
       x.restore();
 
       var by = H - 380;
@@ -7087,7 +7092,7 @@
         var ww = (q % 3 === 0) ? 5 : (q % 4 === 0 ? 3 : 7);
         if (q % 5 !== 0) { x.fillStyle = '#15120E'; x.fillRect(150 + q * ((W - 300) / 110), by, ww, 50); }
       }
-      x.textAlign = 'center'; x.fillStyle = '#8B8376'; x.font = '400 16px ' + MONO;
+      x.textAlign = 'center'; x.fillStyle = '#6F675B'; x.font = '400 20px ' + MONO;
       x.fillText('301 ' + rs.done + ' 30   ' + fmtDot(rs.start).replace(/\./g, ''), W / 2, by + 64);
       drawProofFooter(x, { W: W, y: H - 280, qr: 130, dark: false, note: '받은 사람도 30일 계약서를 쓸 수 있어요' });
 
@@ -7103,19 +7108,19 @@
 
       spaced(x, '작심삼공일', W / 2, 120, 12, '800 30px ' + MONO, '#C8FF00');
       x.textAlign = 'center';
-      x.fillStyle = '#7C8697'; x.font = '700 19px ' + MONO;
-      x.fillText('30-DAY CONTRACT PROOF', W / 2, 156);
+      x.fillStyle = '#9AA4B4'; x.font = '700 24px ' + MONO;
+      x.fillText('30-DAY CONTRACT PROOF', W / 2, 160);
 
       x.fillStyle = '#FFFFFF'; x.font = '900 76px ' + FONT;
       var lines = wrapLines(x, cfg.goal, 840);
       lines.slice(0, 2).forEach(function (l, i) { x.fillText(l, W / 2, 260 + i * 72); });
       var ty = 260 + (Math.min(2, lines.length) - 1) * 72;
 
-      x.fillStyle = '#8A94A6'; x.font = '700 22px ' + MONO;
+      x.fillStyle = '#A3ACBB'; x.font = '700 28px ' + MONO;
       x.fillText(fmtDot(rs.start) + '  —  ' + fmtDot(rs.end) + '  ·  ' + Math.min(30, rs.elapsed + 1) + '일째', W / 2, ty + 70);
 
       /* 포토 모자이크 5×6 */
-      var cw2 = 150, gap2 = 12;
+      var cw2 = 144, gap2 = 12;
       var gx2 = (W - (5 * cw2 + 4 * gap2)) / 2;
       var gy2 = ty + 116;
       for (var k2 = 0; k2 < 30; k2++) {
@@ -7146,8 +7151,8 @@
         }
         x.restore();
         if (!done2) {
-          x.fillStyle = '#3B434F'; x.font = '800 17px ' + MONO; x.textAlign = 'center';
-          x.fillText(pad(dd.i), X2 + cw2 / 2, Y2 + cw2 / 2 + 6);
+          x.fillStyle = '#5C6676'; x.font = '800 26px ' + MONO; x.textAlign = 'center';
+          x.fillText(pad(dd.i), X2 + cw2 / 2, Y2 + cw2 / 2 + 9);
         }
       }
       var endY = gy2 + 6 * (cw2 + gap2) - gap2;
@@ -7161,36 +7166,36 @@
         var cx = [W * 0.22, W * 0.5, W * 0.78][idx];
         x.textAlign = 'center'; x.fillStyle = '#FFFFFF'; x.font = '900 54px ' + FONT;
         x.fillText(s[0], cx, sy2);
-        x.fillStyle = '#717B8B'; x.font = '700 18px ' + MONO;
-        x.fillText(s[1], cx, sy2 + 30);
+        x.fillStyle = '#9AA4B4'; x.font = '700 26px ' + FONT;
+        x.fillText(s[1], cx, sy2 + 40);
       });
 
-      x.fillStyle = '#8A94A6'; x.font = '700 20px ' + FONT; x.textAlign = 'center';
-      x.fillText(clipText(x, summaryLine(rs), 820), W / 2, sy2 + 84);
+      x.fillStyle = '#A3ACBB'; x.font = '700 27px ' + FONT; x.textAlign = 'center';
+      x.fillText(clipText(x, summaryLine(rs), 900), W / 2, sy2 + 92);
 
       /* 씰 — 오른쪽 여백 */
       x.save(); x.translate(W - 104, gy2 + 120); x.rotate(-0.12);
       x.strokeStyle = 'rgba(200,255,0,0.8)'; x.lineWidth = 3;
       x.beginPath(); x.arc(0, 0, 62, 0, Math.PI * 2); x.stroke();
       x.fillStyle = '#C8FF00'; x.textAlign = 'center';
-      x.font = '900 26px ' + FONT; x.fillText(rs.done >= cfg.passDays ? '완주' : '진행', 0, -2);
-      x.font = '700 12px ' + MONO; x.fillText(rs.done + '/30', 0, 24);
+      x.font = '900 28px ' + FONT; x.fillText(rs.done >= cfg.passDays ? '완주' : '진행', 0, 0);
+      x.font = '700 19px ' + MONO; x.fillText(rs.done + '/30', 0, 28);
       x.restore();
 
       /* 서명 */
-      x.textAlign = 'left'; x.fillStyle = '#717B8B'; x.font = '700 16px ' + MONO;
-      x.fillText('도전자 ' + nameOf2(cfg, 'challenger'), 90, H - 302);
-      x.fillText('응원자 ' + nameOf2(cfg, 'sponsor'), 430, H - 302);
+      x.textAlign = 'left'; x.fillStyle = '#9AA4B4'; x.font = '700 22px ' + FONT;
+      x.fillText('도전자 ' + nameOf2(cfg, 'challenger'), 90, H - 300);
+      x.fillText('응원자 ' + nameOf2(cfg, 'sponsor'), 430, H - 300);
       if (cfg.sig) {
         var sgi = await loadImg(cfg.sig);
         if (sgi) {
-          var sc2 = Math.min(220 / sgi.width, 40 / sgi.height);
+          var sc2 = Math.min(220 / sgi.width, 30 / sgi.height);
           x.save(); x.filter = 'invert(1)'; x.globalAlpha = 0.9;
-          x.drawImage(sgi, cfg.sigBy === 'sponsor' ? 430 : 90, H - 292, sgi.width * sc2, sgi.height * sc2);
+          x.drawImage(sgi, cfg.sigBy === 'sponsor' ? 430 : 90, H - 290, sgi.width * sc2, sgi.height * sc2);
           x.restore();
         }
       }
-      drawProofFooter(x, { W: W, y: H - 248, qr: 190, dark: true });
+      drawProofFooter(x, { W: W, y: H - 232, qr: 176, dark: true });
     }
 
     var fname = '작심삼공일_증명서_' + fileNameSafe(cfg.goal) + '_' + App.todayKey + '.png';
@@ -8280,7 +8285,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.7.1',
+    VERSION: '3.7.2',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -9114,6 +9119,8 @@
       ['moon', '3일 쉼표', '여행·시험·아픈 날, 둘 다 동의하면 3일 쉬고 계약 끝이 밀려요']
     ];
     rows = [
+      /* v3.7.2 */
+      ['share', '자랑 카드·증명서 글씨 크게', '저장한 이미지의 날짜·라벨·주소가 폰에서도 또렷하게 보여요'],
       /* v3.7 */
       ['shield', '보호자 확인 먼저', '아이가 만든 계약도 보호자가 체크해야 서버에 저장돼요'],
       ['check', '저장 실패하면 다시 저장', '인터넷이 끊겨도 링크 대신 [다시 저장하기] · 연결되면 자동으로'],
