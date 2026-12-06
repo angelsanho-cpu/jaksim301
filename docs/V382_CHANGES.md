@@ -84,7 +84,7 @@ v3.8.1(`bcccda0`) 위에 얹었고, 낮/밤 테마·정산 탭 접이식 개편�
 
 ## 7. 배포물
 
-- `app.js` VERSION `3.8.2` · 자원 `?v=50` · 서비스워커 `jaksim301-v38-50`
+- `app.js` VERSION `3.8.2` · 자원 `?v=51` · 서비스워커 `jaksim301-v38-51`
 - `qr-cert.png` · `qr-receipt.png` · `qr-brag.png` · `qr-contract.png` 추가(서비스워커 셸에 포함)
 
 ## 8. 검증 (2026-12-07, 로컬 390·360 · 낮/밤)
