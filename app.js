@@ -32,6 +32,11 @@
     var has = (c >= 0xAC00 && c <= 0xD7A3) ? ((c - 0xAC00) % 28) > 0 : false;
     return s + (has ? withBatchim : withoutBatchim);
   }
+  /* v3.7.1 : 따옴표로 감싼 말 뒤에 붙일 조사만 (「…」은 / 「…」는) */
+  function josaOnly(word, withBatchim, withoutBatchim) {
+    var s = String(word == null ? '' : word);
+    return josa(s, withBatchim, withoutBatchim).slice(s.length);
+  }
   var clamp = function (n, a, b) { return Math.max(a, Math.min(b, n)); };
   var FONT = '"Pretendard Variable", "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
   /* 영문·숫자만 고정폭, 한글은 Pretendard로 떨어지게
@@ -48,11 +53,12 @@
     return String(s == null ? '' : s).replace(/\r/g, '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '')
       .replace(/\n{3,}/g, '\n\n').trim().slice(0, LETTER_MAX);
   }
+  /* v3.7.1 : 글자 수는 화면에 보이는 글자(코드 포인트) 기준 — 이모지는 1자로 센다 */
   function letterLen(s) {
-    return cleanLetter(s).replace(/\s+/g, ' ').replace(/(.)\1{2,}/g, '$1$1').length;
+    return Array.from(cleanLetter(s).replace(/\s+/g, ' ').replace(/(.)\1{2,}/gu, '$1$1')).length;
   }
   function letterOk(s) {
-    var t = cleanLetter(s).replace(/\s+/g, '');
+    var t = Array.from(cleanLetter(s).replace(/\s+/g, ''));
     var uniq = {}; for (var i = 0; i < t.length; i++) uniq[t[i]] = 1;
     return letterLen(s) >= LETTER_MIN && Object.keys(uniq).length >= 25;
   }
@@ -2454,7 +2460,7 @@
         '<details><summary>아이가 초대 링크를 잃어버리면?</summary><p>화면 위 ‘내 링크 보관’ 버튼에서 내 화면 링크를 다시 복사해 카카오톡 ‘나에게 보내기’로 두면 돼요. 홈 화면에 추가해 두면 다음부터 한 번에 열려요.</p></details>' +
         '<details><summary>아이폰에서도 알림이 오나요?</summary><p>홈 화면에 추가한 앱(iOS 16.4 이상)에서 와요. ‘캘린더에 알림 넣기’가 가장 확실해요.</p></details>' +
         '<details><summary>사진은 누가 볼 수 있나요?</summary><p>그 계약서의 초대 열쇠를 가진 두 사람만 볼 수 있어요. 기록을 취소하거나 계약서 탭에서 계약을 삭제하면 서버의 사진도 함께 지워요.</p></details>' +
-        '<details><summary>하루를 놓치면 처음부터 다시 하나요?</summary><p>아니요. 성공 기준을 30일 중 27일·25일·30일에서 고를 수 있어요. 남은 건너뛰기 횟수 안에서 ‘오늘은 건너뛰기’를 쓸 수 있고, 연속 기록과 배지는 따로 남아요.</p></details>' +
+        '<details><summary>하루를 놓치면 처음부터 다시 하나요?</summary><p>아니요. 성공 기준을 30일 중 27일·25일·30일에서 고를 수 있어요. 남은 건너뛰기 횟수 안에서 ‘오늘은 건너뛰기’를 쓸 수 있어요. 연속 기록은 그날 끊기지만, 지난 기록과 받은 배지는 그대로 남아요.</p></details>' +
         '<details><summary>학원에서 반 단위로 쓸 수 있나요?</summary><p>네. 선생님이 ?class=반이름 링크를 보내면 학부모가 각자 계약해요. 선생님께는 완주 현황만 보내고, 사진·점수는 모으지 않아요.</p></details>' +
       '<details><summary>냉장고에 QR을 붙여 두고 바로 인증할 수 있나요?</summary><p>네. 이 주소로 QR을 만들어 붙이세요: <b>' + esc(location.origin + location.pathname) + '?last=1&amp;act=check</b> — 열쇠가 없는 주소라 인쇄해도 안전해요. 계약서가 있는 휴대폰으로 찍으면 오늘 인증이 열려요.</p></details>' +
       '<details><summary>회원가입이나 결제가 필요한가요?</summary><p>없어요. 링크로만 시작하고, 무료이며 광고도 없어요.</p></details>' +
@@ -3199,8 +3205,8 @@
     /* v3.5 : 끝난 뒤에는 '다음 목표'를 띄우지 않는다 (끝난 계약에 할 일이 남은 것처럼 보였다) */
     var goals = [];
     if (!rs.over && !rs.beforeStart && !rs.pausedNow) {
-      if (nx) goals.push(nx.s + '까지 ' + (nx.n - n) + '장');
-      if (n < rs.cfg.passDays) goals.push('꽃까지 ' + (rs.cfg.passDays - n) + '장');
+      if (nx) goals.push(nx.s + '까지 잎 ' + (nx.n - n) + '장');
+      if (n < rs.cfg.passDays) goals.push('꽃까지 잎 ' + (rs.cfg.passDays - n) + '장');
       if (rs.streak > 0 && rs.toNextWish > 0) goals.push('열매까지 ' + rs.toNextWish + '일 연속');
     }
     var calm = mine ? calmDays(rs) : 0;
@@ -3306,7 +3312,7 @@
       '<div class="ms-head"><b>도전 배지</b><span>30일 중 ' + rs.done + '일' + (rs.nextBadge ? '' : ' · 모두 달성') + '</span></div>' +
       '<div class="ms-row">' + items + '</div>' +
       wishLine(rs) +
-      (rs.nextBadge && !rs.over ? '<p class="ms-tip">' + ic('spark', 12) + '<span>' + rs.nextBadge.d + '일 배지까지 ' + Math.max(0, rs.nextBadge.d - rs.done) + '일 남았어요</span></p>' : '') +
+      (rs.nextBadge && !rs.over ? '<p class="ms-tip">' + ic('spark', 12) + '<span>' + rs.nextBadge.d + '일 인증 배지까지 ' + Math.max(0, rs.nextBadge.d - rs.done) + '일 남았어요</span></p>' : '') +
     '</section>';
   }
 
@@ -8138,7 +8144,7 @@
     if (rs.over || rs.skipLeft <= 0) { skipToday(); return; }
     openSheet(
       '<div class="sheet-head"><h3>오늘 건너뛸까요?</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
-      '<p class="slead">건너뛰기 ' + Math.max(0, rs.skipLeft - 1) + '번이 남아요.' + (rs.streak > 0 ? ' 연속 ' + rs.streak + '일은 0일부터 다시 세요.' : '') + ' 오늘 알림도 더 오지 않아요.</p>' +
+      '<p class="slead">건너뛰기 ' + Math.max(0, rs.skipLeft - 1) + '번이 남아요.' + (rs.streak > 0 ? ' 연속 ' + rs.streak + '일 기록은 여기서 끊겨요.' : '') + ' 오늘 알림도 더 오지 않아요.</p>' +
       '<button class="cta" data-act="skip-yes">오늘 건너뛰기</button>' +
       '<button class="ghost" data-act="close">아니요, 인증할게요</button>'
     );
@@ -8274,7 +8280,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.7',
+    VERSION: '3.7.1',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -8437,7 +8443,7 @@
       '<div class="wc-head"><span class="wc-k">' + ic('calendar', 13) + ' 이번 주 카드</span>' +
         '<button class="nb-x" data-act="week-close" aria-label="이번 주 카드 닫기">✕</button></div>' +
       '<p class="wc-t">이번 주 ' + rs.weekDone + '일 채웠어요</p>' +
-      '<p class="wc-d">' + esc(rs.cfg.goal) + ' · ' + rs.weekDone + '/' + rs.weekTotal + '일 · ' + (isTicket(rs) ? '보상 칸 ' + rs.done + '/' + rs.cfg.passDays : '모인 금액 ' + won(rs.weekDone * rs.cfg.perDay) + '원') +
+      '<p class="wc-d">' + esc(rs.cfg.goal) + ' · ' + rs.weekDone + '/' + rs.weekTotal + '일 · ' + (isTicket(rs) ? '보상 칸 ' + rs.done + '/' + rs.cfg.passDays : '모인 금액 <span class="nw">' + won(rs.weekDone * rs.cfg.perDay) + '원</span>') +
         (rs.streak ? '<br>' + rs.streak + '일 연속 이어가는 중이에요.' : '') + '</p>' +
       '<div class="wc-acts"><button class="gbtn sm" data-act="share-card-save">' + ic('save', 14) + ' 이번 주 카드 저장</button>' +
         '<button class="gbtn sm" data-act="week-close">닫기</button></div>' +
@@ -8572,7 +8578,7 @@
     var rows = guideSteps(rs);
     openSheet(
       '<div class="sheet-head"><h3>' + ic('camera', 17) + ' 이렇게 찍어요</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
-      '<p class="slead">「' + esc(rs.cfg.goal) + '」는 이렇게 찍으면 알아보기 쉬워요.</p>' +
+      '<p class="slead">「' + esc(rs.cfg.goal) + '」' + josaOnly(rs.cfg.goal, '은', '는') + ' 이렇게 찍으면 알아보기 쉬워요.</p>' +
       '<div class="guide-fig" aria-hidden="true"><i></i><i></i><i></i></div>' +
       '<ol class="guide-list">' + rows.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' +
       '<p class="soft-note">' + ic('shield', 13) + ' 얼굴·집 구조는 안 나와도 돼요. 두 사람만 봐요.</p>' +
@@ -8598,7 +8604,7 @@
       (mine.length ? '<div class="rep-list">' + mine.slice(0, 3).map(function (r) {
         return '<p class="rep-row">' + ic('check', 12) + ' ' + (r.date ? fmtDot(r.date) + ' 사진 · ' : '') + esc(r.reason || '요청') + '<em>' + ago(r.t) + '</em></p>';
       }).join('') + '</div>' : '') +
-      '<p class="fineprint">상대 화면에도 바로 보여요. 급하면 <a class="mail-link" href="privacy.html#contact" target="_blank" rel="noopener noreferrer">문의처</a>로 방 번호와 함께 보내 주세요.</p>' +
+      '<p class="fineprint">상대 화면에도 바로 보여요. 급하면 <a class="mail-link" href="privacy.html#contact" target="_blank" rel="noopener noreferrer">문의처로</a> 방 번호와 함께 보내 주세요.</p>' +
     '</section>';
   }
   function reportSheet() {
@@ -9185,7 +9191,7 @@
     }).join('');
     openSheet(
       '<div class="sheet-head"><h3>' + ic('calendar', 17) + ' 이번 주 카드</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
-      '<p class="slead">' + esc(rs.cfg.goal) + ' · ' + rs.weekDone + '/' + rs.weekTotal + '일 · ' + (isTicket(rs) ? '보상 칸 ' + rs.done + '/' + rs.cfg.passDays : '모인 금액 ' + won(rs.weekDone * rs.cfg.perDay) + '원') + '</p>' +
+      '<p class="slead">' + esc(rs.cfg.goal) + ' · ' + rs.weekDone + '/' + rs.weekTotal + '일 · ' + (isTicket(rs) ? '보상 칸 ' + rs.done + '/' + rs.cfg.passDays : '모인 금액 <span class="nw">' + won(rs.weekDone * rs.cfg.perDay) + '원</span>') + '</p>' +
       '<div class="week-box">' + rows + '</div>' +
       '<button class="cta" data-act="share-card-save">' + ic('save', 16) + ' 자랑 카드로 저장</button>' +
       '<p class="fineprint">일요일마다 오늘 탭 위에 이 카드가 떠요.</p>'

@@ -24,7 +24,7 @@ import threading
 from playwright.sync_api import sync_playwright
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = "/workspace/reports/jaksim-v36"
+OUT = os.path.normpath(os.path.join(REPO, "..", "reports", "jaksim-v36"))
 PORT = 8798
 BASE = f"http://127.0.0.1:{PORT}/index.html"
 OK = BAD = 0
@@ -110,7 +110,7 @@ def main():
     priv = open(os.path.join(REPO, "privacy.html"), encoding="utf-8").read()
 
     print("[정적]")
-    mv = re.search(r"VERSION: '(\d+)\.(\d+)'", jsrc)
+    mv = re.search(r"VERSION: '(\d+)\.(\d+)(?:\.(\d+))?'", jsrc)
     qv = re.search(r"app\.js\?v=(\d+)", html).group(1)
     check(f"앱 v3.6 · 자원 v{qv} · SW 캐시 v36-{qv}",
           mv and mv.group(1) == "3" and int(mv.group(2)) >= 6 and int(qv) >= 43

@@ -178,7 +178,7 @@ def static_scan():
     check("정적 자원·SW 캐시 번호가 서로 맞는다", bool(qv) and "style.css?v=" + qv in html
           and re.search(r"jaksim301-v\d+-" + qv + "'", sw) is not None, f"v{qv}", file="sw.js")
     check("boot.js 도 캐시 목록에 있다", "./boot.js?v=" in sw, file="sw.js")
-    mv5 = re.search(r"VERSION: '(\d+)\.(\d+)'", js)
+    mv5 = re.search(r"VERSION: '(\d+)\.(\d+)(?:\.\d+)?'", js)
     check("앱 빌드 표기 v3.5 이상", mv5 and (int(mv5.group(1)), int(mv5.group(2))) >= (3, 5), mv5.group(0) if mv5 else "", file="app.js")
     check("잠금 화면 숨김이면 알림 제목에도 이름을 넣지 않는다", "(hide ? '오늘 인증을 확인할 시간이에요'" in js, file="app.js")
     check("서비스 워커도 숨김이면 이름을 넣지 않는다", "it.hide ? '30일 약속" in sw, file="sw.js")

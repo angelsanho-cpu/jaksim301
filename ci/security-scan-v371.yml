@@ -1,0 +1,155 @@
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 20 * * 0'
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: 정적 보안 스캔
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 도구 설치 (파서)
+        run: pip install --quiet pglast==6.17 esprima==4.0.1
+      - name: 자체 보안 스캔 (정적)
+        run: python3 tests/security_scan.py --offline --sarif security.sarif
+      - name: SARIF 업로드 (코드 스캐닝)
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: security.sarif
+          category: jaksim-static
+      - name: 결과 보관
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-static
+          path: security.sarif
+          if-no-files-found: warn
+
+  browser:
+    name: 화면·기능 전수 점검 (390·360)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Playwright 설치
+        run: |
+          pip install --quiet playwright==1.65.2
+          python3 -m playwright install --with-deps chromium
+      - name: 기능 검사 (부모·아이 · 두 테마)
+        run: python3 tests/v32/features.py
+      - name: 화면 전수 검사 (390×844 · 360×800)
+        run: python3 tests/v32/audit.py
+      - name: v3.3 기능 검사
+        run: python3 tests/v33/features.py
+      - name: v3.4 기능 검사 (나무 · 편지 200자 · 증인·복구·알림)
+        run: python3 tests/v34/features.py
+      - name: v3.5 기능 검사 (잎 키보드 · 낮 테마 · 편지 · 인쇄 · 증인 · 복구)
+        run: python3 tests/v35/features.py
+      - name: v3.5 전수 점검 (밤·낮·영수증 × 360·390·1024 · 44px · 대비 4.5:1)
+        run: python3 tests/v35/audit.py
+      - name: v3.6 기능 검사 (대상 4개 · FAQ 접힘 · 세 스킨 대비)
+        run: python3 tests/v36/features.py
+      - name: v3.6 1:1 오류 문의 (사진 2장 압축 · 접수 · 내역)
+        run: python3 tests/v36/support.py
+      - name: v3.7.1 출시 마감 회귀 (조사 · 편지 글자 수 · 금액 nowrap · 문구)
+        run: python3 tests/v37/features.py
+      - name: 구현 목록 1:1 대조
+        run: python3 tests/v32/verify_manifest.py && python3 tests/v33/verify_manifest.py && python3 tests/v35/verify_manifest.py
+      - name: 스크린샷 보관
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jaksim-v32-screens
+          path: reports/jaksim-v32/
+          if-no-files-found: warn
+
+  semgrep:
+    name: Semgrep (XSS·비밀키 규칙)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Semgrep 설치
+        run: pip install --quiet semgrep==1.95.0 "setuptools<81"
+      - name: 스캔 (우리 규칙만 · 네트워크 없이)
+        run: semgrep scan --config tests/semgrep-rules.yml --sarif --output semgrep.sarif --error
+      - name: SARIF 업로드
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: semgrep.sarif
+          category: jaksim-semgrep
+
+  gitleaks:
+    name: 비밀키 스캔 (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  codeql:
+    name: CodeQL (JavaScript)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-and-quality
+      - name: CodeQL 분석
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: /language:javascript-typescript
+
+  zap:
+    name: OWASP ZAP 기본 스캔
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: 앱 띄우기 (정적 서버)
+        run: |
+          nohup python3 -m http.server 8080 --bind 0.0.0.0 >/dev/null 2>&1 &
+          for i in $(seq 1 20); do curl -sf http://localhost:8080/index.html >/dev/null && break; sleep 1; done
+      - name: ZAP baseline (수동 스캔 · 공격 없음)
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: 'http://localhost:8080/index.html'
+          allow_issue_writing: false
+          fail_action: false
+          artifact_name: zap-report
+          cmd_options: '-a -j'

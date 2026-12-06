@@ -71,7 +71,7 @@ def main():
     fn = open(os.path.join(REPO, "supabase", "functions", "jaksim-push", "index.ts"), encoding="utf-8").read()
 
     print("[정적]")
-    mv = re.search(r"VERSION: '(\d+)\.(\d+)'", jsrc)
+    mv = re.search(r"VERSION: '(\d+)\.(\d+)(?:\.(\d+))?'", jsrc)
     qv = re.search(r"app\.js\?v=(\d+)", html).group(1)
     check("앱 v3.5 이상 · 자원 v" + qv + " · SW 캐시 v36-" + qv,
           mv and mv.group(1) == "3" and int(mv.group(2)) >= 5 and int(qv) >= 40

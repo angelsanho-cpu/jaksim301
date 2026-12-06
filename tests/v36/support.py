@@ -23,7 +23,7 @@ import threading
 from playwright.sync_api import sync_playwright
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = "/workspace/reports/jaksim-support"
+OUT = os.path.normpath(os.path.join(REPO, "..", "reports", "jaksim-support"))
 PORT = 8797
 BASE = f"http://127.0.0.1:{PORT}/index.html"
 OK = BAD = 0
@@ -281,7 +281,7 @@ def main():
         check("사진이 함께 전송 (1장)", len(sent.get("p_photos") or []) == 1)
         meta = sent.get("p_meta") or {}
         check("환경 자동 첨부 (버전·역할·테마·화면)",
-              re.match(r"v3\.[6-9]$", str(meta.get("ver") or "")) and meta.get("role") == "challenger" and meta.get("theme", "").startswith("photo")
+              re.match(r"v3\.[6-9](?:\.\d+)?$", str(meta.get("ver") or "")) and meta.get("role") == "challenger" and meta.get("theme", "").startswith("photo")
               and "x" in str(meta.get("px")), meta)
         done = js(pg, "() => document.getElementById('sheet').innerText")
         check("접수 완료 · 접수번호 표시", "문의를 보냈어요" in done and "JS-9A1B2C3D" in done, done[:80])

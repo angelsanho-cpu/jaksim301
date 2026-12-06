@@ -53,8 +53,9 @@ def main():
 
     print("[정적]")
     # v3.4 부터는 '현재 버전' 기준으로 본다 (v3.3 이상이면 통과, 자원·캐시 번호는 서로 맞아야 한다)
-    mv = re.search(r"VERSION: '(\d+)\.(\d+)'", js)
-    CUR = "v%s.%s" % (mv.group(1), mv.group(2)) if mv else "v?"
+    mv = re.search(r"VERSION: '(\d+)\.(\d+)(?:\.(\d+))?'", js)
+    CUR = "v%s.%s%s" % (mv.group(1), mv.group(2), ("." + mv.group(3)) if mv.group(3) else "") if mv else "v?"
+    CUR12 = "v%s.%s" % (mv.group(1), mv.group(2)) if mv else "v?"   # 정책 문서는 주·부 버전으로 적는다
     mq = re.search(r"app\.js\?v=(\d+)", html)
     QV = mq.group(1) if mq else "?"
     check("앱 빌드 v3.3 이상 (" + CUR + ")", mv and (int(mv.group(1)), int(mv.group(2))) >= (3, 3))
@@ -62,8 +63,8 @@ def main():
     check("SW: QR 그림 3종 캐시", all(q in sw for q in ["qr-fridge.png", "qr-pharmacy.png", "qr-academy.png"]))
     check("QR 그림 파일 3종 존재", all(os.path.exists(os.path.join(REPO, q)) for q in ["qr-fridge.png", "qr-pharmacy.png", "qr-academy.png"]))
     check("REST 예비 경로 제거 (mode 'rest' 없음)", "mode = 'rest'" not in js and "SUPA.table" not in js)
-    check("개인정보처리방침 v3.3 · 400일 자동 삭제", "개정 " + CUR in priv and "400일" in priv and "준비 중" not in priv)
-    check("이용약관 v3.3 · 달성률 보너스 · 저축 매칭", "개정 " + CUR in terms and "달성률 보너스" in terms and "저축 매칭" in terms)
+    check("개인정보처리방침 v3.3 · 400일 자동 삭제", "개정 " + CUR12 in priv and "400일" in priv and "준비 중" not in priv)
+    check("이용약관 v3.3 · 달성률 보너스 · 저축 매칭", "개정 " + CUR12 in terms and "달성률 보너스" in terms and "저축 매칭" in terms)
     check("SQL v3.3: 예전 표 잠금 + 자동 정리 함수", "jaksim301_rooms" in sql and "jaksim_purge" in sql and "revoke" in sql.lower())
     check("SQL v3.3: 증인 호칭 검증", "v_who" in sql and "가족" in sql)
     check("SQL v3.3: 새 이벤트 허용 목록", all(e in sql for e in ["witness_brag", "qr_print", "split_set", "calm_share"]))

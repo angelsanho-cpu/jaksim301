@@ -87,7 +87,7 @@ def main():
     print("[정적]")
     # v3.5 부터는 '현재 버전' 기준 (v3.4 이상이면 통과 · 자원 번호와 SW 캐시는 서로 맞아야 한다)
     import re as _re
-    _mv = _re.search(r"VERSION: '(\d+)\.(\d+)'", js)
+    _mv = _re.search(r"VERSION: '(\d+)\.(\d+)(?:\.(\d+))?'", js)
     CUR = "v%s.%s" % (_mv.group(1), _mv.group(2)) if _mv else "v?"
     _mq = _re.search(r"app\.js\?v=(\d+)", open(os.path.join(REPO, "index.html"), encoding="utf-8").read())
     QV = _mq.group(1) if _mq else "?"

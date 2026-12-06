@@ -2150,6 +2150,9 @@ html[data-theme="receipt"] .sign-go { border-radius: 3px; }
 }
 .skip-link:focus { top: 10px; }
 
+/* v3.7.1 : 금액·단위(50,000원)가 줄 끝에서 갈라지지 않게 */
+.nw { white-space: nowrap; }
+
 /* V30-18 : 글자 크게 (영수증을 조부모님과 함께 볼 때) */
 html[data-fs="large"] { --fs-xs: 14.5px; --fs-s: 15px; --fs-m: 15.5px; --fs-b: 16px; }
 html[data-fs="large"] .tc-sub, html[data-fs="large"] .sp-desc, html[data-fs="large"] .soft-note,
