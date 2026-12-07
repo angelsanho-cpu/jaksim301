@@ -8,7 +8,7 @@
 
   · JS 오류 0 · 가로 넘침 0 · 빈 SVG 0 · 깨진 이미지 0 · 12px 미만 글자 0 · 44px 미만 터치 0
   · 주요 글자 대비 4.5:1 (낮·밤)
-  · 낮/밤 자동 · 수동 전환, 상단 바 색
+  · 기본 밤 화면(v3.8.3) · 수동 낮 전환, 상단 바 색
   · 정산 탭 높이(px) · 주 라임 버튼 1개 · 접이식 3묶음
   · 인증 시트 · 나무 잎 · 인쇄용 증명서 · 증명서 PNG · 계약서 카드 PNG
   · 오프라인(서비스워커) 재열기
@@ -119,11 +119,15 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch()
         for w, h, dev in DEVICES:
-            for scheme in ("light", "dark"):
-                tag = f"{dev} {'낮' if scheme == 'light' else '밤'}"
+            for skin in ("night", "day"):
+                day = skin == "day"
+                tag = f"{dev} {'낮' if day else '밤'}"
                 ctx = b.new_context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True,
-                                    device_scale_factor=2, color_scheme=scheme,
+                                    device_scale_factor=2, color_scheme="light" if day else "dark",
                                     permissions=["clipboard-read", "clipboard-write"])
+                # v3.8.3 : 낮은 기기 설정이 아니라 사용자가 고른 값으로만 켠다
+                if day:
+                    ctx.add_init_script("try{localStorage.setItem('jaksim301:day','1')}catch(e){}")
                 pg = ctx.new_page()
                 errs = []
                 pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -144,19 +148,19 @@ def main():
                     if tab == "today":
                         check(f"{tag} · 첫 화면에 오늘 할 일", pg.query_selector(".big-btn") is not None or "오늘" in pg.inner_text("#app"))
 
-                # 낮/밤 자동 확인
+                # 낮/밤 — v3.8.3 기본은 밤, 낮은 고른 값으로만
                 pg.goto(BASE + "?room=demo301&role=challenger", wait_until="load")
                 pg.wait_for_timeout(900)
                 st = pg.evaluate("""() => ({day: document.documentElement.dataset.day,
                     meta: document.querySelector('meta[name="theme-color"]').content,
                     font: getComputedStyle(document.body).fontFamily})""")
-                check(f"{tag} · 기기 설정 자동 반영 (data-day={st['day']})",
-                      (st["day"] == "1") == (scheme == "light"), st)
-                check(f"{tag} · 상단 바 색", st["meta"] == ("#F4F1EA" if scheme == "light" else "#07080B"), st["meta"])
+                check(f"{tag} · 고른 스킨 반영 (data-day={st['day']})",
+                      st["day"] == ("1" if day else "0"), st)
+                check(f"{tag} · 상단 바 색", st["meta"] == ("#F4F1EA" if day else "#07080B"), st["meta"])
                 check(f"{tag} · 글꼴 Pretendard 적용", "Pretendard" in st["font"] or "system-ui" in st["font"], st["font"][:80])
 
                 # 오늘 화면 — 인증 시트 · 나무 잎
-                if scheme == "light":
+                if day:
                     pg.click('[data-act="check"]')
                     pg.wait_for_timeout(700)
                     check(f"{tag} · 인증 시트 열림", pg.query_selector("#submitCheck") is not None)
@@ -179,11 +183,11 @@ def main():
                     folds: [...document.querySelectorAll('.fold-row')].map(f => f.getAttribute('aria-expanded')),
                     primTxt: [...document.querySelectorAll('#app .cta')].filter(e => !e.classList.contains('alt') && (e.offsetWidth || e.offsetHeight)).map(e => e.innerText.trim()) })""")
                 check(f"{tag} · 정산 탭 {m['h']}px ({m['h'] / h:.2f}화면) 적정",
-                      m["h"] / h <= 2.5 if scheme == "light" else m["h"] / h <= 2.5, m)
+                      m["h"] / h <= 2.5, m)
                 check(f"{tag} · 주 라임 버튼 1개 ({','.join(m['primTxt'])})", m["prim"] == 1, m["primTxt"])
                 check(f"{tag} · 접이식 3묶음 기본 접힘", len(m["folds"]) == 3 and all(x == "false" for x in m["folds"]), m["folds"])
-                if scheme == "light" and w in (390, 360):
-                    shot(pg, f"v38-settle-{'390' if w == 390 else '360'}-{scheme}")
+                if day and w in (390, 360):
+                    shot(pg, f"v38-settle-{'390' if w == 390 else '360'}-낮")
                 pg.evaluate("() => { window.__printed = 0; window.print = function(){ window.__printed++; }; }")
                 pg.click('[data-act="cert-print"]')
                 pg.wait_for_timeout(700)
@@ -213,11 +217,11 @@ def main():
                 check(f"{tag} · JS 오류 0", not errs, errs[:2])
 
                 # 대표 스크린샷
-                if scheme == "light" and w == 390:
+                if day and w == 390:
                     pg.goto(BASE + "?room=demo301&role=challenger", wait_until="load")
                     pg.wait_for_timeout(900)
                     shot(pg, "v38-today-390-낮")
-                if scheme == "dark" and w == 390:
+                if not day and w == 390:
                     pg.goto(BASE + "?room=demo301&role=challenger&theme=receipt&tab=settle", wait_until="load")
                     pg.wait_for_timeout(900)
                     shot(pg, "v38-settle-receipt-390-밤")

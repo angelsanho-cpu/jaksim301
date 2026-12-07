@@ -1043,14 +1043,14 @@
   {
    "id": "V33-142",
    "area": "버그",
-   "title": "낮 테마 스위치 이름 변경 (v3.8: 낮/밤 3단 선택)",
+   "title": "낮 테마 스위치 이름 변경 (v3.8.3: 낮/밤 2단 선택)",
    "file": "app.js",
    "probe": "case 'day-mode': V30.setDayMode(d.mode); moreSheet(); break;"
   },
   {
    "id": "V33-143",
    "area": "버그",
-   "title": "낮/밤 화면 버튼 (v3.8: 자동·낮·밤, 잠금 없음)",
+   "title": "낮/밤 화면 버튼 (v3.8.3: 밤·낮, 잠금 없음)",
    "file": "app.js",
    "probe": "data-act=\"day-mode\" data-mode=\"off\" aria-pressed="
   },
@@ -1066,7 +1066,12 @@
    "area": "버그",
    "title": "v30 테스트 선택자 갱신 (v3.8: 낮/밤 3단 선택)",
    "file": "tests/v30/features.py",
-   "probe": "data-act=\"day-mode\"][data-mode=\"auto\""
+   "probe": "data-act=\"day-mode\"][data-mode=\"auto\"",
+   "next": {
+    "file": "tests/v30/features.py",
+    "probe": "data-act=\"day-mode\"][data-mode=\"on\"",
+    "why": "v3.8.3 에서 자동을 없애고 밤·낮 2단으로 바꿈"
+   }
   },
   {
    "id": "V33-146",
@@ -1757,8 +1762,8 @@
    "probe": "VERSION: '3.3',",
    "next": {
     "file": "app.js",
-    "probe": "VERSION: '3.8.2'",
-    "why": "버전은 v3.8.2 에서 올라감"
+    "probe": "VERSION: '3.8.3'",
+    "why": "버전은 v3.8.3 에서 올라감"
    }
   },
   {
@@ -1769,8 +1774,8 @@
    "probe": "app.js?v=38",
    "next": {
     "file": "index.html",
-    "probe": "app.js?v=51",
-    "why": "버전은 v3.8.2 에서 올라감"
+    "probe": "app.js?v=52",
+    "why": "버전은 v3.8.3 에서 올라감"
    }
   },
   {
@@ -1781,8 +1786,8 @@
    "probe": "style.css?v=38",
    "next": {
     "file": "index.html",
-    "probe": "style.css?v=51",
-    "why": "버전은 v3.8.2 에서 올라감"
+    "probe": "style.css?v=52",
+    "why": "버전은 v3.8.3 에서 올라감"
    }
   },
   {
@@ -1793,8 +1798,8 @@
    "probe": "jaksim301-v33-38",
    "next": {
     "file": "sw.js",
-    "probe": "jaksim301-v38-51",
-    "why": "버전은 v3.8.2 에서 올라감"
+    "probe": "jaksim301-v38-52",
+    "why": "버전은 v3.8.3 에서 올라감"
    }
   },
   {

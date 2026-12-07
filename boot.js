@@ -30,10 +30,8 @@
     document.documentElement.setAttribute('data-theme', t);
     var fs = localStorage.getItem('jaksim301:fs');
     document.documentElement.setAttribute('data-fs', fs === 'large' ? 'large' : 'normal');
-    /* v3.8 : 낮/밤 — 고른 적이 없으면 기기 라이트·다크 설정을 따른다 */
-    var ds = localStorage.getItem('jaksim301:day');
-    var light = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
-    var day = t === 'photo' && (ds === '1' || (ds !== '0' && light));
+    /* v3.8.3 : 기기 설정 자동 따르기를 되돌림 — 고른 적이 없으면 예전처럼 어두운 밤(포토) 화면 */
+    var day = t === 'photo' && localStorage.getItem('jaksim301:day') === '1';
     document.documentElement.setAttribute('data-day', day ? '1' : '0');
     var mc = document.querySelector('meta[name="theme-color"]');
     if (!mc) { mc = document.createElement('meta'); mc.setAttribute('name', 'theme-color'); document.head.appendChild(mc); }

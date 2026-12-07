@@ -8415,7 +8415,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.8.2',
+    VERSION: '3.8.3',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -8429,30 +8429,20 @@
       render();
       toast(nv === 'xlarge' ? '글자를 아주 크게 했어요' : nv === 'large' ? '글자를 크게 했어요' : '글자를 보통으로 했어요');
     },
-    /* v3.8 : 낮/밤 화면은 세 가지 — 고른 적이 없으면(auto) 기기 라이트·다크 설정을 따른다.
-       초대 링크로만 열리던 잠금은 없앴다 (누구나 설정에서 바꾼다). */
+    /* v3.8 : 낮/밤 화면 — 잠금 없이 누구나 설정에서 바꾼다.
+       v3.8.3 : 기기 설정 자동 따라가기를 되돌림 — 고른 적이 없으면 예전처럼 어두운 밤 화면. */
     dayMode: function () {
-      try {
-        var v = localStorage.getItem('jaksim301:day');
-        return v === '1' ? 'on' : (v === '0' ? 'off' : 'auto');
-      } catch (e) { return 'auto'; }
-    },
-    deviceLight: function () {
-      try { return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches); } catch (e) { return false; }
+      try { return localStorage.getItem('jaksim301:day') === '1' ? 'on' : 'off'; } catch (e) { return 'off'; }
     },
     day: function () {
-      var m = V30.dayMode();
-      return m === 'on' || (m === 'auto' && V30.deviceLight());
+      return V30.dayMode() === 'on';
     },
     setDayMode: function (m) {
-      m = (m === 'on' || m === 'off') ? m : 'auto';
-      try {
-        if (m === 'auto') localStorage.removeItem('jaksim301:day');
-        else localStorage.setItem('jaksim301:day', m === 'on' ? '1' : '0');
-      } catch (e) {}
+      var on = m === 'on';
+      try { localStorage.setItem('jaksim301:day', on ? '1' : '0'); } catch (e) {}
       V30.applyDom();
       render();
-      toast(m === 'auto' ? '기기 설정을 따라가요' : (m === 'on' ? '밝은 낮 화면으로 했어요' : '어두운 밤 화면으로 했어요'));
+      toast(on ? '밝은 낮 화면으로 했어요' : '어두운 밤 화면으로 했어요');
     },
     /* 옛 호출 호환 — 켜기/끄기 */
     setDay: function (on) { V30.setDayMode(on ? 'on' : 'off'); },
@@ -9371,7 +9361,7 @@
   /* ---------------- v3.0 : 화면·글자 시트 ---------------- */
   function moreSheet() {
     var rs = roomState();
-    var fs = V30.fs(), dm = V30.dayMode(), dayOn = V30.day();
+    var fs = V30.fs(), dm = V30.dayMode();
     var canPause = rs && !rs.over && !rs.beforeStart && !rs.pausedNow && !rs.pausePending && !rs.pauseUsed && canWrite();
     openSheet(
       '<div class="sheet-head"><h3>' + ic('type', 17) + ' 설정 · 기능</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
@@ -9380,12 +9370,11 @@
         '<button class="' + (fs === 'large' ? 'on' : '') + '" data-act="fs" data-fs="large" aria-pressed="' + (fs === 'large') + '">크게</button>' +
         '<button class="' + (fs === 'xlarge' ? 'on' : '') + '" data-act="fs" data-fs="xlarge" aria-pressed="' + (fs === 'xlarge') + '">아주 크게</button></div></div>' +
       '<div class="opt-row"><div><b>낮 / 밤 화면</b><span>' +
-          (dm === 'auto' ? '기기 설정을 따라 ' + (dayOn ? '낮' : '밤') + ' 화면이에요' : (dm === 'on' ? '밝은 낮 화면으로 고정' : '어두운 밤 화면으로 고정')) +
+          (dm === 'on' ? '밝은 낮 화면이에요' : '어두운 밤 화면이에요') +
           (App.theme === 'receipt' ? ' · 영수증 테마는 종이색' : '') + '</span></div>' +
         '<div class="seg sm" role="group" aria-label="낮밤 화면">' +
-          '<button class="' + (dm === 'auto' ? 'on' : '') + '" data-act="day-mode" data-mode="auto" aria-pressed="' + (dm === 'auto') + '">자동</button>' +
-          '<button class="' + (dm === 'on' ? 'on' : '') + '" data-act="day-mode" data-mode="on" aria-pressed="' + (dm === 'on') + '">낮</button>' +
-          '<button class="' + (dm === 'off' ? 'on' : '') + '" data-act="day-mode" data-mode="off" aria-pressed="' + (dm === 'off') + '">밤</button></div></div>' +
+          '<button class="' + (dm === 'off' ? 'on' : '') + '" data-act="day-mode" data-mode="off" aria-pressed="' + (dm === 'off') + '">밤</button>' +
+          '<button class="' + (dm === 'on' ? 'on' : '') + '" data-act="day-mode" data-mode="on" aria-pressed="' + (dm === 'on') + '">낮</button></div></div>' +
       (rs && !rs.over ? '<div class="opt-row"><div><b>3일 쉼표</b><span>여행·아플 때 둘 다 좋다고 하면 3일 쉬기</span></div>' +
         (rs.pausePending ? '<span class="pill static">답 기다리는 중</span>' : rs.pauseUsed ? '<span class="pill static">사용함</span>' : '<button class="gbtn sm" data-act="pause-open"' + (canPause ? '' : ' disabled') + '>쉬자고 하기</button>') + '</div>' : '') +
       '<div class="opt-row"><div><b>이번 주 카드</b><span>일요일에 이번 주를 한 장으로</span></div><button class="gbtn sm" data-act="week-card">보기</button></div>' +
@@ -9453,17 +9442,8 @@
     classFromQuery();
     V30.season = seasonParam();
     /* v3.8 : 낮 테마 잠금 해제 — 초대 링크(?ref=invite)는 더 이상 해금 통로가 아니다.
-       고른 적이 없으면 기기 설정을 따르고, 설정 → 낮/밤 화면에서 누구나 바꿔요. */
+       v3.8.3 : 기기 설정 자동 따라가기를 되돌림 — 기본은 밤 화면, 설정 → 낮/밤 화면에서 바꾼다. */
     V30.applyDom();
-    /* 기기 라이트/다크 설정이 바뀌면 (아직 고르지 않은 '자동'일 때만) 화면도 따라간다 */
-    try {
-      var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
-      if (mq) {
-        var onDeviceScheme = function () { if (V30.dayMode() === 'auto') { V30.applyDom(); if (App.route === 'home' || App.route === 'new' || App.route === 'room') render(); } };
-        if (mq.addEventListener) mq.addEventListener('change', onDeviceScheme);
-        else if (mq.addListener) mq.addListener(onDeviceScheme);
-      }
-    } catch (e) {}
     /* 홈 화면 바로가기 '오늘 인증' → 마지막으로 연 계약서 */
     if (q.get('last') && !q.get('room') && !q.get('new')) {
       var first = mineList()[0];

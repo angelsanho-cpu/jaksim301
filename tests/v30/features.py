@@ -103,9 +103,9 @@ def main():
         after = pg.evaluate("parseFloat(getComputedStyle(document.querySelector('.opt-row span')).fontSize)")
         check("글자 크게가 실제로 커진다", after > before, f"{before}→{after}")
         check("글자 크기 저장", pg.evaluate("localStorage.getItem('jaksim301:fs')") == "large")
-        # v3.8 : 낮/밤 화면 — 잠금 없이 누구나, 고른 적이 없으면 기기 설정을 따른다
+        # v3.8 : 낮/밤 화면 — 잠금 없이 누구나. v3.8.3 : 기본은 밤, 2단 수동 전환
         check("낮/밤 화면 고르는 자리 (잠금 없음)", pg.query_selector('[data-act="day-mode"]') is not None
-              and pg.get_attribute('[data-act="day-mode"][data-mode="auto"]', "disabled") is None)
+              and pg.get_attribute('[data-act="day-mode"][data-mode="on"]', "disabled") is None)
         pg.click('[data-act="day-mode"][data-mode="on"]')
         pg.wait_for_timeout(450)
         check("낮 화면 켜짐(data-day)", pg.evaluate("document.documentElement.dataset.day") == "1")
@@ -113,9 +113,6 @@ def main():
         pg.click('[data-act="day-mode"][data-mode="off"]')
         pg.wait_for_timeout(450)
         check("밤 화면으로 바꿈(data-day=0)", pg.evaluate("document.documentElement.dataset.day") == "0")
-        pg.click('[data-act="day-mode"][data-mode="auto"]')
-        pg.wait_for_timeout(450)
-        check("자동 = 기기 설정 따름 (저장값 없음)", pg.evaluate("localStorage.getItem('jaksim301:day')") is None)
         pg.click('[data-act="close"]')
         pg.evaluate("localStorage.removeItem('jaksim301:fs')")
 

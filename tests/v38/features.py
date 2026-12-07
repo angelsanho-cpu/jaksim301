@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""작심삼공일 v3.8 검사 — 낮/밤 테마 개방 · 정산 탭 접이식 개편
+"""작심삼공일 v3.8 검사 — 낮/밤 테마 개방 · 정산 탭 접이식 개편 (v3.8.3 기준)
 
     python3 tests/v38/features.py
 
-v3.8 에서 바뀐 것만 실제 브라우저로 확인한다.
-  1. 낮 테마 잠금 해제 — 초대 링크 없이 누구나, 설정에서 자동·낮·밤 3단 선택
-  2. 고른 적이 없으면 기기 라이트/다크 설정을 따른다 (prefers-color-scheme)
+v3.8에서 바뀐 것과 v3.8.3에서 되돌린 것을 실제 브라우저로 확인한다.
+  1. 낮 테마 잠금 해제 — 초대 링크 없이 누구나, 설정에서 밤·낮 2단 수동 선택
+  2. v3.8.3: 기기 설정 자동 따르기를 되돌림 — 고른 적이 없으면 기기 설정과 무관하게
+     예전(v3.7.3)처럼 어두운 밤 화면(data-day="0")이 기본
   3. 정산 탭이 2.5화면 안으로 — 부가·이력·상세는 기본 접힘
   4. 화면당 주 라임 버튼(.cta)은 1개, 나머지는 보조(.cta.alt · .gbtn)
 결과: reports/jaksim-v38/features.json
@@ -106,6 +107,7 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch()
         jsrc = open(os.path.join(REPO, "app.js"), encoding="utf-8").read()
+        bootsrc = open(os.path.join(REPO, "boot.js"), encoding="utf-8").read()
         html = open(os.path.join(REPO, "index.html"), encoding="utf-8").read()
         sw = open(os.path.join(REPO, "sw.js"), encoding="utf-8").read()
 
@@ -113,24 +115,28 @@ def main():
         mv = re.search(r"VERSION: '(\d+)\.(\d+)(?:\.(\d+))?'", jsrc)
         qv = re.search(r"app\.js\?v=(\d+)", html).group(1)
         cm = re.search(r"var CACHE = 'jaksim301-v(\d+)-(\d+)'", sw)
-        check("버전 3.8 · 자원 v" + qv + " · SW 캐시 v38-" + qv,
-              mv and tuple(int(x or 0) for x in mv.groups()) >= (3, 8, 0)
-              and int(qv) >= 48 and f"style.css?v={qv}" in html
+        check("버전 3.8.3 · 자원 v" + qv + " · SW 캐시 v38-" + qv,
+              mv and tuple(int(x or 0) for x in mv.groups()) >= (3, 8, 3)
+              and int(qv) >= 52 and f"style.css?v={qv}" in html
               and cm and cm.group(1) == "38" and cm.group(2) == qv and f"./app.js?v={qv}" in sw,
               (mv and mv.group(0), qv, cm and cm.group(0)))
         check("낮 테마 잠금 코드 제거 (dayUnlocked·unlockDay 없음)",
               "dayUnlocked" not in jsrc and "unlockDay" not in jsrc)
         check("초대 링크 잠금 안내 문구 제거", "친구 부모 초대 링크로 들어오면" not in jsrc)
-        check("낮/밤 3단 선택 (auto·on·off) 코드",
-              "data-mode=\"auto\"" in jsrc and "data-mode=\"on\"" in jsrc and "data-mode=\"off\"" in jsrc
-              and "dayMode: function" in jsrc and "prefers-color-scheme: light" in jsrc)
+        check("밤·낮 2단 수동 선택 (auto 없음)",
+              "data-mode=\"on\"" in jsrc and "data-mode=\"off\"" in jsrc
+              and "data-mode=\"auto\"" not in jsrc and "dayMode: function" in jsrc)
+        check("v3.8.3: 기기 설정 자동 따르기 제거 (boot·app 모두)",
+              "prefers-color-scheme" not in jsrc and "prefers-color-scheme" not in bootsrc
+              and "matchMedia('(prefers-color-scheme" not in jsrc)
+        check("v3.8.3: boot.js 기본은 저장값 '1' 일 때만 낮",
+              "localStorage.getItem('jaksim301:day') === '1'" in bootsrc
+              and "matchMedia" not in bootsrc)
 
-        # ---------- 1) 기기 설정을 따르는 기본값 ----------
-        print("[기기 설정 따르기]")
-        for scheme, want_day, want_meta, want_card in [
-            ("light", "1", "#F4F1EA", "rgb(255, 255, 255)"),
-            ("dark", "0", "#07080B", None),
-        ]:
+        # ---------- 1) 기본값 — 기기 설정과 무관하게 밤 ----------
+        print("[기본 밤 화면 · 수동 전환]")
+        for scheme in ("light", "dark"):
+            tag = "라이트" if scheme == "light" else "다크"
             ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, color_scheme=scheme)
             pg = ctx.new_page()
             errs = []
@@ -142,36 +148,40 @@ def main():
                 meta: document.querySelector('meta[name="theme-color"]').content,
                 card: getComputedStyle(document.documentElement).getPropertyValue('--card').trim(),
                 stored: localStorage.getItem('jaksim301:day') })""")
-            tag = "라이트" if scheme == "light" else "다크"
-            check(f"{tag} 기기 · 고른 적 없음 → {'낮' if want_day == '1' else '밤'} 화면",
-                  r["day"] == want_day and r["stored"] is None, r)
-            check(f"{tag} 기기 · 상단 바 색 {want_meta}", r["meta"] == want_meta, r["meta"])
-            if want_card:
-                check("라이트 기기 · 카드가 흰색 (#FFFFFF)", r["card"].upper() == want_card.replace("rgb(255, 255, 255)", "#FFFFFF"), r["card"])
+            check(f"{tag} 기기 · 고른 적 없음 → 밤 화면 (기기 설정 무시)",
+                  r["day"] == "0" and r["stored"] is None, r)
+            check(f"{tag} 기기 · 상단 바 색 #07080B", r["meta"] == "#07080B", r["meta"])
+            check(f"{tag} 기기 · 밤 카드 #101217", r["card"].upper() == "#101217", r["card"])
 
             # 수동 선택 — 잠금 없이 바로 바뀌고 저장된다
             open_settings(pg)
             locked = js(pg, """() => {
               const btns = [...document.querySelectorAll('[data-act="day-mode"]')];
               return { n: btns.length, disabled: btns.filter(b => b.disabled).length,
-                       hint: (document.querySelector('.opt-row span') || {}).innerText || '' };
+                       modes: btns.map(b => b.getAttribute('data-mode')),
+                       hint: [...document.querySelectorAll('.opt-row span')].map(s => s.innerText).join(' | ') };
             }""")
-            check(f"{tag} 기기 · 설정에 낮/밤 자동·낮·밤 3개 (잠금 0)",
-                  locked["n"] == 3 and locked["disabled"] == 0, locked)
+            check(f"{tag} 기기 · 설정에 밤·낮 2개 (잠금 0)",
+                  locked["n"] == 2 and locked["disabled"] == 0
+                  and sorted(locked["modes"]) == ["off", "on"], locked)
+            check(f"{tag} 기기 · 기본 밤이라고 안내", "어두운 밤 화면" in locked["hint"], locked["hint"])
+            click(pg, '[data-act="day-mode"][data-mode="on"]', 450)
+            on = js(pg, "() => ({day: document.documentElement.dataset.day, stored: localStorage.getItem('jaksim301:day'),"
+                           " card: getComputedStyle(document.documentElement).getPropertyValue('--card').trim(),"
+                           " meta: document.querySelector('meta[name=\"theme-color\"]').content})")
+            check(f"{tag} 기기 · '낮' 고르면 낮 화면 + 저장",
+                  on["day"] == "1" and on["stored"] == "1" and on["meta"] == "#F4F1EA", on)
+            check(f"{tag} 기기 · 낮 카드 #FFFFFF", on["card"].upper() == "#FFFFFF", on["card"])
+            pg.reload(wait_until="load")
+            pg.wait_for_timeout(800)
+            check("새로 열어도 고른 낮 화면 유지", js(pg, "document.documentElement.dataset.day") == "1")
+            open_settings(pg)
             click(pg, '[data-act="day-mode"][data-mode="off"]', 450)
             off = js(pg, "() => ({day: document.documentElement.dataset.day, stored: localStorage.getItem('jaksim301:day')})")
             check(f"{tag} 기기 · '밤' 고르면 밤 화면 + 저장", off["day"] == "0" and off["stored"] == "0", off)
             pg.reload(wait_until="load")
             pg.wait_for_timeout(800)
             check("새로 열어도 고른 밤 화면 유지", js(pg, "document.documentElement.dataset.day") == "0")
-            open_settings(pg)
-            click(pg, '[data-act="day-mode"][data-mode="on"]', 450)
-            on = js(pg, "() => ({day: document.documentElement.dataset.day, stored: localStorage.getItem('jaksim301:day')})")
-            check(f"{tag} 기기 · '낮' 고르면 낮 화면", on["day"] == "1" and on["stored"] == "1", on)
-            click(pg, '[data-act="day-mode"][data-mode="auto"]', 450)
-            auto = js(pg, "() => ({day: document.documentElement.dataset.day, stored: localStorage.getItem('jaksim301:day')})")
-            check(f"{tag} 기기 · '자동'이면 저장을 지우고 기기 설정으로",
-                  auto["stored"] is None and auto["day"] == want_day, auto)
             check(f"{tag} · JS 오류 0", not errs, errs[:2])
             ctx.close()
 
