@@ -109,8 +109,8 @@ def main():
     appjs = fetch_text(LIVE + "app.js?v=54")
     bootjs = fetch_text(LIVE + "boot.js")
     m = re.search(r"VERSION: '([\d.]+)'", appjs)
-    check("라이브 index.html — app.js?v=54 · style.css?v=53",
-          "app.js?v=54" in html and "style.css?v=53" in html)
+    check("라이브 index.html — app.js?v=54 · style.css?v=54",
+          "app.js?v=54" in html and "style.css?v=54" in html)
     check("라이브 app.js VERSION 3.8.3", m and m.group(1) == "3.8.3", m and m.group(1))
     check("라이브 boot.js — 기기 설정 자동 따르기 없음 (기본 밤)",
           "prefers-color-scheme" not in bootjs and "localStorage.getItem('jaksim301:day') === '1'" in bootjs)
