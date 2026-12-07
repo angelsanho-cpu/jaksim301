@@ -9577,8 +9577,9 @@
       /* v3.0 : 작성하던 계약서가 12시간 안에 있으면 이어 쓴다 */
       try {
         var savedDraft = JSON.parse(localStorage.getItem('jaksim301:draft') || 'null');
+        /* v3.8.3 : 성인 계약 링크(?adult=1)는 작성 중이던 초안보다 우선한다 — 초안이 adult=false를 덮지 않게 */
         if (savedDraft && savedDraft.d && savedDraft.d.goal && Date.now() - (savedDraft.at || 0) < 12 * 3600e3 &&
-            !q.get('next') && !q.get('goal') && !q.get('amt') && !q.get('pass') && !q.get('tk')) {
+            !q.get('next') && !q.get('goal') && !q.get('amt') && !q.get('pass') && !q.get('tk') && !q.get('adult')) {
           App.draft = Object.assign(App.draft, savedDraft.d);
           App.draftTouched = true;
           setTimeout(function () { toast('작성하던 계약서를 이어 왔어요'); }, 650);
