@@ -126,8 +126,11 @@ async function kidCheck(p, memo) {
   /* 정산·증명서 이미지 생성(캔버스) */
   await mom.p.goto(BASE + '?room=demo301&theme=photo&tab=settle', { waitUntil: 'networkidle' }); await sleep(800);
   const dl = mom.p.waitForEvent('download', { timeout: 8000 }).catch(() => null);
-  const cardBtn = await mom.p.$('button[data-act="share-card-save"], button[data-act="save-card"]');
-  if (cardBtn) await cardBtn.click();
+  /* v3.8 정산 탭은 접이식 — 보이는 저장 버튼을 고르고, 없으면 접힌 묶음을 펼친 뒤 다시 찾는다 */
+  const SAVE = 'button[data-act="share-card-save"]:visible, button[data-act="save-card"]:visible';
+  if (!(await mom.p.locator(SAVE).count())) { for (const f of await mom.p.$$('button.fold-row:not(.open)')) { await f.click().catch(() => {}); await sleep(200); } }
+  const cardBtn = mom.p.locator(SAVE).first();
+  if (await cardBtn.count()) await cardBtn.click();
   const d1 = await dl;
   check('F', !!d1, '자랑 카드 이미지 저장(다운로드) 동작', d1 ? d1.suggestedFilename() : '다운로드 없음');
   if (d1) check('F', /\.(png|jpe?g)$/i.test(d1.suggestedFilename()) && !/^download$/.test(d1.suggestedFilename()), '저장 파일 이름·확장자 정상', d1.suggestedFilename());
