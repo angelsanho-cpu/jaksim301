@@ -47,7 +47,7 @@ let ok = 0, bad = 0; const check = (c, m) => { if (c) { ok++; console.log('  ✓
   await kid.setInputFiles('#albumInput', require('path').join(__dirname, '..', '..', 'demo') + '/sample-1.jpg'); await kid.waitForTimeout(900);
   await kid.click('#submitCheck'); await kid.waitForTimeout(1200);
   const v2 = await kid.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /^jaksim301:remind:/.test(k)))));
-  check(v2.done === new Date().toLocaleDateString('sv-SE'), '인증하면 오늘 완료로 표시 → 백그라운드 알림도 안 울림');
+  check(v2.done === new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) /* v3.7.4: 하루는 KST 기준 */, '인증하면 오늘 완료로 표시 → 백그라운드 알림도 안 울림');
   const errs = [mom, kid].flatMap(p => p.errs);
   check(!errs.length, '스크립트 오류 없음 ' + errs.join('|'));
   console.log(`결과: ${ok}개 통과, ${bad}개 실패`);

@@ -8507,7 +8507,7 @@
   /* ---------------- v3.0 : 시작 전 확인·오늘 요청 ---------------- */
   function weekCard(rs) {
     if (!rs || rs.beforeStart || rs.over || rs.pausedNow) return '';
-    if (new Date().getDay() !== 0) return '';
+    if (new Date(nowMs() + KST).getUTCDay() !== 0) return ''; /* v3.7.4 : 일요일도 한국 시각 기준 */
     var key = 'jaksim301:week-closed:' + App.room + ':' + rs.today;
     try { if (localStorage.getItem(key)) return ''; } catch (e) {}
     return '<section class="card week-card fade-up">' +

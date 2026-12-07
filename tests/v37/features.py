@@ -85,12 +85,22 @@ def main():
         print("[오늘 · 이번 주 카드]")
         pg.goto(BASE + "?room=demo301&role=challenger", wait_until="load")
         pg.wait_for_timeout(800)
-        nw = pg.evaluate("""() => {
+        # v3.7.4 : 이번 주 카드는 일요일(KST)에만 보임 — 요일과 상관없이 검사하도록 가장 최근 일요일 정오(KST)로 시계를 맞춘 별도 탭에서 확인
+        import datetime as _dt
+        _k = _dt.datetime.utcnow() + _dt.timedelta(hours=9)
+        _sun = (_k - _dt.timedelta(days=(_k.weekday() + 1) % 7)).replace(hour=12, minute=0, second=0, microsecond=0) - _dt.timedelta(hours=9)
+        wpg = ctx.new_page()
+        wpg.route("**/dvguhjohruxjlynysams.supabase.co/**", lambda r: r.abort())
+        wpg.clock.set_system_time(_sun.strftime("%Y-%m-%dT%H:%M:%SZ"))
+        wpg.goto(BASE + "?room=demo301&role=challenger", wait_until="load")
+        wpg.wait_for_timeout(800)
+        nw = wpg.evaluate("""() => {
           const s = document.querySelector('.wc-d .nw'); if (!s) return null;
           const r = s.getBoundingClientRect();
           return {w: Math.round(r.width), h: Math.round(r.height), ws: getComputedStyle(s).whiteSpace, txt: s.textContent};
         }""")
         check("이번 주 금액이 한 줄 (50,000원)", nw and nw["ws"] == "nowrap" and nw["h"] <= 20, nw)
+        wpg.close()
         tip = pg.inner_text(".ms-tip") if pg.query_selector(".ms-tip") else ""
         check("배지 안내 '15일 인증 배지까지'", "인증 배지까지" in tip, tip)
         goal = pg.inner_text(".grow-goals") if pg.query_selector(".grow-goals") else ""

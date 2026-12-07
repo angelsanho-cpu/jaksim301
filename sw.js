@@ -115,7 +115,8 @@ self.addEventListener('fetch', function (e) {
 
 /* ---------------- 알림 ---------------- */
 function two(n) { return (n < 10 ? '0' : '') + n; }
-function todayKey(d) { return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+/* v3.7.4 : 앱과 같은 한국 시각(KST) 기준 하루 — 해외·다른 시간대 폰에서 인증 후에도 알림이 울리던 어긋남 방지 */
+function todayKey(d) { var k = new Date(d.getTime() + 9 * 3600e3); return k.getUTCFullYear() + '-' + two(k.getUTCMonth() + 1) + '-' + two(k.getUTCDate()); }
 
 function readMeta() {
   return caches.open(META).then(function (c) { return c.match('./remind.json'); })
