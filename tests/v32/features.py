@@ -9,6 +9,7 @@ Supabase 는 막고(오프라인) 기기 저장만으로 확인한다.
 """
 import functools
 import http.server
+import datetime
 import json
 import os
 import socketserver
@@ -243,7 +244,8 @@ def main():
         pg.wait_for_timeout(500)
         # 오늘을 비운 뒤 두 번 연속 누른다
         ops = json.loads(pg.evaluate("localStorage.getItem('jaksim301:ops:'+window.__jaksim.App.room)"))
-        today = date.today().isoformat()
+        # v3.8.4 : 앱의 하루는 한국 시각(KST) 기준 — CI(UTC)에서도 같은 날짜를 쓰도록
+        today = (datetime.datetime.utcnow() + datetime.timedelta(hours=9)).date().isoformat()
         ops = [o for o in ops if not (o.get("k") == "check" and o.get("date") == today)]
         pg.evaluate("([k,v])=>localStorage.setItem(k,v)", [f"jaksim301:ops:{room3}", json.dumps(ops)])
         pg.goto(BASE + f"?room={room3}&role=challenger", wait_until="load")
