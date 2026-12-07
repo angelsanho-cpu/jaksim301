@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07080B">
+<title>기기 점검 · 작심삼공일</title>
+<style>
+  :root { --bg:#F4F1EA; --card:#fff; --ink:#16130F; --sub:#4A433A; --line:rgba(0,0,0,.12); --ok:#1D7A46; --warn:#9A6200; --bad:#B5342A; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0B0C10; --card:#16181F; --ink:#F2EFE8; --sub:#B9B2A6; --line:rgba(255,255,255,.14); --ok:#5BD08F; --warn:#F0B54A; --bad:#FF7A70; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; word-break:keep-all;
+         padding: env(safe-area-inset-top) 0 calc(32px + env(safe-area-inset-bottom)); }
+  .wrap { max-width:640px; margin:0 auto; padding:0 16px; }
+  h1 { font-size:22px; margin:22px 0 4px; }
+  p.lead { color:var(--sub); margin:0 0 14px; font-size:15px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin:12px 0; }
+  .card h2 { font-size:17px; margin:0 0 8px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  td { padding:8px 4px; border-top:1px solid var(--line); vertical-align:top; }
+  td.s { width:34px; font-weight:800; text-align:center; }
+  td.v { color:var(--sub); font-size:14px; overflow-wrap:anywhere; }
+  .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
+  button { font:inherit; font-weight:700; min-height:48px; padding:10px 16px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); margin:4px 6px 4px 0; }
+  button.main { background:var(--ink); color:var(--bg); border:0; width:100%; margin:8px 0 0; }
+  .row { display:flex; flex-wrap:wrap; }
+  video { width:100%; max-height:240px; border-radius:10px; background:#000; display:none; margin-top:8px; }
+  ol { padding-left:20px; margin:6px 0; } ol li { margin:8px 0; }
+  label.ck { display:flex; gap:10px; align-items:flex-start; padding:6px 0; }
+  label.ck input { width:22px; height:22px; margin-top:2px; flex:none; }
+  .score { font-size:28px; font-weight:800; }
+  a { color:inherit; }
+  .sr { position:absolute; left:-9999px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📱 내 폰 점검</h1>
+  <p class="lead">작심삼공일이 이 폰·이 브라우저에서 잘 도는지 확인해요. 결과는 이 화면에만 보이고 어디에도 저장·전송하지 않아요. 아래 ‘결과 복사’로 개발자에게 보내 주세요.</p>
+
+  <div class="card" aria-live="polite">
+    <h2>자동 점검</h2>
+    <p><span class="score" id="score">점검 중…</span></p>
+    <table><tbody id="auto"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>눌러서 시험 (권한을 물어볼 수 있어요)</h2>
+    <div class="row">
+      <button id="tCam">카메라 시험</button>
+      <button id="tNoti">알림 시험</button>
+      <button id="tShare">공유 시험</button>
+      <button id="tFile">사진 고르기 시험</button>
+    </div>
+    <input type="file" accept="image/*" capture="environment" id="file" class="sr" aria-label="사진 고르기">
+    <video id="vid" playsinline muted></video>
+    <table><tbody id="manual"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>15분 실기기 점검표</h2>
+    <p class="lead">아이폰·갤럭시 각 1대, 그리고 카카오톡으로 받은 링크에서 한 번씩 해 주세요.</p>
+    <div id="list"></div>
+  </div>
+
+  <button class="main" id="copy">결과 복사</button>
+  <p class="lead" style="margin-top:14px"><a href="./index.html?ref=qa">← 작심삼공일로 돌아가기</a> · <a href="./index.html?room=demo301&amp;ref=qa">체험 계약서 열기</a></p>
+</div>
+<script src="qa.js?v=1"></script>
+</body>
+</html>

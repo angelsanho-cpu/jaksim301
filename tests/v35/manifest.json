@@ -8,7 +8,7 @@
    "probe": "VERSION: '3.5'",
    "next": {
     "file": "app.js",
-    "probe": "VERSION: '3.7.3'",
+    "probe": "VERSION: '3.7.4'",
     "why": "버전은 v3.7 에서 올라감"
    }
   },
@@ -19,8 +19,8 @@
    "probe": "app.js?v=42",
    "next": {
     "file": "index.html",
-    "probe": "app.js?v=47",
-    "why": "버전은 v3.7.3 에서 올라감"
+    "probe": "app.js?v=48",
+    "why": "버전은 v3.7.4 에서 올라감"
    }
   },
   {
@@ -30,8 +30,8 @@
    "probe": "style.css?v=42",
    "next": {
     "file": "index.html",
-    "probe": "style.css?v=47",
-    "why": "버전은 v3.7.3 에서 올라감"
+    "probe": "style.css?v=48",
+    "why": "버전은 v3.7.4 에서 올라감"
    }
   },
   {
@@ -41,8 +41,8 @@
    "probe": "jaksim301-v35-42",
    "next": {
     "file": "sw.js",
-    "probe": "jaksim301-v37-47",
-    "why": "버전은 v3.7.3 에서 올라감"
+    "probe": "jaksim301-v37-48",
+    "why": "버전은 v3.7.4 에서 올라감"
    }
   },
   {
@@ -70,7 +70,7 @@
    "next": {
     "ver": "v3.6",
     "file": "README.md",
-    "probe": "# 작심삼공일 (jaksim301) — v3.7.3"
+    "probe": "# 작심삼공일 (jaksim301) — v3.7.4"
    }
   },
   {

@@ -3447,3 +3447,6 @@ html[data-fs="large"] .gbtn, html[data-fs="large"] .today-txt { font-size: var(-
 html[data-theme="receipt"] .toast { background: var(--ink); border-color: transparent; }
 html[data-theme="photo"][data-day="1"] .toast { background: #17150F; }
 .set-rule { margin-top: 6px; font-size: var(--fs-xs); color: var(--ink-2); word-break: keep-all; }
+
+/* v3.7.4 : 브라우저가 요소를 화면으로 스크롤할 때(포커스·찾기·앵커) 하단 고정 탭바 뒤로 숨지 않게 — 가로 모드 실기기 근접 테스트 D7 */
+html { scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom)); }

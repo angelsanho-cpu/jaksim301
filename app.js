@@ -106,10 +106,19 @@
   function addDays(k, n) { var d = parseKey(k); d.setDate(d.getDate() + n); return dateKey(d); }
   function diffDays(a, b) { return Math.round((parseKey(b) - parseKey(a)) / 86400000); }
   /* v2.7 : 휴대폰 시계가 서버와 10분 넘게 다르면 서버 시각 기준으로 '오늘'을 정한다 (날짜 바꿔 소급 인증 방지) */
-  function todayKey() {
+  /* v3.7.4 : '오늘'은 한국 시각(KST, UTC+9) 기준 — 서버(jaksim_push)도 Asia/Seoul 날짜로 검사한다.
+     해외에 있거나 시간대가 다른 폰에서도 부모·아이가 같은 날을 본다 (WebKit 실기기 근접 테스트에서 발견) */
+  var KST = 9 * 3600e3;
+  function nowMs() {
     var sk = (typeof Cloud !== 'undefined' && Cloud.skew) || 0;
-    return dateKey(Math.abs(sk) > 600000 ? new Date(Date.now() + sk) : new Date());
+    return Math.abs(sk) > 600000 ? Date.now() + sk : Date.now();
   }
+  function kstHour() { return new Date(nowMs() + KST).getUTCHours(); }
+  function kstKeyOf(ms) {
+    var d = new Date(Number(ms) + KST);
+    return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+  }
+  function todayKey() { return kstKeyOf(nowMs()); }
   function won(n) { return Number(n || 0).toLocaleString('ko-KR'); }
   function fmtDot(k) { var d = parseKey(k); return d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()); }
   function fmtMD(k) { var d = parseKey(k); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
@@ -242,10 +251,8 @@
 
   /* v2.5 : 오늘 남은 시간 (자정 마감) */
   function msToMidnight() {
-    var sk = (typeof Cloud !== 'undefined' && Cloud.skew) || 0;
-    var n = Math.abs(sk) > 600000 ? new Date(Date.now() + sk) : new Date();   /* todayKey() 와 같은 기준 시각 */
-    var m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1);
-    return Math.max(0, m.getTime() - n.getTime());
+    var k = nowMs() + KST;                                  /* todayKey() 와 같은 기준 — 한국 자정까지 */
+    return Math.max(0, (Math.floor(k / 86400e3) + 1) * 86400e3 - k);
   }
   function fmtDur(ms) {
     var t = Math.max(0, Math.floor(ms / 1000));
@@ -2522,7 +2529,7 @@
   /* ---------------- 만들기 ---------------- */
   function newDraft(key, theme) {
     var p = PRESETS[key] || PRESETS.parent;
-    var hour = new Date().getHours();
+    var hour = kstHour();
     return {
       preset: key, goal: p.examples[0], perDay: 5000, verify: 'photo', passDays: 27,
       custom: false, theme: theme || App.theme, bonus: '',
@@ -2659,7 +2666,7 @@
         '</div>' +
         '<p class="hint">' + (d.startTomorrow
           ? '내일이 1일차예요.'
-          : (new Date().getHours() >= 21 ? '밤늦게는 내일부터를 추천해요.' : '오늘이 1일차예요.')) + '</p>' +
+          : (kstHour() >= 21 ? '밤늦게는 내일부터를 추천해요.' : '오늘이 1일차예요.')) + '</p>' +
       '</div>' +
 
       '<div class="field">' +
@@ -2983,7 +2990,7 @@
     var base = rs.start;
     ((App.st && App.st.nudges) || []).forEach(function (n) {
       if (n.from !== 'sponsor' || !n.t) return;
-      var k = dateKey(new Date(n.t));
+      var k = kstKeyOf(n.t);
       if (k > base && k <= rs.today) base = k;
     });
     return Math.max(0, diffDays(base, rs.today));
@@ -4010,7 +4017,7 @@
     }
     var who = lt.by === 'challenger' || !lt.by ? (child ? '내가' : esc(josa(nameOf('challenger'), '이', '가'))) : esc(josa(nameOf(lt.by), '이', '가'));
     /* v3.5 : 쓴 날로부터 며칠 뒤에 열렸는지 — 시작 전에 쓴 편지도 '30일 전'으로 뭉개지 않는다 */
-    var wroteK = lt.t ? dateKey(new Date(lt.t)) : '';
+    var wroteK = lt.t ? kstKeyOf(lt.t) : '';
     var back = wroteK ? Math.max(0, diffDays(wroteK, rs.today)) : 0;
     var when = back >= 1 ? back + '일 전에' : '오늘';
     if (open) {
@@ -6672,13 +6679,27 @@
     if (!App.kakao) return '';
     return '<div class="kakao-bar">' + ic('link', 13) + ' 카카오톡 안에서 열렸어요 · 기록이 이 안에만 남아요. ⋯ → 다른 브라우저로 열기</div>';
   }
+  /* v3.7.4 : 아이폰 사파리는 '설치' 이벤트가 없어서 홈 화면 추가 안내가 한 번도 안 보였다 (실기기 근접 테스트 D6).
+     알림(iOS 16.4+)은 홈 화면 앱에서만 오므로, 사파리에서 열었을 때만 방법 안내를 보여 준다. 인앱 브라우저·이미 설치한 앱은 제외 */
+  function iosAddable() {
+    var ua = navigator.userAgent || '';
+    if (!/iPhone|iPad|iPod/.test(ua) || /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua)) return false;
+    var standalone = navigator.standalone === true;
+    try { standalone = standalone || matchMedia('(display-mode: standalone)').matches; } catch (e) {}
+    return !standalone;
+  }
+  function installClosed() {
+    if (App.installClosed) return true;
+    try { return localStorage.getItem('jaksim301:install-x') === '1'; } catch (e) { return false; }
+  }
   function installBar() {
-    if (!App.installEvent || App.installClosed) return '';
+    var ios = !App.installEvent && iosAddable();
+    if ((!App.installEvent && !ios) || installClosed()) return '';
     var n = 0;
     try { n = Number(localStorage.getItem('jaksim301:checks') || '0'); } catch (e) {}
     if (n < 3) return '';
-    return '<div class="install-bar"><span>' + ic('plus', 13) + ' 홈 화면에 추가하면 앱처럼 열려요</span>' +
-      '<button class="ib-add" data-act="install">추가</button>' +
+    return '<div class="install-bar"><span>' + ic('plus', 13) + ' 홈 화면에 추가하면 앱처럼 열려요' + (ios ? ' · 알림도 와요' : '') + '</span>' +
+      (ios ? '<button class="ib-add" data-act="install-guide">방법</button>' : '<button class="ib-add" data-act="install">추가</button>') +
       '<button class="ib-x" data-act="install-close" aria-label="닫기">✕</button></div>';
   }
   function signPrompt(rs) {
@@ -7982,7 +8003,7 @@
         }
         break;
       }
-      case 'install-close': App.installClosed = true; render(); break;
+      case 'install-close': App.installClosed = true; try { localStorage.setItem('jaksim301:install-x', '1'); } catch (e) {} render(); break;
       case 'reload-app':
         /* 안심핑#112 : 새 워커가 실제로 넘겨받은 뒤(controllerchange) 한 번만 새로고침 — 1.5초 안전장치 */
         var reloaded = false;
@@ -8329,7 +8350,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.7.3',
+    VERSION: '3.7.4',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -9169,6 +9190,9 @@
       ['moon', '3일 쉼표', '여행·시험·아픈 날, 둘 다 동의하면 3일 쉬고 계약 끝이 밀려요']
     ];
     rows = [
+      /* v3.7.4 */
+      ['clock', '하루는 한국 시각 기준', '해외에 있거나 시간대가 다른 폰에서도 부모·아이가 같은 날짜를 봐요'],
+      ['plus', '아이폰 홈 화면 추가 안내', '사파리에서 열면 홈 화면에 추가하는 방법을 알려 드려요 · 알림은 홈 화면 앱에서 와요'],
       /* v3.7.3 */
       ['sun', '기본 글자 크게 · 할 일 먼저', '오늘 인증·찌르기 버튼이 첫 화면에 보여요 · 글자 크기는 설정에서 바꿀 수 있어요'],
       /* v3.7.2 */
@@ -9226,12 +9250,13 @@
     out += '<button class="pill more" data-act="tools" aria-expanded="' + open + '" aria-label="' + (open ? '메뉴 접기' : '메뉴 더보기') + '">' + (open ? '접기' : '더보기') + ic(open ? 'back' : 'chev', 12) + '</button>';
     if (open) {
       if (rs.round > 1) out += '<span class="pill static">' + rs.round + '회차</span>';
-      if (App.installEvent && !App.installClosed) out += '<button class="pill" data-act="install-guide">' + ic('plus', 13) + ' 홈 화면 추가</button>';
+      if ((App.installEvent || iosAddable()) && !installClosed()) out += '<button class="pill" data-act="install-guide">' + ic('plus', 13) + ' 홈 화면 추가</button>';
       out += '<button class="pill" data-act="more">' + ic('type', 13) + ' 설정·기능</button>';
       out += '<button class="pill" data-act="album">' + ic('image', 13) + ' 30일 앨범</button>';
       out += '<button class="pill" data-act="guide">' + ic('camera', 13) + ' 이렇게 찍어요</button>';
       out += '<button class="pill" data-act="report-open">' + ic('shield', 13) + ' 사진 지우기 요청</button>';
       out += '<button class="pill" data-act="support">' + ic('help', 13) + ' 1:1 오류 문의</button>';
+      out += '<a class="pill" href="qa.html" target="_blank" rel="noopener">' + ic('shield', 13) + ' 내 폰 점검</a>';   /* v3.7.4 : 실기기 점검 페이지 */
       if (!demo && ownRole(App.room) === 'sponsor' && App.role === 'sponsor') {
         out += '<button class="pill" data-act="witness-open">' + ic('users', 13) + ' 가족 증인</button>';
         out += '<button class="pill" data-act="recovery-open">' + ic('key', 13) + ' 복구 코드</button>';
