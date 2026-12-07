@@ -8,7 +8,7 @@
    "probe": "VERSION: '3.5'",
    "next": {
     "file": "app.js",
-    "probe": "VERSION: '3.7.4'",
+    "probe": "VERSION: '3.8.4'",
     "why": "버전은 v3.7 에서 올라감"
    }
   },
@@ -19,7 +19,7 @@
    "probe": "app.js?v=42",
    "next": {
     "file": "index.html",
-    "probe": "app.js?v=48",
+    "probe": "app.js?v=55",
     "why": "버전은 v3.7.4 에서 올라감"
    }
   },
@@ -30,7 +30,7 @@
    "probe": "style.css?v=42",
    "next": {
     "file": "index.html",
-    "probe": "style.css?v=48",
+    "probe": "style.css?v=55",
     "why": "버전은 v3.7.4 에서 올라감"
    }
   },
@@ -41,7 +41,7 @@
    "probe": "jaksim301-v35-42",
    "next": {
     "file": "sw.js",
-    "probe": "jaksim301-v37-48",
+    "probe": "jaksim301-v38-55",
     "why": "버전은 v3.7.4 에서 올라감"
    }
   },
@@ -52,8 +52,8 @@
    "probe": "작심삼공일 v3.5",
    "next": {
     "file": "sw.js",
-    "probe": "작심삼공일 v3.7",
-    "why": "버전은 v3.7 에서 올라감"
+    "probe": "작심삼공일 v3.8",
+    "why": "버전은 v3.8 에서 올라감"
    }
   },
   {
@@ -70,7 +70,7 @@
    "next": {
     "ver": "v3.6",
     "file": "README.md",
-    "probe": "# 작심삼공일 (jaksim301) — v3.7.4"
+    "probe": "# 작심삼공일 (jaksim301) — v3.8.4"
    }
   },
   {
@@ -623,8 +623,8 @@
    "probe": "인쇄용 인증서 (A4)",
    "next": {
     "file": "app.js",
-    "probe": "'<div class=\"section-h\"><h3>증명서</h3><span>세로 이미지</span></div>",
-    "why": "v3.7 최종 검토에서 문구 정리"
+    "probe": "인쇄용 증명서 (A4)",
+    "why": "v3.8 정산 탭 개편에서 증명서 카드로 옮김"
    }
   },
   {

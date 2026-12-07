@@ -1,0 +1,10 @@
+# gitleaks 예외 — Supabase 공개 publishable(anon) 키
+# 이 키는 웹 클라이언트(app.js)에 실려 공개되도록 만든 키이고, RLS·RPC 권한으로만 데이터를 다룬다.
+# service_role 비밀 키가 아니며, 저장소에 비밀로 남아서는 안 되는 값이 아니다.
+# 같은 값이 아래 과거 커밋들에서 generic-api-key / curl-auth-header 규칙에 걸려 주간 전체 이력 스캔이 실패했다.
+bbb2bafe5d31bd8760e2941c853b7757d899b546:app.js:generic-api-key:271
+5343d0cf5a9731941e15030239f568b347c5057c:app.js:generic-api-key:77
+f7e0b1cf9aab0fe0f6f7e6b752fc005368a08bbc:tests/security_scan.py:generic-api-key:33
+5c896d2bda3ebcf612f13947bc7092539c30922e:supabase/jaksim301_v24_secure.sql:generic-api-key:625
+5c896d2bda3ebcf612f13947bc7092539c30922e:supabase/jaksim301_v24_secure.sql:curl-auth-header:624
+4ea99b4a39dbbcddd69a170e3521dc4fe2901c6f:tools/clean.js:generic-api-key:4

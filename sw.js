@@ -1,21 +1,25 @@
-/* 작심삼공일 v3.7.4 — 오프라인 셸 + 홈 화면 설치(PWA) + 알림
+/* 작심삼공일 v3.8.4 — 오프라인 셸 + 홈 화면 설치(PWA) + 알림
    · 정적 파일만 캐시한다. Supabase(/rest/v1/) 응답은 절대 캐시하지 않는다.
    · 앱 버전을 올릴 때 CACHE 이름과 index.html 의 ?v= 를 함께 올린다.
    · 알림 설정 요약은 'jaksim301-meta' 캐시의 remind.json (앱이 써 둔다 · 토큰 없음)
    · V32-155 : 잠금 화면 숨김이면 제목에도 아이 이름을 넣지 않는다 */
-var CACHE = 'jaksim301-v37-48';
+var CACHE = 'jaksim301-v38-55';
 var META = 'jaksim301-meta';
 /* 안심핑#111 : './' 는 따로 저장하지 않는다 (옛 버전이 남던 원인) — 셸은 './index.html' 하나 */
 var ASSETS = [
   './index.html',
-  './boot.js?v=2',
-  './app.js?v=48',
-  './style.css?v=48',
+  './boot.js?v=3',
+  './app.js?v=55',
+  './style.css?v=55',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
   './icon-512-maskable.png',
   './qr-home.png',
+  './qr-cert.png',
+  './qr-receipt.png',
+  './qr-brag.png',
+  './qr-contract.png',
   './privacy.html',
   './terms.html',
   './qr-fridge.png',

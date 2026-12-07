@@ -1043,16 +1043,16 @@
   {
    "id": "V33-142",
    "area": "버그",
-   "title": "달력 칸을 누르면 낮 테마가 바뀌고 설정이 열리던 v3.0 버그 (data-act 이름 겹침)",
+   "title": "낮 테마 스위치 이름 변경 (v3.8.3: 낮/밤 2단 선택)",
    "file": "app.js",
-   "probe": "case 'day-theme': V30.setDay(!V30.day()); moreSheet(); break;"
+   "probe": "case 'day-mode': V30.setDayMode(d.mode); moreSheet(); break;"
   },
   {
    "id": "V33-143",
    "area": "버그",
-   "title": "낮 테마 스위치 이름 변경",
+   "title": "낮/밤 화면 버튼 (v3.8.3: 밤·낮, 잠금 없음)",
    "file": "app.js",
-   "probe": "data-act=\"day-theme\" aria-pressed="
+   "probe": "data-act=\"day-mode\" data-mode=\"off\" aria-pressed="
   },
   {
    "id": "V33-144",
@@ -1064,9 +1064,14 @@
   {
    "id": "V33-145",
    "area": "버그",
-   "title": "v30 테스트 선택자 갱신",
+   "title": "v30 테스트 선택자 갱신 (v3.8: 낮/밤 3단 선택)",
    "file": "tests/v30/features.py",
-   "probe": ".switch-btn[data-act=\"day-theme\"]"
+   "probe": "data-act=\"day-mode\"][data-mode=\"auto\"",
+   "next": {
+    "file": "tests/v30/features.py",
+    "probe": "data-act=\"day-mode\"][data-mode=\"on\"",
+    "why": "v3.8.3 에서 자동을 없애고 밤·낮 2단으로 바꿈"
+   }
   },
   {
    "id": "V33-146",
@@ -1408,9 +1413,9 @@
   {
    "id": "V33-190",
    "area": "정산",
-   "title": "두 테마 모두 정산 탭에 배치",
+   "title": "두 테마 모두 정산 탭에 배치 (v3.8: 상세 묶음 안)",
    "file": "app.js",
-   "probe": "        extraBlock(rs) +"
+   "probe": "extraBlock(rs) + (App.role === 'challenger'"
   },
   {
    "id": "V33-191",
@@ -1757,8 +1762,8 @@
    "probe": "VERSION: '3.3',",
    "next": {
     "file": "app.js",
-    "probe": "VERSION: '3.7.4'",
-    "why": "버전은 v3.7 에서 올라감"
+    "probe": "VERSION: '3.8.4'",
+    "why": "버전은 v3.8.4 에서 올라감"
    }
   },
   {
@@ -1769,8 +1774,8 @@
    "probe": "app.js?v=38",
    "next": {
     "file": "index.html",
-    "probe": "app.js?v=48",
-    "why": "버전은 v3.7.3 에서 올라감"
+    "probe": "app.js?v=55",
+    "why": "버전은 v3.8.4 에서 올라감"
    }
   },
   {
@@ -1781,8 +1786,8 @@
    "probe": "style.css?v=38",
    "next": {
     "file": "index.html",
-    "probe": "style.css?v=48",
-    "why": "버전은 v3.7.3 에서 올라감"
+    "probe": "style.css?v=55",
+    "why": "버전은 v3.8.4 에서 올라감"
    }
   },
   {
@@ -1793,8 +1798,8 @@
    "probe": "jaksim301-v33-38",
    "next": {
     "file": "sw.js",
-    "probe": "jaksim301-v37-48",
-    "why": "버전은 v3.7.3 에서 올라감"
+    "probe": "jaksim301-v38-55",
+    "why": "버전은 v3.8.4 에서 올라감"
    }
   },
   {

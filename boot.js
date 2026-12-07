@@ -30,13 +30,12 @@
     document.documentElement.setAttribute('data-theme', t);
     var fs = localStorage.getItem('jaksim301:fs');
     document.documentElement.setAttribute('data-fs', fs === 'large' ? 'large' : 'normal');
-    var day = localStorage.getItem('jaksim301:day') === '1' && t === 'photo';
+    /* v3.8.3 : 기기 설정 자동 따르기를 되돌림 — 고른 적이 없으면 예전처럼 어두운 밤(포토) 화면 */
+    var day = t === 'photo' && localStorage.getItem('jaksim301:day') === '1';
     document.documentElement.setAttribute('data-day', day ? '1' : '0');
-    if (day) {
-      var mc = document.querySelector('meta[name="theme-color"]');
-      if (!mc) { mc = document.createElement('meta'); mc.setAttribute('name', 'theme-color'); document.head.appendChild(mc); }
-      mc.setAttribute('content', '#F4F1EA');   /* 하나만 두고 고친다 — 앱이 첫 번째만 갱신해서 둘이 어긋났다 */
-    }
+    var mc = document.querySelector('meta[name="theme-color"]');
+    if (!mc) { mc = document.createElement('meta'); mc.setAttribute('name', 'theme-color'); document.head.appendChild(mc); }
+    mc.setAttribute('content', t === 'receipt' ? '#E7E1D4' : (day ? '#F4F1EA' : '#07080B'));
   } catch (e) {
     document.documentElement.setAttribute('data-theme', 'photo');
   }
