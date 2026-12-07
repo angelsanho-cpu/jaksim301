@@ -128,7 +128,7 @@ async function kidCheck(p, memo) {
   const dl = mom.p.waitForEvent('download', { timeout: 8000 }).catch(() => null);
   /* v3.8 정산 탭은 접이식 — 보이는 저장 버튼을 고르고, 없으면 접힌 묶음을 펼친 뒤 다시 찾는다 */
   const SAVE = 'button[data-act="share-card-save"]:visible, button[data-act="save-card"]:visible';
-  if (!(await mom.p.locator(SAVE).count())) { for (const f of await mom.p.$$('button.fold-row:not(.open)')) { await f.click().catch(() => {}); await sleep(200); } }
+  for (let i = 0; i < 5 && !(await mom.p.locator(SAVE).count()); i++) { const f = mom.p.locator('button.fold-row:not(.open)').first(); if (!(await f.count())) break; await f.click().catch(() => {}); await sleep(300); } /* 펼치면 화면이 다시 그려지므로 매번 새로 찾는다 */
   const cardBtn = mom.p.locator(SAVE).first();
   if (await cardBtn.count()) await cardBtn.click();
   const d1 = await dl;
