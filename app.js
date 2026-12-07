@@ -1292,6 +1292,12 @@
         if (this.room === 'demo301' && this.ops.size === 0) this.seedDemo();
         return;
       } catch (e) {
+        /* v3.7.4 : 만들 때 서버 등록이 실패한 채 앱을 닫았다 다시 연 경우 — 이 기기가 만든 방이면 다시 등록 */
+        if (e && e.code === 'token') {
+          var rr = await this.reRegister();
+          if (rr === 'ok') return this.startCloud();
+          if (rr === 'fail') { this.adapter = 'local'; this.status = 'local'; render(); this.scheduleRetry(); return; }
+        }
         if (e && (e.code === 'token' || e.code === 'unclaimed')) {
           this.adapter = 'supabase';
           this.status = e.code === 'unclaimed' ? 'unclaimed' : 'denied';
@@ -1305,6 +1311,33 @@
         render();
         this.scheduleRetry();
       }
+    },
+
+    /* v3.7.4 (안심핑식 실패 주입 시험에서 발견) : 방을 만들 때 서버 등록이 실패하고 앱을 닫으면
+       다시 열었을 때 '초대 열쇠가 맞지 않아요'에 갇히고 서버에는 끝내 방이 없었다.
+       이 기기가 만든 방(열쇠 두 개 + own 표시 + 계약 설정 기록)이면 같은 열쇠로 다시 등록한다.
+       서버에 이미 있으면(exists) 덮어쓰지 않고 원래대로 '열쇠가 맞지 않음'. 반환: ok | exists | fail | skip */
+    reRegister: async function () {
+      var room = this.room, t = tokenStore(room);
+      if (!room || room === 'demo301' || this._reReg === room) return 'skip';
+      if (!t.own || !t.challenger || !t.sponsor) return 'skip';
+      var ops = Array.from(this.ops.values()).filter(function (o) { return o && (o.k === 'config' || o.k === 'letter'); });
+      if (!ops.some(function (o) { return o.k === 'config'; })) return 'skip';
+      this._reReg = room;
+      var tokens = { challenger: t.challenger, sponsor: t.sponsor, witness: t.witness || null }, res = null;
+      try {
+        res = await Cloud.createWithWitness(room, tokens, ops);
+        if (!res.ok && res.err === 'nofunc') res = await Cloud.create(room, tokens, ops);
+      } catch (e) { res = null; }
+      if (res && res.ok) {
+        if (App.created && App.created.id === room) App.created.ok = true;
+        track('room_create');
+        toast('서버에 저장됐어요 · 이제 링크를 보낼 수 있어요', true);
+        return 'ok';
+      }
+      if (res && res.err === 'exists') return 'exists';
+      this._reReg = '';
+      return 'fail';
     },
 
     /* v2.7 : 처음 연결이 실패하면 5→10→20→40→60초 간격으로 계속 다시 시도 (v2.6은 한 번만 시도하고 멈췄다) */
@@ -1332,6 +1365,11 @@
         this.pushPending();
         if (this.room === 'demo301' && this.ops.size === 0) this.seedDemo();
       } catch (e) {
+        if (e && e.code === 'token') {
+          var rr = await this.reRegister();
+          if (rr === 'ok') return this.retry();
+          if (rr === 'fail') { this.status = 'local'; render(); this.scheduleRetry(); return; }
+        }
         if (e && (e.code === 'token' || e.code === 'unclaimed')) { this.status = e.code === 'unclaimed' ? 'unclaimed' : 'denied'; render(); return; }
         this.status = navigator.onLine === false ? 'offline' : 'local';
         if (this.room === 'demo301' && this.ops.size === 0) this.seedDemo();
