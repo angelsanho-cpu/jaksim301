@@ -6,7 +6,7 @@ OUT=${1:-/tmp/mob/r}; RESET=${2:-}
 cd "$(dirname "$0")/../.."
 export LANG=C.UTF-8 LC_ALL=C.UTF-8 DISPLAY=${DISPLAY:-:99}
 [ -n "$RESET" ] && $RESET mob >/dev/null 2>&1
-pgrep -f "Xvfb :99" >/dev/null || (Xvfb :99 -screen 0 1280x1000x24 >/dev/null 2>&1 &)
+pgrep -f "Xvfb :99" >/dev/null || { rm -f /tmp/.X99-lock /tmp/.X11-unix/X99; (Xvfb :99 -screen 0 1280x1000x24 >/dev/null 2>&1 &); sleep 1; }  # 컨테이너 재시작 뒤 남은 잠금 파일 정리
 pkill -f "tests/mobile/server.js"; pkill -f WebKitWebDriver; pkill -f "MiniBrowser --automation"; sleep 0.5
 (node tests/mobile/server.js 8770 mob > "$OUT.server.log" 2>&1 &) ; sleep 1
 mkdir -p "$OUT"
