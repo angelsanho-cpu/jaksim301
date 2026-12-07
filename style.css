@@ -2060,7 +2060,7 @@ body.sheet-lock { position: fixed; left: 0; right: 0; overflow: hidden; }
 #printArea { display: none; }
 @media print {
   body { background: #fff !important; color: #000 !important; }
-  body.printing #app, body.printing .tabbar, body.printing .toast { display: none !important; }
+  body.printing #app, body.printing .tabbar, body.printing .toast, body.printing .skip-link { display: none !important; }
   body.printing #printArea { display: block !important; }
   #printArea .contract-card {
     display: block !important; box-shadow: none !important; border: 1.5px solid #000 !important;

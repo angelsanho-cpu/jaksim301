@@ -106,11 +106,11 @@ def main():
     global OK, BAD
     print("[배포본 자원]")
     html = fetch_text(LIVE)
-    appjs = fetch_text(LIVE + "app.js?v=53")
+    appjs = fetch_text(LIVE + "app.js?v=54")
     bootjs = fetch_text(LIVE + "boot.js")
     m = re.search(r"VERSION: '([\d.]+)'", appjs)
-    check("라이브 index.html — app.js?v=53 · style.css?v=53",
-          "app.js?v=53" in html and "style.css?v=53" in html)
+    check("라이브 index.html — app.js?v=54 · style.css?v=53",
+          "app.js?v=54" in html and "style.css?v=53" in html)
     check("라이브 app.js VERSION 3.8.3", m and m.group(1) == "3.8.3", m and m.group(1))
     check("라이브 boot.js — 기기 설정 자동 따르기 없음 (기본 밤)",
           "prefers-color-scheme" not in bootjs and "localStorage.getItem('jaksim301:day') === '1'" in bootjs)
@@ -466,6 +466,9 @@ def main():
         w9.report("홈·데모")
 
         # 모든 보고에 오류 요약
+        w4.report("부모 화면")
+        w5.report("아이 화면")
+        w7.report("데모 방")
         print("\n[오류 요약]")
         for tag, o in [("기본", w0), ("설정", w2)]:
             if o["http"] or o["errors"]:
