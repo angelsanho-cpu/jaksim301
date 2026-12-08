@@ -85,15 +85,20 @@ self.addEventListener('fetch', function (e) {
   }
 
   if (req.mode === 'navigate') {
+    /* chores/ 같은 하위 페이지를 앱 셸로 덮어쓰지 않는다 — 셸은 루트 화면만 (V32-158) */
+    var shellPath = new URL('./', self.location.href).pathname;
+    var isShellNav = url.pathname === shellPath || url.pathname === shellPath + 'index.html';
     e.respondWith(
       fetch(req).then(function (r) {
         /* v2.7 : 정상 응답만 셸로 저장 (예전에는 404·오류 페이지도 index.html 로 덮어쓸 수 있었다) */
-        if (r && r.ok && r.type === 'basic') {
+        if (isShellNav && r && r.ok && r.type === 'basic') {
           var copy = r.clone();
           caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
         }
         return r;
       }).catch(function () {
+        /* 오프라인에서 하위 페이지는 앱 셸 대신 오프라인 응답 */
+        if (!isShellNav) return new Response('', { status: 503, statusText: 'offline' });
         return caches.match('./index.html').then(function (hit) { return hit || caches.match('./'); });
       })
     );

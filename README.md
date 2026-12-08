@@ -10,6 +10,7 @@
 - 영수증 스킨 데모: `?room=demo301&theme=receipt`
 - 응원자(부모) 화면: `?room=demo301&role=sponsor` (별칭 `role=supporter` · `role=b`)
 - 새 계약서: `?new=1`
+- 집안일 맞춤도: https://angelsanho-cpu.github.io/jaksim301/chores/ — 두 사람이 집안일 **16문항**에 "누가 하나"를 따로 답해 인식 차이를 보고(`#t3-`·`#r3-` 링크, 서버 저장 없음), 결과에서 `?new=1&adult=1`로 30일 약속을 만든다. 예전 25문항 링크(`t2-`/`r2-`)는 안내 화면으로 받는다.
 - 개인정보처리방침: [`privacy.html`](privacy.html) · 이용약관: [`terms.html`](terms.html)
 - 학원 반 링크: `?class=초등 3-2&teacher=김선생` (반 이름·선생님 호칭만 저장)
 - 인쇄용 계약서: 앱 → 화면·글자 → 계약서 인쇄 템플릿 3종
