@@ -1,7 +1,19 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>우리 집안일 맞춤도</title>
+<title>우리 집안일 맞춤도 — 둘이 답해야 결과가 열리는 집안일 테스트</title>
+<meta name="description" content="같은 집에 살아도 집안일은 서로 다르게 기억해요. 16개 일에 '누가 하나'만 고르면 두 사람 답의 맞춤도, 커플 유형, 4글자 집안일 유형과 궁합이 나와요. 2분, 회원가입 없음.">
+<meta property="og:title" content="우리 집안일 맞춤도 — 둘이 답해야 결과가 열려요">
+<meta property="og:description" content="16개 집안일에 '누가 하나'만 고르면 2분. 우리 둘 기억은 몇 % 맞을까? 커플 유형 · 4글자 집안일 유형 · 궁합 별점">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://angelsanho-cpu.github.io/jaksim301/chores/">
+<meta property="og:image" content="https://angelsanho-cpu.github.io/jaksim301/chores/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="우리 집안일 맞춤도 결과 예시: 맞춤도 64%, 서로 내가 더 했지">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://angelsanho-cpu.github.io/jaksim301/chores/">
 <meta name="claude:search" content="두 사람이 같은 집안일 16개에 '누가 하나'를 한 장씩 따로 답하고, 둘 다 답해야 결과가 열리는 커플·부부 집안일 인식 차이 테스트. 결과는 커플 유형, 두 사람 답의 맞춤도 퍼센트, 둘 다 '내가 한다'고 답한 일, 보이지 않는 일의 쏠림을 냉장고 메모 같은 카드로 보여 줍니다. 가사 분담 테스트, 심리 테스트, 집안일 분담표와 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;700;900&family=Jua&display=swap" rel="stylesheet">
@@ -76,6 +88,13 @@ label.pick input{width:22px;height:22px;flex:none;accent-color:var(--a)}
 .big3 b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:26px;color:var(--ink);white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
+.hook{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:4px 0 14px}
+.hook b{font-family:Jua,sans-serif;font-weight:400;font-size:26px;line-height:1.1;white-space:nowrap}
+.hook b em{font-style:normal;color:var(--a)}.hook b u{text-decoration:none;color:var(--b)}
+.hook span{font-size:14px;line-height:1.5;color:var(--mut)}
+.teaser{display:flex;width:100%;align-items:center;gap:10px;min-height:52px;margin:-8px 0 8px;padding:10px 14px;border-radius:14px;border:2px dashed var(--lem);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer;line-height:1.45}
+.teaser i{margin-left:auto;font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--lem);color:var(--lemInk)}
+.txtbtn{display:block;margin:10px auto 0;min-height:44px;padding:0 12px;border:0;background:none;color:var(--a);font:inherit;font-size:15px;font-weight:700;text-decoration:underline;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.slide{animation:none}.prog i,.toast{transition:none}.tilt,.tilt2{transform:none}}
 </style></head><body>
 <main id="app"><h1>우리 집안일 맞춤도</h1><p class="mut">불러오는 중…</p></main>
@@ -96,6 +115,9 @@ const ITEMS = []; GROUPS.forEach(([g, l]) => l.forEach(t => ITEMS.push({ g, t })
 const N = ITEMS.length;
 const OPT = [['나', '주로 내가', 'background:var(--a)'], ['반반', '비슷하게', 'background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%)'], ['상대', '주로 상대가', 'background:var(--b)'], ['외주', '기계·도우미·부모님', 'background:var(--line)'], ['없음', '우리 집엔 없는 일', 'border:2px solid var(--line)']];
 const app = document.getElementById('app');
+/* 작심삼공일로 넘어가는 링크: 고른 일은 약속(goal, 20자)으로 채우고 ref 로 유입을 센다 */
+const JAK = 'https://angelsanho-cpu.github.io/jaksim301/';
+const jakUrl = (ref, goal) => JAK + '?new=1&adult=1&ref=' + ref + (goal ? '&goal=' + encodeURIComponent(String(goal).slice(0, 20)) : '');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ls = { get(k) { try { return localStorage.getItem('chores.v3.' + k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem('chores.v3.' + k, v) } catch (e) {} } };
 const valid = c => typeof c === 'string' && c.length === N && /^[0-4]+$/.test(c);
@@ -232,6 +254,7 @@ function renderStart() {
   flow = null;
   const done = (ls.get('draftA') || '').split(',').filter(x => x !== '' && x !== '-1').length;
   app.innerHTML = `<h1>우리 집안일 맞춤도</h1>
+  <div class="hook"><b><em>181</em> : <u>78</u></b><span>맞벌이 부부의 하루 가사·돌봄 시간(분), 아내 : 남편. 2024 생활시간조사 분석이에요. 그런데 우리 집은 어떻게 기억하고 있을까요?</span></div>
   <p>같은 집에 살아도 집안일은 <b>서로 다르게 기억</b>해요. 16개 일에 "누가 하나"만 고르면 두 사람의 기억이 얼마나 맞는지 나와요.</p>
   <div class="note sample tilt" style="--pin:var(--b)" aria-label="결과 예시">
     <span class="tag">결과 예시</span>
@@ -335,6 +358,10 @@ function renderSent(code) {
   <div class="row"><button class="btn" id="c1" type="button">메시지와 함께 복사</button><button class="btn sec" id="c2" type="button">링크만 복사</button></div>
   <p class="mut" style="margin:12px 0 0">상대가 답을 마치면 결과 링크가 나와요. 그 링크를 돌려받아 열면 같은 결과를 볼 수 있어요.</p></div>
   ${soloCard(code)}
+  <div class="note" style="--pin:var(--lem)"><span class="tag">기다리는 동안</span>
+    <h2 style="margin-top:8px">우리 집 약속 하나 미리 걸어 둘까?</h2>
+    <p class="mut" style="margin:0 0 12px">상대 답을 기다리는 사이, 내가 먼저 지킬 일 하나를 30일 약속으로 만들어 보세요. 상대는 응원하고 보상해 주는 쪽이 돼요.</p>
+    <a class="btn sec wide" href="${jakUrl('chores-wait')}" target="_blank" rel="noopener">작심삼공일에서 약속 만들기</a></div>
   <button class="btn sec wide" id="again" type="button">내 답 다시 하기</button>`;
   const inp = document.getElementById('lk');
   document.getElementById('c1').addEventListener('click', () => copy(msg, inp));
@@ -360,6 +387,11 @@ function renderResult(a, b) {
   const resUrl = BASE + '#r3-' + a + '-' + b;
   const shareMsg = `우리 집안일 맞춤도 ${r.matchPct}% · "${T[0]}"${r.pa && r.pb ? `\n${LA} ${r.pa.code} ${r.pa.name} × ${LB} ${r.pb.code} ${r.pb.name}\n궁합 ${starStr(compat(r.pa.code, r.pb.code).st)} ${compat(r.pa.code, r.pb.code).title}` : ''}\n${scene}\n결과 보기: ${resUrl}`;
   const pickList = [...r.bothMe, ...r.bothYou, ...r.gaps];
+  const tq = i => `'${ITEMS[i].t}'`;
+  const teaser = r.bothMe.length ? `둘 다 "내가 한다"는 ${tq(r.bothMe[0])}, 30일 약속으로 정리해 볼까?`
+    : r.bothYou.length ? `서로 "상대가 한다"는 ${tq(r.bothYou[0])}, 30일 약속으로 주인을 정해 볼까?`
+    : r.gaps.length ? `조금 다르게 본 ${tq(r.gaps[0])}, 30일 약속으로 맞춰 볼까?`
+    : '잘 맞는 지금, 둘이 지킬 30일 약속 하나 걸어볼까?';
   const sumLine = r.sum == null ? '' : r.sum > 100 ? `둘이 생각한 내 몫을 더하면 <b>${r.sum}%</b>. 100%를 넘죠. 다르게 기억하는 게 정상이에요.` : `둘이 생각한 내 몫을 더하면 <b>${r.sum}%</b>. 서로의 몫을 넉넉하게 봐 주고 있어요.`;
   app.innerHTML = `${me ? '' : '<p class="mut">A는 먼저 답한 사람, B는 링크를 받아 답한 사람이에요.</p>'}
   <div class="note tilt" style="--pin:var(--b)" id="typeCard"><span class="tag">우리 커플 유형</span>
@@ -367,12 +399,13 @@ function renderResult(a, b) {
     <div class="pctrow"><div class="pct">${r.matchPct}%</div><span>두 사람 답이 같은 비율<br>(둘 다 답한 ${r.both}개 중 ${r.match}개)</span></div>
     <div class="big3"><div><b>${r.sum == null ? '-' : r.sum + '%'}</b>각자 생각한<br>내 몫의 합</div><div><b>${r.bothMe.length}개</b>둘 다<br>"내가 한다"</div><div><b>${r.bothYou.length}개</b>서로<br>"상대가 한다"</div></div>
     <p class="mut" style="margin:8px 0 0">${esc(scene)}</p></div>
+  <button class="teaser" id="toPick" type="button">${esc(teaser)}<i aria-hidden="true">→</i></button>
   <h2 class="sec">우리 각자는 어떤 사람?</h2>
   ${me === 'B' ? pcard(r.pb, LB, 'var(--b)') + pcard(r.pa, LA, 'var(--a)') : pcard(r.pa, LA, 'var(--a)') + pcard(r.pb, LB, 'var(--b)')}
   ${r.pa && r.pb ? (() => { const C = compat(r.pa.code, r.pb.code); return `<div class="note tilt2"><span class="tag">${esc(r.pa.code)} × ${esc(r.pb.code)} 궁합</span>
     <div class="stars" style="margin-top:10px" aria-label="별 5개 중 ${C.st}개">${starStr(C.st)}</div><div class="type">${esc(C.title)}</div><p>${esc(C.line)}</p>
     ${C.extra.map(x => `<p>${esc(x)}</p>`).join('')}<p style="margin:0">${esc(chem(r.pa, r.pb))}</p>
-    <p class="mut" style="margin:12px 0 0">재미로 보는 궁합이에요. 성격 검사가 아니라 이번 답으로만 정해져요. 2주 뒤 다시 하면 바뀔 수 있어요.</p></div>`; })() : ''}
+    <p class="mut" style="margin:12px 0 0">재미로 보는 궁합이에요. 성격 검사가 아니라 이번 답으로만 정해져요. 30일 약속 뒤 다시 하면 바뀔 수 있어요.</p></div>`; })() : ''}
   <div class="note"><h2>누가 얼마나 한다고 봤나</h2><p>${sumLine}</p>
     <div class="who">${esc(LA)}의 생각</div>${split(r.aSaysA, LA, LB)}
     <div class="who">${esc(LB)}의 생각</div>${split(r.bSaysA, LA, LB)}</div>
@@ -381,27 +414,34 @@ function renderResult(a, b) {
   ${r.gaps.length ? `<div class="note"><h2>조금씩 다르게 본 일</h2><ul class="items">${li(r.gaps)}</ul></div>` : ''}
   <div class="note"><h2>보이지 않는 일</h2><p class="mut">기억하기, 계획하기, 챙기기처럼 시간표에 잘 안 잡히는 일이에요.</p>
     <div class="who">${esc(LA)}의 생각</div>${split(r.invA, LA, LB)}<div class="who">${esc(LB)}의 생각</div>${split(r.invB, LA, LB)}</div>
-  ${pickList.length ? `<div class="note tilt2"><h2>2주 동안 바꿔 볼 일</h2><p class="mut">하나만 골라도 충분해요. 2주 뒤 같은 테스트를 다시 해 보세요.</p>
-    ${pickList.map(i => `<label class="pick"><input type="checkbox" value="${i}"> ${esc(ITEMS[i].t)}</label>`).join('')}
-    <p style="margin:12px 0 0"><button class="btn sec wide" id="promise" type="button">약속 문구 복사</button></p></div>` : ''}
+  <div class="note tilt2" style="--pin:var(--lem)" id="pickCard"><span class="tag">이어서 해 보기</span>
+    <h2 style="margin-top:8px">${pickList.length ? '하나 골라 30일 약속으로 걸어볼까?' : '잘 맞는 지금, 30일 약속 하나 걸어볼까?'}</h2>
+    <p class="mut">${pickList.length ? '엇갈린 일 중 하나를 고르면 작심삼공일 약속서에 그대로 채워져요.' : '둘이 같이 지킬 일 하나를 정하면 작심삼공일 약속서로 바로 만들 수 있어요.'} 한 사람이 매일 인증하고, 다른 사람이 응원하고 보상해요.</p>
+    ${pickList.map((i, n) => `<label class="pick"><input type="radio" name="pick" value="${i}"${n === 0 ? ' checked' : ''}> ${esc(ITEMS[i].t)}</label>`).join('')}
+    <p style="margin:14px 0 0"><a class="btn wide" id="jak" href="${esc(jakUrl('chores', pickList.length ? ITEMS[pickList[0]].t : ''))}" target="_blank" rel="noopener">${pickList.length ? '이걸로 30일 약속 만들기' : '작심삼공일에서 약속 만들기'}</a></p>
+    <p class="mut" style="margin:10px 0 0;text-align:center">둘이 30일 지키는 보상 계약 · 회원가입 없이 무료</p>
+    ${pickList.length ? '<button class="txtbtn" id="promise" type="button">약속 문구만 복사하기</button>' : ''}</div>
   <div class="note"><h2>결과 보내기</h2><input class="link" id="rl" readonly value="${esc(resUrl)}" aria-label="결과 링크">
     <div class="row"><button class="btn" id="s1" type="button">결과 메시지 복사</button><button class="btn sec" id="s2" type="button">링크만 복사</button></div>
     <p class="mut" style="margin:10px 0 0">공유 메시지에는 유형, 맞춤도, 명장면만 들어가요. 누가 더 하는지는 넣지 않았어요.</p></div>
-  <div class="note tilt2" style="--pin:var(--lem)" id="jaksimCard"><span class="tag">이어서 해 보기</span>
-    <h2 style="margin-top:8px">우리 집 집안일도 30일 약속으로 걸어볼까?</h2>
-    <p class="mut" style="margin:0 0 12px">위에서 고른 '바꿔 볼 일' 하나를 30일 약속으로 만들면, 둘이 서로 응원하며 지킬 수 있어요.</p>
-    <a class="btn wide" href="https://angelsanho-cpu.github.io/jaksim301/?new=1&amp;adult=1" target="_blank" rel="noopener">작심삼공일에서 약속 만들기</a>
-    <p class="mut" style="margin:10px 0 0">둘이 30일 지키는 보상 계약 · 성인·커플용으로 열려요</p></div>
   <button class="btn sec wide" id="new" type="button">새로 시작하기</button>${footer()}`;
   const rl = document.getElementById('rl');
   document.getElementById('s1').addEventListener('click', () => copy(shareMsg, rl));
   document.getElementById('s2').addEventListener('click', () => copy(resUrl, rl));
   document.getElementById('new').addEventListener('click', () => { try { history.replaceState(null, '', BASE); } catch (e) {} renderStart(); scrollTo(0, 0); });
+  const jak = document.getElementById('jak');
+  const picked = () => { const x = app.querySelector('label.pick input:checked'); return x ? ITEMS[+x.value].t : ''; };
+  app.querySelectorAll('label.pick input').forEach(x => x.addEventListener('change', () => { jak.href = jakUrl('chores', picked()); }));
+  document.getElementById('toPick').addEventListener('click', () => {
+    const card = document.getElementById('pickCard');
+    card.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' });
+    const f = app.querySelector('label.pick input:checked') || jak; f.focus({ preventScroll: true });
+  });
   const pb = document.getElementById('promise');
   if (pb) pb.addEventListener('click', () => {
-    const picked = [...app.querySelectorAll('label.pick input:checked')].map(x => ITEMS[+x.value].t);
-    if (!picked.length) { toast('바꿔 볼 일을 하나 이상 골라 주세요'); return; }
-    copy(`우리 약속 (2주 동안)\n${picked.map(t => '· ' + t + ': 누가, 언제 할지 정하기').join('\n')}\n2주 뒤에 맞춤도 다시 해 보기`, null);
+    const t = picked();
+    if (!t) { toast('바꿔 볼 일을 하나 골라 주세요'); return; }
+    copy(`우리 약속 (30일 동안)\n· ${t}: 누가, 언제 할지 정하기\n30일 뒤에 맞춤도 다시 해 보기`, null);
   });
   scrollTo(0, 0);
 }
