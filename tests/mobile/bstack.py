@@ -120,7 +120,7 @@ def run(dev):
     js = lambda src: (req("POST", "/session/%s/execute/sync" % sid, {"script": src, "args": []}).get("value"))
     go = lambda url: req("POST", "/session/%s/url" % sid, {"url": url}, timeout=180)
     try:
-        for label, q in PAGES:
+        for label, q in ([] if ONLY_IOS else PAGES):
             go(LIVE + q); time.sleep(3); js(HOOK); time.sleep(2)
             p = js(PROBE) or {}
             ok = isinstance(p, dict) and p.get("sw", 9999) <= p.get("vw", 0) + 1 and p.get("over", 1) == 0 and not p.get("errs")
@@ -134,9 +134,19 @@ def run(dev):
         check(name, "v=55" in src, "라이브 자원 v55", src[-20:])
         if dev["ios"]:
             go(LIVE + "?room=demo301"); time.sleep(4)
-            has = js("return !!document.querySelector('[data-act=\"install-guide\"]') || /홈 화면/.test(document.body.innerText)")
-            check(name, has, "아이폰 홈 화면 추가 안내 보임")
-        flow(dev, name, js, go)
+            # 처음 쓰는 폰: 상단 띠는 인증 3회 뒤에 나오고, 그 전에는 '더보기' 안의 '홈 화면 추가' 버튼
+            js("var b=document.querySelector('[data-act=\"tools\"]'); if(b) b.click(); return true"); time.sleep(2)
+            has = js("return !!document.querySelector('[data-act=\"install-guide\"]')")
+            check(name, has, "아이폰 사파리: 더보기 안 '홈 화면 추가' 안내 보임")
+            if has:
+                js("document.querySelector('[data-act=\"install-guide\"]').click(); return true"); time.sleep(2)
+                g = js("return document.body.innerText") or ""
+                check(name, "공유" in g and "홈 화면에 추가" in g, "안내 열면 '공유 → 홈 화면에 추가' 순서 표시")
+                shot = req("GET", "/session/%s/screenshot" % sid).get("value")
+                if isinstance(shot, str):
+                    open(os.path.join(OUT, name.split(" ·")[0].replace(" ", "_") + "_install.png"), "wb").write(base64.b64decode(shot))
+        if not ONLY_IOS: flow(dev, name, js, go)
+        if ONLY_IOS: return
         go(LIVE + "qa.html"); time.sleep(6)
         qa = js("return (document.body&&document.body.innerText||'').slice(0,1500)") or ''
         open(os.path.join(OUT, name.split(" ·")[0].replace(" ", "_") + "_qa.txt"), "w", encoding="utf-8").write(qa)
@@ -149,7 +159,8 @@ def run(dev):
         print("  (세션 닫음 · %.1f분)" % ((time.time() - t0) / 60), flush=True)
 
 
-picks = [int(x) for x in sys.argv[2:]] or list(range(len(DEVICES)))
+ONLY_IOS = "--ios-hint" in sys.argv
+picks = [int(x) for x in sys.argv[2:] if x.isdigit()] or list(range(len(DEVICES)))
 for i in picks:
     run(DEVICES[i])
 if STATE.get("room") and STATE.get("tok", {}).get("sponsor"):
