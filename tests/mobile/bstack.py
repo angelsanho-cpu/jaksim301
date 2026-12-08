@@ -1,7 +1,8 @@
 """작심삼공일 — 클라우드 실기기 점검 (BrowserStack Automate, W3C WebDriver)
 
 키는 코드에 넣지 않는다. 실행 환경의 프록시가 hub-cloud.browserstack.com 요청에 인증을 넣어 준다.
-라이브 사이트(GitHub Pages)를 실제 폰 브라우저로 열어 '읽기만' 한다 — 실서버에 방을 만들지 않는다.
+라이브 사이트(GitHub Pages)를 실제 폰 브라우저로 연다. (사용자 승인) 실서버에 시험 방 1개를 만들고, 끝나면 부모 열쇠로 삭제한다.
+  흐름: 아이폰 15(부모)가 계약서 생성 → 갤럭시 S24(아이)가 링크로 입장·인증 화면 → 아이폰 13(부모 링크)로 부모 화면 → 삭제
 
   python3 tests/mobile/bstack.py <결과폴더> [기기번호...]
 
@@ -20,9 +21,9 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "bstack-out"
 os.makedirs(OUT, exist_ok=True)
 
 DEVICES = [
-    {"name": "iPhone 15 · Safari", "caps": {"browserName": "safari", "bstack:options": {"deviceName": "iPhone 15", "osVersion": "17", "realMobile": "true"}}, "ios": True},
-    {"name": "Galaxy S24 · Chrome", "caps": {"browserName": "chrome", "bstack:options": {"deviceName": "Samsung Galaxy S24", "osVersion": "14.0", "realMobile": "true"}}, "ios": False},
-    {"name": "iPhone 13 · Safari (iOS 16)", "caps": {"browserName": "safari", "bstack:options": {"deviceName": "iPhone 13", "osVersion": "16", "realMobile": "true"}}, "ios": True},
+    {"name": "iPhone 15 · Safari", "caps": {"browserName": "safari", "bstack:options": {"deviceName": "iPhone 15", "osVersion": "17", "realMobile": "true"}}, "ios": True, "flow": "create"},
+    {"name": "Galaxy S24 · Chrome", "caps": {"browserName": "chrome", "bstack:options": {"deviceName": "Samsung Galaxy S24", "osVersion": "14.0", "realMobile": "true"}}, "ios": False, "flow": "kid"},
+    {"name": "iPhone 13 · Safari (iOS 16)", "caps": {"browserName": "safari", "bstack:options": {"deviceName": "iPhone 13", "osVersion": "16", "realMobile": "true"}}, "ios": True, "flow": "parent"},
 ]
 PAGES = [("첫 화면", ""), ("아이 화면(데모)", "?room=demo301"), ("부모 화면(데모)", "?room=demo301&role=sponsor"),
          ("받을 돈 탭", "?room=demo301&tab=settle"), ("영수증 테마", "?room=demo301&theme=receipt")]
@@ -39,6 +40,19 @@ def req(method, path, body=None, timeout=120):
 
 
 R = []
+STATE = {}
+SUPA = "https://dvguhjohruxjlynysams.supabase.co/rest/v1/rpc/"
+PUBKEY = "sb_publishable_-jX_Oqp3PZ1ZOseT0dbODg_6iUHSsol"  # 앱에 들어 있는 공개 키 (service_role 아님)
+
+
+def delete_room(room, token):
+    r = urllib.request.Request(SUPA + "jaksim_delete_room", data=json.dumps({"p_room": room, "p_token": token}).encode(), method="POST",
+                               headers={"Content-Type": "application/json", "apikey": PUBKEY, "Authorization": "Bearer " + PUBKEY})
+    try:
+        with urllib.request.urlopen(r, timeout=30) as f:
+            return json.loads(f.read() or b"{}")
+    except urllib.error.HTTPError as e:
+        return {"ok": False, "err": "http %d" % e.code}
 def check(dev, ok, name, detail=""):
     R.append({"dev": dev, "ok": bool(ok), "n": name, "d": str(detail)[:200]})
     print(("  ✓ " if ok else "  ✗ ") + name + (" — " + str(detail)[:160] if detail else ""), flush=True)
@@ -50,6 +64,41 @@ var over=[].slice.call(document.querySelectorAll('body *')).filter(function(e){v
 return {sw:de.scrollWidth, vw:vw, over:over, errs:(window.__bsErr||[]).slice(0,3), ver:(window.__jaksim&&window.__jaksim.V30&&window.__jaksim.V30.VERSION)||'', txt:(document.body&&document.body.innerText||'').slice(0,160)};
 """
 HOOK = "window.__bsErr=[];window.addEventListener('error',function(e){window.__bsErr.push(String(e.message))});"
+
+
+FILL = """
+function setv(sel,v){var e=document.querySelector(sel); if(!e) return false; var d=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e),'value'); d.set.call(e,v); e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true})); return true;}
+function tap(sel){var e=document.querySelector(sel); if(!e) return false; e.click(); return true;}
+"""
+
+
+def flow(dev, name, js, go):
+    step = dev.get("flow")
+    if step == "create":
+        go(LIVE + "?new=1&theme=photo"); time.sleep(5)
+        js(FILL + "tap('button[data-act=\"startday\"][data-start=\"0\"]'); return true"); time.sleep(1)
+        js(FILL + "tap('button[data-act=\"consent-toggle\"]'); return true"); time.sleep(1)
+        ok = js(FILL + "return setv('#nameChallenger','실기기아이') && setv('#nameSponsor','실기기엄마')"); time.sleep(1)
+        js(FILL + "tap('button[data-act=\"create-nosig\"]'); return true")
+        link = ""
+        for _ in range(20):
+            time.sleep(1.5)
+            link = js("var b=document.querySelector('.link-box'); return b? b.innerText.trim() : ''") or ""
+            if link: break
+        info = js("var k=Object.keys(localStorage).filter(function(k){return /^jaksim301:tk:/.test(k)})[0]||''; return {id:k.split(':').pop(), t:JSON.parse(localStorage.getItem(k)||'{}')}") or {}
+        STATE.update({"link": link, "room": info.get("id"), "tok": (info.get("t") or {})})
+        check(name, bool(ok) and link.startswith(LIVE) and "#k=" in link, "실서버에 계약서 생성 → 아이 초대 링크", (info.get("id") or "") + " " + link[:60])
+    elif step == "kid" and STATE.get("link"):
+        go(STATE["link"]); time.sleep(6)
+        t = js("return document.body.innerText.slice(0,400)") or ""
+        check(name, "실기기아이의 화면" in t, "아이 폰에서 링크로 입장 (서버에서 계약 받아옴)", t[:80].replace("\n", " "))
+        js(FILL + "tap('button[data-act=\"check\"]'); return true"); time.sleep(2)
+        has = js("return !!document.querySelector('#submitCheck, #photoInput, [data-act=\"cam-open\"]')")
+        check(name, has, "아이 폰 오늘 인증 화면 열림 (카메라·사진 선택)")
+    elif step == "parent" and STATE.get("room") and STATE["tok"].get("sponsor"):
+        go(LIVE + "?room=%s&role=sponsor#k=%s" % (STATE["room"], STATE["tok"]["sponsor"])); time.sleep(6)
+        t = js("return document.body.innerText.slice(0,500)") or ""
+        check(name, "실기기엄마의 화면" in t and "열쇠가 맞지 않아요" not in t, "다른 폰에서 부모 링크로 부모 화면 (서버 동기화)", t[:80].replace("\n", " "))
 
 
 def run(dev):
@@ -83,6 +132,7 @@ def run(dev):
             go(LIVE + "?room=demo301"); time.sleep(4)
             has = js("return !!document.querySelector('[data-act=\"install-guide\"]') || /홈 화면/.test(document.body.innerText)")
             check(name, has, "아이폰 홈 화면 추가 안내 보임")
+        flow(dev, name, js, go)
         go(LIVE + "qa.html"); time.sleep(6)
         qa = js("return (document.body&&document.body.innerText||'').slice(0,1500)") or ''
         open(os.path.join(OUT, name.split(" ·")[0].replace(" ", "_") + "_qa.txt"), "w", encoding="utf-8").write(qa)
@@ -98,6 +148,9 @@ def run(dev):
 picks = [int(x) for x in sys.argv[2:]] or list(range(len(DEVICES)))
 for i in picks:
     run(DEVICES[i])
+if STATE.get("room") and STATE.get("tok", {}).get("sponsor"):
+    d = delete_room(STATE["room"], STATE["tok"]["sponsor"])
+    check("정리", d.get("ok") is True, "시험 방 실서버에서 삭제", STATE["room"] + " " + json.dumps(d))
 p = sum(r["ok"] for r in R)
 json.dump({"pass": p, "total": len(R), "results": R}, open(os.path.join(OUT, "bstack.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("\n결과: %d/%d" % (p, len(R)))
