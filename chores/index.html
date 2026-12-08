@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 집안일 맞춤도</title>
+<meta name="claude:search" content="두 사람이 같은 집안일 16개에 '누가 하나'를 한 장씩 따로 답하고, 둘 다 답해야 결과가 열리는 커플·부부 집안일 인식 차이 테스트. 결과는 커플 유형, 두 사람 답의 맞춤도 퍼센트, 둘 다 '내가 한다'고 답한 일, 보이지 않는 일의 쏠림을 냉장고 메모 같은 카드로 보여 줍니다. 가사 분담 테스트, 심리 테스트, 집안일 분담표와 비슷합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;700;900&family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 가볍고 장난스러운 생활 테스트. 누구도 탓하지 않는 말투
+   IDEA: 냉장고 문에 자석으로 붙인 메모 카드 (흰 타일 벽 + 두 사람의 자석 색)
+   PICTURE: 시작은 기울어진 '결과 예시' 메모, 질문은 한 장씩 넘기는 카드, 결과는 커플 유형 메모
+   COLOUR: 흰 타일, A 코발트 · B 코랄, 레몬 자석 하나. 밤에는 짙은 남색 타일
+   TYPE: Jua 제목(손글씨 메모 느낌) + Gothic A1 본문. LAYOUT: 한 열 560px, 화면마다 한 가지 일 */
+:root{color-scheme:light dark;--bg:light-dark(#f7f7f3,#11141d);--tile:light-dark(#e6e7e1,#1c2130);--ink:light-dark(#17181c,#eef0f6);--mut:light-dark(#4a4f59,#bcc1cc);--line:light-dark(#dfe1e6,#2c3243);--card:light-dark(#ffffff,#1a1f2c);--a:light-dark(#2346c8,#8aa3ff);--b:light-dark(#d9472f,#ff8f7c);--aS:light-dark(#e8edfc,#222b4b);--bS:light-dark(#fde9e5,#40241f);--lem:#ffd60a;--lemInk:#1b1a12;--onAB:light-dark(#ffffff,#10131b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Gothic A1",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word;
+ background-image:linear-gradient(var(--tile) 2px,transparent 2px),linear-gradient(90deg,var(--tile) 2px,transparent 2px);background-size:56px 56px}
+main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1,h2{font-family:Jua,"Gothic A1",sans-serif;font-weight:400}
+h1{font-size:clamp(34px,9vw,48px);line-height:1.05;margin:6px 0 8px;text-wrap:balance}
+h2{font-size:25px;line-height:1.25;margin:0 0 10px}
+p{margin:0 0 12px}.mut{color:var(--mut);font-size:15px;line-height:1.6}
+b,strong{font-weight:900}
+.note{position:relative;background:var(--card);border-radius:8px;padding:26px 20px 20px;margin:24px 0;box-shadow:0 1px 0 var(--line),0 10px 24px -14px rgba(0,0,0,.35)}
+.note::before{content:"";position:absolute;top:-11px;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--pin,var(--lem));box-shadow:inset -3px -4px 0 rgba(0,0,0,.18),0 3px 6px rgba(0,0,0,.25)}
+.tilt{transform:rotate(-1.4deg)}.tilt2{transform:rotate(1deg)}
+.sample{outline:2px dashed var(--line);outline-offset:-8px}
+.tag{display:inline-block;font-size:14px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--lem);color:var(--lemInk)}
+.type{font-family:Jua,sans-serif;font-size:clamp(30px,8.5vw,42px);line-height:1.1;margin:8px 0 6px;text-wrap:balance}
+.pct{font-family:Jua,sans-serif;font-size:clamp(64px,20vw,104px);line-height:1;color:var(--a)}
+.pctrow{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.pctrow span{padding-bottom:12px;color:var(--mut);font-size:15px;line-height:1.4}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 14px}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px;line-height:1.4}
+.steps b{display:block;font-family:Jua,sans-serif;font-size:22px;font-weight:400;color:var(--a)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 20px;border-radius:14px;border:0;background:var(--lem);color:var(--lemInk);font:inherit;font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18);text-decoration:none}
+.btn.wide{width:100%}.btn.sec{background:var(--aS);color:var(--a);box-shadow:none}
+.btn:active{transform:translateY(2px);box-shadow:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.back{flex:none;width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:22px;cursor:pointer}
+.back:disabled{opacity:.35}
+.prog{flex:1;height:12px;border-radius:99px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--a);border-radius:99px;transition:width .25s}
+.cnt{font-size:15px;font-weight:700;min-width:56px;text-align:right;white-space:nowrap}
+.qcard{min-height:160px;display:flex;flex-direction:column;justify-content:center}
+.chip{align-self:flex-start;font-size:14px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--aS);color:var(--a);margin-bottom:8px}
+.qtext{font-family:Jua,sans-serif;font-size:clamp(28px,8vw,36px);line-height:1.15;text-wrap:balance}
+.qhint{color:var(--mut);font-size:14px;margin-top:6px}
+.opts{display:grid;gap:8px;margin-top:4px}
+.opts button{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:17px;font-weight:700;text-align:left;cursor:pointer}
+.opts button small{font-weight:400;color:var(--mut);font-size:14px;margin-left:auto;text-align:right}
+.opts button i{flex:none;width:20px;height:20px;border-radius:50%}
+.opts button[aria-pressed=true]{border-color:var(--a);background:var(--aS)}
+.slide{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.who{font-size:15px;font-weight:700;color:var(--mut);margin:14px 0 6px}
+.split{display:flex;height:38px;border-radius:10px;overflow:hidden;font-size:14px;font-weight:700}
+.split span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.sa{background:var(--a);color:var(--onAB)}.sb{background:var(--b);color:var(--onAB)}
+ul.items{margin:8px 0 0;padding-left:20px}ul.items li{margin:6px 0}
+label.pick{display:flex;gap:10px;align-items:center;min-height:48px;border-bottom:1px solid var(--line)}
+label.pick input{width:22px;height:22px;flex:none;accent-color:var(--a)}
+.sec{font-family:Jua,sans-serif;font-weight:400;font-size:24px;margin:28px 0 0}
+.code{display:flex;gap:6px;margin:6px 0 0}.code b{font-family:Jua,sans-serif;font-weight:400;font-size:30px;width:46px;height:46px;display:grid;place-items:center;border-radius:10px;background:var(--bg);color:var(--pin)}
+.axes{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px;font-size:15px;line-height:1.55}
+.axes li{display:grid;grid-template-columns:40px 1fr;gap:4px 12px;align-items:start;background:var(--bg);border-radius:12px;padding:10px 12px}
+.axes i{grid-row:span 2;font:400 26px/40px Jua,sans-serif;font-style:normal;text-align:center;color:var(--pin);background:var(--card);border-radius:10px}
+.axes b{color:var(--ink)}.axes span{color:var(--mut)}.axes li.lock{opacity:.7}
+.stars{color:#f5a400;letter-spacing:2px;font-size:20px}
+.pair{display:grid;gap:10px;margin-top:12px}.pair div{background:var(--bg);border-radius:12px;padding:12px 14px}.pair b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:19px}
+.link{display:block;width:100%;min-height:44px;font:14px/1.4 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin:8px 0}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 4px}
+.big3 div{background:var(--bg);border-radius:12px;padding:10px 6px;text-align:center;font-size:14px;line-height:1.3}
+.big3 b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:26px;color:var(--ink);white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.slide{animation:none}.prog i,.toast{transition:none}.tilt,.tilt2{transform:none}}
+</style></head><body>
+<main id="app"><h1>우리 집안일 맞춤도</h1><p class="mut">불러오는 중…</p></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+/* 어디에 올려도 동작: 파일·GitHub Pages·로컬 서버는 지금 주소, 아티팩트 안에서는 아티팩트 주소 */
+const BASE = /claude\.ai|claudeusercontent|^null$/.test(location.origin) || location.protocol === 'about:' ? 'https://claude.ai/artifact/9PQxCzB2rgDEzsEi4yzqur' : location.href.split('#')[0];
+const GROUPS = [
+ ['식사', ['장보기', '요리', '설거지·식기세척기 정리']],
+ ['청소', ['바닥 청소', '화장실 청소', '분리수거·쓰레기 내놓기']],
+ ['빨래', ['세탁기 돌리기', '개기·옷장 정리']],
+ ['돈·행정', ['공과금·관리비 내기', '고장 수리·AS 부르기']],
+ ['아이·반려', ['등하원·산책', '병원·접종 챙기기']],
+ ['보이지 않는 일', ['오늘 뭐 먹을지 정하기', '생필품 떨어지기 전에 알아차리기', '양가 경조사·선물 챙기기', '"그거 했어?" 확인하기']]
+];
+const ITEMS = []; GROUPS.forEach(([g, l]) => l.forEach(t => ITEMS.push({ g, t })));
+const N = ITEMS.length;
+const OPT = [['나', '주로 내가', 'background:var(--a)'], ['반반', '비슷하게', 'background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%)'], ['상대', '주로 상대가', 'background:var(--b)'], ['외주', '기계·도우미·부모님', 'background:var(--line)'], ['없음', '우리 집엔 없는 일', 'border:2px solid var(--line)']];
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ls = { get(k) { try { return localStorage.getItem('chores.v3.' + k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem('chores.v3.' + k, v) } catch (e) {} } };
+const valid = c => typeof c === 'string' && c.length === N && /^[0-4]+$/.test(c);
+const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let ans = [], cur = 0, flow = null, busy = false;
+
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 1800); }
+function copy(text, input) {
+  const fail = () => { if (input) { input.focus(); input.select(); } toast('길게 눌러 직접 복사해 주세요'); };
+  try { navigator.clipboard.writeText(text).then(() => toast('복사했어요'), fail); } catch (e) { fail(); }
+}
+function parse() {
+  const h = location.hash.slice(1); let m;
+  if ((m = h.match(/^t3-([0-4]+)$/)) && valid(m[1])) return { mode: 'answer', a: m[1] };
+  if ((m = h.match(/^r3-([0-4]+)-([0-4]+)$/)) && valid(m[1]) && valid(m[2])) return { mode: 'result', a: m[1], b: m[2] };
+  /* v3 : 문항이 25 → 16개로 줄었다. 예전 t2-/r2- 링크는 숫자만 보고 결과를 지어내지 않고 안내로 받는다 */
+  if (/^t2-[0-4]{25}$/.test(h)) return { mode: 'legacy', old: 'answer' };
+  if (/^r2-[0-4]{25}-[0-4]{25}$/.test(h)) return { mode: 'legacy', old: 'result' };
+  return { mode: 'start' };
+}
+
+/* ---------- 계산 ---------- */
+const OWN_A = ['A', 'H', 'B', 'O', 'X'], OWN_B = ['B', 'H', 'A', 'O', 'X'], VAL = { A: 1, H: .5, B: 0 };
+const TYPES = {
+  team: ['척하면 척', '누가 뭘 하는지 둘이 거의 똑같이 알고 있어요. 이 집은 이미 한 팀이에요.'],
+  ghost: ['아무도 안 하는 일 있음', '서로 "그건 상대가 하지" 하고 넘긴 일이 여러 개예요. 그 일, 지금 조용히 쌓이고 있을지도요.'],
+  hero: ['서로 내가 더 했지', '둘 다 내 몫을 크게 기억해요. 가장 흔한 유형이에요. 사람은 자기가 한 일을 더 잘 기억하거든요.'],
+  sweet: ['서로 고마운 사이', '둘 다 상대가 더 한다고 봐요. 보기 드문 다정한 착각이에요.'],
+  invis: ['보이지 않는 일 한쪽 쏠림', '장보기 목록, 예약, 경조사처럼 머릿속으로 챙기는 일이 한 사람에게 몰려 있다고 둘 다 봐요.'],
+  map: ['조금씩 다른 지도', '큰 틀은 같고 디테일이 달라요. 다른 칸 몇 개만 맞추면 돼요.']
+};
+function typeOf(r) {
+  if (r.matchPct >= 80) return 'team';
+  if (r.bothYou.length >= 3) return 'ghost';
+  if (r.sum != null && r.sum >= 125) return 'hero';
+  if (r.sum != null && r.sum <= 85) return 'sweet';
+  if (r.invA != null && r.invB != null && ((r.invA >= 70 && r.invB >= 70) || (r.invA <= 30 && r.invB <= 30))) return 'invis';
+  return 'map';
+}
+/* 개인 유형: 재미용 4글자. 자기 답(내 몫·머리 일·반반 비율)과 상대가 본 내 몫으로 정한다 */
+const AX = [
+  ['L', '앞장 Lead', '집안일 절반 이상을 내가 맡는다고 답했어요', 'G', '맡김 Give', '상대나 외주에 맡기는 편이라고 답했어요'],
+  ['M', '머리 Mind', '눈에 보이는 일보다 챙기고 계획하는 일에 내 몫이 더 커요', 'H', '손 Hand', '챙기는 일보다 몸으로 하는 일에 내 몫이 더 커요'],
+  ['T', '같이 Together', '"반반"이 많아요. 함께 하는 걸 편하게 여겨요', 'S', '나눔 Split', '"반반"이 적어요. 내 일·네 일이 또렷한 편이에요'],
+  ['P', '뿌듯 Proud', '상대가 보는 것보다 내 몫을 크게 기억해요', 'F', '공정 Fair', '상대가 보는 것만큼, 또는 그보다 작게 내 몫을 기억해요']
+];
+const PERSONA = {
+  LM: ['집안의 사령관', '할 일도, 챙길 일도 머릿속에 다 있어요. 쉬는 날에도 머리는 출근 중일지 몰라요.'],
+  LH: ['든든한 일꾼', '보이면 바로 해치우는 실행파. 다만 "뭘 할지 정하기"는 상대 몫일 수도요.'],
+  GM: ['조용한 레이더', '직접 하는 일은 적어도 떨어진 휴지, 다가오는 경조사를 먼저 알아채요.'],
+  GH: ['부르면 오는 지원군', '말해 주면 잘 해요. "말하는 일" 자체가 상대 몫이라는 걸 알면 레벨업.']
+};
+function persona(own, invOwn, visOwn, half, seen) {
+  if (own == null) return null;
+  const k = [own >= 50 ? 0 : 1, invOwn != null && visOwn != null && invOwn > visOwn ? 0 : 1, half >= .25 ? 0 : 1, seen === undefined ? -1 : seen != null && own - seen >= 10 ? 0 : 1];
+  const code = k.map((v, i) => v < 0 ? '?' : AX[i][v * 3]).join('');
+  return { code, k, name: PERSONA[code.slice(0, 2)][0], desc: PERSONA[code.slice(0, 2)][1] };
+}
+/* 4가지 기본 캐릭터끼리 10가지 궁합 (장난용) */
+const COMPAT = {
+  'LM+LM': [2, '사령관 둘, 리모컨은 하나', '계획표가 두 장 붙는 집. 냉장고 문이 포스트잇으로 덮일 예정이에요. "이번 주 총사령관"을 번갈아 맡으면 평화.'],
+  'LH+LM': [5, '작전 본부와 특공대', '한 명이 짜고 한 명이 해치워요. 손발이 척척. 단, 특공대가 "다음 작전 뭐야?"만 묻고 있지 않기.'],
+  'GM+LM': [3, '레이더 두 대 가동 중', '둘 다 휴지 떨어진 걸 알아요. 누가 사 올지는 눈치 게임. 먼저 말하는 사람이 지는 게임이 되지 않게!'],
+  'GH+LM': [4, '사령관과 지원군', '부탁하면 착착 움직이는 지원군 덕에 일은 굴러가요. 함정은 사령관의 퇴근이 없다는 것.'],
+  'LH+LH': [4, '일꾼 둘, 일은 금방 끝', '보이는 일은 순식간에 끝나요. 그런데 장보기 목록은 아무도 안 써요. 마트에서 "우리 뭐 사러 왔지?"'],
+  'GM+LH': [5, '레이더가 찾고 일꾼이 해치움', '"세제 거의 없어" 한마디에 바로 출동. 보기 드문 찰떡이에요. 레이더도 가끔은 직접 출동해 보기.'],
+  'GH+LH': [3, '손은 넘치는데 머리가 빈다', '하자고 하면 둘 다 잘해요. 다만 주말 계획은 늘 "그냥 집에 있자"로 끝날 확률 높음.'],
+  'GM+GM': [2, '레이더만 두 대, 출동은 누가?', '둘 다 뭐가 필요한지 아는데 둘 다 기다려요. "알아챈 사람이 바로 장바구니에 넣기" 규칙 추천.'],
+  'GH+GM': [3, '레이더와 지원군', '레이더가 "휴지 없어" 하면 지원군이 사 와요. 말 안 하면 영원히 없음. 말하는 일도 일이라는 것만 기억해요.'],
+  'GH+GH': [1, '지원군 둘, 본대는 어디에?', '이 집의 진짜 가장은 배달 앱과 로봇청소기일지도요. 일 하나씩 "이건 내 거" 찜하기부터 시작해요.']
+};
+const BASES = ['LM', 'LH', 'GM', 'GH'];
+const pkey = (x, y) => [x, y].sort().join('+');
+function compat(ca, cb) {
+  const [st, title, line] = COMPAT[pkey(ca.slice(0, 2), cb.slice(0, 2))];
+  const t = ca[2] + cb[2], pf = ca[3] + cb[3];
+  const extra = [];
+  if (t === 'TT') extra.push('둘 다 "같이"파: "같이 하자"고 하면 진짜 같이 해요.');
+  else if (t === 'SS') extra.push('둘 다 "나눔"파: 담당만 정하면 군더더기 없는 팀.');
+  else if (t.length === 2) extra.push('"같이"파와 "나눔"파: 한쪽에겐 "설거지 같이 하자"가 데이트 신청일 수도 있어요.');
+  if (pf === 'PP') extra.push('둘 다 뿌듯파: "내가 더 했지" 배틀이 예약돼 있어요. 심판은 이 결과표.');
+  else if (pf === 'FF') extra.push('둘 다 공정파: 서로의 기억을 믿어도 되는 집이에요.');
+  else if (pf.length === 2 && !pf.includes('?')) extra.push('뿌듯파와 공정파: 공정파가 "그래 네가 더 했다" 하고 넘어가 주는 중일지도.');
+  return { st, title, line, extra };
+}
+const starStr = n => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
+function bestWorst(base) {
+  const l = BASES.map(o => [o, COMPAT[pkey(base, o)][0]]);
+  const mx = Math.max(...l.map(x => x[1])), mn = Math.min(...l.map(x => x[1]));
+  return { best: l.filter(x => x[1] === mx).map(x => x[0]), worst: l.filter(x => x[1] === mn).map(x => x[0]) };
+}
+function chem(pa, pb) {
+  if (!pa || !pb) return '';
+  const L = pa.k[0] + pb.k[0], M = pa.k[1] + pb.k[1];
+  if (L === 0) return '선장이 둘인 배예요. 서로 "이건 네 담당" 한 줄씩 정해 두면 부딪힘이 줄어요.';
+  if (L === 2) return '둘 다 한발 물러서는 편이라 빈칸이 생기기 쉬워요. "아무도 안 하는 일" 목록을 먼저 보세요.';
+  if (M === 0) return '둘 다 머리로 챙기는 타입이라 계획은 넘치는데 손이 모자랄 수 있어요.';
+  if (M === 2) return '둘 다 손이 빠른 실행파. 누가 "다음에 뭘 할지"를 챙기는지 정해 두면 완벽해요.';
+  return '앞장서는 사람과 받쳐 주는 사람의 짝이에요. 앞장선 쪽이 지치지 않게 가끔 역할을 바꿔 보세요.';
+}
+function pcard(p, who, pin) {
+  if (!p) return `<div class="note"><h2>${esc(who)}</h2><p class="mut">답한 일이 없어 유형을 정할 수 없어요.</p></div>`;
+  return `<div class="note persona" style="--pin:${pin}"><span class="tag">${esc(who)}의 집안일 유형</span>
+    <div class="code" aria-label="유형 코드 ${p.code}">${p.code.split('').map(c => `<b>${c}</b>`).join('')}</div>
+    <div class="type">${esc(p.name)}</div><p>${esc(p.desc)}</p>
+    <ul class="axes">${p.k.map((v, i) => v < 0 ? `<li class="lock"><i>?</i><b>뿌듯 P · 공정 F</b><span>상대가 답하면 열려요. 상대가 본 내 몫과 내가 기억하는 내 몫을 비교해요.</span></li>` : `<li><i>${AX[i][v * 3]}</i><b>${AX[i][v * 3 + 1]}</b><span>${AX[i][v * 3 + 2]}</span></li>`).join('')}</ul></div>`;
+}
+function calc(a, b) {
+  const ra = [...a].map(d => OWN_A[+d]), rb = [...b].map(d => OWN_B[+d]);
+  const r = { both: 0, match: 0, bothMe: [], bothYou: [], gaps: [], sa: 0, na: 0, sb: 0, nb: 0, ia: 0, ian: 0, ib: 0, ibn: 0, va: 0, van: 0, vb: 0, vbn: 0, ha: 0, hb: 0 };
+  for (let i = 0; i < N; i++) {
+    const x = ra[i], y = rb[i], inv = ITEMS[i].g === '보이지 않는 일';
+    if (x !== 'X' && y !== 'X') { r.both++; if (x === y) r.match++; else if (x === 'A' && y === 'B') r.bothMe.push(i); else if (x === 'B' && y === 'A') r.bothYou.push(i); else r.gaps.push(i); }
+    if (x in VAL) { r.sa += VAL[x]; r.na++; if (inv) { r.ia += VAL[x]; r.ian++; } else { r.va += VAL[x]; r.van++; } if (x === 'H') r.ha++; }
+    if (y in VAL) { r.sb += VAL[y]; r.nb++; if (inv) { r.ib += VAL[y]; r.ibn++; } else { r.vb += VAL[y]; r.vbn++; } if (y === 'H') r.hb++; }
+  }
+  const pct = (s, n) => n ? Math.round(s / n * 100) : null;
+  r.matchPct = r.both ? Math.round(r.match / r.both * 100) : 0;
+  r.aSaysA = pct(r.sa, r.na); r.bSaysA = pct(r.sb, r.nb); r.invA = pct(r.ia, r.ian); r.invB = pct(r.ib, r.ibn);
+  r.ownA = r.aSaysA; r.ownB = r.bSaysA == null ? null : 100 - r.bSaysA;
+  r.sum = r.ownA != null && r.ownB != null ? r.ownA + r.ownB : null;
+  r.type = typeOf(r);
+  const vA = pct(r.va, r.van), vB = pct(r.vb, r.vbn), inv = (x) => x == null ? null : 100 - x;
+  r.pa = persona(r.ownA, r.invA, vA, r.na ? r.ha / r.na : 0, r.bSaysA);
+  r.pb = persona(r.ownB, inv(r.invB), inv(vB), r.nb ? r.hb / r.nb : 0, inv(r.aSaysA));
+  return r;
+}
+function footer() {
+  return `<p class="mut" style="margin-top:22px">근거: 2024 생활시간조사에서 맞벌이 부부의 하루 가사·돌봄 시간은 아내 181분, 남편 78분이었어요(2026 생활시간조사 학술대회 발표, 뉴시스 2026.5.15 보도). 자기 몫을 크게 기억하는 경향은 Ross &amp; Sicoly(1979, Journal of Personality and Social Psychology), 보이지 않는 일은 Daminger(2019, American Sociological Review)의 '인지 노동' 연구를 참고했어요.</p>`;
+}
+
+/* ---------- 시작: 결과 예시를 먼저 보여 준다 ---------- */
+function renderStart() {
+  flow = null;
+  const done = (ls.get('draftA') || '').split(',').filter(x => x !== '' && x !== '-1').length;
+  app.innerHTML = `<h1>우리 집안일 맞춤도</h1>
+  <p>같은 집에 살아도 집안일은 <b>서로 다르게 기억</b>해요. 16개 일에 "누가 하나"만 고르면 두 사람의 기억이 얼마나 맞는지 나와요.</p>
+  <div class="note sample tilt" style="--pin:var(--b)" aria-label="결과 예시">
+    <span class="tag">결과 예시</span>
+    <div class="type">서로 내가 더 했지</div>
+    <div class="pctrow"><div class="pct">64%</div><span>두 사람 답이<br>같은 비율</span></div>
+    <div class="big3"><div><b>131%</b>각자 생각한<br>내 몫의 합</div><div><b>3개</b>둘 다<br>"내가 한다"</div><div><b>1개</b>서로<br>"상대가 한다"</div></div>
+    <p class="mut" style="margin:8px 0 0">명장면: '설거지·식기세척기 정리'는 둘 다 자기가 한대요.</p>
+  </div>
+  <p class="mut">결과에서는 커플 유형과 함께 <b>각자의 4글자 집안일 유형</b>(예: LMSP 집안의 사령관)과 별점 궁합도 나와요. 내 유형은 내가 답을 마치자마자 먼저 볼 수 있어요.</p>
+  <p class="mut">나올 수 있는 커플 유형: ${Object.values(TYPES).map(t => esc(t[0])).join(' · ')}</p>
+  <div class="steps"><div><b>1</b>내가 16개 답하기 (2분)</div><div><b>2</b>링크를 상대에게</div><div><b>3</b>상대도 답하면 결과 열림</div></div>
+  <p class="mut">상대는 내 답을 미리 볼 수 없어요. 답은 링크 주소에 숫자로만 담기고 서버에 저장하지 않아요.</p>
+  <button class="btn wide" id="go" type="button">${done ? `이어서 하기 (${done}/${N})` : '시작하기'}</button>
+  ${done ? '<p style="margin-top:10px"><button class="btn sec wide" id="reset" type="button">처음부터</button></p>' : ''}
+  ${footer()}`;
+  document.getElementById('go').addEventListener('click', () => startQuiz('A'));
+  const r = document.getElementById('reset'); if (r) r.addEventListener('click', () => { ls.set('draftA', ''); startQuiz('A'); });
+}
+
+/* ---------- 예전 25문항 링크 ---------- */
+function renderLegacy(old) {
+  flow = null;
+  app.innerHTML = `<h1>링크가 조금 바뀌었어요</h1>
+  <div class="note tilt" style="--pin:var(--b)"><span class="tag">문항 25개 → 16개</span>
+    <h2 style="margin-top:8px">같은 테스트인데 질문이 짧아졌어요</h2>
+    <p>답하기 쉽게 <b>핵심 16문항</b>으로 줄였어요. 그래서 예전 링크(${old === 'result' ? '결과' : '초대'})에 담긴 25개 답은 새 질문과 칸이 맞지 않아 그대로는 열리지 않아요. 둘이 다시 답하면 2분이면 끝나요.</p>
+    <p class="mut" style="margin:0">커플 유형, 맞춤도 퍼센트, 보이지 않는 일 비중은 그대로 살렸어요.</p></div>
+  <button class="btn wide" id="lg" type="button">16문항으로 시작하기</button>${footer()}`;
+  document.getElementById('lg').addEventListener('click', () => {
+    try { history.replaceState(null, '', BASE); } catch (e) {}
+    startQuiz('A');
+  });
+  scrollTo(0, 0);
+}
+
+/* ---------- 한 장씩 질문 ---------- */
+function startQuiz(role, a) {
+  const key = role === 'A' ? 'draftA' : 'draftB';
+  ans = Array(N).fill(-1);
+  const d = ls.get(key); if (d) { const p = d.split(',').map(Number); if (p.length === N && p.every(x => x >= -1 && x <= 4)) ans = p; }
+  flow = { role, a, key, focus: false };
+  cur = ans.indexOf(-1) < 0 ? N - 1 : ans.indexOf(-1);
+  renderQ();
+}
+function renderQ() {
+  busy = false;
+  const it = ITEMS[cur], n = ans.filter(x => x >= 0).length;
+  const inv = it.g === '보이지 않는 일';
+  const banner = flow.role === 'B' && n === 0 ? `<div class="note tilt2" style="--pin:var(--a)"><h2>상대가 먼저 답했어요</h2><p class="mut" style="margin:0">내 답을 마치면 결과가 열려요. 상대 답은 아직 안 보여요. "나"는 지금 이 화면을 보는 나예요.</p></div>` : '';
+  app.innerHTML = `${banner}<div class="top"><button class="back" id="back" type="button" aria-label="이전 질문"${cur === 0 ? ' disabled' : ''}>‹</button>
+    <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${n}" aria-label="답한 개수"><i style="width:${n / N * 100}%"></i></div><span class="cnt">${cur + 1} / ${N}</span></div>
+  <div class="note qcard slide" style="--pin:${inv ? 'var(--b)' : 'var(--lem)'}">
+    <span class="chip">${esc(it.g)}</span><div class="qtext" id="qt">${esc(it.t)}</div>
+    <div class="qhint">${inv ? '머릿속으로 챙기는 일이에요. 시간표에는 잘 안 잡혀요.' : '요즘 평소 기준으로 골라 주세요.'}</div></div>
+  <div class="opts" role="group" aria-labelledby="qt">${OPT.map((o, k) => `<button type="button" data-k="${k}" aria-pressed="${ans[cur] === k}"><i style="${o[2]}"></i>${o[0]}<small>${o[1]}</small></button>`).join('')}</div>
+  ${n === N ? '<p style="margin-top:12px"><button class="btn wide" id="fin" type="button">다 했어요</button></p>' : ''}`;
+  app.querySelectorAll('.opts button').forEach(b => b.addEventListener('click', () => choose(+b.dataset.k)));
+  document.getElementById('back').addEventListener('click', () => { if (cur > 0) { cur--; renderQ(); } });
+  const f = document.getElementById('fin'); if (f) f.addEventListener('click', finish);
+  if (flow.focus) { const el = app.querySelector('.opts button[aria-pressed=true]') || app.querySelector('.opts button'); el && el.focus({ preventScroll: true }); }
+  flow.focus = true;
+  scrollTo(0, 0);
+}
+function choose(k) {
+  if (busy) return; busy = true;
+  ans[cur] = k; ls.set(flow.key, ans.join(','));
+  const next = ans.indexOf(-1);
+  if (next < 0) { busy = false; finish(); return; }
+  cur = cur + 1 < N && ans[cur + 1] < 0 ? cur + 1 : next;
+  setTimeout(renderQ, reduce() ? 0 : 120);
+}
+function finish() {
+  if (ans.indexOf(-1) >= 0) { cur = ans.indexOf(-1); renderQ(); return; }
+  const code = ans.join('');
+  ls.set('mine', code); ls.set(flow.key, '');
+  if (flow.role === 'A') renderSent(code);
+  else location.hash = 'r3-' + flow.a + '-' + code;
+}
+function soloPersona(code) {
+  const v = [...code].map(d => OWN_A[+d]);
+  let s = 0, n = 0, h = 0, is = 0, inn = 0, vs = 0, vn = 0;
+  v.forEach((x, i) => { if (!(x in VAL)) return; s += VAL[x]; n++; if (x === 'H') h++; if (ITEMS[i].g === '보이지 않는 일') { is += VAL[x]; inn++; } else { vs += VAL[x]; vn++; } });
+  if (!n) return null;
+  return persona(Math.round(s / n * 100), inn ? Math.round(is / inn * 100) : null, vn ? Math.round(vs / vn * 100) : null, h / n, undefined);
+}
+function soloCard(code) {
+  const p = soloPersona(code); if (!p) return '';
+  const me2 = p.code.slice(0, 2), bw = bestWorst(me2), nm = c => PERSONA[c][0] + (c === me2 ? '(나랑 같은 유형)' : '');
+  return `<h2 class="sec">먼저, 나는 이런 사람</h2>${pcard(p, '나', 'var(--a)')}
+  <div class="note tilt2"><h2>나랑 맞는 짝은?</h2><div class="pair">
+    <div><span class="stars" aria-label="별 5개 중 ${COMPAT[pkey(p.code.slice(0, 2), bw.best[0])][0]}개">${starStr(COMPAT[pkey(p.code.slice(0, 2), bw.best[0])][0])}</span><b>찰떡: ${bw.best.map(nm).join(', ')}</b>${esc(COMPAT[pkey(p.code.slice(0, 2), bw.best[0])][1])}</div>
+    <div><span class="stars" aria-label="별 5개 중 ${COMPAT[pkey(p.code.slice(0, 2), bw.worst[0])][0]}개">${starStr(COMPAT[pkey(p.code.slice(0, 2), bw.worst[0])][0])}</span><b>티격태격: ${bw.worst.map(nm).join(', ')}</b>${esc(COMPAT[pkey(p.code.slice(0, 2), bw.worst[0])][1])}</div>
+  </div><p class="mut" style="margin:12px 0 0">상대가 어떤 유형인지는 상대가 답해야 알 수 있어요. 재미로 보는 유형이에요.</p></div>`;
+}
+function renderSent(code) {
+  flow = null;
+  const url = BASE + '#t3-' + code;
+  const msg = `우리 집안일 맞춤도 해 볼래? 16개에 누가 하는지만 고르면 돼(2분). 둘 다 답해야 결과가 열려. 내 답은 아직 안 보여!\n${url}`;
+  app.innerHTML = `<h1>이제 상대 차례예요</h1>
+  <div class="note tilt2"><h2>이 링크를 보내 주세요</h2><input class="link" id="lk" readonly value="${esc(url)}" aria-label="상대에게 보낼 링크">
+  <div class="row"><button class="btn" id="c1" type="button">메시지와 함께 복사</button><button class="btn sec" id="c2" type="button">링크만 복사</button></div>
+  <p class="mut" style="margin:12px 0 0">상대가 답을 마치면 결과 링크가 나와요. 그 링크를 돌려받아 열면 같은 결과를 볼 수 있어요.</p></div>
+  ${soloCard(code)}
+  <button class="btn sec wide" id="again" type="button">내 답 다시 하기</button>`;
+  const inp = document.getElementById('lk');
+  document.getElementById('c1').addEventListener('click', () => copy(msg, inp));
+  document.getElementById('c2').addEventListener('click', () => copy(url, inp));
+  document.getElementById('again').addEventListener('click', () => { ls.set('draftA', code.split('').join(',')); startQuiz('A'); });
+  scrollTo(0, 0);
+}
+
+/* ---------- 결과 ---------- */
+function split(aShare, la, lb) {
+  if (aShare == null) return `<p class="mut">비교할 일이 없어요</p>`;
+  const b = 100 - aShare;
+  return `<div class="split" role="img" aria-label="${esc(la)} ${aShare}%, ${esc(lb)} ${b}%"><span class="sa" style="width:${aShare}%">${aShare >= 20 ? esc(la) + ' ' + aShare + '%' : ''}</span><span class="sb" style="width:${b}%">${b >= 20 ? esc(lb) + ' ' + b + '%' : ''}</span></div>`;
+}
+const li = arr => arr.map(i => `<li>${esc(ITEMS[i].t)}</li>`).join('');
+function renderResult(a, b) {
+  flow = null;
+  const r = calc(a, b), mine = ls.get('mine');
+  const me = mine === a ? 'A' : mine === b ? 'B' : null;
+  const LA = me === 'A' ? '나' : me === 'B' ? '상대' : 'A', LB = me === 'B' ? '나' : me === 'A' ? '상대' : 'B';
+  const T = TYPES[r.type];
+  const scene = r.bothMe.length ? `명장면: '${ITEMS[r.bothMe[0]].t}'는 둘 다 자기가 한대요.` : r.bothYou.length ? `명장면: '${ITEMS[r.bothYou[0]].t}'는 서로 상대가 한대요.` : '명장면: 크게 엇갈린 일이 없어요.';
+  const resUrl = BASE + '#r3-' + a + '-' + b;
+  const shareMsg = `우리 집안일 맞춤도 ${r.matchPct}% · "${T[0]}"${r.pa && r.pb ? `\n${LA} ${r.pa.code} ${r.pa.name} × ${LB} ${r.pb.code} ${r.pb.name}\n궁합 ${starStr(compat(r.pa.code, r.pb.code).st)} ${compat(r.pa.code, r.pb.code).title}` : ''}\n${scene}\n결과 보기: ${resUrl}`;
+  const pickList = [...r.bothMe, ...r.bothYou, ...r.gaps];
+  const sumLine = r.sum == null ? '' : r.sum > 100 ? `둘이 생각한 내 몫을 더하면 <b>${r.sum}%</b>. 100%를 넘죠. 다르게 기억하는 게 정상이에요.` : `둘이 생각한 내 몫을 더하면 <b>${r.sum}%</b>. 서로의 몫을 넉넉하게 봐 주고 있어요.`;
+  app.innerHTML = `${me ? '' : '<p class="mut">A는 먼저 답한 사람, B는 링크를 받아 답한 사람이에요.</p>'}
+  <div class="note tilt" style="--pin:var(--b)" id="typeCard"><span class="tag">우리 커플 유형</span>
+    <div class="type">${esc(T[0])}</div><p>${esc(T[1])}</p>
+    <div class="pctrow"><div class="pct">${r.matchPct}%</div><span>두 사람 답이 같은 비율<br>(둘 다 답한 ${r.both}개 중 ${r.match}개)</span></div>
+    <div class="big3"><div><b>${r.sum == null ? '-' : r.sum + '%'}</b>각자 생각한<br>내 몫의 합</div><div><b>${r.bothMe.length}개</b>둘 다<br>"내가 한다"</div><div><b>${r.bothYou.length}개</b>서로<br>"상대가 한다"</div></div>
+    <p class="mut" style="margin:8px 0 0">${esc(scene)}</p></div>
+  <h2 class="sec">우리 각자는 어떤 사람?</h2>
+  ${me === 'B' ? pcard(r.pb, LB, 'var(--b)') + pcard(r.pa, LA, 'var(--a)') : pcard(r.pa, LA, 'var(--a)') + pcard(r.pb, LB, 'var(--b)')}
+  ${r.pa && r.pb ? (() => { const C = compat(r.pa.code, r.pb.code); return `<div class="note tilt2"><span class="tag">${esc(r.pa.code)} × ${esc(r.pb.code)} 궁합</span>
+    <div class="stars" style="margin-top:10px" aria-label="별 5개 중 ${C.st}개">${starStr(C.st)}</div><div class="type">${esc(C.title)}</div><p>${esc(C.line)}</p>
+    ${C.extra.map(x => `<p>${esc(x)}</p>`).join('')}<p style="margin:0">${esc(chem(r.pa, r.pb))}</p>
+    <p class="mut" style="margin:12px 0 0">재미로 보는 궁합이에요. 성격 검사가 아니라 이번 답으로만 정해져요. 2주 뒤 다시 하면 바뀔 수 있어요.</p></div>`; })() : ''}
+  <div class="note"><h2>누가 얼마나 한다고 봤나</h2><p>${sumLine}</p>
+    <div class="who">${esc(LA)}의 생각</div>${split(r.aSaysA, LA, LB)}
+    <div class="who">${esc(LB)}의 생각</div>${split(r.bSaysA, LA, LB)}</div>
+  ${r.bothMe.length ? `<div class="note tilt2"><h2>둘 다 "내가 한다"</h2><ul class="items">${li(r.bothMe)}</ul><p class="mut" style="margin:8px 0 0">웃으면서 "지난주엔 누가 했더라" 맞춰 보기 좋은 일이에요.</p></div>` : ''}
+  ${r.bothYou.length ? `<div class="note" style="--pin:var(--b)"><h2>서로 "상대가 한다"</h2><ul class="items">${li(r.bothYou)}</ul><p class="mut" style="margin:8px 0 0">아무도 내 일이라고 생각하지 않는 일일 수 있어요.</p></div>` : ''}
+  ${r.gaps.length ? `<div class="note"><h2>조금씩 다르게 본 일</h2><ul class="items">${li(r.gaps)}</ul></div>` : ''}
+  <div class="note"><h2>보이지 않는 일</h2><p class="mut">기억하기, 계획하기, 챙기기처럼 시간표에 잘 안 잡히는 일이에요.</p>
+    <div class="who">${esc(LA)}의 생각</div>${split(r.invA, LA, LB)}<div class="who">${esc(LB)}의 생각</div>${split(r.invB, LA, LB)}</div>
+  ${pickList.length ? `<div class="note tilt2"><h2>2주 동안 바꿔 볼 일</h2><p class="mut">하나만 골라도 충분해요. 2주 뒤 같은 테스트를 다시 해 보세요.</p>
+    ${pickList.map(i => `<label class="pick"><input type="checkbox" value="${i}"> ${esc(ITEMS[i].t)}</label>`).join('')}
+    <p style="margin:12px 0 0"><button class="btn sec wide" id="promise" type="button">약속 문구 복사</button></p></div>` : ''}
+  <div class="note"><h2>결과 보내기</h2><input class="link" id="rl" readonly value="${esc(resUrl)}" aria-label="결과 링크">
+    <div class="row"><button class="btn" id="s1" type="button">결과 메시지 복사</button><button class="btn sec" id="s2" type="button">링크만 복사</button></div>
+    <p class="mut" style="margin:10px 0 0">공유 메시지에는 유형, 맞춤도, 명장면만 들어가요. 누가 더 하는지는 넣지 않았어요.</p></div>
+  <div class="note tilt2" style="--pin:var(--lem)" id="jaksimCard"><span class="tag">이어서 해 보기</span>
+    <h2 style="margin-top:8px">우리 집 집안일도 30일 약속으로 걸어볼까?</h2>
+    <p class="mut" style="margin:0 0 12px">위에서 고른 '바꿔 볼 일' 하나를 30일 약속으로 만들면, 둘이 서로 응원하며 지킬 수 있어요.</p>
+    <a class="btn wide" href="https://angelsanho-cpu.github.io/jaksim301/?new=1&amp;adult=1" target="_blank" rel="noopener">작심삼공일에서 약속 만들기</a>
+    <p class="mut" style="margin:10px 0 0">둘이 30일 지키는 보상 계약 · 성인·커플용으로 열려요</p></div>
+  <button class="btn sec wide" id="new" type="button">새로 시작하기</button>${footer()}`;
+  const rl = document.getElementById('rl');
+  document.getElementById('s1').addEventListener('click', () => copy(shareMsg, rl));
+  document.getElementById('s2').addEventListener('click', () => copy(resUrl, rl));
+  document.getElementById('new').addEventListener('click', () => { try { history.replaceState(null, '', BASE); } catch (e) {} renderStart(); scrollTo(0, 0); });
+  const pb = document.getElementById('promise');
+  if (pb) pb.addEventListener('click', () => {
+    const picked = [...app.querySelectorAll('label.pick input:checked')].map(x => ITEMS[+x.value].t);
+    if (!picked.length) { toast('바꿔 볼 일을 하나 이상 골라 주세요'); return; }
+    copy(`우리 약속 (2주 동안)\n${picked.map(t => '· ' + t + ': 누가, 언제 할지 정하기').join('\n')}\n2주 뒤에 맞춤도 다시 해 보기`, null);
+  });
+  scrollTo(0, 0);
+}
+
+function render() {
+  const r = parse();
+  if (r.mode === 'answer') { if (ls.get('mine') === r.a) renderSent(r.a); else startQuiz('B', r.a); }
+  else if (r.mode === 'result') renderResult(r.a, r.b);
+  else if (r.mode === 'legacy') renderLegacy(r.old);
+  else renderStart();
+}
+addEventListener('hashchange', render);
+window.CHORES = Object.freeze({ persona, soloPersona, compat, COMPAT, calc, N, ITEMS, TYPES });
+render();
+}
+</script>
+</body></html>
