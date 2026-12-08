@@ -96,6 +96,10 @@ def flow(dev, name, js, go):
         has = js("return !!document.querySelector('#submitCheck, #photoInput, [data-act=\"cam-open\"]')")
         check(name, has, "아이 폰 오늘 인증 화면 열림 (카메라·사진 선택)")
     elif step == "parent" and STATE.get("room") and STATE["tok"].get("sponsor"):
+        # 안심핑 실기기에서 나온 함정: 같은 폰에서 아이 링크 → 부모 링크로 바꿔 열기
+        go(STATE["link"]); time.sleep(5)
+        t0 = js("return document.body.innerText.slice(0,300)") or ""
+        check(name, "실기기아이의 화면" in t0, "같은 폰 1단계: 아이 링크로 아이 화면", t0[:60].replace("\n", " "))
         go(LIVE + "?room=%s&role=sponsor#k=%s" % (STATE["room"], STATE["tok"]["sponsor"])); time.sleep(6)
         t = js("return document.body.innerText.slice(0,500)") or ""
         check(name, "실기기엄마의 화면" in t and "열쇠가 맞지 않아요" not in t, "다른 폰에서 부모 링크로 부모 화면 (서버 동기화)", t[:80].replace("\n", " "))
