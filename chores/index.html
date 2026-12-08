@@ -16,15 +16,22 @@
 <link rel="canonical" href="https://angelsanho-cpu.github.io/jaksim301/chores/">
 <meta name="claude:search" content="두 사람이 같은 집안일 16개에 '누가 하나'를 한 장씩 따로 답하고, 둘 다 답해야 결과가 열리는 커플·부부 집안일 인식 차이 테스트. 결과는 커플 유형, 두 사람 답의 맞춤도 퍼센트, 둘 다 '내가 한다'고 답한 일, 보이지 않는 일의 쏠림을 냉장고 메모 같은 카드로 보여 줍니다. 가사 분담 테스트, 심리 테스트, 집안일 분담표와 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;700;900&family=Jua&display=swap" rel="stylesheet">
+<!-- v3.1 실기기 수정: Google Fonts 스타일시트가 렌더·스크립트 실행을 막아 첫 화면이 6초 넘게 '불러오는 중…'에 머물렀다.
+     media="print"로 받아 두었다가 로드되면 화면용으로 바꾼다(막지 않음). 못 받으면 시스템 글꼴로 바로 뜬다. -->
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;700;900&family=Jua&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;700;900&family=Jua&display=swap" rel="stylesheet"></noscript>
 <style>
 /* VOICE: 가볍고 장난스러운 생활 테스트. 누구도 탓하지 않는 말투
    IDEA: 냉장고 문에 자석으로 붙인 메모 카드 (흰 타일 벽 + 두 사람의 자석 색)
    PICTURE: 시작은 기울어진 '결과 예시' 메모, 질문은 한 장씩 넘기는 카드, 결과는 커플 유형 메모
    COLOUR: 흰 타일, A 코발트 · B 코랄, 레몬 자석 하나. 밤에는 짙은 남색 타일
    TYPE: Jua 제목(손글씨 메모 느낌) + Gothic A1 본문. LAYOUT: 한 열 560px, 화면마다 한 가지 일 */
-:root{color-scheme:light dark;--bg:light-dark(#f7f7f3,#11141d);--tile:light-dark(#e6e7e1,#1c2130);--ink:light-dark(#17181c,#eef0f6);--mut:light-dark(#4a4f59,#bcc1cc);--line:light-dark(#dfe1e6,#2c3243);--card:light-dark(#ffffff,#1a1f2c);--a:light-dark(#2346c8,#8aa3ff);--b:light-dark(#d9472f,#ff8f7c);--aS:light-dark(#e8edfc,#222b4b);--bS:light-dark(#fde9e5,#40241f);--lem:#ffd60a;--lemInk:#1b1a12;--onAB:light-dark(#ffffff,#10131b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* v3.1 실기기 수정: iOS 17.3 이하 사파리는 light-dark()를 읽지 못해 색 변수가 통째로 비었다.
+   같은 값을 명시적 변수 + prefers-color-scheme으로 적는다(data-theme가 있으면 그쪽이 우선). */
+:root{color-scheme:light dark;--bg:#f7f7f3;--tile:#e6e7e1;--ink:#17181c;--mut:#4a4f59;--line:#dfe1e6;--card:#ffffff;--a:#2346c8;--b:#d9472f;--aS:#e8edfc;--bS:#fde9e5;--lem:#ffd60a;--lemInk:#1b1a12;--onAB:#ffffff}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11141d;--tile:#1c2130;--ink:#eef0f6;--mut:#bcc1cc;--line:#2c3243;--card:#1a1f2c;--a:#8aa3ff;--b:#ff8f7c;--aS:#222b4b;--bS:#40241f;--onAB:#10131b}}
+:root[data-theme=light]{color-scheme:light;--bg:#f7f7f3;--tile:#e6e7e1;--ink:#17181c;--mut:#4a4f59;--line:#dfe1e6;--card:#ffffff;--a:#2346c8;--b:#d9472f;--aS:#e8edfc;--bS:#fde9e5;--onAB:#ffffff}
+:root[data-theme=dark]{color-scheme:dark;--bg:#11141d;--tile:#1c2130;--ink:#eef0f6;--mut:#bcc1cc;--line:#2c3243;--card:#1a1f2c;--a:#8aa3ff;--b:#ff8f7c;--aS:#222b4b;--bS:#40241f;--onAB:#10131b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Gothic A1",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word;
  background-image:linear-gradient(var(--tile) 2px,transparent 2px),linear-gradient(90deg,var(--tile) 2px,transparent 2px);background-size:56px 56px}
