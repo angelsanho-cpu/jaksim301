@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- 웹(GitHub Pages)에서만 Jua를 불러옵니다. 미니앱 화면은 외부 로드가 막혀 있어 이 두 줄이 무시되고,
+     그때는 폰에 있는 Jua → 없으면 시스템 글꼴로 그대로 보입니다. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <title>밍기적 다이어트 점수 테스트 (1분 컷)</title>
 <meta name="description" content="약사가 만든 1분 직장인 다이어트 루틴 점수 테스트. 10개만 탭하면 오늘 내 루틴 점수(100점)와 직장인 유형, 오늘의 1분 루틴 2가지가 나와요. 가입·설치 없음. 《기적 말고, 밍기적으로》 부록 B·C·D 기반.">
 <meta name="theme-color" content="#f5f1e6" media="(prefers-color-scheme: light)">
@@ -32,11 +36,11 @@
         </div>
       </div>
       <ul class="booklist">
-        <li>부록 B — 내 유형별 4주 루틴 변형표</li>
+        <li>부록 B — 내 유형별 하루 시간표와 함정</li>
         <li>부록 C — 회식·야근·주말 응급 매뉴얼</li>
         <li>부록 A — 영양제 10종, 약과의 상호작용까지</li>
       </ul>
-      <a class="btn go" href="https://m.blog.naver.com/mingmiracleyaksa" target="_blank" rel="noopener noreferrer">내 유형별 4주 루틴·영양제 10종 전체 보기</a>
+      <a class="btn go" href="https://m.blog.naver.com/mingmiracleyaksa" target="_blank" rel="noopener noreferrer">내 유형별 루틴·영양제 10종 책 보러 가기</a>
       <a class="btn ghost" href="https://m.blog.naver.com/mingmiracleyaksa" target="_blank" rel="noopener noreferrer">블로그 「밍기적약사의 혼잣말」에서 밍기적 보기</a>
       <p class="fine">영양제는 살을 빼주는 약이 아니에요. 복용 중인 약이 있거나 임신·수유 중이라면 약사·의사 상담이 먼저입니다.</p>
     </div>
@@ -47,9 +51,9 @@
 
 <style>
 /* VOICE : 책과 같은 말투. 평가하지 않고, 조건을 본다. ("먹었다. 끝.")
-   IDEA  : 약국 카운터에서 받아 든 '밍기적 처방전' — 처방전지, 초록 잉크, 형광펜, 빨간 확인 도장
-   PICTURE: 시작은 예시 처방전 한 장, 질문은 한 장씩 넘기는 카드, 결과는 도장이 찍힌 내 처방전
-   COLOUR : 처방전지 아이보리 + 짙은 초록 잉크 + 형광 노랑 + 도장 빨강. 밤에는 먹색 종이
+   IDEA  : 약국 카운터에서 받아 든 '밍기적 루틴 카드' — 종이 카드, 초록 잉크, 형광펜, 빨간 확인 도장
+   PICTURE: 시작은 예시 루틴 카드 한 장, 질문은 한 장씩 넘기는 카드, 결과는 도장이 찍힌 내 루틴 카드
+   COLOUR : 아이보리 종이 + 짙은 초록 잉크 + 형광 노랑 + 도장 빨강. 밤에는 먹색 종이
    TYPE   : Jua(제목·숫자) + Pretendard(본문), 작은 라벨만 Barlow Condensed
    LAYOUT : 한 열 560px, 화면마다 한 가지 일. 넓은 화면에서는 단만 넓어짐 */
 :root{
@@ -105,7 +109,7 @@ b,strong{font-weight:800}
 .brand span{font-size:13.5px;font-weight:700;letter-spacing:.02em;color:var(--ink2)}
 .mono{font-family:"Barlow Condensed",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 
-/* ── 종이(처방전) 카드 ─────────────────────── */
+/* ── 종이 카드(루틴 카드) ─────────────────────── */
 .slip{
   position:relative;background:var(--card);border:1px solid var(--line2);border-radius:6px;
   padding:22px 18px 20px;margin:18px 0;box-shadow:var(--shadow);
@@ -162,7 +166,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
 @keyframes slidein{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
 .foot-note{margin:14px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.55}
 
-/* ── 결과: 처방전 ───────────────────────────── */
+/* ── 결과: 루틴 카드 ───────────────────────────── */
 .cert{padding-top:18px}
 .score-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .score-row .num{display:flex;align-items:baseline;gap:4px}
@@ -200,7 +204,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
 .today{margin:16px 0 0;padding-top:14px;border-top:1px dashed var(--line2);font-size:14.5px;color:var(--ink2);line-height:1.6}
 .today b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:19px;line-height:1.3;color:var(--ink);margin-bottom:3px}
 
-/* ── 결과: 유형 · 처방 ─────────────────────── */
+/* ── 결과: 유형 · 루틴 ─────────────────────── */
 .typename{font-size:clamp(27px,7.4vw,33px);line-height:1.16;margin:2px 0 4px}
 .typeeng{margin:0 0 12px;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:var(--ink2)}
 .kv{display:grid;gap:10px;margin:12px 0 0}
@@ -267,7 +271,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
   var LINK = {
     blog: "https://m.blog.naver.com/mingmiracleyaksa",
     store: "https://m.blog.naver.com/mingmiracleyaksa",
-    storeLabel: "내 유형별 4주 루틴·영양제 10종 전체 보기"
+    storeLabel: "내 유형별 루틴·영양제 10종 책 보러 가기"
   };
 
   var LEVELS = [
@@ -309,7 +313,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
   };
 
   /* 문항 — 부록 D(점수 항목), 부록 B(유형), 부록 C(회식·야근·주말)의 규칙을 그대로 옮김
-     p = 그 선택의 점수(부록 D 항목 기준), type = 직장인 유형, fix = 그 문항이 약할 때의 1분 처방 */
+     p = 그 선택의 점수(부록 D 항목 기준), type = 직장인 유형, fix = 그 문항이 약할 때의 1분 루틴 */
   var QS = [
     { tag: "하루", q: "요즘 당신의 하루는 어디에 가까워?", hint: "직장인 유형을 고르는 문항이에요", opts: [
       { t: "출퇴근 시간이 정해진 사무실", s: "9–6, 점심 한 시간", p: 0, type: "office" },
@@ -354,12 +358,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
       { t: "편의점이나 배달로 간단히", s: "빠르게", p: 0,
         fix: { t: "저녁 한 끼만 직접 챙기기", s: "도시락이 어려우면 편의점에서도 단백질+채소 조합으로." } }
     ] },
-    { tag: "오후", q: "오후 3시, 손이 근질근질할 때?", hint: "그 시간은 혈당이 떨어지는 구간이에요", opts: [
+    { tag: "오후", q: "오후 3시, 손이 근질근질할 때?", hint: "졸음과 당 당김이 겹치기 쉬운 시간이에요", opts: [
       { t: "물 한 잔 + 5분 스트레칭 먼저", s: "간식 전에 몸부터", p: 2 },
       { t: "커피나 달달한 간식부터", s: "일단 당 충전", p: 0,
         fix: { t: "3시엔 간식보다 물 한 잔 + 5분 스트레칭", s: "달달한 걸 먼저 넣으면 30분 뒤에 더 처져요." } },
-      { t: "그냥 참고 버틴다", s: "퇴근까지 버티기", p: 1,
-        fix: { t: "참는 대신 물 한 잔은 마시기", s: "버티는 것보다 5분 움직이는 쪽이 저녁 과식을 줄여요." } }
+      { t: "물 마시며 잠깐 넘긴다", s: "커피 대신 물 한 잔", p: 1,
+        fix: { t: "넘길 때 물 한 잔에 5분 스트레칭 하나", s: "물만 마시고 앉아 있으면 몸은 그대로예요. 5분만 움직이면 저녁 과식이 줄어요." } }
     ] },
     { tag: "위기", q: "회식이나 야근이 있는 날은?", hint: "부록 C — 다음 날로 넘기지 않는 법", opts: [
       { t: "아침에 미리 정해둔다", s: "단백질부터, 술은 몇 잔까지", p: 2 },
@@ -370,7 +374,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
     ] },
     { tag: "밤", q: "밤 11시, 배고픔이 올 때?", hint: "야식 충동 대체 — 부록 D의 +2점 항목", opts: [
       { t: "물·샤워로 5분 늦추고 단백질 조금", s: "계란 하나, 우유 한 잔", p: 2 },
-      { t: "요즘은 야식 안 먹어요", s: "안 오는 편", p: 1,
+      { t: "요즘은 야식 안 먹어요", s: "안 오는 편", p: 2,
         fix: { t: "안 오는 밤에도 물 한 잔은 챙기기", s: "야식이 없는 대신 수분을 조금 더." } },
       { t: "먹고 나서 자책한다", s: "먹은 뒤 후회", p: 0,
         fix: { t: "현관에서 냉장고 말고 주전자로", s: "따뜻한 물 한 잔, 샤워 먼저. 5분만 늦춰도 충동이 줄어요." } }
@@ -418,11 +422,21 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
     for (var i = 0; i < LEVELS.length; i++) if (score <= LEVELS[i].max) return LEVELS[i];
     return LEVELS[LEVELS.length - 1];
   }
+  /* 점검 날짜 MMDD — 공유 링크와 도장이 같은 날짜를 쓰도록 한 곳에서 만듭니다 */
+  function mmdd(at) {
+    var d = new Date(at || Date.now());
+    return String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+  }
+  function dotdate(at) {
+    var md = mmdd(at);
+    return md.slice(0, 2) + "." + md.slice(2);
+  }
   function maxOf(q) { return Math.max.apply(null, q.opts.map(function (o) { return o.p || 0; })); }
   var MAX = QS.reduce(function (s, q) { return s + maxOf(q); }, 0);
 
-  /* 답 → {score, type, ans, code} */
-  function judge(ans) {
+  /* 답 → {score, type, ans, code} — code = 유형-점수-점검일(MMDD)-답10자리 */
+  function judge(ans, at) {
+    at = at || Date.now();
     var raw = 0, tc = { office: 0, shift: 0, home: 0, field: 0 };
     QS.forEach(function (q, i) {
       var o = q.opts[ans[i]] || q.opts[0];
@@ -432,19 +446,49 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
     var score = Math.max(0, Math.min(100, Math.round(raw / MAX * 100)));
     var type = "office", best = -1;
     Object.keys(tc).forEach(function (k) { if (tc[k] > best) { best = tc[k]; type = k; } });
-    return { score: score, type: type, ans: ans.slice(), at: Date.now(), code: LETTERS[type] + "-" + score + "-" + ans.join("") };
+    return { score: score, type: type, ans: ans.slice(), at: at, code: LETTERS[type] + "-" + score + "-" + mmdd(at) + "-" + ans.join("") };
   }
   function parseCode(code) {
-    var m = /^([osfh])-(\d{1,3})-(\d+)$/.exec(String(code || ""));
-    if (!m) return null;
-    var ans = m[3].split("").map(Number);
+    code = String(code || "");
+    var m = /^([osfh])-(\d{1,3})-(\d{4})-(\d+)$/.exec(code);
+    var old = m ? null : /^([osfh])-(\d{1,3})-(\d+)$/.exec(code);
+    if (!m && !old) return null;
+    var ans = (m ? m[4] : old[3]).split("").map(Number);
     if (ans.length !== QS.length) return null;
     for (var i = 0; i < ans.length; i++) if (!(ans[i] >= 0 && ans[i] < QS[i].opts.length)) return null;
-    return judge(ans);
+    var at = Date.now();
+    if (m) {
+      var mo = Number(m[3].slice(0, 2)), dy = Number(m[3].slice(2, 4));
+      if (!(mo >= 1 && mo <= 12 && dy >= 1 && dy <= 31)) return null;
+      var now = new Date();
+      var d = new Date(now.getFullYear(), mo - 1, dy, 12, 0, 0);
+      /* 연말에 보낸 링크를 새해에 열면 미래 날짜가 되므로 지난해 것으로 읽습니다 */
+      if (d.getTime() - now.getTime() > 30 * 86400000) d.setFullYear(now.getFullYear() - 1);
+      at = d.getTime();
+    }
+    return judge(ans, at);
   }
   function shareUrl(code) {
     if (!/^https?:$/.test(location.protocol)) return "";
     return location.origin + location.pathname + "#r=" + code;
+  }
+
+  /* ?ref= 유입 구분 — 붙여서 들어온 값은 CTA 링크 끝에 그대로 달아 넘깁니다 */
+  var REF = (function () {
+    try {
+      var v = new URLSearchParams(location.search).get("ref");
+      return v ? v.replace(/[^\w.\-]/g, "").slice(0, 32) : "";
+    } catch (e) { return ""; }
+  })();
+  function attachRef() {
+    if (!REF) return;
+    Array.prototype.forEach.call(document.querySelectorAll("#book-cta a[href]"), function (a) {
+      try {
+        var u = new URL(a.getAttribute("href"), location.href);
+        u.searchParams.set("ref", REF);
+        a.href = u.href;
+      } catch (e) {}
+    });
   }
 
   /* 약한 문항(가장 낮은 비율)과 잘 되고 있는 문항 */
@@ -483,13 +527,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
         '<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>가입·설치 없음</li>' +
         '<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V6a2 2 0 012-2h9l5 5v10a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M8 12h8M8 16h5"/></svg>결과는 내 폰에만</li>' +
       "</ul>" +
-      /* 예시 처방전 */
+      /* 예시 루틴 카드 */
       '<div class="slip sample" aria-label="결과 예시">' +
         '<span class="demo-note">이런 결과가 나와요</span>' +
         '<div class="in">' +
-          '<div class="slip-h"><b>밍기적 처방전</b><span>NO. 1210-07</span></div>' +
+          '<div class="slip-h"><b>밍기적 루틴 카드</b><span>NO. 1210-07</span></div>' +
           '<div class="score-mini"><b>63</b><em>/ 100점<br><span class="hl">꽃</span> 단계 · 사무직 기본형</em></div>' +
-          '<p class="mut" style="margin:2px 0 0;font-size:14px">오늘의 1분 처방 — “점심 먹고 5분만 걷고 들어오기”</p>' +
+          '<p class="mut" style="margin:2px 0 0;font-size:14px">오늘의 1분 루틴 — “점심 먹고 5분만 걷고 들어오기”</p>' +
         "</div>" +
       "</div>" +
       '<button class="btn go" id="start">1분 점검 시작</button>' +
@@ -555,6 +599,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
   function renderResult(r, opt) {
     opt = opt || {};
     var t = TYPES[r.type], lv = levelOf(r.score);
+    var at = r.at || Date.now(), md = mmdd(at), mdDot = dotdate(at);
     var w = weakest(r.ans);
     var tips = [];
     tips.push({ t: t.fix.t, s: t.fix.s });
@@ -576,23 +621,23 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
     var isShared = !!opt.shared;
 
     var banner = isShared
-      ? '<div class="banner"><b>공유받은 결과예요</b><span style="margin-left:auto">' + esc(lv.name) + " · " + r.score + "점</span></div>"
+      ? '<div class="banner"><b>공유받은 결과예요</b><span style="margin-left:auto">' + esc(mdDot) + " 점검 · " + esc(lv.name) + " · " + r.score + "점</span></div>"
       : "";
 
     var shareOn = !!shareUrl(r.code);
     var hasShare = typeof navigator.share === "function";
     app.innerHTML =
       banner +
-      /* 처방전 */
+      /* 루틴 카드 */
       '<div class="slip cert" id="cert">' +
         '<div class="in">' +
-          '<div class="slip-h"><b>밍기적 처방전</b><span class="mono">NO. ' + esc(String(new Date().getMonth() + 1).padStart(2, "0")) + esc(String(new Date().getDate()).padStart(2, "0")) + "-" + r.score + "</span></div>" +
+          '<div class="slip-h"><b>밍기적 루틴 카드</b><span class="mono">NO. ' + esc(md) + "-" + r.score + "</span></div>" +
           '<div class="score-row">' +
             '<div>' +
               '<div class="num"><b id="snum">0</b><i>/ 100</i></div>' +
-              '<span class="numcap">오늘의 루틴 점수</span>' +
+              '<span class="numcap">' + (isShared ? esc(mdDot) + " 점검 루틴 점수" : "오늘의 루틴 점수") + "</span>" +
             "</div>" +
-            '<div class="stamp" id="stamp" aria-hidden="true">MINGGI<span>CHECK</span><i>' + esc(String(new Date().getMonth() + 1).padStart(2, "0")) + "." + esc(String(new Date().getDate()).padStart(2, "0")) + "</i></div>" +
+            '<div class="stamp" id="stamp" aria-hidden="true">MINGGI<span>CHECK</span><i>' + esc(mdDot) + "</i></div>" +
           "</div>" +
           '<div class="levelrow"><b><span class="hl">' + lv.name + "</span> 단계</b> " + esc(lv.tag) + "</div>" +
           '<div class="meter">' +
@@ -600,7 +645,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
               '<i class="needle" style="left:' + Math.min(98.5, Math.max(1.5, r.score)) + '%" aria-hidden="true"></i></div>' +
             '<div class="mlabels">' + labels + "</div>" +
           "</div>" +
-          '<p class="today"><b>' + esc(t.name) + "</b>" + esc(lv.msg) + "</p>" +
+          '<p class="today"><b>오늘의 한마디</b>' + esc(lv.msg) + "</p>" +
           '<div class="sign"><span>《기적 말고, 밍기적으로》<br>부록 B·C·D 항목 ' + MAX + '점 만점을 100점으로 환산</span><em>밍기적약사</em></div>' +
         "</div>" +
       "</div>" +
@@ -618,7 +663,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
         "</div>" +
       "</div>" +
 
-      /* 오늘의 처방 */
+      /* 오늘의 1분 루틴 */
       '<div class="slip">' +
         '<div class="in">' +
           '<span class="kicker">오늘의 1분 루틴 2가지</span>' +
@@ -672,7 +717,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
 
   function shareText(r) {
     var t = TYPES[r.type], lv = levelOf(r.score);
-    var s = "밍기적 다이어트 점수 " + r.score + "점 · " + t.name + " · " + lv.name + " 단계\n";
+    var s = "밍기적 다이어트 점수 " + r.score + "점 · " + t.name + " · " + lv.name + " 단계 (" + dotdate(r.at) + " 점검)\n";
     s += "기적 말고, 밍기적으로 — 약사가 만든 1분 루틴 점검";
     var u = shareUrl(r.code);
     return s + "\n" + (u || LINK.blog);
@@ -697,6 +742,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
   }
 
   /* ── 4. 진입 ───────────────────────────────── */
+  attachRef();
   var m = /^#r=([^&]+)$/.exec(location.hash || "");
   if (m) {
     var shared = parseCode(decodeURIComponent(m[1]));
