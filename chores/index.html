@@ -95,10 +95,23 @@ label.pick input{width:22px;height:22px;flex:none;accent-color:var(--a)}
 .big3 b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:26px;color:var(--ink);white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
-.hook{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:4px 0 14px}
-.hook b{font-family:Jua,sans-serif;font-weight:400;font-size:26px;line-height:1.1;white-space:nowrap}
-.hook b em{font-style:normal;color:var(--a)}.hook b u{text-decoration:none;color:var(--b)}
-.hook span{font-size:14px;line-height:1.5;color:var(--mut)}
+/* v3.2 훅 카드: 숫자(181 : 78)는 flex:none으로 고정 폭을 지켜 어떤 해상도에서도 옆 문구를 침범하지 않는다.
+   문구는 숫자 옆 캡션(두 줄) + 아래 질문 한 줄로 나눠 한 덩어리로 붙어 보이지 않게 했다. */
+.hook{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:4px 0 16px}
+.hooknum{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:6px}
+.hooknum b{flex:none;font-family:Jua,sans-serif;font-weight:400;font-size:clamp(25px,7vw,30px);line-height:1.15;white-space:nowrap}
+.hooknum b em{font-style:normal;color:var(--a)}.hooknum b u{text-decoration:none;color:var(--b)}
+.hookcap{display:flex;flex-direction:column;gap:2px;flex:1 1 13ch;min-width:0}
+.hookcap span{font-size:14px;line-height:1.45;color:var(--mut)}
+.hookq{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);font-weight:700;line-height:1.5}
+#app>p{margin:0 0 14px}
+.typelist{margin:0 0 14px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:15px;line-height:1.6;color:var(--mut)}
+.typelist b{display:block;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--ink);margin-bottom:6px}
+.typelist ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0}
+.typelist li{font-size:13.5px;line-height:1.4;padding:4px 10px;border-radius:99px;background:var(--bg);color:var(--ink)}
+.foot{margin:24px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.foot p{margin:0 0 10px;font-size:13.5px;line-height:1.65;color:var(--mut)}
+.foot p:last-child{margin-bottom:0}
 .teaser{display:flex;width:100%;align-items:center;gap:10px;min-height:52px;margin:-8px 0 8px;padding:10px 14px;border-radius:14px;border:2px dashed var(--lem);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer;line-height:1.45}
 .teaser i{margin-left:auto;font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--lem);color:var(--lemInk)}
 .txtbtn{display:block;margin:10px auto 0;min-height:44px;padding:0 12px;border:0;background:none;color:var(--a);font:inherit;font-size:15px;font-weight:700;text-decoration:underline;cursor:pointer}
@@ -253,7 +266,10 @@ function calc(a, b) {
   return r;
 }
 function footer() {
-  return `<p class="mut" style="margin-top:22px">근거: 2024 생활시간조사에서 맞벌이 부부의 하루 가사·돌봄 시간은 아내 181분, 남편 78분이었어요(2026 생활시간조사 학술대회 발표, 뉴시스 2026.5.15 보도). 자기 몫을 크게 기억하는 경향은 Ross &amp; Sicoly(1979, Journal of Personality and Social Psychology), 보이지 않는 일은 Daminger(2019, American Sociological Review)의 '인지 노동' 연구를 참고했어요.</p>`;
+  return `<div class="foot">
+    <p>근거: 2024 생활시간조사에서 맞벌이 부부의 하루 가사·돌봄 시간은 아내 181분, 남편 78분이었어요(2026 생활시간조사 학술대회 발표, 뉴시스 2026.5.15 보도).</p>
+    <p>자기 몫을 크게 기억하는 경향은 Ross &amp; Sicoly(1979, Journal of Personality and Social Psychology), 보이지 않는 일은 Daminger(2019, American Sociological Review)의 '인지 노동' 연구를 참고했어요.</p>
+  </div>`;
 }
 
 /* ---------- 시작: 결과 예시를 먼저 보여 준다 ---------- */
@@ -261,7 +277,9 @@ function renderStart() {
   flow = null;
   const done = (ls.get('draftA') || '').split(',').filter(x => x !== '' && x !== '-1').length;
   app.innerHTML = `<h1>우리 집안일 맞춤도</h1>
-  <div class="hook"><b><em>181</em> : <u>78</u></b><span>맞벌이 부부의 하루 가사·돌봄 시간(분), 아내 : 남편. 2024 생활시간조사 분석이에요. 그런데 우리 집은 어떻게 기억하고 있을까요?</span></div>
+  <div class="hook"><div class="hooknum"><b><em>181</em> : <u>78</u></b>
+    <div class="hookcap"><span>맞벌이 부부의 하루 가사·돌봄 시간(분), 아내 : 남편</span><span>2024 생활시간조사 분석이에요</span></div></div>
+    <p class="hookq">그런데 우리 집은 어떻게 기억하고 있을까요?</p></div>
   <p>같은 집에 살아도 집안일은 <b>서로 다르게 기억</b>해요. 16개 일에 "누가 하나"만 고르면 두 사람의 기억이 얼마나 맞는지 나와요.</p>
   <div class="note sample tilt" style="--pin:var(--b)" aria-label="결과 예시">
     <span class="tag">결과 예시</span>
@@ -270,10 +288,12 @@ function renderStart() {
     <div class="big3"><div><b>131%</b>각자 생각한<br>내 몫의 합</div><div><b>3개</b>둘 다<br>"내가 한다"</div><div><b>1개</b>서로<br>"상대가 한다"</div></div>
     <p class="mut" style="margin:8px 0 0">명장면: '설거지·식기세척기 정리'는 둘 다 자기가 한대요.</p>
   </div>
-  <p class="mut">결과에서는 커플 유형과 함께 <b>각자의 4글자 집안일 유형</b>(예: LMSP 집안의 사령관)과 별점 궁합도 나와요. 내 유형은 내가 답을 마치자마자 먼저 볼 수 있어요.</p>
-  <p class="mut">나올 수 있는 커플 유형: ${Object.values(TYPES).map(t => esc(t[0])).join(' · ')}</p>
+  <p class="mut">결과에서는 커플 유형과 함께 <b>각자의 4글자 집안일 유형</b>(예: LMSP 집안의 사령관)과 별점 궁합도 나와요.</p>
+  <p class="mut">내 유형은 내가 답을 마치자마자 먼저 볼 수 있어요.</p>
+  <div class="typelist"><b>나올 수 있는 커플 유형</b><ul>${Object.values(TYPES).map(t => `<li>${esc(t[0])}</li>`).join('')}</ul></div>
   <div class="steps"><div><b>1</b>내가 16개 답하기 (2분)</div><div><b>2</b>링크를 상대에게</div><div><b>3</b>상대도 답하면 결과 열림</div></div>
-  <p class="mut">상대는 내 답을 미리 볼 수 없어요. 답은 링크 주소에 숫자로만 담기고 서버에 저장하지 않아요.</p>
+  <p>상대는 내 답을 미리 볼 수 없어요.</p>
+  <p class="mut">답은 링크 주소에 숫자로만 담기고, 서버에는 저장하지 않아요.</p>
   <button class="btn wide" id="go" type="button">${done ? `이어서 하기 (${done}/${N})` : '시작하기'}</button>
   ${done ? '<p style="margin-top:10px"><button class="btn sec wide" id="reset" type="button">처음부터</button></p>' : ''}
   ${footer()}`;
@@ -423,7 +443,8 @@ function renderResult(a, b) {
     <div class="who">${esc(LA)}의 생각</div>${split(r.invA, LA, LB)}<div class="who">${esc(LB)}의 생각</div>${split(r.invB, LA, LB)}</div>
   <div class="note tilt2" style="--pin:var(--lem)" id="pickCard"><span class="tag">이어서 해 보기</span>
     <h2 style="margin-top:8px">${pickList.length ? '하나 골라 30일 약속으로 걸어볼까?' : '잘 맞는 지금, 30일 약속 하나 걸어볼까?'}</h2>
-    <p class="mut">${pickList.length ? '엇갈린 일 중 하나를 고르면 작심삼공일 약속서에 그대로 채워져요.' : '둘이 같이 지킬 일 하나를 정하면 작심삼공일 약속서로 바로 만들 수 있어요.'} 한 사람이 매일 인증하고, 다른 사람이 응원하고 보상해요.</p>
+    <p class="mut">${pickList.length ? '엇갈린 일 중 하나를 고르면 작심삼공일 약속서에 그대로 채워져요.' : '둘이 같이 지킬 일 하나를 정하면 작심삼공일 약속서로 바로 만들 수 있어요.'}</p>
+    <p class="mut">한 사람이 매일 인증하고, 다른 사람이 응원하고 보상해요.</p>
     ${pickList.map((i, n) => `<label class="pick"><input type="radio" name="pick" value="${i}"${n === 0 ? ' checked' : ''}> ${esc(ITEMS[i].t)}</label>`).join('')}
     <p style="margin:14px 0 0"><a class="btn wide" id="jak" href="${esc(jakUrl('chores', pickList.length ? ITEMS[pickList[0]].t : ''))}" target="_blank" rel="noopener">${pickList.length ? '이걸로 30일 약속 만들기' : '작심삼공일에서 약속 만들기'}</a></p>
     <p class="mut" style="margin:10px 0 0;text-align:center">둘이 30일 지키는 보상 계약 · 회원가입 없이 무료</p>
