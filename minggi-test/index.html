@@ -58,12 +58,17 @@
         {
           "@type": "Question",
           "name": "점수는 어떻게 계산되나요?",
-          "acceptedAnswer": { "@type": "Answer", "text": "《기적 말고, 밍기적으로》 부록 B·C·D에서 뽑은 10개 문항에 각각 점수를 매기고, 만점 19점을 100점으로 환산해 반올림합니다. 0~20점은 씨앗, 21~45점은 새싹, 46~70점은 꽃, 71~100점은 열매 단계로 이름을 붙입니다. 정답은 없고, 요즘 나에게 가까운 쪽을 고르면 됩니다." }
+          "acceptedAnswer": { "@type": "Answer", "text": "《기적 말고, 밍기적으로》 부록 B·C·D에서 뽑은 10개 문항에 각각 점수를 매기고, 만점 19점을 100점으로 환산해 반올림합니다. 책의 주간 점수는 하루 14점·주 98점 기준이라 숫자가 다릅니다. 두 숫자를 비교할 때는 100점 환산값으로 보세요. 0~20점은 씨앗, 21~45점은 새싹, 46~70점은 꽃, 71~100점은 열매 단계입니다." }
         },
         {
           "@type": "Question",
           "name": "의학적 진단인가요?",
           "acceptedAnswer": { "@type": "Answer", "text": "아니요. 이 점검은 진단이나 치료가 아니라 오늘 내 루틴이 어디쯤인지 보는 셀프 체크입니다. 질환이 있거나 복용 중인 약이 있거나 임신·수유 중이라면 다이어트를 시작하기 전에 의사·약사 상담이 먼저입니다. 영양제는 살을 빼주는 약이 아닙니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "1주 챌린지 트래커는 어디서 받나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "결과 화면 아래의 '1주 챌린지 트래커 PDF 받기' 버튼에서 무료로 내려받습니다. A4 한 장으로 인쇄해서 쓰는 시트이고, 가입이나 설치가 필요 없습니다." }
         }
       ]
     }
@@ -85,10 +90,13 @@
       </div>
       <ul class="booklist">
         <li>부록 B — 내 유형별 하루 시간표와 함정</li>
-        <li>부록 C — 회식·야근·주말 응급 매뉴얼</li>
+        <li>부록 C — 회식·야근·배달·주말 응급 매뉴얼</li>
         <li>부록 A — 영양제 10종, 약과의 상호작용까지</li>
+        <li>부록 E·F·G — 남자 직장인·생리 전주·40대 이후의 기준</li>
       </ul>
-      <a class="btn go" href="https://m.blog.naver.com/mingmiracleyaksa" target="_blank" rel="noopener noreferrer">내 유형별 루틴·영양제 10종 책 보러 가기</a>
+      <p class="price"><b id="cta-price">얼리버드 5,900원</b> <span id="cta-note">· A4판 + 모바일판 PDF 2종 + 1주 트래커 무료</span></p>
+      <a class="btn go" id="cta-store" href="https://m.blog.naver.com/mingmiracleyaksa" target="_blank" rel="noopener noreferrer">5,900원, 책 + 1주 트래커 받기</a>
+      <a class="btn ghost" id="cta-tracker" href="tracker.pdf" target="_blank" rel="noopener noreferrer">1주 챌린지 트래커 PDF 받기 (무료)</a>
       <a class="btn ghost" href="https://m.blog.naver.com/mingmiracleyaksa" target="_blank" rel="noopener noreferrer">블로그 「밍기적약사의 혼잣말」에서 밍기적 보기</a>
       <p class="fine">영양제는 살을 빼주는 약이 아니에요. 복용 중인 약이 있거나 임신·수유 중이라면 약사·의사 상담이 먼저입니다.</p>
     </div>
@@ -125,18 +133,26 @@
 
   <h3>자주 묻는 질문</h3>
   <dl class="ax-faq">
-    <div><dt>점수는 어떻게 계산되나요?</dt><dd>《기적 말고, 밍기적으로》 부록 B·C·D에서 뽑은 10개 문항에 각각 점수를 매기고, 만점 19점을 100점으로 환산해 반올림합니다. 0~20점은 씨앗, 21~45점은 새싹, 46~70점은 꽃, 71~100점은 열매 단계로 이름을 붙입니다. 정답은 없고, 요즘 나에게 가까운 쪽을 고르면 됩니다.</dd></div>
+    <div><dt>점수는 어떻게 계산되나요?</dt><dd>《기적 말고, 밍기적으로》 부록 B·C·D에서 뽑은 10개 문항에 각각 점수를 매기고, <b>만점 19점을 100점으로 환산</b>해 반올림합니다. 책의 주간 점수는 <b>하루 14점·주 98점</b> 기준이라 숫자가 다릅니다. 두 숫자를 비교할 때는 100점 환산값으로 보세요. 0~20점은 씨앗, 21~45점은 새싹, 46~70점은 꽃, 71~100점은 열매 단계입니다.</dd></div>
     <div><dt>의학적 진단인가요?</dt><dd>아니요. 이 점검은 진단이나 치료가 아니라 오늘 내 루틴이 어디쯤인지 보는 셀프 체크입니다. 질환이 있거나 복용 중인 약이 있거나 임신·수유 중이라면 다이어트를 시작하기 전에 의사·약사 상담이 먼저입니다. 영양제는 살을 빼주는 약이 아닙니다.</dd></div>
+    <div><dt>1주 챌린지 트래커는 어디서 받나요?</dt><dd>결과 화면 아래 <b>‘1주 챌린지 트래커 PDF 받기’</b> 버튼에서 무료로 내려받습니다. A4 한 장으로 인쇄해서 쓰는 시트이고, 가입이나 설치가 필요 없습니다.</dd></div>
   </dl>
 </section>
 
+<div id="cardview" class="cardview" hidden>
+  <div class="cv-in">
+    <p class="cv-tip">이미지를 <b>길게 눌러</b> 사진에 저장하세요</p>
+    <img id="cardimg" alt="밍기적 영수증 결과 카드">
+    <button class="btn ghost" id="cvclose">닫기</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:24px">이 점검은 자바스크립트가 필요해요. 브라우저 설정에서 스크립트를 켜 주세요.</p></noscript>
 
 <style>
 /* VOICE : 책과 같은 말투. 평가하지 않고, 조건을 본다. ("먹었다. 끝.")
-   IDEA  : 약국 카운터에서 받아 든 '밍기적 루틴 카드' — 종이 카드, 초록 잉크, 형광펜, 빨간 확인 도장
-   PICTURE: 시작은 예시 루틴 카드 한 장, 질문은 한 장씩 넘기는 카드, 결과는 도장이 찍힌 내 루틴 카드
+   IDEA  : 약국 카운터에서 받아 든 '밍기적 영수증' — 종이, 초록 잉크, 형광펜, 빨간 확인 도장
+   PICTURE: 시작은 예시 영수증 한 장, 질문은 한 장씩 넘기는 카드, 결과는 항목별 점수가 찍힌 영수증
    COLOUR : 아이보리 종이 + 짙은 초록 잉크 + 형광 노랑 + 도장 빨강. 밤에는 먹색 종이
    TYPE   : Jua(제목·숫자) + Pretendard(본문), 작은 라벨만 Barlow Condensed
    LAYOUT : 한 열 560px, 화면마다 한 가지 일. 넓은 화면에서는 단만 넓어짐 */
@@ -250,7 +266,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
 @keyframes slidein{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
 .foot-note{margin:14px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.55}
 
-/* ── 결과: 루틴 카드 ───────────────────────────── */
+/* ── 결과: 영수증 ───────────────────────────── */
 .cert{padding-top:18px}
 .score-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .score-row .num{display:flex;align-items:baseline;gap:4px}
@@ -304,6 +320,27 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
 .good b{display:block;font-size:12.5px;letter-spacing:.04em;margin-bottom:2px;color:var(--ink2)}
 .sign{margin:16px 0 0;padding-top:10px;border-top:1px dashed var(--line2);display:flex;align-items:flex-end;justify-content:space-between;gap:10px;font-size:12.5px;line-height:1.5;color:var(--ink2)}
 .sign em{font-family:Jua,sans-serif;font-style:normal;font-size:16px;color:var(--ink);flex:none;white-space:nowrap}
+
+/* ── 영수증 (결과 카드) ─────────────────────── */
+.rcpt{width:100%;border-collapse:collapse;margin:14px 0 0;font-variant-numeric:tabular-nums}
+.rcpt th,.rcpt td{padding:9px 6px;border-bottom:1px solid var(--line);font-size:14.5px;text-align:right}
+.rcpt th{font-size:12px;font-weight:800;color:var(--ink2);letter-spacing:.03em;border-bottom:1.5px solid var(--line2)}
+.rcpt th:first-child,.rcpt td:first-child{text-align:left;font-weight:700}
+.rcpt td.got{font-weight:900;font-size:16px}
+.rcpt tr.w td{background:var(--band)}
+.rcpt tr.w td:first-child::after{content:" ← 가장 비어 있음";font-size:11.5px;font-weight:800;color:var(--ink2);letter-spacing:.02em}
+.rcpt tr.sum td{border-bottom:0;border-top:1.5px solid var(--line2);font-weight:900}
+.rcpt-line{margin:12px 0 0;padding:11px 13px;border-radius:6px;background:var(--paper2);font-size:14.5px;line-height:1.6}
+.rcpt-line b{color:var(--ink)}
+.rcpt-attr{margin:10px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink2);padding-left:11px;border-left:3px solid var(--stamp)}
+.price{margin:2px 0 12px;font-size:15px;line-height:1.5;color:var(--ink2)}
+.price b{font-family:Jua,sans-serif;font-weight:400;font-size:20px;color:var(--ink)}
+.cardview{position:fixed;inset:0;z-index:60;background:rgba(13,21,18,.86);display:flex;align-items:center;justify-content:center;padding:16px}
+.cardview[hidden]{display:none}
+.cardview .cv-in{background:var(--card);border-radius:8px;padding:12px;max-width:420px;width:100%;max-height:92vh;overflow:auto;text-align:center}
+.cardview .cv-tip{margin:2px 0 10px;font-size:14px;font-weight:700}
+.cardview img{width:100%;height:auto;border-radius:6px;display:block;box-shadow:0 6px 18px -8px rgba(0,0,0,.5)}
+.cardview .btn{margin-top:10px}
 
 /* ── 공유 · 책 ─────────────────────────────── */
 .act{display:grid;gap:8px;margin:16px 0 0}
@@ -367,12 +404,30 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
 "use strict";
 (function () {
   /* ── 바꿀 곳: 링크 ───────────────────────────────────────────────
-     스마트스토어 상품이 열리면 LINK.store 한 줄만 바꾸면 됩니다. */
-  var LINK = {
+     판매처(크몽·스마트스토어)가 열리면 LINKS.store 에 주소를 넣기만 하면 됩니다.
+     비어 있는 동안에는 '출시 알림'으로 블로그를 안내합니다. */
+  var LINKS = {
     blog: "https://m.blog.naver.com/mingmiracleyaksa",
-    store: "https://m.blog.naver.com/mingmiracleyaksa",
-    storeLabel: "내 유형별 루틴·영양제 10종 책 보러 가기"
+    store: "",                       /* ← 상품 URL. 열리면 여기만 채우면 끝 */
+    tracker: "tracker.pdf",          /* 같은 도메인에 두는 무료 1주 시트 */
+    price: "얼리버드 5,900원",
+    priceNote: "A4판 + 모바일판 PDF 2종 + 1주 트래커 무료"
   };
+  function storeHref() { return LINKS.store || LINKS.blog; }
+  function storeLabel() {
+    return LINKS.store ? "5,900원, 책 + 1주 트래커 받기" : "출시 알림 받기 — 블로그에서 안내";
+  }
+  /* 정적 CTA·본문 링크를 한 곳에서 갱신 (?ref= 는 뒤에서 덧붙임) */
+  function applyLinks() {
+    var a = document.getElementById("cta-store");
+    if (a) { a.href = storeHref(); a.textContent = storeLabel(); }
+    var t = document.getElementById("cta-tracker");
+    if (t) t.href = LINKS.tracker;
+    var pr = document.getElementById("cta-price");
+    if (pr) pr.textContent = LINKS.price;
+    var nt = document.getElementById("cta-note");
+    if (nt) nt.textContent = "· " + LINKS.priceNote;
+  }
 
   var LEVELS = [
     { max: 20, name: "씨앗", tag: "루틴의 씨앗을 심는 중", msg: "작은 것 하나라도 했으면 충분해요. 오늘은 조건이 어땠는지만 보면 됩니다." },
@@ -604,6 +659,53 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
     return { weak: low < 0.999 ? pick : null, strong: hi >= 0.66 ? strong : null };
   }
 
+  /* ── 영수증 ─────────────────────────────────────────────────────
+     19점을 4버킷으로 나눈다. 점수는 성적표가 아니라 '어디서 왔는지'를 보는 영수증.
+     버킷: 잠·아침 2 / 점심·저녁 선택 4 / 움직임 5 / 오후·위기·마무리 8 = 19 */
+  var BUCKETS = [
+    { name: "잠·아침", qs: [1] },
+    { name: "점심·저녁 선택", qs: [2, 5] },
+    { name: "움직임", qs: [3, 4] },
+    { name: "오후·위기·마무리", qs: [6, 7, 8, 9] }
+  ];
+  var TYPE_NOTE = {
+    office: "사무직은 점심 뒤 앉아 있는 시간이 길어 ‘움직임’이 구조적으로 불리한 유형입니다. 그 칸이 비어 있는 건 의지가 아니라 자리의 문제입니다.",
+    shift: "교대·야간형은 ‘잠·아침’이 구조적으로 흔들리는 유형입니다. 수면 블록이 바뀌는 조건 탓이지, 의지의 문제가 아닙니다.",
+    home: "재택형은 냉장고까지 1분이라 ‘점심·저녁 선택’이 불리한 유형입니다. 의지가 아니라 거리의 문제입니다.",
+    field: "영업·외근형은 회식 문항이 구조적으로 불리한 유형입니다. 당신 의지가 아니라 일정의 문제입니다."
+  };
+  /* 답 → 버킷별 득점과 가장 비어 있는 곳 */
+  function receipt(r) {
+    var rows = [], got = 0, max = 0;
+    BUCKETS.forEach(function (b) {
+      var g = 0, m = 0;
+      b.qs.forEach(function (qi) {
+        var q = QS[qi], o = q.opts[r.ans[qi]] || q.opts[0];
+        g += o.p || 0; m += maxOf(q);
+      });
+      got += g; max += m;
+      rows.push({ name: b.name, got: g, max: m, rate: m ? g / m : 1 });
+    });
+    var weak = rows[0];
+    rows.forEach(function (x) { if (x.rate < weak.rate) weak = x; });
+    var gap = Math.max(0, weak.max - weak.got);
+    var step = Math.min(1, gap || 1);
+    return {
+      rows: rows, got: got, max: max, weak: weak, gap: gap,
+      next: Math.round(Math.min(100, (got + step) / max * 100))
+    };
+  }
+  function receiptLead(rc) {
+    var s = "오늘 " + rc.max + "점 중 <b>" + rc.got + "점</b>을 받았습니다.";
+    if (rc.gap) {
+      s += " 가장 비어 있는 곳은 <b>" + esc(rc.weak.name) + "</b>(" + rc.weak.max + "점 중 " + rc.weak.got + "점)입니다.";
+      s += " 여기서 1점을 더 받으면 100점 환산 <b>" + rc.next + "점</b>이 됩니다.";
+    } else {
+      s += " 네 칸이 모두 채워졌습니다. 오늘 잘 된 조건(시간·장소·전날의 잠)을 한 줄 적어두면 다음 주에 다시 쓸 수 있습니다.";
+    }
+    return s;
+  }
+
   /* ── 1. 시작 화면 ───────────────────────────── */
   function renderStart() {
     var ctaEl = document.getElementById("book-cta");
@@ -631,7 +733,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
       '<div class="slip sample" aria-label="결과 예시">' +
         '<span class="demo-note">이런 결과가 나와요</span>' +
         '<div class="in">' +
-          '<div class="slip-h"><b>밍기적 루틴 카드</b><span>NO. 1210-07</span></div>' +
+          '<div class="slip-h"><b>밍기적 영수증</b><span>NO. 1210-63</span></div>' +
           '<div class="score-mini"><b>63</b><em>/ 100점<br><span class="hl">꽃</span> 단계 · 사무직 기본형</em></div>' +
           '<p class="mut" style="margin:2px 0 0;font-size:14px">오늘의 1분 루틴 — “점심 먹고 5분만 걷고 들어오기”</p>' +
         "</div>" +
@@ -712,41 +814,41 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
       tips.push({ t: "오늘은 이 흐름 그대로", s: "지금 잘 되고 있는 조건(시간·장소·전날의 잠)을 한 줄 적어두면 다음 주에도 써먹을 수 있어요." });
     }
     var strongTxt = w.strong ? w.strong.opts[r.ans[QS.indexOf(w.strong)]].t : "";
-    var bands = [[0, 20], [20, 45], [45, 70], [70, 100]];
-    var labels = LEVELS.map(function (l, i) {
-      var wPct = bands[i][1] - bands[i][0];
-      return '<span style="width:' + wPct + '%" class="' + (l.name === lv.name ? "on" : "") + '">' + l.name + "</span>";
-    }).join("");
-    var segs = bands.map(function (b) { return '<span class="s' + (bands.indexOf(b) + 1) + '" style="width:' + (b[1] - b[0]) + '%"></span>'; }).join("");
     var isShared = !!opt.shared;
 
     var banner = isShared
       ? '<div class="banner"><b>공유받은 결과예요</b><span style="margin-left:auto">' + esc(mdDot) + " 점검 · " + esc(lv.name) + " · " + r.score + "점</span></div>"
       : "";
 
+    var rc = receipt(r);
     var shareOn = !!shareUrl(r.code);
     var hasShare = typeof navigator.share === "function";
     app.innerHTML =
       banner +
-      /* 루틴 카드 */
+      /* 영수증 */
       '<div class="slip cert" id="cert">' +
         '<div class="in">' +
-          '<div class="slip-h"><b>밍기적 루틴 카드</b><span class="mono">NO. ' + esc(md) + "-" + r.score + "</span></div>" +
+          '<div class="slip-h"><b>밍기적 영수증</b><span class="mono">NO. ' + esc(md) + "-" + r.score + "</span></div>" +
           '<div class="score-row">' +
             '<div>' +
               '<div class="num"><b id="snum">0</b><i>/ 100</i></div>' +
-              '<span class="numcap">' + (isShared ? esc(mdDot) + " 점검 루틴 점수" : "오늘의 루틴 점수") + "</span>" +
+              '<span class="numcap">' + (isShared ? esc(mdDot) + " 점검 루틴 점수" : "오늘의 루틴 점수") +
+                " · " + rc.max + "점 중 <b>" + rc.got + "점</b></span>" +
             "</div>" +
             '<div class="stamp" id="stamp" aria-hidden="true">MINGGI<span>CHECK</span><i>' + esc(mdDot) + "</i></div>" +
           "</div>" +
           '<div class="levelrow"><b><span class="hl">' + lv.name + "</span> 단계</b> " + esc(lv.tag) + "</div>" +
-          '<div class="meter">' +
-            '<div class="mwrap"><div class="mbar">' + segs + "</div>" +
-              '<i class="needle" style="left:' + Math.min(98.5, Math.max(1.5, r.score)) + '%" aria-hidden="true"></i></div>' +
-            '<div class="mlabels">' + labels + "</div>" +
-          "</div>" +
-          '<p class="today"><b>오늘의 한마디</b>' + esc(lv.msg) + "</p>" +
-          '<div class="sign"><span>《기적 말고, 밍기적으로》<br>부록 B·C·D 항목 ' + MAX + '점 만점을 100점으로 환산</span><em>밍기적약사</em></div>' +
+          '<table class="rcpt">' +
+            "<thead><tr><th>항목</th><th>받은 점</th><th>만점</th></tr></thead><tbody>" +
+            rc.rows.map(function (x) {
+              return '<tr class="' + (x === rc.weak && rc.gap ? "w" : "") + '"><td>' + esc(x.name) + '</td><td class="got">' + x.got + "</td><td>" + x.max + "</td></tr>";
+            }).join("") +
+            '<tr class="sum"><td>합계</td><td class="got">' + rc.got + "</td><td>" + rc.max + "</td></tr>" +
+          "</tbody></table>" +
+          '<p class="rcpt-line">' + receiptLead(rc) + "</p>" +
+          '<p class="rcpt-attr">' + esc(TYPE_NOTE[r.type]) + "</p>" +
+          (isShared ? "" : '<p class="today"><b>오늘의 한마디</b>' + esc(lv.msg) + "</p>") +
+          '<div class="sign"><span>《기적 말고, 밍기적으로》<br>10문항 ' + rc.max + '점을 100점으로 환산 · 책의 주간 점수는 주 98점 기준</span><em>밍기적약사</em></div>' +
         "</div>" +
       "</div>" +
 
@@ -780,6 +882,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
 
       /* 공유 */
       '<div class="act">' +
+        '<button class="btn go" id="savecard">결과 카드 이미지 저장 (스토리용)</button>' +
         '<button class="btn primary" id="copy">공유 문구 복사하기</button>' +
         (hasShare ? '<button class="btn ghost" id="sharebtn">공유 시트 열기</button>' : "") +
         (isShared ? '<button class="btn go" id="again">나도 점검해 보기</button>' : '<button class="btn ghost" id="again">다시 점검하기</button>') +
@@ -789,7 +892,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
         "<em>길게 눌러 전체 선택한 뒤 복사해도 돼요.</em></div>" +
       (shareOn ? '<p class="share-note">링크를 받은 사람은 같은 결과를 바로 볼 수 있어요. 점수는 저장되지 않고 이 기기에만 남습니다.</p>' : "");
     var ctaEl = document.getElementById("book-cta");
-    if (ctaEl) ctaEl.style.display = "block";
+    if (ctaEl) { ctaEl.style.display = "block"; applyLinks(); attachRef(); }
 
     /* 숫자 굴리기 + 도장 */
     var el = document.getElementById("snum");
@@ -812,6 +915,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
     var box = document.getElementById("sharebox");
     box.onclick = function () { box.focus(); box.setSelectionRange(0, box.value.length); };
     document.getElementById("again").onclick = function () { clearHash(); ans = []; cur = 0; renderQ(); };
+    var saveBtn = document.getElementById("savecard");
+    if (saveBtn) saveBtn.onclick = function () {
+      saveBtn.disabled = true;
+      saveReceiptCard(receiptCardData(r), function (url) {
+        var img = document.getElementById("cardimg");
+        img.src = url;
+        document.getElementById("cardview").hidden = false;
+      });
+      setTimeout(function () { saveBtn.disabled = false; }, 1200);
+    };
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   }
 
@@ -820,7 +933,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
     var s = "밍기적 다이어트 점수 " + r.score + "점 · " + t.name + " · " + lv.name + " 단계 (" + dotdate(r.at) + " 점검)\n";
     s += "기적 말고, 밍기적으로 — 약사가 만든 1분 루틴 점검";
     var u = shareUrl(r.code);
-    return s + "\n" + (u || LINK.blog);
+    return s + "\n" + (u || LINKS.blog);
   }
   function copyShare() {
     var box = document.getElementById("sharebox");
@@ -841,7 +954,226 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
     } catch (e) { copyShare(); }
   }
 
+  /* ── 결과 카드(영수증) 이미지 — 순수 Canvas, 라이브러리 0 ──────────
+     1080×1920. 인스타 스토리는 위 250px·아래 250px를 UI가 덮으므로
+     내용은 y 250~1670 안에만 둔다. 카드에는 가격을 넣지 않는다. */
+  function receiptCardData(r) {
+    var rc = receipt(r), t = TYPES[r.type], lv = levelOf(r.score);
+    return {
+      score: r.score, level: lv.name, levelTag: lv.tag,
+      typeName: t.name, typeKey: r.type,
+      got: rc.got, max: rc.max, rows: rc.rows,
+      weakName: rc.weak.name, weakGot: rc.weak.got, weakMax: rc.weak.max,
+      gap: rc.gap, next: rc.next,
+      note: TYPE_NOTE[r.type],
+      date: dotdate(r.at)
+    };
+  }
+
+  function C_RR(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+  function C_WRAP(c, text, maxW) {
+    var out = [], line = "";
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      if (c.measureText(line + ch).width > maxW && line) {
+        var sp = line.lastIndexOf(" ");
+        if (sp > line.length * 0.55) { out.push(line.slice(0, sp)); line = line.slice(sp + 1) + ch; }
+        else { out.push(line); line = ch; }
+      } else { line += ch; }
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function C_STAMP(c, cx, cy, r, dateStr) {
+    c.save();
+    c.translate(cx, cy);
+    c.rotate(-9 * Math.PI / 180);
+    c.strokeStyle = "#bd3b22"; c.lineWidth = 6;
+    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.arc(0, 0, r - 14, 0, Math.PI * 2); c.lineWidth = 2; c.stroke();
+    c.fillStyle = "#bd3b22"; c.textAlign = "center";
+    c.font = "400 34px Jua, sans-serif";
+    c.fillText("MINGGI", 0, -8);
+    c.fillText("CHECK", 0, 30);
+    c.font = "700 24px Pretendard, sans-serif";
+    c.fillText(dateStr, 0, 66);
+    c.restore();
+    c.textAlign = "left";
+  }
+
+  function renderReceiptCard(d) {
+    var W = 1080, H = 1920, LEFT = 84, RIGHT = W - 84;
+    var cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    var c = cv.getContext("2d");
+    var FT = "Jua, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+    var FB = "Pretendard, system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+    var paper = "#f4efe2", ink = "#12302a", ink2 = "#4c6058",
+        line = "#d8d0bb", line2 = "#c3b99f", acc = "#ffe14d";
+
+    /* 종이 + 가로 줄 + 점선 테두리 */
+    c.fillStyle = paper; c.fillRect(0, 0, W, H);
+    c.strokeStyle = "rgba(18,48,42,.045)"; c.lineWidth = 1;
+    for (var gy = 28; gy < H; gy += 28) {
+      c.beginPath(); c.moveTo(0, gy + 0.5); c.lineTo(W, gy + 0.5); c.stroke();
+    }
+    c.save(); c.setLineDash([10, 8]); c.strokeStyle = line; c.lineWidth = 2;
+    C_RR(c, 30, 30, W - 60, H - 60, 10); c.stroke(); c.restore();
+
+    /* 헤더 */
+    c.strokeStyle = ink; c.lineWidth = 3;
+    C_RR(c, LEFT, 252, 70, 70, 8); c.stroke();
+    c.fillStyle = ink; c.textAlign = "center";
+    c.font = "400 38px " + FT;
+    c.fillText("Rx", LEFT + 35, 302);
+    c.textAlign = "left";
+    c.font = "400 44px " + FT;
+    c.fillText("밍기적 영수증", LEFT + 92, 300);
+    c.textAlign = "right";
+    c.fillStyle = ink2; c.font = "700 24px " + FB;
+    c.fillText("NO. " + d.date.replace(".", "") + "-" + d.score, RIGHT, 298);
+    c.textAlign = "left";
+
+    /* 점수 */
+    c.fillStyle = ink; c.font = "400 150px " + FT;
+    c.fillText(String(d.score), LEFT - 6, 560);
+    var sw = c.measureText(String(d.score)).width;
+    c.fillStyle = ink2; c.font = "700 46px " + FB;
+    c.fillText("/ 100", LEFT + sw + 16, 540);
+    c.font = "700 29px " + FB;
+    c.fillText("오늘의 루틴 점수 · " + d.max + "점 중 " + d.got + "점", LEFT, 612);
+    C_STAMP(c, RIGHT - 92, 496, 98, d.date);
+
+    /* 단계 */
+    c.font = "400 86px " + FT;
+    var lvTxt = d.level + " 단계";
+    var lw = c.measureText(lvTxt).width;
+    c.fillStyle = acc; c.fillRect(LEFT - 6, 686, lw + 14, 50);
+    c.fillStyle = ink; c.fillText(lvTxt, LEFT, 730);
+    c.fillStyle = ink2; c.font = "700 27px " + FB;
+    c.fillText(d.levelTag || "", LEFT, 776);
+
+    /* 표 */
+    c.strokeStyle = line2; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(LEFT, 812); c.lineTo(RIGHT, 812); c.stroke();
+    c.fillStyle = ink2; c.font = "800 23px " + FB;
+    c.fillText("항목", LEFT, 850);
+    c.textAlign = "right";
+    c.fillText("받은 점", RIGHT - 96, 850);
+    c.fillText("만점", RIGHT, 850);
+    c.textAlign = "left";
+    c.beginPath(); c.moveTo(LEFT, 868); c.lineTo(RIGHT, 868); c.stroke();
+
+    var y = 918;
+    d.rows.forEach(function (x) {
+      var isW = d.gap && x.name === d.weakName;
+      if (isW) { c.fillStyle = "#e9f0e6"; c.fillRect(LEFT - 12, y - 32, RIGHT - LEFT + 24, 66); }
+      c.fillStyle = ink; c.font = (isW ? "700 31px " : "400 31px ") + FB;
+      c.fillText(x.name, LEFT, y);
+      c.textAlign = "right";
+      c.font = "700 33px " + FB;
+      c.fillText(String(x.got), RIGHT - 96, y);
+      c.fillStyle = ink2; c.font = "400 29px " + FB;
+      c.fillText(String(x.max), RIGHT, y);
+      c.textAlign = "left";
+      y += 76;
+      c.strokeStyle = line; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(LEFT, y - 40); c.lineTo(RIGHT, y - 40); c.stroke();
+    });
+    /* 합계 */
+    c.strokeStyle = line2; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(LEFT, y - 20); c.lineTo(RIGHT, y - 20); c.stroke();
+    y += 34;
+    c.fillStyle = ink; c.font = "700 31px " + FB;
+    c.fillText("합계", LEFT, y);
+    c.textAlign = "right";
+    c.font = "900 33px " + FB;
+    c.fillText(String(d.got), RIGHT - 96, y);
+    c.fillStyle = ink2; c.font = "700 29px " + FB;
+    c.fillText(String(d.max), RIGHT, y);
+    c.textAlign = "left";
+
+    /* 해석 두 줄 */
+    c.fillStyle = ink; c.font = "700 33px " + FB;
+    c.fillText(d.gap ? ("가장 비어 있는 곳은 " + d.weakName + " (" + d.weakMax + "점 중 " + d.weakGot + "점)")
+                     : "네 칸이 모두 채워졌습니다.", LEFT, 1342);
+    c.fillStyle = ink2; c.font = "400 30px " + FB;
+    c.fillText(d.gap ? ("여기서 1점을 더 받으면 100점 환산 " + d.next + "점이 됩니다.")
+                     : "오늘 잘 된 조건을 한 줄 적어두면 다음 주에 다시 쓸 수 있습니다.", LEFT, 1388);
+
+    /* 유형 + 구조 */
+    c.fillStyle = ink2; c.font = "800 25px " + FB;
+    c.fillText("내 직장인 유형", LEFT, 1462);
+    c.fillStyle = ink; c.font = "400 62px " + FT;
+    c.fillText(d.typeName, LEFT, 1522);
+    c.fillStyle = ink2; c.font = "400 26px " + FB;
+    var nl = C_WRAP(c, d.note, RIGHT - LEFT).slice(0, 2);
+    for (var i = 0; i < nl.length; i++) c.fillText(nl[i], LEFT, 1566 + i * 36);
+
+    /* 푸터 */
+    c.strokeStyle = line; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(LEFT, 1622); c.lineTo(RIGHT, 1622); c.stroke();
+    c.fillStyle = ink; c.font = "400 30px " + FB;
+    c.fillText("점수는 성적표가 아니라 영수증입니다.", LEFT, 1656);
+    c.textAlign = "right";
+    c.fillStyle = ink2; c.font = "700 26px " + FB;
+    c.fillText("밍기적약사 · @mingmiracleyaksa", RIGHT, 1655);
+    c.textAlign = "left";
+    return cv;
+  }
+
+  function saveReceiptCard(d, onFallback) {
+    var jobs = [];
+    if (document.fonts && document.fonts.load) {
+      jobs.push(document.fonts.load("400 96px Jua"));
+      jobs.push(document.fonts.load("700 42px Pretendard"));
+    }
+    (jobs.length ? Promise.all(jobs).catch(function () {}) : Promise.resolve())
+      .then(function () { return document.fonts && document.fonts.ready; })
+      .then(function () {
+        var cv = renderReceiptCard(d);
+        if (!cv.toBlob) { if (onFallback) onFallback(cv.toDataURL("image/png")); return; }
+        cv.toBlob(function (blob) {
+          if (!blob) { if (onFallback) onFallback(cv.toDataURL("image/png")); return; }
+          var name = "minggi-" + d.score + "-" + d.typeKey + ".png";
+          var file = null;
+          try { file = new File([blob], name, { type: "image/png" }); } catch (e) {}
+          if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: "밍기적 영수증" }).catch(function () {
+              dl(blob, name, onFallback);
+            });
+            return;
+          }
+          dl(blob, name, onFallback);
+        }, "image/png");
+      });
+  }
+  function dl(blob, name, onFallback) {
+    try {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    } catch (e) {
+      if (onFallback) onFallback(URL.createObjectURL(blob));
+    }
+  }
+
   /* ── 4. 진입 ───────────────────────────────── */
+  applyLinks();
+  var cvClose = document.getElementById("cvclose");
+  if (cvClose) cvClose.onclick = function () { document.getElementById("cardview").hidden = true; };
+  var cvBack = document.getElementById("cardview");
+  if (cvBack) cvBack.onclick = function (e) { if (e.target === cvBack) cvBack.hidden = true; };
   attachRef();
   var m = /^#r=([^&]+)$/.exec(location.hash || "");
   if (m) {
