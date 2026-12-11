@@ -3502,3 +3502,51 @@ html[data-theme="photo"][data-day="1"] .stk.st-nice { background: rgba(49,130,24
 .settle-audit span { color: var(--ink-3); }
 .settle-audit .sa-mark { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-3); font-weight: 700; }
 .rb-note.pay-states { display: flex; align-items: center; gap: 6px; color: var(--ink-3); }
+
+/* v3.9b P0-3 : 첫 인증 뒤 알림 온보딩 시트 */
+.nob-list { display: grid; gap: 8px; margin: 12px 0 10px; }
+.nob-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card, transparent); }
+html[data-theme="receipt"] .nob-row { border-radius: 3px; border-style: dashed; }
+.nob-n { flex: 0 0 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; background: var(--ink); color: var(--bg); }
+.nob-t { flex: 1; min-width: 0; }
+.nob-t b { display: flex; align-items: center; gap: 5px; font-size: 14.5px; color: var(--ink); }
+.nob-t em { display: block; margin-top: 2px; font-style: normal; font-size: 12.5px; color: var(--ink-3); word-break: keep-all; }
+.nob-row .gbtn.sm { flex: 0 0 auto; width: auto; min-height: 40px; height: 40px; margin: 0; padding: 0 14px; font-size: 13px; white-space: nowrap; }
+.nob-ok { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--ok, var(--ink-2)); }
+.nob-warn { margin: 10px 0; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); display: flex; gap: 6px; word-break: keep-all; }
+.nob-fig { margin: 4px 0 12px; padding: 12px; border: 1px dashed var(--line-2); border-radius: 12px; }
+.nob-fig .nf-bar { display: flex; justify-content: space-around; align-items: center; height: 34px; border-radius: 8px; background: var(--line); }
+.nob-fig .nf-bar span:not(.nf-share) { width: 18px; height: 4px; border-radius: 2px; background: var(--line-2); }
+.nob-fig .nf-share { display: inline-flex; padding: 4px; border-radius: 8px; outline: 2px solid var(--accent, var(--ink)); color: var(--ink); }
+.nob-fig .nf-menu { display: grid; margin-top: 8px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+.nob-fig .nf-menu span { padding: 7px 10px; font-size: 12.5px; color: var(--ink-3); display: flex; justify-content: space-between; align-items: center; }
+.nob-fig .nf-menu span + span { border-top: 1px solid var(--line); }
+.nob-fig .nf-menu span.on { color: var(--ink); font-weight: 800; background: rgba(127,127,127,0.12); }
+.nob-fig figcaption { margin-top: 8px; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); word-break: keep-all; }
+
+/* v3.9b P0-3 : 이틀 결석 카드 */
+.miss-card { padding: 14px 16px; border: 1.5px solid var(--line-2); }
+.miss-card .mc-kicker { margin: 0; display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; color: var(--warn, var(--ink-3)); }
+.miss-card .mc-title { margin: 4px 0 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+.miss-card .mc-sub { margin: 4px 0 0; font-size: 13px; line-height: 1.6; color: var(--ink-3); word-break: keep-all; }
+.miss-card .mc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.miss-card .mc-row .cta, .miss-card .mc-row .gbtn { margin: 0; width: 100%; min-height: 46px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+
+/* v3.9b 킥1 : 내일 두 칸 */
+.tc-row .skipbtn.defer em { color: var(--ink-2); font-weight: 700; }
+.defer-rules { list-style: none; margin: 10px 0 8px; padding: 0; display: grid; gap: 8px; }
+.defer-rules li { display: grid; grid-template-columns: 64px 1fr; gap: 8px; font-size: 13.5px; line-height: 1.55; word-break: keep-all; }
+.defer-rules b { color: var(--ink); }
+.defer-rules span { color: var(--ink-2); }
+.mcell .alb.rp, .mcell .alb.two, .mcell .alb.df { font-weight: 700; }
+.mcell.deferred { outline: 1.5px dashed var(--line-2); outline-offset: -3px; }
+.mcell.deferred .alb.df { background: transparent; color: var(--ink-3); }
+
+/* v3.9b P0-4 : 밍기적 생태계 링크 */
+.eco-link { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+html[data-theme="receipt"] .eco-link { border-radius: 3px; border-style: dashed; }
+.eco-link .mi-ico { display: flex; color: var(--ink-3); }
+.eco-link .mi-t { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; letter-spacing: -0.02em; }
+.eco-link .mi-t em, .menu-item.eco .mi-t em { display: block; margin-top: 1px; font-style: normal; font-weight: 500; font-size: 12px; color: var(--ink-3); }
+.eco-link .mi-ar { display: flex; color: var(--ink-3); }
+a.menu-item.eco { text-decoration: none; color: inherit; }

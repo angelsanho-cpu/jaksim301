@@ -305,7 +305,10 @@ def main():
         pg.goto(BASE + f"?room={room}&role=challenger", wait_until="load")
         pg.wait_for_timeout(1300)
         yl = pg.query_selector(".yday-line")
-        check("어제 놓쳤으면 아침 안내 한 줄", yl is not None and ("어제는 인증을 못 했어요" in yl.inner_text() or "어제는 놓쳤어요" in yl.inner_text()))
+        mc = pg.query_selector(".miss-card")   # v3.9b : 이틀 이상 연속이면 한 줄 대신 결석 카드
+        check("어제 놓쳤으면 아침 안내 한 줄 (이틀 이상이면 결석 카드)",
+              (yl is not None and ("어제는 인증을 못 했어요" in yl.inner_text() or "어제는 놓쳤어요" in yl.inner_text()))
+              or (mc is not None and "놓쳤어요" in mc.inner_text()))
 
         print("[앨범 사진 위치정보(EXIF) 제거 (안심핑 #40)]")
         click(pg, '[data-act="check"]')

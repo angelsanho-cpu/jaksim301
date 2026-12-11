@@ -98,6 +98,15 @@ def do_check(pg):
     pg.click('[data-act="submit-check"]')
     pg.wait_for_timeout(600)
     sign_first(pg)
+    close_onboard(pg)
+
+
+def close_onboard(pg):
+    """v3.9b : 방의 첫 인증 뒤 1회 뜨는 알림 온보딩 시트를 닫는다 (다음 단계 버튼을 가리지 않게)."""
+    pg.wait_for_timeout(800)
+    if pg.query_selector(".nob-list, .nob-warn"):
+        pg.evaluate("() => { const b = document.querySelector('#sheet [data-act=\"close\"]'); if (b) b.click(); }")
+        pg.wait_for_timeout(300)
 
 
 def main():

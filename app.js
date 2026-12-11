@@ -570,11 +570,14 @@
           /* V32-007 : 메모는 40자까지만, 사진 출처는 정해진 값만 */
           memo: cleanText(op.memo, 40), hasPhoto: op.hasPhoto === true,
           src: op.src === 'album' ? 'album' : (op.src === 'cam' ? 'cam' : (op.src === 'camera' ? 'camera' : '')),
-          offT: Number(op.offT) || 0
+          offT: Number(op.offT) || 0,
+          /* v3.9b 킥1 : 미룬 날을 갚는 인증 — 그날 2칸 (repay = 미룬 날짜) */
+          n: op.n === 2 && safeDate(op.repay) ? 2 : 1, repay: op.n === 2 ? (safeDate(op.repay) || '') : ''
         } };
       } else if (op.k === 'skip') {
         var skDate = safeDate(op.date);
-        if (skDate) st.rec[skDate] = { skip: true };
+        /* v3.9b 킥1 : defer 가 붙은 skip 은 '미루기' — 기한(미룬 날+3일)은 늘 날짜로 다시 계산한다(보낸 값은 믿지 않음) */
+        if (skDate) st.rec[skDate] = op.defer ? { skip: true, defer: { due: addDays(skDate, 3) } } : { skip: true };
       } else if (op.k === 'undo') {
         var unDate = safeDate(op.date);
         if (unDate) {
@@ -722,12 +725,34 @@
     var elapsedRaw = beforeStart ? diffDays(start, today) : (todayIdx >= 0 ? todayIdx : passed);
     var elapsed = clamp(elapsedRaw, 0, 29);
     var done = 0, skipped = 0, missed = 0;
+    /* v3.9b 킥1 : 내일 두 칸 — 미룬 날(D)은 D+1~D+3 중 2칸 인증(repay=D)이 있으면 '갚음'(인증 1일로 셈),
+       기한 안이면 '미룸'(건너뛰기·연속에 영향 없음), 기한이 지나거나 계약이 끝나면 '건너뜀'으로 확정 */
+    var repaidBy = {};
+    Object.keys(st.rec).forEach(function (rk) {
+      var rc = st.rec[rk] && st.rec[rk].check;
+      if (rc && rc.n === 2 && rc.repay) {
+        var drec = st.rec[rc.repay];
+        if (drec && drec.skip && drec.defer && rk > rc.repay && rk <= drec.defer.due && !repaidBy[rc.repay]) repaidBy[rc.repay] = rk;
+      }
+    });
+    var pendingDefer = null, deferN = 0;
     for (var i = 1; i <= 30; i++) {
       var sd = days[i - 1];
       var date = sd.date;
       var rec = st.rec[date] || null;
-      var status;
+      var status, deferSt = '';
+      if (rec && rec.skip && rec.defer) {
+        if (repaidBy[date]) {
+          deferSt = 'repaid';
+          rec = { check: { id: 'repay-' + date, t: 0, memo: '', hasPhoto: false, src: '', offT: 0, n: 1, repay: '', repaidOn: repaidBy[date] }, repaid: repaidBy[date] };
+        } else if (!over && today <= rec.defer.due) deferSt = 'pending';
+        else deferSt = 'lapsed';
+      }
       if (rec && rec.check) { status = 'done'; done++; }
+      else if (deferSt === 'pending') {
+        status = 'skip'; deferN++;
+        if (!pendingDefer) pendingDefer = { date: date, due: rec.defer.due, i: i };
+      }
       else if (rec && rec.skip) { status = 'skip'; skipped++; }
       else if (date < today) { status = 'miss'; missed++; }
       else { status = 'future'; }
@@ -736,10 +761,13 @@
         else if (status === 'skip') status = 'skip-today';
         else status = 'today';
       }
-      days[i - 1] = { i: i, date: date, status: status, rec: rec };
+      days[i - 1] = { i: i, date: date, status: status, rec: rec, defer: deferSt };
     }
     var todayDay = null;
     if (!over && todayIdx >= 0) todayDay = days[todayIdx];
+    /* v3.9b P0-3 : 오늘 바로 앞까지 연속으로 놓친 날 수 (미룬 날·건너뛴 날·쉼표는 놓친 게 아님) */
+    var missRun = 0;
+    if (todayDay) for (var mr = todayIdx - 1; mr >= 0; mr--) { if (days[mr].status === 'miss') missRun++; else break; }
 
     /* 연속 기록 — 오늘 기록 전이면 어제까지의 연속을 유지해서 보여준다 */
     var run = 0, best = 0, streakDates = [];
@@ -751,11 +779,13 @@
       if (dd.rec && dd.rec.check) {
         run++;
         if (run > best) best = run;
+      } else if (dd.defer === 'pending') {
+        /* v3.9b : 미룬 날은 갚을 때까지 연속을 끊지 않는다 */
       } else run = 0;
     }
     var todayRec = todayDay && todayDay.rec;
     if (!over && todayRec && todayRec.check) { run++; if (run > best) best = run; }
-    else if (!over && todayRec && todayRec.skip) run = 0;
+    else if (!over && todayRec && todayRec.skip && todayDay.defer !== 'pending') run = 0;
     var streak = run;
     if (streak > 0) {
       var from = Math.max(0, doneStopIndex(days, today, over, streak));
@@ -769,6 +799,7 @@
       var wdd = days[wk];
       if (wdd.rec && wdd.rec.check) { wr++; if (wr % 7 === 0) wishes++; }
       else if (wdd.date >= today) break;              /* 오늘(아직 전)·미래 */
+      else if (wdd.defer === 'pending') continue;     /* v3.9b : 미룬 날은 갚을 때까지 끊지 않음 */
       else wr = 0;
     }
 
@@ -804,7 +835,7 @@
     var saved = done * cfg.perDay;
     var daysAfterToday = over ? 0 : Math.max(0, 30 - passed - (todayIdx >= 0 ? 1 : 0));
     var todayCanAdd = (todayDay && !(todayDay.rec && (todayDay.rec.check || todayDay.rec.skip))) ? 1 : 0;
-    var maxPossible = over ? done : Math.min(30, done + todayCanAdd + daysAfterToday);
+    var maxPossible = over ? done : Math.min(30, done + todayCanAdd + daysAfterToday + deferN);
     var allowance = Math.max(0, 30 - passDays);
     var skipLeft = Math.max(0, allowance - skipped - missed);   /* 놓친 날도 성공 여유를 줄인다 (성공 = 인증일 ≥ 성공 기준) */
 
@@ -819,10 +850,13 @@
       over: over,
       beforeStart: beforeStart,
       dLabel: beforeStart ? 'D-' + (-diffDays(start, today)) : (pausedNow ? '쉼표 중' : (elapsedRaw === 0 ? '1일차' : (over ? '종료' : Math.min(30, elapsedRaw + 1) + '일차'))),
-      onTrack: (done + daysAfterToday) >= passDays,
+      onTrack: (done + daysAfterToday + deferN) >= passDays,
       impossible: !over && maxPossible < passDays,
       maxPossible: maxPossible, daysAfterToday: daysAfterToday,
       allowance: allowance, skipLeft: skipLeft,
+      /* v3.9b 킥1 : 갚을 미룬 날(계약당 1개) · 오늘 인증이 2칸이 되는지 */
+      pendingDefer: pendingDefer, missRun: missRun,
+      repayToday: !!(pendingDefer && todayDay && todayDay.date > pendingDefer.date && todayDay.date <= pendingDefer.due),
       streak: streak, bestStreak: best, streakDates: streakDates,
       wishes: wishes, toNextWish: 7 - (wr % 7),
       /* V32-121 : 쓴 소원권을 빼고 남은 장수 */
@@ -2882,8 +2916,12 @@
         if (hasPhoto) body += '<span class="cam">▣</span>';
         else body += '<span class="check">✓</span>';
         if (d.rec.check.src === 'album') { cls += ' album'; body += '<span class="alb" aria-hidden="true">앨범</span>'; }
+        /* v3.9b 킥1 : 갚은 날 · 2칸 채운 날 표시 */
+        if (d.defer === 'repaid') { cls += ' repaid'; body += '<span class="alb rp" aria-hidden="true">갚음</span>'; }
+        else if (d.rec.check.n === 2) body += '<span class="alb two" aria-hidden="true">2칸</span>';
       } else if (isSkip) {
         cls += ' skip';
+        if (d.defer === 'pending') { cls += ' deferred'; body += '<span class="alb df" aria-hidden="true">미룸</span>'; }
         if (isToday) cls += ' today';
       } else if (isToday) {
         cls += ' today';
@@ -2899,7 +2937,7 @@
       if (rs.cheers && rs.cheers[d.date] && rs.cheers[d.date].st) cls += ' st-' + rs.cheers[d.date].st;
       if (rs.streakDates && rs.streakDates.indexOf(d.date) >= 0) cls += ' run';
       body += '<span class="num">' + pad(d.i) + '</span>';
-      var stTxt = isCheck ? (d.rec.check.src === 'album' ? '인증(앨범 사진)' : '인증') : isSkip ? '건너뜀' : isToday ? '오늘' : d.status === 'miss' ? '미인증' : '예정';
+      var stTxt = isCheck ? (d.defer === 'repaid' ? '미룬 날 갚음' : d.rec.check.n === 2 ? '인증 2칸' : d.rec.check.src === 'album' ? '인증(앨범 사진)' : '인증') : isSkip ? (d.defer === 'pending' ? '미룸' : '건너뜀') : isToday ? '오늘' : d.status === 'miss' ? '미인증' : '예정';
       return '<button class="' + cls + '" data-act="day" data-day="' + d.i + '" aria-label="' + d.i + '일차 ' + fmtMD(d.date) + ' · ' + stTxt + '">' + body + '</button>';
     }).join('');
     return '<div class="mosaic">' + cells + '</div>';
@@ -3309,8 +3347,32 @@
   }
 
   /* v3.3 : 아침 요약 — 어제를 놓쳤으면 한 줄로 알려 주고 오늘 할 일로 이어 준다 (안심핑 #9) */
+  /* v3.9b P0-3 : 이틀 연속 놓쳤으면 한 줄이 아니라 카드로 붙잡는다 (인앱만 · 서버·푸시 없음) */
+  function missRunCard(rs) {
+    var t = rs.todayDay;
+    if (rs.missRun < 2 || (t.rec && (t.rec.check || t.rec.skip)) || rs.pausedNow) return '';
+    var n = rs.missRun, nTxt = n === 2 ? '이틀' : n + '일';
+    if (App.role === 'challenger') {
+      return '<section class="card miss-card fade-up" role="note">' +
+        '<p class="mc-kicker">' + ic('clock', 14) + ' ' + nTxt + ' 놓쳤어요</p>' +
+        '<p class="mc-title">오늘 한 칸이면 다시 이어져요</p>' +
+        '<p class="mc-sub">놓친 날은 지나갔어요. 오늘 한 번이 다음 연속의 1일차예요.</p>' +
+        '<div class="mc-row"><button class="cta" data-act="check">' + ic('check', 16) + ' 지금 인증</button>' +
+        '<button class="gbtn" data-act="pause-open">' + ic('moon', 15) + ' 3일 쉼표 부탁</button></div>' +
+      '</section>';
+    }
+    var who = nameOf('challenger');
+    return '<section class="card miss-card sp fade-up" role="note">' +
+      '<p class="mc-kicker">' + ic('clock', 14) + ' ' + esc(josa(who, '이', '가')) + ' ' + nTxt + '째 조용해요</p>' +
+      '<p class="mc-title">찌르기보다 한마디</p>' +
+      '<p class="mc-sub">혼내는 말보다 “오늘 한 칸이면 돼”가 다시 시작하게 해요.</p>' +
+      '<div class="mc-row"><button class="cta" data-act="ping-care">' + ic('heart', 15) + ' 응원 한마디</button>' +
+      '<button class="gbtn" data-act="nudge">' + ic('zap', 15) + ' 찌르기</button></div>' +
+    '</section>';
+  }
   function yesterdayLine(rs) {
     if (rs.over || rs.beforeStart || !rs.todayDay || isWitness()) return '';
+    if (rs.missRun >= 2) return missRunCard(rs);
     var yk = addDays(rs.today, -1), yd = null;
     for (var i = 0; i < rs.days.length; i++) if (rs.days[i].date === yk) { yd = rs.days[i]; break; }
     if (!yd || yd.status !== 'miss') return '';
@@ -3904,8 +3966,8 @@
       for (var j = 0; j < rs.days.length; j++) if (rs.days[j].date === k) { d = rs.days[j]; break; }
       var mark = '·', cls = 'none', word = '기간 밖';
       if (d) {
-        if (d.rec && d.rec.check) { mark = '✓'; cls = 'ok'; word = '인증'; }
-        else if (d.rec && d.rec.skip) { mark = '–'; cls = 'skip'; word = '건너뜀'; }
+        if (d.rec && d.rec.check) { mark = d.rec.check.n === 2 ? '2' : '✓'; cls = 'ok'; word = d.defer === 'repaid' ? '갚음' : (d.rec.check.n === 2 ? '2칸' : '인증'); }
+        else if (d.rec && d.rec.skip) { mark = '–'; cls = 'skip'; word = d.defer === 'pending' ? '미룸' : '건너뜀'; }
         else if (k < rs.today) { mark = '✕'; cls = 'miss'; word = '놓침'; }
         else { mark = '·'; cls = 'wait'; word = '아직'; }
       }
@@ -4220,11 +4282,22 @@
       btnSub = '체크 1번 · 2초';
     }
     var allowance = 30 - cfg.passDays;
+    /* v3.9b 킥1 : 포기 버튼(건너뛰기) 대신 '미루기' — 내일 2칸을 채우면 연속도 건너뛰기도 그대로.
+       갚을 미룬 날이 이미 있거나 마지막 날이면 예전 건너뛰기를 보여 준다 (미룸은 계약당 1개) */
+    var canDefer = allowance > 0 && rs.skipLeft > 0 && !rs.pendingDefer && t.i < 30;
     var skipBtn = allowance <= 0
       ? '<span class="skip-note">30일 모두 하는 약속이에요</span>'
-      : (rs.skipLeft > 0
+      : (canDefer
+        ? '<button class="skipbtn defer" data-act="defer" aria-label="오늘 미루기, 내일 2칸">오늘 미루기 <em>내일 2칸</em></button>'
+        : rs.skipLeft > 0
         ? '<button class="skipbtn" data-act="skip" aria-label="오늘 건너뛰기, ' + rs.skipLeft + '번 남음">오늘 건너뛰기 <em>' + rs.skipLeft + '번 남음</em></button>'
         : '<span class="skip-note">건너뛰기를 다 썼어요</span>');
+    var repay = rs.repayToday;
+    if (repay) {
+      title = '오늘은 2칸이에요';
+      sub = fmtMD(rs.pendingDefer.date) + '에 미룬 한 칸까지 오늘 인증하면 함께 채워져요 · ' + fmtMD(rs.pendingDefer.due) + '까지';
+      btnSub = '오늘 몫 + 미룬 몫 · 연속 그대로';
+    }
     return '<section class="card today-card fade-up">' +
       streakRow(rs) + weekStrip(rs) +
       '<p class="tc-kicker">' + (R ? '오늘 · NO.' + pad(t.i) : '오늘의 인증 · ' + t.i + '일차') + '</p>' +
@@ -4234,8 +4307,8 @@
         : sub) + '</p>' +
       countdownLine(rs) +
       '<button class="big-btn" data-act="check">' +
-        '<span class="m">' + (R ? ic('receipt', 17) : (eff === 'photo' ? ic('camera', 18) : ic('check', 18))) + (tk ? ' 오늘 보상 +1칸' : ' 오늘 ' + amt + '원 ' + (R ? '도장 찍기' : '채우기')) + '</span>' +
-        '<span class="s">' + (R ? (eff === 'photo' ? '사진 1장 · 5초' : '체크 1번 · 2초') : btnSub) + '</span>' +
+        '<span class="m">' + (R ? ic('receipt', 17) : (eff === 'photo' ? ic('camera', 18) : ic('check', 18))) + (repay ? ' 오늘 2칸 채우기' : tk ? ' 오늘 보상 +1칸' : ' 오늘 ' + amt + '원 ' + (R ? '도장 찍기' : '채우기')) + '</span>' +
+        '<span class="s">' + (R && !repay ? (eff === 'photo' ? '사진 1장 · 5초' : '체크 1번 · 2초') : btnSub) + '</span>' +
       '</button>' +
       '<div class="tc-row">' +
         skipBtn +
@@ -4257,7 +4330,7 @@
       (hasPhoto
         ? '<div class="photo-hero" id="todayPhoto" data-date="' + t.date + '"><span class="glass">오늘의 사진</span></div>'
         : '') +
-      '<span class="done-badge">' + (tk ? '✓ 오늘 인증 · 보상 +1칸' : (R ? '✓ 오늘 인증 · ' + won(cfg.perDay) + '원' : '✓ 오늘 인증 완료')) + '</span>' +
+      '<span class="done-badge">' + (t.rec.check.n === 2 ? '✓ 오늘 2칸 · 미룬 날까지 채웠어요' : tk ? '✓ 오늘 인증 · 보상 +1칸' : (R ? '✓ 오늘 인증 · ' + won(cfg.perDay) + '원' : '✓ 오늘 인증 완료')) + '</span>' +
       (t.rec.check.memo
         ? '<p class="done-memo" title="' + esc(t.rec.check.memo) + '">“' + esc(t.rec.check.memo) + '”</p>'
         : '<p class="done-memo empty">' + (R ? '메모 없이 도장만 찍었어요' : '메모 없이 인증했어요') + '</p>') +
@@ -4282,6 +4355,18 @@
   function skipTodayCard(rs, t) {
     var R = isR();
     var allowance = 30 - rs.cfg.passDays;
+    if (t.defer === 'pending') {
+      /* v3.9b 킥1 : 오늘 미룸 — 내일 2칸, 기한·못 갚을 때를 정직하게 */
+      return '<section class="card today-card defer-card fade-up">' +
+        streakRow(rs) + weekStrip(rs) +
+        '<p class="tc-kicker">' + (R ? '미룸 · NO.' + pad(t.i) : '오늘은 미뤘어요') + '</p>' +
+        '<p class="tc-title">내일 2칸이면 그대로 이어져요</p>' +
+        '<p class="tc-sub">' + fmtMD(addDays(t.date, 1)) + '~' + fmtMD(t.rec.defer.due) + ' 중 하루 인증하면 오늘 몫까지 2칸이 채워져요. 연속도 건너뛰기도 그대로예요.<br>' +
+          '그때까지 못 채우면 건너뛰기 1번이 쓰여요.</p>' +
+        '<button class="big-btn" data-act="check"><span class="m">' + (R ? ic('receipt', 17) : (rs.verifyEff === 'photo' ? ic('camera', 18) : ic('check', 18))) + ' 그냥 오늘 할게요</span><span class="s">미루기를 취소하고 인증해요</span></button>' +
+        '<div class="tc-row"><button class="skipbtn" data-act="undo">미루기 취소</button><button class="nudgebtn" data-act="nudge">' + ic('zap', 14) + ' ' + esc(nameOf('sponsor')) + ' 찌르기</button></div>' +
+      '</section>';
+    }
     return '<section class="card today-card fade-up">' +
       streakRow(rs) + weekStrip(rs) +
       '<p class="tc-kicker">' + (R ? '건너뜀 · NO.' + pad(t.i) : '오늘은 건너뛰었어요') + '</p>' +
@@ -4304,6 +4389,8 @@
     var body = isDone
       ? '<p class="sp-status ok">오늘 인증 완료</p><p class="sp-desc">' + (t.rec.check.memo ? '“' + esc(t.rec.check.memo) + '”' : (hasPh ? '오늘 사진을 남겼어요' : '체크로 인증했어요')) +
         '<br>' + (isTicket(rs) ? '보상 칸이 한 칸 열렸어요 · ' + rs.done + ' / ' + cfg.passDays : '+' + won(cfg.perDay) + '원이 쌓였어요') + ' · ' + esc(ago(t.rec.check.t)) + '</p>'
+      : isSkip && t.defer === 'pending'
+        ? '<p class="sp-status">오늘은 미룸</p><p class="sp-desc">' + esc(josa(who, '이', '가')) + ' 오늘 몫을 미뤘어요.<br>' + fmtMD(t.rec.defer.due) + '까지 하루 2칸을 채우면 그대로 이어져요.</p>'
       : isSkip
         ? '<p class="sp-status">오늘은 건너뜀</p><p class="sp-desc">' + esc(josa(who, '이', '가')) + ' 오늘은 건너뛰기를 썼어요.<br>남은 건너뛰기 ' + rs.skipLeft + '번</p>'
         : '<p class="sp-status">아직 인증 전이에요</p><p class="sp-desc">' + esc(who) + '의 오늘 기록을 기다려요.</p>' + countdownLine(rs);
@@ -4501,7 +4588,22 @@
       '<button class="gbtn" data-act="cert-share">' + ic('link', 14) + ' 증명서 공유하기</button>' +
       '<button class="gbtn" data-act="cert-print">' + ic('receipt', 14) + ' 인쇄용 증명서 (A4)</button>' +
       '<p class="fineprint">카톡에 올리거나, 인쇄해 냉장고에 붙여 두세요</p>' +
+      ecoLink('test') +
     '</section>';
+  }
+
+  /* v3.9b P0-4 : 밍기적 생태계 — 자리마다 목적이 다른 링크 하나씩 (어른 화면만 · 아이 화면에는 넣지 않는다).
+     같은 오리진은 상대 주소, 클릭은 track('eco_*') 로 이름 없이 횟수만 */
+  var ECO = {
+    test: { href: 'minggi-test/?ref=cert', ico: 'heart', t: '부모가 읽는 1분 점검', s: '약사가 만든 밍기적 테스트' },
+    chores: { href: 'chores/?ref=settle', ico: 'broom', t: '다음 30일은 집안일 맞춤도로 정하기', s: '누가 뭘 맡을지 5분 테스트' },
+    blog: { href: 'https://m.blog.naver.com/mingmiracleyaksa', ico: 'book', t: '밍기적약사의 혼잣말', s: '블로그 · 새 창', ext: true }
+  };
+  function ecoLink(k, cls) {
+    if (App.role === 'challenger') return '';
+    var e = ECO[k]; if (!e) return '';
+    return '<a class="' + (cls || 'eco-link') + '" data-eco="' + k + '" href="' + e.href + '"' + (e.ext ? ' target="_blank" rel="noopener"' : '') + '>' +
+      '<span class="mi-ico">' + ic(e.ico, cls ? 18 : 15) + '</span><span class="mi-t">' + e.t + '<em>' + e.s + '</em></span><span class="mi-ar">' + ic('arrow', 14) + '</span></a>';
   }
 
   /* v3.8 : 정산 탭 — 핵심 요약만 위에 두고 이력·상세는 접어 둔다 (4.6화면 → 2화면 안쪽) */
@@ -4539,6 +4641,7 @@
       foldGroup('detail', '정산 상세', '완주 보너스 · 다음 30일 · 달성 배지', rewardBlock(rs) + (App.role === 'challenger' ? '' : milestoneRow(rs))) +
       foldGroup('record', '기록 · 포토 보드', rs.done + '/30칸 · 날짜별 ' + rs.done + '건', recordFoldInner(rs)) +
       foldGroup('more', '보관 · 더 보기', '기록 파일 · 앨범 밖 설정', keepBlock(rs) + settleExtra(rs)) +
+      ecoLink('chores', 'eco-link settle-eco') +
     '</div>';
   }
 
@@ -4645,6 +4748,7 @@
         foldGroup('detail', '정산 상세', '추가 보상 · 완주 보너스 · 성공 기준', rewardBlock(rs) + extraBlock(rs) + (App.role === 'challenger' ? '' : milestoneRow(rs))) +
         foldGroup('record', '기록 · 날짜별', rs.done + '/30칸 · 날짜별 ' + rs.done + '건', recordFoldInner(rs)) +
         foldGroup('more', '보관 · 더 보기', '자랑 카드 · 기록 파일 · 다음 약속', shareBlock(rs) + keepBlock(rs) + settleExtra(rs)) +
+        ecoLink('chores', 'eco-link settle-eco') +
       '</div>';
     }
 
@@ -4681,6 +4785,7 @@
       foldGroup('detail', '정산 상세', '인증 일수 · 하루 금액 · 추가 보상', '<div class="card ledger">' + rows + '</div>' + rewardBlock(rs) + extraBlock(rs) + (App.role === 'challenger' ? '' : milestoneRow(rs))) +
       foldGroup('record', '기록 · 포토 보드', rs.done + '/30칸 · 날짜별 ' + rs.done + '건', recordFoldInner(rs)) +
       foldGroup('more', '보관 · 더 보기', '자랑 카드 · 기록 파일 · 다음 약속', shareBlock(rs) + keepBlock(rs) + settleExtra(rs)) +
+      ecoLink('chores', 'eco-link settle-eco') +
     '</div>';
   }
 
@@ -4799,6 +4904,7 @@
         (App.role === 'challenger' ? '' : '<button class="menu-item" data-act="export-json"><span class="mi-ico">' + ic('save', 18) + '</span><span class="mi-t">기록 파일로 저장</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>') +
         '<button class="menu-item" data-act="help"><span class="mi-ico">' + ic('help', 18) + '</span><span class="mi-t">' + (App.role === 'challenger' ? '' : roleLabel(App.role) + ' ') + '15초 사용법</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
         '<button class="menu-item" data-act="support"><span class="mi-ico">' + ic('shield', 18) + '</span><span class="mi-t">1:1 오류 문의</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
+        ecoLink('blog', 'menu-item eco') +
         ((!demo && own) ? '<button class="menu-item" data-act="switch-role"><span class="mi-ico">' + ic('eye', 18) + '</span><span class="mi-t">' + esc(nameOf(otherRole(App.role))) + ' 화면 미리보기</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' : '') +
         (demo ? '' : '<button class="menu-item" data-act="new"><span class="mi-ico">' + ic('plus', 18) + '</span><span class="mi-t">새 계약 만들기</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>') +
         '<div class="menu-item static"><span class="mi-ico">' + (isR() ? ic('receipt', 18) : ic('camera', 18)) + '</span><span class="mi-t">화면 스타일</span>' + themeSwitch() + '</div>' +
@@ -5728,6 +5834,9 @@
       var checkOp = { k: 'check', date: date, memo: memo, hasPhoto: !!App.pendingPhoto, src: App.pendingPhoto ? (App.pendingSrc || 'camera') : '' };
       /* v3.0 : 오프라인에서 찍은 기록은 찍은 시각을 함께 보낸다 — 서버는 24시간 안이면 그 시각을 기준으로 받는다 */
       if (offNow) checkOp.offT = Date.now();
+      /* v3.9b 킥1 : 미룬 날이 기한 안이면 오늘 인증이 2칸 (repay = 미룬 날) */
+      var repayD = rs.repayToday ? rs.pendingDefer.date : '';
+      if (repayD) { checkOp.n = 2; checkOp.repay = repayD; }
       Sync.send(checkOp);
       Remind.markDone();
       track('check');
@@ -5736,7 +5845,7 @@
       App.pendingMemo = '';
       App.pendingCheck = false;
       closeSheet();
-      toast(isTicket(rs) ? '보상 +1칸 열었어요' : '+' + won(cfg.perDay) + '원 채웠어요', true);
+      toast(repayD ? '2칸 채웠어요 · 미룬 날까지 갚았어요' : isTicket(rs) ? '보상 +1칸 열었어요' : '+' + won(cfg.perDay) + '원 채웠어요', true);
       if (photoRes && photoRes.server === false) {
         App.syncError = 'photo';
         toast('사진은 연결되면 다시 보낼게요');
@@ -5755,6 +5864,8 @@
         else {
           var crossed = (beforeDone < cfg.passDays && after.done >= cfg.passDays) || (beforeDone < 30 && after.done >= 30);
           if (crossed) setTimeout(function () { celebrate(after); }, 350);
+          /* v3.9b P0-3 : 첫 인증을 마친 바로 그 순간에 알림 3가지를 한 번만 권한다 (방마다 1회) */
+          else if (notifyOnboardDue()) setTimeout(function () { notifyOnboardSheet(true); }, 650);
         }
       }
     } catch (err) {
@@ -5767,6 +5878,70 @@
       App.submitting = false;
       if (btn && document.body.contains(btn)) btn.disabled = false;
     }
+  }
+
+  /* ---------------- v3.9b P0-3 : 알림 온보딩 (첫 인증 직후 1회) ---------------- */
+  function notifyOnboardKey() { return 'jaksim301:notify-onboard:' + App.room; }
+  function notifyOnboardDue() {
+    if (!App.room || App.room === 'demo301' || isPreview() || isWitness()) return false;
+    try { return !localStorage.getItem(notifyOnboardKey()); } catch (e) { return false; }
+  }
+  /* 지금 브라우저 종류 — 카톡 인앱 / 다른 인앱 / 아이폰 사파리 / 아이폰 홈 화면 앱 / 그 밖(안드로이드·PC) */
+  function uaKind() {
+    var ua = navigator.userAgent || '';
+    if (/KAKAOTALK/i.test(ua)) return 'kakao';
+    if (/NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua)) return 'inapp';
+    if (/iPhone|iPad|iPod/.test(ua)) {
+      var sa = navigator.standalone === true;
+      try { sa = sa || matchMedia('(display-mode: standalone)').matches; } catch (e) {}
+      return sa ? 'ios-app' : 'ios';
+    }
+    return 'other';
+  }
+  function notifyOnboardSheet(first) {
+    var rs = roomState(); if (!rs) return;
+    if (first) { try { localStorage.setItem(notifyOnboardKey(), String(Date.now())); } catch (e) {} }
+    var kind = uaKind();
+    var rv = Remind.get(App.room) || {};
+    var on = !!rv.on;
+    var perm = ('Notification' in window) ? Notification.permission : 'none';
+    var row = function (n, icon, title, sub, btn) {
+      return '<div class="nob-row"><span class="nob-n">' + n + '</span><div class="nob-t"><b>' + ic(icon, 15) + ' ' + title + '</b><em>' + sub + '</em></div>' + btn + '</div>';
+    };
+    var push = function (n) {
+      return row(n, 'bell', '이 폰 알림 켜기', on ? '켜졌어요 · ' + esc(rv.time || '') + '에 아직이면 알려 줘요' : (perm === 'denied' ? '폰 설정에서 알림이 꺼져 있어요' : '정한 시각에 아직이면 알려 줘요'),
+        on ? '<span class="nob-ok">' + ic('check', 14) + ' 켜짐</span>' : '<button class="gbtn sm" data-act="nob-push">켜기</button>');
+    };
+    var cal = function (n) {
+      return row(n, 'calendar', '캘린더에 30일 넣기', '앱을 닫아도 폰 캘린더가 매일 울려요', '<button class="gbtn sm" data-act="remind-ics">넣기</button>');
+    };
+    var home = function (n, ios) {
+      return row(n, 'home', '홈 화면에 추가', ios ? '공유 → ‘홈 화면에 추가’ · 그 아이콘으로 열면 알림도 와요' : '한 번에 열리고 알림이 더 잘 와요',
+        App.installEvent && !ios ? '<button class="gbtn sm" data-act="install">추가</button>' : '<button class="gbtn sm" data-act="install-guide">방법</button>');
+    };
+    var body;
+    if (kind === 'kakao' || kind === 'inapp') {
+      body = '<p class="nob-warn">' + ic('bell', 14) + ' 지금은 알림을 켤 수 없어요 — 카톡 안에서 연 화면이라서요.</p>' +
+        '<button class="cta" data-act="open-external">' + ic('link', 15) + ' ' + (/iPhone|iPad|iPod/.test(navigator.userAgent || '') ? '사파리로 열기' : '다른 브라우저로 열기') + '</button>' +
+        '<div class="nob-list">' + cal(1) + '</div>';
+    } else if (kind === 'ios') {
+      /* 아이폰 사파리는 홈 화면에 추가한 앱(iOS 16.4+)에서만 기기 알림이 온다 → 캘린더·홈 화면을 먼저 */
+      body = '<div class="nob-list">' + cal(1) + home(2, true) + '</div>' +
+        '<figure class="nob-fig" aria-label="사파리 아래 공유 버튼을 누르고 홈 화면에 추가를 고르는 그림">' +
+          '<div class="nf-bar"><span></span><span class="nf-share">' + ic('share', 16) + '</span><span></span></div>' +
+          '<div class="nf-menu"><span>복사</span><span class="on">홈 화면에 추가 ' + ic('plus', 12) + '</span><span>책갈피 추가</span></div>' +
+          '<figcaption>① 아래 가운데 공유 버튼 → ② ‘홈 화면에 추가’ → ③ 새 아이콘으로 열고 알림 켜기</figcaption>' +
+        '</figure>';
+    } else {
+      body = '<div class="nob-list">' + push(1) + cal(2) + (kind === 'ios-app' ? '' : home(3, false)) + '</div>';
+    }
+    openSheet(
+      '<div class="sheet-head"><h3>' + (first ? '첫 칸 채웠어요 · 내일을 잊지 않게' : '알림 3가지') + '</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+      '<p class="slead">30일을 끝까지 가는 집은 대부분 알림을 하나는 켜 둬요. 하나만 골라도 돼요.</p>' +
+      body + '<div id="spushBox"></div>' +
+      '<button class="ghost" data-act="close">나중에 할게요</button>'
+    );
+    try { V34.fillPushBox(); } catch (e) {}
   }
 
   /* v2.5 : 마일스톤 1회 축하 */
@@ -7628,7 +7803,7 @@
 
   /* ---------------- 액션 ---------------- */
   /* 기록을 남기는 행동 — 미리보기(상대 화면)에서는 막고, 역할에 맞는지 확인 */
-  var WRITE_ACTS = { check: 'challenger', 'submit-check': 'challenger', skip: 'challenger', undo: 'challenger',
+  var WRITE_ACTS = { check: 'challenger', 'submit-check': 'challenger', skip: 'challenger', defer: 'challenger', undo: 'challenger',
     nudge: '*', 'nudge-send': '*', reward: 'sponsor', 'reward-undo': 'sponsor', consent: 'sponsor',
     cheer: 'sponsor', 'cheer-save': 'sponsor', partial: 'sponsor', 'partial-save': 'sponsor',
     received: 'challenger', 'sign-save': '*', 'first-sign-save': 'challenger',
@@ -7636,7 +7811,7 @@
     'amend-send': '*', 'amend-accept': '*', 'amend-reject': '*', 'amend-cancel': '*',
     /* v3.2 */ approve: 'sponsor', 'approve-undo': 'sponsor', 'wish-use': 'sponsor',
     'witness-note': 'witness', 'letter-save': 'challenger',
-    'undo-yes': 'challenger', 'skip-yes': 'challenger', 'reset-room': 'sponsor', 'reset-records': 'sponsor', 'delete-room': 'sponsor' };
+    'undo-yes': 'challenger', 'skip-yes': 'challenger', 'defer-yes': 'challenger', 'reset-room': 'sponsor', 'reset-records': 'sponsor', 'delete-room': 'sponsor' };
 
   async function act(name, el) {
     var d = el ? el.dataset : {};
@@ -7762,6 +7937,7 @@
         break;
       }
       case 'ping': pingSheet(); break;
+      case 'ping-care': pingSheet(true); break;
       case 'ping-quick': {
         var pq = document.getElementById('pingNote');
         if (pq) { pq.value = el.getAttribute('data-note') || ''; pq.focus(); }
@@ -8069,6 +8245,8 @@
       case 'day': daySheet(Number(d.day)); break;
       case 'check': checkSheet(); break;
       case 'skip': skipConfirm(); break;
+      case 'defer': deferConfirm(); break;
+      case 'defer-yes': closeSheet(); deferToday(); break;
       case 'skip-yes': closeSheet(); skipToday(); break;
       case 'undo': undoConfirm(); break;
       case 'undo-yes': undoToday(); break;
@@ -8164,6 +8342,21 @@
       case 'remind-skip': try { localStorage.setItem('jaksim301:remind-skip:' + App.room, '1'); } catch (e) {} render(); break;
       case 'remind-time': saveRemind({ time: d.time }); remindSheet(); break;
       case 'remind-ics': saveRemind({}); Remind.ics(); break;
+      case 'nob-push': {
+        var okn = await Remind.askPermission();
+        saveRemind({ on: true });
+        toast(okn ? '기기 알림을 켰어요 · ' + (Remind.get(App.room).time) + '에 확인해요' : '앱 안에서만 알려 드릴게요', true);
+        notifyOnboardSheet(false);
+        break;
+      }
+      case 'notify-onboard': notifyOnboardSheet(false); break;
+      case 'open-external': {
+        /* 카톡 인앱 → 기본 브라우저(사파리·크롬)로 같은 주소 열기 */
+        var exUrl = location.href;
+        if (App.kakao) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(exUrl);
+        else { try { navigator.clipboard.writeText(exUrl); } catch (e) {} toast('주소를 복사했어요 · ⋮ 메뉴에서 다른 브라우저로 열어 주세요', true); }
+        break;
+      }
       case 'remind-on': {
         var okp = await Remind.askPermission();
         saveRemind({ on: true });
@@ -8452,6 +8645,35 @@
       '<button class="ghost" data-act="close">아니요, 인증할게요</button>'
     );
   }
+  /* v3.9b 킥1 : 오늘 미루기 — 내일(~3일 안) 2칸 */
+  function deferConfirm() {
+    var rs = roomState(); if (!rs || !rs.todayDay) return;
+    if (rs.pendingDefer || rs.skipLeft <= 0 || rs.todayDay.i >= 30) { skipConfirm(); return; }
+    var due = addDays(rs.todayDay.date, 3);
+    openSheet(
+      '<div class="sheet-head"><h3>오늘은 미루고 내일 2칸?</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+      '<ul class="defer-rules">' +
+        '<li><b>내일 2칸</b><span>' + fmtMD(addDays(rs.todayDay.date, 1)) + '~' + fmtMD(due) + ' 중 하루, 인증 한 번으로 오늘 몫까지 2칸</span></li>' +
+        '<li><b>갚으면</b><span>연속 ' + rs.streak + '일 그대로 · 건너뛰기 ' + rs.skipLeft + '번 그대로</span></li>' +
+        '<li><b>못 갚으면</b><span>' + fmtMD(due) + '이 지나면 건너뛰기 1번이 쓰이고 연속이 끊겨요</span></li>' +
+      '</ul>' +
+      '<p class="fineprint">미루기는 한 번에 하나만 걸 수 있어요 · 두 폰 모두 새 버전(3.9)이어야 2칸이 똑같이 보여요</p>' +
+      '<button class="cta" data-act="defer-yes">오늘 미루기 · 내일 2칸</button>' +
+      '<button class="ghost" data-act="close">아니요, 오늘 할게요</button>' +
+      '<button class="linkbtn" data-act="skip">그냥 건너뛰기 (' + rs.skipLeft + '번 남음)</button>'
+    );
+  }
+  function deferToday() {
+    var rs = roomState(); if (!rs || !rs.todayDay) return;
+    if (rs.over) { toast('종료된 계약에는 기록을 더할 수 없어요'); return; }
+    if (rs.pendingDefer) { toast('갚을 미룬 날이 이미 있어요'); return; }
+    if (rs.skipLeft <= 0 || rs.todayDay.i >= 30) { toast('오늘은 미룰 수 없어요'); return; }
+    var d = rs.todayDay.date;
+    Sync.send({ k: 'skip', date: d, defer: 1, due: addDays(d, 3) });
+    Remind.markDone();
+    toast('오늘은 미뤘어요 · 내일 2칸이면 그대로 이어져요', true);
+    try { navigator.vibrate && navigator.vibrate(20); } catch (e) {}
+  }
   function skipToday() {
     var rs = roomState(); if (!rs) return;
     if (rs.over) { toast('종료된 계약에는 기록을 더할 수 없어요'); return; }
@@ -8557,6 +8779,17 @@
       act(el.dataset.act, el);
       return;
     }
+    /* v3.9b P0-4 : 생태계 링크 — 횟수만 남기고 이동 (같은 창 이동은 통계가 나갈 시간을 잠깐 준다) */
+    var eco = e.target.closest ? e.target.closest('a[data-eco]') : null;
+    if (eco) {
+      track('eco_' + eco.getAttribute('data-eco'));
+      if (eco.target !== '_blank') {
+        e.preventDefault();
+        var to = eco.href;
+        setTimeout(function () { location.href = to; }, 180);
+      }
+      return;
+    }
     if (e.target && e.target.id === 'sheet') closeSheet();
   });
 
@@ -8585,7 +8818,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.9.0',
+    VERSION: '3.9.1',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -8825,10 +9058,10 @@
       (App.role === 'challenger' && canWrite() && !(rs.todayDay && rs.todayDay.rec && rs.todayDay.rec.check) ? '<button class="cta sm" data-act="check">' + ic('camera', 15) + ' 지금 인증하기</button>' : '') +
     '</div>';
   }
-  function pingSheet() {
+  function pingSheet(care) {
     var rs = roomState(); if (!rs) return;
     var to = nameOf('challenger');
-    var quick = ['오늘 인증 아직이야', '10분만 하고 자자', '자정 전에 부탁해'];
+    var quick = care ? ['괜찮아, 오늘 한 칸이면 돼', '같이 해 볼까?', '늘 응원하고 있어'] : ['오늘 인증 아직이야', '10분만 하고 자자', '자정 전에 부탁해'];
     openSheet(
       '<div class="sheet-head"><h3>' + esc(to) + '에게 인증 요청</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
       '<p class="slead">잔소리 대신 짧은 요청 한 장을 보내요. ' + esc(to) + ' 화면 위에 카드로 떠요.</p>' +
@@ -9843,7 +10076,7 @@
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       try {
         /* 안심핑#113 : sw.js?v= 는 앱 버전(VERSION)과 같이 올린다 — 캐시 이름 'jaksim301-v<버전>-<자원번호>' 와 짝 */
-        navigator.serviceWorker.register('sw.js?v=50').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=51').then(function (reg) {
           reg.addEventListener('updatefound', function () {
             var nw = reg.installing;
             if (!nw) return;
