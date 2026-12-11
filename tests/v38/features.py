@@ -115,10 +115,10 @@ def main():
         mv = re.search(r"VERSION: '(\d+)\.(\d+)(?:\.(\d+))?'", jsrc)
         qv = re.search(r"app\.js\?v=(\d+)", html).group(1)
         cm = re.search(r"var CACHE = 'jaksim301-v(\d+)-(\d+)'", sw)
-        check("버전 3.8.3 · 자원 v" + qv + " · SW 캐시 v38-" + qv,
+        check("버전 3.8.3 이상 · 자원 v" + qv + " · SW 캐시 v38+-" + qv,
               mv and tuple(int(x or 0) for x in mv.groups()) >= (3, 8, 3)
               and int(qv) >= 52 and f"style.css?v={qv}" in html
-              and cm and cm.group(1) == "38" and cm.group(2) == qv and f"./app.js?v={qv}" in sw,
+              and cm and int(cm.group(1)) >= 38 and cm.group(2) == qv and f"./app.js?v={qv}" in sw,
               (mv and mv.group(0), qv, cm and cm.group(0)))
         check("낮 테마 잠금 코드 제거 (dayUnlocked·unlockDay 없음)",
               "dayUnlocked" not in jsrc and "unlockDay" not in jsrc)

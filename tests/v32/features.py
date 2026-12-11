@@ -76,11 +76,28 @@ def switch_to(pg, room, role):
             pg.wait_for_timeout(700)
 
 
+def sign_first(pg):
+    """v3.9a : 서명 전 아이가 인증하면 1화면 서명 시트가 먼저 뜬다 — 체크 · 서명 · [서명하고 인증하기]"""
+    if not pg.query_selector('[data-act="first-sign-save"]'):
+        return False
+    pg.click('[data-act="first-sign-agree"]')
+    box = pg.query_selector("#sig2").bounding_box()
+    pg.mouse.move(box["x"] + 20, box["y"] + 30)
+    pg.mouse.down()
+    pg.mouse.move(box["x"] + 120, box["y"] + 60, steps=8)
+    pg.mouse.move(box["x"] + 200, box["y"] + 25, steps=8)
+    pg.mouse.up()
+    pg.click('[data-act="first-sign-save"]')
+    pg.wait_for_timeout(700)
+    return True
+
+
 def do_check(pg):
     pg.click('[data-act="check"]')
     pg.wait_for_timeout(300)
     pg.click('[data-act="submit-check"]')
     pg.wait_for_timeout(600)
+    sign_first(pg)
 
 
 def main():
@@ -142,9 +159,18 @@ def main():
         check("증인 열쇠도 기기에 저장", pg.evaluate("!!(JSON.parse(localStorage.getItem('jaksim301:tk:'+window.__jaksim.App.room)||'{}').witness)"))
         check("편지가 계약 이벤트로 저장", pg.evaluate("JSON.parse(localStorage.getItem('jaksim301:ops:'+window.__jaksim.App.room)||'[]').some(o=>o.k==='letter')"))
 
-        # 오늘 인증 → 부모 확인 도장
-        do_check(pg)
+        # 오늘 인증 → (v3.9a 서명 시트) → 부모 확인 도장
+        pg.click('[data-act="check"]')
+        pg.wait_for_timeout(300)
+        pg.click('[data-act="submit-check"]')
+        pg.wait_for_timeout(600)
+        check("v3.9a 서명 전 인증 → 1화면 서명 시트", pg.query_selector('[data-act="first-sign-save"]') is not None)
+        check("v3.9a 서명 시트에 편지 칸 없음", pg.query_selector("#pledgeLetter") is None)
+        sign_first(pg)
+        ops = pg.evaluate("JSON.parse(localStorage.getItem('jaksim301:ops:'+window.__jaksim.App.room)||'[]').map(o=>o.k)")
+        check("v3.9a 서명 → 인증 두 기록 (sign · check)", "sign" in ops and "check" in ops, ops)
         check("아이 오늘 인증 완료", "오늘 인증 완료" in pg.inner_text("#app"))
+        check("v3.9a 서명 후 '아직 서명 전' 띠 없음", "아직 서명 전" not in pg.inner_text("#app"))
         switch_to(pg, room, "sponsor")
         check("부모 화면 확인 도장 카드", pg.query_selector('button[data-act="approve"]') is not None)
         pg.click('button[data-act="approve"]')
@@ -247,6 +273,9 @@ def main():
         # v3.8.4 : 앱의 하루는 한국 시각(KST) 기준 — CI(UTC)에서도 같은 날짜를 쓰도록
         today = (datetime.datetime.utcnow() + datetime.timedelta(hours=9)).date().isoformat()
         ops = [o for o in ops if not (o.get("k") == "check" and o.get("date") == today)]
+        # v3.9a : 서명 게이트가 두 번 누르기 검사를 가리지 않게 — 아이 서명을 미리 넣어 둔다
+        if not any(o.get("k") == "sign" and o.get("role") == "challenger" for o in ops):
+            ops.append({"k": "sign", "role": "challenger", "sig": "data:image/png;base64,iVBORw0KGgo=", "id": "t-sign-dbl", "t": 1})
         pg.evaluate("([k,v])=>localStorage.setItem(k,v)", [f"jaksim301:ops:{room3}", json.dumps(ops)])
         pg.goto(BASE + f"?room={room3}&role=challenger", wait_until="load")
         pg.wait_for_timeout(700)

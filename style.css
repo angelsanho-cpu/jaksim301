@@ -3493,3 +3493,12 @@ html[data-theme="receipt"] .fold-row { border: 0; box-shadow: var(--shadow); bor
 html[data-theme="photo"][data-day="1"] .nudge-banner { background: rgba(49,130,246,0.10); border-color: rgba(30,80,170,0.38); color: #1B3F7A; }
 html[data-theme="photo"][data-day="1"] .nudge-banner.warm .nb-ico { color: #1B5FBF; }
 html[data-theme="photo"][data-day="1"] .stk.st-nice { background: rgba(49,130,246,0.12); color: #17427F; border-color: rgba(30,80,170,0.4); }
+
+/* v3.9a P0-2 : 정산 맨 위 확인 요약 (부모 서명 · 확인 도장 · 보냈다/받았다) */
+.settle-audit { padding: 12px 16px; }
+.settle-audit p { margin: 0; font-size: 13px; line-height: 1.7; color: var(--ink-2); word-break: keep-all; }
+.settle-audit p + p { margin-top: 4px; }
+.settle-audit b { color: var(--ink); font-weight: 700; }
+.settle-audit span { color: var(--ink-3); }
+.settle-audit .sa-mark { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-3); font-weight: 700; }
+.rb-note.pay-states { display: flex; align-items: center; gap: 6px; color: var(--ink-3); }
