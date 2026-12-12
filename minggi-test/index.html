@@ -640,6 +640,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
   function attachRef() {
     if (!REF) return;
     Array.prototype.forEach.call(document.querySelectorAll("#book-cta a[href]"), function (a) {
+      /* v3.9b : 작심삼공일로 돌아가는 링크는 '테스트에서 왔음(ref=test)'을 그대로 둔다 */
+      if (a.id === "cta-jaksim") return;
       try {
         var u = new URL(a.getAttribute("href"), location.href);
         u.searchParams.set("ref", REF);

@@ -361,7 +361,8 @@ def main():
         check("증명서 링크 → 밍기적 테스트 도착 (ref=cert)", "/minggi-test/?ref=cert" in pg.url, pg.url)
         check("eco_test 1건 기록", pg.evaluate("Number(localStorage.getItem('jaksim301:fn:eco_test') || 0)") >= 1)
         back = pg.query_selector("#cta-jaksim")
-        check("테스트 페이지에 작심 역링크", back is not None)
+        check("테스트 페이지에 작심 역링크 (들어온 ref=cert 로 덮지 않고 ref=test 유지)",
+              back is not None and (back.get_attribute("href") or "").endswith("?new=1&adult=1&ref=test"), back and back.get_attribute("href"))
 
         print("[테마 · 좁은 화면]")
         pg.set_viewport_size({"width": 320, "height": 700})
