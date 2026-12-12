@@ -529,7 +529,9 @@
       /* v3.0 */ pings: [], pauses: [], reports: [], rewardPhoto: null,
       /* v3.2 : 부모 확인 도장 · 가족 증인 한마디 · 소원권 사용 · 30일 뒤 편지 */
       approvals: {}, witnessNotes: [], wishUsed: [], letter: null,
-      audit: [] };                                          /* v3.3 : 취소 이력 (안심핑 #11) */
+      audit: [],                                            /* v3.3 : 취소 이력 (안심핑 #11) */
+      /* v3.9c 킥3 : 보류권 (계약당 1회) · 사과로 해제 */
+      hold: null, holdOff: null };
     var decs = {};                 /* v2.6 : 수정 제안에 대한 답(수락/거절) — 제안보다 늦게 정렬돼도 붙는다 */
     var pdec = {};                 /* v3.0 : 3일 쉼표 제안에 대한 답 */
     /* v2.7 : 서버 시각(ts)이 있으면 그걸로 순서를 정한다 — 두 기기 시계가 달라도 '취소'가 '인증'보다 앞서지 않게.
@@ -572,7 +574,9 @@
           src: op.src === 'album' ? 'album' : (op.src === 'cam' ? 'cam' : (op.src === 'camera' ? 'camera' : '')),
           offT: Number(op.offT) || 0,
           /* v3.9b 킥1 : 미룬 날을 갚는 인증 — 그날 2칸 (repay = 미룬 날짜) */
-          n: op.n === 2 && safeDate(op.repay) ? 2 : 1, repay: op.n === 2 ? (safeDate(op.repay) || '') : ''
+          n: op.n === 2 && safeDate(op.repay) ? 2 : 1, repay: op.n === 2 ? (safeDate(op.repay) || '') : '',
+          /* v3.9c 킥2 : 오늘의 물건 (사진 인증에서만, 8자) */
+          item: cleanText(op.item, 8)
         } };
       } else if (op.k === 'skip') {
         var skDate = safeDate(op.date);
@@ -627,6 +631,14 @@
         if (lt) st.letter = { text: lt, t: Number(op.t) || 0, by: op.r || 'challenger' };
       } else if (op.k === 'received') {
         st.received = { t: op.t, amount: Number(op.amount) || 0 };
+      } else if (op.k === 'hold') {
+        /* v3.9c 킥3 : 아이가 그날 확인 도장을 보류 — 계약당 첫 번째만 */
+        var hdDate = safeDate(op.date);
+        if (hdDate && !st.hold) st.hold = { date: hdDate, note: cleanText(op.note, 40), t: Number(op.ts || op.t) || 0 };
+      } else if (op.k === 'hold_off') {
+        /* 부모의 사과 한마디 — 보류한 날짜와 같을 때만, 한 번 */
+        var hoDate = safeDate(op.date);
+        if (st.hold && !st.holdOff && hoDate === st.hold.date) st.holdOff = { note: cleanText(op.note, 40), t: Number(op.ts || op.t) || 0 };
       } else if (op.k === 'amend_propose') {
         var av = (op.v && typeof op.v === 'object') ? op.v : {};
         st.amends.push({
@@ -856,6 +868,8 @@
       allowance: allowance, skipLeft: skipLeft,
       /* v3.9b 킥1 : 갚을 미룬 날(계약당 1개) · 오늘 인증이 2칸이 되는지 */
       pendingDefer: pendingDefer, missRun: missRun,
+      /* v3.9c 킥3 : 보류권 — holdOn = 보류 중(사과 전) */
+      hold: st.hold, holdOff: st.holdOff, holdOn: !!(st.hold && !st.holdOff),
       repayToday: !!(pendingDefer && todayDay && todayDay.date > pendingDefer.date && todayDay.date <= pendingDefer.due),
       streak: streak, bestStreak: best, streakDates: streakDates,
       wishes: wishes, toNextWish: 7 - (wr % 7),
@@ -3383,6 +3397,97 @@
   }
 
   /* v3.3 : 부모도 거는 약속 — 아이만 하는 계약이 아니라는 걸 매일 보이게 */
+  /* v3.9c 킥2 : 오늘의 물건 — 계약 1~30일차마다 하나 (날짜 순번으로 고정 = 두 기기 같음).
+     이미지 인식은 없다 : 부모 눈 + 앨범 배지 + 라벨로 '어제 사진이면 티가 나는' 구조 */
+  var ITEMS = ['숟가락', '신발', '리모컨', '물컵', '시계', '연필', '양말', '베개', '칫솔', '우산',
+    '휴지', '지우개', '모자', '젓가락', '수건', '가방', '동전', '빗', '이불', '냄비',
+    '공책', '가위', '머리끈', '텀블러', '그릇', '달력', '충전기', '인형', '손톱깎이', '열쇠'];
+  function itemOf(i) { return ITEMS[((Math.max(1, Number(i) || 1) - 1) % 30 + 30) % 30]; }
+  function itemToday(rs) {
+    return rs && rs.verifyEff === 'photo' && rs.todayDay ? itemOf(rs.todayDay.i) : '';
+  }
+
+  /* v3.9c 킥3 : 보류권 — 부모가 자기 약속을 어긴 날, 아이가 그날 확인 도장을 보류 (계약당 1회).
+     부모가 사과 한마디를 남기면 풀리고, 그때 도장을 찍을 수 있다. 돈·정산은 건드리지 않는다 */
+  function holdBlock(rs) {
+    if (!rs || !rs.cfg.pledge || rs.beforeStart || isWitness()) return '';
+    var sp = nameOf('sponsor'), kid = nameOf('challenger');
+    var why = '<span class="hd-why">' + esc(sp) + '의 약속 “' + esc(rs.cfg.pledge) + '”' + (rs.hold && rs.hold.note ? ' · ' + esc(rs.hold.note) : '') + '</span>';
+    if (rs.holdOn) {
+      if (App.role === 'sponsor') {
+        return '<section class="card hold-card on fade-up" role="note">' +
+          '<p class="hd-k">' + ic('lock', 14) + ' ' + esc(josa(kid, '이', '가')) + ' ' + fmtMD(rs.hold.date) + ' 도장을 보류했어요</p>' +
+          '<p class="hd-t">이유 : ' + why + '</p>' +
+          '<p class="hd-s">사과 한마디를 남기면 풀리고, 그때 확인 도장을 찍을 수 있어요. 돈·정산은 그대로예요.</p>' +
+          (canWrite() ? '<button class="cta" data-act="holdoff-open">' + ic('heart', 15) + ' 사과 한마디 남기기</button>' : '') +
+        '</section>';
+      }
+      return '<section class="card hold-card on fade-up" role="note">' +
+        '<p class="hd-k">' + ic('lock', 14) + ' ' + fmtMD(rs.hold.date) + ' 도장을 보류했어요</p>' +
+        '<p class="hd-s">' + esc(josa(sp, '이', '가')) + ' 사과 한마디를 남기면 풀려요. 이유 : ' + why + '</p>' +
+      '</section>';
+    }
+    if (rs.hold && rs.holdOff) {
+      /* 풀린 뒤 사흘 동안만 사과 한마디를 보여 준다 */
+      if (rs.over || diffDays(rs.hold.date, rs.today) > 3) return '';
+      return '<p class="hold-done">' + ic('heart', 13) + '<span><b>' + esc(sp) + '의 사과</b> “' + esc(rs.holdOff.note) + '” · ' + fmtMD(rs.hold.date) + ' 보류 풀림</span></p>';
+    }
+    /* 아직 안 썼음 : 아이가 오늘 인증했고, 오늘 도장이 아직이면 보류할 수 있다 */
+    var t = rs.todayDay;
+    if (App.role !== 'challenger' || rs.over || !canWrite() || !t || !(t.rec && t.rec.check) || rs.todayApproved) return '';
+    return '<p class="hold-offer"><span>' + esc(josa(sp, '이', '가')) + ' 오늘 약속을 못 지켰다면</span>' +
+      '<button class="linkbtn" data-act="hold-open">' + ic('lock', 13) + ' 오늘 도장 보류 <em>계약에 1번</em></button></p>';
+  }
+  function holdSheet() {
+    var rs = roomState(); if (!rs || !rs.todayDay) return;
+    if (rs.hold) { toast('보류권은 계약에 한 번만 쓸 수 있어요'); return; }
+    var sp = nameOf('sponsor');
+    openSheet(
+      '<div class="sheet-head"><h3>' + ic('lock', 17) + ' 오늘 도장 보류</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+      '<p class="slead">' + esc(sp) + '의 약속 <b>“' + esc(rs.cfg.pledge) + '”</b>' + josaOnly(rs.cfg.pledge, '을', '를') + ' 오늘 못 지켰다면, 오늘 확인 도장을 잠시 멈춰요.</p>' +
+      '<ul class="defer-rules">' +
+        '<li><b>풀리면</b><span>' + esc(josa(sp, '이', '가')) + ' 사과 한마디를 남기면 풀리고 그때 도장을 찍어요</span></li>' +
+        '<li><b>그대로</b><span>오늘 인증 · 모은 ' + (isTicket(rs) ? '보상 칸' : '돈') + ' · 정산은 바뀌지 않아요</span></li>' +
+        '<li><b>한 번만</b><span>이 계약에서 딱 한 번 쓸 수 있어요</span></li>' +
+      '</ul>' +
+      '<input class="memo-input" id="holdNote" maxlength="40" autocomplete="off" placeholder="무슨 일이 있었는지 (안 써도 돼요)">' +
+      '<button class="cta" data-act="hold-send">' + ic('lock', 15) + ' 오늘 도장 보류하기</button>' +
+      '<button class="ghost" data-act="close">괜찮아요</button>'
+    );
+  }
+  function holdOffSheet() {
+    var rs = roomState(); if (!rs || !rs.holdOn) return;
+    var quick = ['미안해, 약속 못 지켰어', '내일은 꼭 지킬게', '말해 줘서 고마워'];
+    openSheet(
+      '<div class="sheet-head"><h3>' + ic('heart', 17) + ' 사과 한마디</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+      '<p class="slead">' + esc(nameOf('challenger')) + ' 화면에 그대로 보여요. 남기면 ' + fmtMD(rs.hold.date) + ' 보류가 풀려요.</p>' +
+      '<div class="chips">' + quick.map(function (q) { return '<button class="chip" data-act="holdoff-quick" data-note="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' +
+      '<input class="memo-input" id="holdOffNote" maxlength="40" autocomplete="off" placeholder="사과 한마디 (꼭 써 주세요)">' +
+      '<button class="cta" data-act="holdoff-send">사과하고 보류 풀기</button>'
+    );
+  }
+  function sendHold() {
+    var rs = roomState(); if (!rs || !rs.todayDay) return;
+    if (rs.hold) { toast('보류권은 계약에 한 번만 쓸 수 있어요'); return; }
+    if (!rs.cfg.pledge) { toast('부모 약속이 있는 계약에서만 쓸 수 있어요'); return; }
+    if (!(rs.todayDay.rec && rs.todayDay.rec.check)) { toast('오늘 인증한 뒤에 보류할 수 있어요'); return; }
+    var el = document.getElementById('holdNote');
+    Sync.send({ k: 'hold', date: rs.todayDay.date, note: V30.clean(el ? el.value : '', 40) });
+    track('hold');
+    closeSheet();
+    toast('오늘 도장을 보류했어요 · ' + nameOf('sponsor') + ' 화면에 떠요', true);
+  }
+  function sendHoldOff() {
+    var rs = roomState(); if (!rs || !rs.holdOn) return;
+    var el = document.getElementById('holdOffNote');
+    var note = V30.clean(el ? el.value : '', 40);
+    if (!note) { toast('사과 한마디를 써 주세요'); if (el) el.focus(); return; }
+    Sync.send({ k: 'hold_off', date: rs.hold.date, note: note });
+    track('hold_off');
+    closeSheet();
+    toast('보류를 풀었어요 · 이제 확인 도장을 찍을 수 있어요', true);
+  }
+
   function pledgeLine(rs) {
     if (!rs.cfg.pledge || rs.over) return '';
     return '<p class="pledge-line">' + ic('heart', 14) + '<span><b>' + esc(nameOf('sponsor')) + '의 약속</b> ' + esc(rs.cfg.pledge) + '</span></p>';
@@ -3485,12 +3590,14 @@
     var t = rs.todayDay;
     if (!t || !(t.rec && t.rec.check)) return '';
     var done = !!rs.todayApproved;
+    if (rs.holdOn && rs.hold.date === t.date) return '';     /* v3.9c : 보류 중엔 holdBlock 이 대신 보인다 */
+    var item = t.rec.check.item;
     if (App.role === 'sponsor') {
       if (!canWrite()) return '';
       return '<div class="confirm-card' + (done ? ' on' : '') + '" role="group" aria-label="부모 확인 도장">' +
         '<span class="cf-ico">' + ic(done ? 'check' : 'eye', 20) + '</span>' +
         '<div><p class="cf-t">' + (done ? '오늘 인증을 확인했어요' : '오늘 인증, 확인했나요?') + '</p>' +
-          '<p class="cf-d">' + (done ? esc(nameOf('challenger')) + '에게 ‘확인했어요’가 보여요 · 지금까지 ' + rs.approvalCount + '일 확인' : '한 번 누르면 아이 화면에 ‘' + esc(josa(nameOf('sponsor'), '이', '가')) + ' 오늘 인증을 봤어요’가 떠요') + '</p></div>' +
+          '<p class="cf-d">' + (done ? esc(nameOf('challenger')) + '에게 ‘확인했어요’가 보여요 · 지금까지 ' + rs.approvalCount + '일 확인' : (item ? '오늘의 물건 <b>' + esc(item) + '</b>' + josa(item, '이', '가').slice(item.length) + ' 사진에 보이나요? ' : '') + '한 번 누르면 아이 화면에 ‘' + esc(josa(nameOf('sponsor'), '이', '가')) + ' 오늘 인증을 봤어요’가 떠요') + '</p></div>' +
         '<span class="cf-act"><button data-act="' + (done ? 'approve-undo' : 'approve') + '" data-date="' + t.date + '"' + (App.confirmBusy ? ' disabled' : '') + '>' + (done ? '취소' : '확인 도장') + '</button></span>' +
       '</div>';
     }
@@ -3507,6 +3614,8 @@
     var day = null;
     for (var i = 0; i < rs.days.length; i++) if (rs.days[i].date === date) day = rs.days[i];
     if (!day || !(day.rec && day.rec.check)) { toast('인증한 날만 찍을 수 있어요'); return; }
+    /* v3.9c 킥3 : 보류된 날은 사과 한마디가 먼저 */
+    if (!undo && rs.holdOn && rs.hold.date === date) { toast('보류된 날이에요 · 사과 한마디를 먼저 남겨 주세요'); return; }
     App.confirmBusy = true;
     Sync.send({ k: undo ? 'approve_undo' : 'approve', date: date });
     track(undo ? 'approve_undo' : 'approve');
@@ -4398,7 +4507,7 @@
     var stk = ch ? stickerOf(ch.st) : null;
     return '<section class="card sp-card fade-up">' +
       /* v2.7 : 부모 화면에서도 오늘 사진을 바로 본다 (예전에는 보드까지 내려가야 했다) */
-      (hasPh ? '<div class="photo-hero" id="todayPhoto" data-date="' + t.date + '"><span class="glass">' + esc(nameOf('challenger')) + '의 오늘 사진' + (t.rec.check.src === 'album' ? ' · 앨범 · 확인 필요' : '') + '</span></div>' : '') +
+      (hasPh ? '<div class="photo-hero" id="todayPhoto" data-date="' + t.date + '"><span class="glass">' + esc(nameOf('challenger')) + '의 오늘 사진' + (t.rec.check.src === 'album' ? ' · 앨범 · 확인 필요' : '') + (t.rec.check.item ? ' · 물건 ' + esc(t.rec.check.item) : '') + '</span></div>' : '') +
       streakRow(rs) + weekStrip(rs) +
       '<p class="sp-kicker">' + esc(who) + '의 오늘 · ' + t.i + '일차 · ' + fmtMDDOW(t.date) + '</p>' +
       '<div class="sp-ico">' + (isDone ? ic('check', 24) : isSkip ? ic('moon', 22) : ic('clock', 22)) + '</div>' + body +
@@ -4419,6 +4528,8 @@
         '<div><b>' + (isTicket(rs) ? rs.done + '/' + cfg.passDays : won(rs.saved)) + '</b><span>' + (isTicket(rs) ? '보상 칸' : '쌓인 금액') + '</span></div>' +
       '</div>' +
       ((rs.cheerCount || 0) ? '<p class="sp-cheer">' + ic('heart', 12) + ' 보낸 칭찬 ' + rs.cheerCount + '개' + (rs.stickerCount ? ' · 스티커 ' + rs.stickerCount + '개' : '') + '</p>' : '') +
+      /* v3.9c 킥3 : 단톡방용 주간 카드 — 이번 주 1일 이상 채웠을 때만 */
+      (rs.weekDone ? '<button class="gbtn week-one" data-act="week-card-share">' + ic('share', 15) + ' 이번 주 우리 집 1장 <em>' + rs.weekDone + '/' + (rs.weekTotal || 7) + '</em></button>' : '') +
     '</section>';
   }
 
@@ -4435,6 +4546,8 @@
             + (at ? ' · ' + pad(at.getHours()) + ':' + pad(at.getMinutes()) : '');
           /* V32-191 : 부모가 확인한 날은 기록에도 표시 */
           if (rs.approvals && rs.approvals[d.date]) meta += ' · ' + (App.role === 'challenger' ? '부모님 확인' : '확인 도장');
+          if (d.rec.check.item) meta += ' · 물건 ' + esc(d.rec.check.item);
+          if (rs.hold && rs.hold.date === d.date) meta += rs.holdOff ? ' · 보류 → 풀림' : ' · 도장 보류 중';
         }
         return '<div class="tl-item">' +
           '<div class="tl-date"><b>' + pad(dt.getDate()) + '</b>' + (dt.getMonth() + 1) + '월</div>' +
@@ -4666,6 +4779,8 @@
         (alb ? ' · 앨범 사진 <b>' + alb + '일</b>' : '') + ' <span>(인증 ' + rs.done + '일 중)</span></p>');
     }
     if (rs.over || rs.reward || rs.received) lines.push('<p>' + payStateLine(rs) + '</p>');
+    /* v3.9c 킥3 : 보류권 기록 (관계 규칙 — 돈은 그대로) */
+    if (rs.hold) lines.push('<p>' + ic('lock', 12) + ' 보류 <b>1회</b> · 해제 <b>' + (rs.holdOff ? 1 : 0) + '회</b> <span>(' + fmtMD(rs.hold.date) + ')</span></p>');
     if (!lines.length) return '';
     return '<section class="card settle-audit fade-up" aria-label="확인 기록">' + lines.join('') + '</section>';
   }
@@ -5117,7 +5232,7 @@
       (App.tab === 'today' ? amendToday(rs) : '') +
       (App.tab === 'today' ? remindPrompt(rs) : '') +
       (App.tab === 'today'
-        ? pingBanner(rs) + V34.viewsLine() + pauseBlock(rs) + (App.role === 'challenger' ? yesterdayLine(rs) + todayBlock(rs) + nudgeBanner(rs) : nudgeBanner(rs) + yesterdayLine(rs) + todayBlock(rs)) + letterToday(rs) + pledgeLine(rs) + confirmCard(rs) +
+        ? pingBanner(rs) + V34.viewsLine() + pauseBlock(rs) + (App.role === 'challenger' ? yesterdayLine(rs) + todayBlock(rs) + nudgeBanner(rs) : nudgeBanner(rs) + yesterdayLine(rs) + todayBlock(rs)) + letterToday(rs) + pledgeLine(rs) + holdBlock(rs) + confirmCard(rs) +
           weekCard(rs) +   /* v3.7.3 : 일요일 주간 카드가 오늘 할 일(인증·찌르기)을 화면 밖으로 밀어내서 아래로 */
           milestoneRow(rs) + teamCard(rs) + sevenDayInvite(rs) +
           (isR() ? growCard(rs) + receiptToday(rs) : potBlock(rs) + growCard(rs) + photoBoardCard(rs))
@@ -5721,6 +5836,8 @@
     openSheet(
       '<div class="sheet-head"><h3>' + (isR() ? '오늘 도장 찍기' : '오늘의 인증') + '</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
       '<p class="slead">' + (isTicket(rs) ? (needPhoto ? '사진 한 장을 남기면 보상 칸이 한 칸 열려요.' : '누르면 바로 보상 칸이 한 칸 열려요.') : (needPhoto ? '사진 한 장을 남기면 ' + won(cfg.perDay) + '원이 쌓여요.' : '누르면 바로 ' + won(cfg.perDay) + '원이 쌓여요.')) + '</p>' +
+      (photoOk && itemToday(rs)
+        ? '<p class="item-chip">' + ic('eye', 14) + ' 오늘의 물건 · <b>' + esc(itemToday(rs)) + '</b><span>사진 한쪽에 같이 찍어요</span></p>' : '') +
       (photoOk
         ? '<div class="shot-guide">' + ic('camera', 14) + '<span><b>이렇게 찍어요</b> ' + esc(guideSteps(rs)[0]) + '</span></div>' : '') +
       (photoOk
@@ -5836,6 +5953,7 @@
       if (offNow) checkOp.offT = Date.now();
       /* v3.9b 킥1 : 미룬 날이 기한 안이면 오늘 인증이 2칸 (repay = 미룬 날) */
       var repayD = rs.repayToday ? rs.pendingDefer.date : '';
+      if (App.pendingPhoto && itemToday(rs)) checkOp.item = itemToday(rs);   /* v3.9c 킥2 */
       if (repayD) { checkOp.n = 2; checkOp.repay = repayD; }
       Sync.send(checkOp);
       Remind.markDone();
@@ -6875,6 +6993,90 @@
   }
 
   /* ---------------- 중간 자랑 카드 · 영수증 PNG (v2.5 · v3.8.2 J1) ---------------- */
+  /* v3.9c 킥3 : 이번 주 우리 집 1장 — 단톡방에 올릴 주간 카드 (이번 주 n/7 · 연속 · 사진 1장 · QR ?ref=week).
+     makeProgressCard 의 그리기 부품(배경·글자·사진·QR 띠)을 그대로 쓴다 */
+  async function makeWeekCard(share) {
+    var rs = roomState(); if (!rs) return;
+    var cfg = rs.cfg;
+    toast('이번 주 카드를 그리는 중…');
+    try { await document.fonts.ready; } catch (e) {}
+    try { await qrReady('week'); } catch (e) {}
+    var imgs = await collectPhotos(rs);
+    var W = 1080, H = 1350;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    var R = isR();
+    var ink = R ? '#15120E' : '#F5F7FA', sub = R ? '#7A7164' : '#8A94A6', accent = R ? '#B5342A' : '#C8FF00';
+    if (R) { x.fillStyle = '#E7E1D4'; x.fillRect(0, 0, W, H); x.fillStyle = '#FBF8F0'; x.fillRect(54, 48, W - 108, H - 96); }
+    else {
+      x.fillStyle = '#07080B'; x.fillRect(0, 0, W, H);
+      var g = x.createRadialGradient(900, 90, 20, 900, 90, 640);
+      g.addColorStop(0, 'rgba(49,130,246,0.32)'); g.addColorStop(1, 'rgba(49,130,246,0)');
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+    }
+    spaced(x, R ? 'THIS WEEK' : '이번 주 우리 집', W / 2, 140, R ? 10 : 12, '800 30px ' + (R ? MONO : FONT), accent);
+    x.textAlign = 'center';
+    x.fillStyle = ink; x.font = '900 52px ' + FONT;
+    var lines = wrapLines(x, cfg.goal, 860);
+    lines.slice(0, 2).forEach(function (l, i) { x.fillText(l, W / 2, 226 + i * 62); });
+    var ty = 226 + (Math.min(2, lines.length) - 1) * 62;
+    x.fillStyle = sub; x.font = '700 28px ' + FONT;
+    x.fillText(nameOf2(cfg, 'challenger') + '의 30일 약속 · ' + rs.dLabel, W / 2, ty + 58);
+
+    /* 이번 주 7칸 */
+    var week = [];
+    for (var i = 6; i >= 0; i--) {
+      var k = addDays(rs.today, -i), d = null;
+      for (var j = 0; j < rs.days.length; j++) if (rs.days[j].date === k) { d = rs.days[j]; break; }
+      week.push({ date: k, d: d });
+    }
+    var cell = 120, gap = 14, gx = (W - (7 * cell + 6 * gap)) / 2, gy = ty + 110;
+    var photoDay = null;
+    week.forEach(function (w, n) {
+      var X = gx + n * (cell + gap), d = w.d;
+      var ok = d && d.rec && d.rec.check, sk = d && d.rec && d.rec.skip;
+      if (ok && imgs[d.date]) photoDay = d;
+      x.save(); roundRect(x, X, gy, cell, cell, R ? 6 : 18); x.clip();
+      x.fillStyle = ok ? (R ? '#EDE6D7' : '#242B14') : (R ? '#F3EEE2' : '#12151B'); x.fillRect(X, gy, cell, cell);
+      x.restore();
+      x.fillStyle = ok ? accent : sub; x.font = '900 44px ' + FONT;
+      x.fillText(ok ? (d.rec.check.n === 2 ? '2' : '✓') : sk ? '–' : !d ? '·' : (w.date < rs.today ? '✕' : '·'), X + cell / 2, gy + 70);
+      x.fillStyle = sub; x.font = '700 22px ' + FONT;
+      x.fillText(DOW[parseKey(w.date).getDay()], X + cell / 2, gy + cell + 34);
+    });
+
+    /* 큰 숫자 3개 */
+    var sy = gy + cell + 130;
+    [[rs.weekDone + '/' + (rs.weekTotal || 7), '이번 주 인증'], [rs.streak + '일', '지금 연속'], [rs.done + '/' + cfg.passDays, '30일 중 채운 날']].forEach(function (s2, n) {
+      var cx = [W * 0.2, W * 0.5, W * 0.8][n];
+      x.fillStyle = n === 0 ? accent : ink; x.font = '900 56px ' + FONT; x.fillText(s2[0], cx, sy);
+      x.fillStyle = sub; x.font = '700 24px ' + FONT; x.fillText(s2[1], cx, sy + 40);
+    });
+
+    /* 이번 주 사진 1장 (가장 최근) — 없으면 응원 문구 */
+    var py = sy + 86, ph = H - 230 - py;
+    if (photoDay) {
+      x.save(); roundRect(x, 120, py, W - 240, ph, R ? 6 : 24); x.clip();
+      drawCover(x, imgs[photoDay.date], 120, py, W - 240, ph);
+      /* 밝은 사진에서도 날짜·물건 글자가 읽히게 아래쪽만 어둡게 */
+      var gr = x.createLinearGradient(0, py + ph - 110, 0, py + ph);
+      gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.6)');
+      x.fillStyle = gr; x.fillRect(120, py + ph - 110, W - 240, 110);
+      x.restore();
+      x.textAlign = 'left'; x.fillStyle = '#FFFFFF'; x.font = '800 24px ' + FONT;
+      x.fillText(fmtMD(photoDay.date) + (photoDay.rec.check.item ? ' · 오늘의 물건 ' + photoDay.rec.check.item : ''), 144, py + ph - 24);
+      x.textAlign = 'center';
+    } else {
+      x.fillStyle = sub; x.font = '700 30px ' + FONT;
+      x.fillText(clipText(x, summaryLine(rs), 860), W / 2, py + ph / 2);
+    }
+    drawProofFooter(x, { W: W, y: H - 186, qr: 120, dark: !R, ref: 'week', note: '우리 집도 30일 계약서 (무료 · 가입 없음)' });
+    var fname = '작심삼공일_이번주_' + fileNameSafe(cfg.goal) + '_' + App.todayKey + '.png';
+    track('week_card');
+    if (share) shareCanvas(c, fname);
+    else downloadCanvas(c, fname);
+  }
+
   async function makeProgressCard(share, ref) {
     var rs = roomState(); if (!rs) return;
     var cfg = rs.cfg;
@@ -7366,7 +7568,7 @@
   /* 서비스 QR — 같은 오리진 정적 파일(qr-*.png)이라 canvas가 오염되지 않는다 */
   /* v3.8.2 J1 : 이미지 종류마다 다른 유입 꼬리표 — 증명서·영수증·자랑 카드·계약서 중
      어느 카드가 새 계약을 데려오는지 따로 센다 (모두 ?ref=cert 같은 정적 QR) */
-  var PROOF_REFS = { cert: 1, receipt: 1, brag: 1, contract: 1 };
+  var PROOF_REFS = { cert: 1, receipt: 1, brag: 1, contract: 1, week: 1 };   /* v3.9c : 이번 주 1장 ?ref=week */
   var QR_IMGS = {}, QR_LOADS = {};
   function qrReady(ref) {
     var k = PROOF_REFS[ref] ? ref : 'cert';
@@ -7811,7 +8013,7 @@
     'amend-send': '*', 'amend-accept': '*', 'amend-reject': '*', 'amend-cancel': '*',
     /* v3.2 */ approve: 'sponsor', 'approve-undo': 'sponsor', 'wish-use': 'sponsor',
     'witness-note': 'witness', 'letter-save': 'challenger',
-    'undo-yes': 'challenger', 'skip-yes': 'challenger', 'defer-yes': 'challenger', 'reset-room': 'sponsor', 'reset-records': 'sponsor', 'delete-room': 'sponsor' };
+    'undo-yes': 'challenger', 'skip-yes': 'challenger', 'defer-yes': 'challenger', 'hold-send': 'challenger', 'holdoff-send': 'sponsor', 'reset-room': 'sponsor', 'reset-records': 'sponsor', 'delete-room': 'sponsor' };
 
   async function act(name, el) {
     var d = el ? el.dataset : {};
@@ -8246,6 +8448,13 @@
       case 'check': checkSheet(); break;
       case 'skip': skipConfirm(); break;
       case 'defer': deferConfirm(); break;
+      case 'hold-open': holdSheet(); break;
+      case 'hold-send': sendHold(); break;
+      case 'holdoff-open': holdOffSheet(); break;
+      case 'holdoff-quick': { var hq = document.getElementById('holdOffNote'); if (hq) { hq.value = el.getAttribute('data-note') || ''; hq.focus(); } break; }
+      case 'holdoff-send': sendHoldOff(); break;
+      case 'week-card-save': makeWeekCard(false); break;
+      case 'week-card-share': makeWeekCard(true); break;
       case 'defer-yes': closeSheet(); deferToday(); break;
       case 'skip-yes': closeSheet(); skipToday(); break;
       case 'undo': undoConfirm(); break;
@@ -8818,7 +9027,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.9.1',
+    VERSION: '3.9.2',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -9126,6 +9335,9 @@
     else if (/양치|씻|물/.test(g)) rows = ['세면대·물컵이 보이게', '얼굴은 안 나와도 괜찮아요', '거울에 오늘 날짜가 비치면 좋아요'];
     else if (/일기|쓰기|글/.test(g)) rows = ['오늘 쓴 글의 마지막 줄', '노트 전체가 보이게 한 장', '손이 가리지 않게 위에서'];
     else rows = ['오늘 한 일이 한눈에 보이게', '날짜·시각이 사진에 남아요', '밝은 곳에서 한 장이면 충분해요'];
+    /* v3.9c 킥2 : 오늘의 물건을 첫 줄에 */
+    var it = itemToday(rs);
+    if (it) rows = [josa(it, '이', '가') + ' 사진에 함께 보이게'].concat(rows.slice(0, 2));
     return rows;
   }
   function guideSheet() {
@@ -9776,7 +9988,9 @@
       '<div class="sheet-head"><h3>' + ic('calendar', 17) + ' 이번 주 카드</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
       '<p class="slead">' + esc(rs.cfg.goal) + ' · ' + rs.weekDone + '/' + rs.weekTotal + '일 · ' + (isTicket(rs) ? '보상 칸 ' + rs.done + '/' + rs.cfg.passDays : '이번 주 <span class="nw">' + won(rs.weekDone * rs.cfg.perDay) + '원</span>') + '</p>' +
       '<div class="week-box">' + rows + '</div>' +
-      '<button class="cta" data-act="share-card-save">' + ic('save', 16) + ' 자랑 카드로 저장</button>' +
+      '<button class="cta" data-act="week-card-share">' + ic('share', 16) + ' 이번 주 우리 집 1장 · 카톡 공유</button>' +
+      '<button class="gbtn" data-act="week-card-save">' + ic('save', 15) + ' 이미지로 저장</button>' +
+      '<button class="linkbtn" data-act="share-card-save">' + ic('save', 13) + ' 30일 자랑 카드로 저장</button>' +
       '<p class="fineprint">일요일마다 오늘 탭 위에 이 카드가 떠요.</p>'
     );
   }
@@ -10076,7 +10290,7 @@
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       try {
         /* 안심핑#113 : sw.js?v= 는 앱 버전(VERSION)과 같이 올린다 — 캐시 이름 'jaksim301-v<버전>-<자원번호>' 와 짝 */
-        navigator.serviceWorker.register('sw.js?v=51').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=52').then(function (reg) {
           reg.addEventListener('updatefound', function () {
             var nw = reg.installing;
             if (!nw) return;

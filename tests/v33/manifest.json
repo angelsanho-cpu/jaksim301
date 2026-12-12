@@ -1085,7 +1085,13 @@
    "area": "기록",
    "title": "취소 이력 상태",
    "file": "app.js",
-   "probe": "audit: [] };"
+   "probe": "audit: [] };",
+   "next": {
+    "ver": "v3.9.2",
+    "file": "app.js",
+    "probe": "audit: [],                                            /* v3.3 : 취소 이력 (안심핑 #11) */",
+    "why": "v3.9c 보류권 상태(hold·holdOff)를 같은 초기값 뒤에 추가"
+   }
   },
   {
    "id": "V33-148",
@@ -1293,10 +1299,10 @@
    "file": "app.js",
    "probe": "todayBlock(rs) + pledgeLine(rs) + confirmCard(rs)",
    "next": {
-    "ver": "v3.7.3",
+    "ver": "v3.9.2",
     "file": "app.js",
-    "probe": "todayBlock(rs) + nudgeBanner(rs) : nudgeBanner(rs) + yesterdayLine(rs) + todayBlock(rs)) + letterToday(rs) + pledgeLine(rs) + confirmCard(rs)",
-    "why": "v3.7.3 체험 피드백 반영으로 문구·배치 변경"
+    "probe": "letterToday(rs) + pledgeLine(rs) + holdBlock(rs) + confirmCard(rs)",
+    "why": "v3.9c 보류권 카드를 약속 한 줄과 확인 도장 사이에 넣음"
    }
   },
   {
@@ -1762,7 +1768,7 @@
    "probe": "VERSION: '3.3',",
    "next": {
     "file": "app.js",
-    "probe": "VERSION: '3.9.1'",
+    "probe": "VERSION: '3.9.2'",
     "why": "버전은 v3.8.4 에서 올라감"
    }
   },
@@ -1774,7 +1780,7 @@
    "probe": "app.js?v=38",
    "next": {
     "file": "index.html",
-    "probe": "app.js?v=57",
+    "probe": "app.js?v=58",
     "why": "버전은 v3.8.4 에서 올라감"
    }
   },
@@ -1786,7 +1792,7 @@
    "probe": "style.css?v=38",
    "next": {
     "file": "index.html",
-    "probe": "style.css?v=57",
+    "probe": "style.css?v=58",
     "why": "버전은 v3.8.4 에서 올라감"
    }
   },
@@ -1798,7 +1804,7 @@
    "probe": "jaksim301-v33-38",
    "next": {
     "file": "sw.js",
-    "probe": "jaksim301-v39-57",
+    "probe": "jaksim301-v39-58",
     "why": "버전은 v3.8.4 에서 올라감"
    }
   },

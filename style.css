@@ -3550,3 +3550,25 @@ html[data-theme="receipt"] .eco-link { border-radius: 3px; border-style: dashed;
 .eco-link .mi-t em, .menu-item.eco .mi-t em { display: block; margin-top: 1px; font-style: normal; font-weight: 500; font-size: 12px; color: var(--ink-3); }
 .eco-link .mi-ar { display: flex; color: var(--ink-3); }
 a.menu-item.eco { text-decoration: none; color: inherit; }
+
+/* v3.9c 킥2 : 오늘의 물건 */
+.item-chip { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 0 12px; padding: 9px 12px; border-radius: 12px; border: 1px dashed var(--line-2); font-size: 13.5px; color: var(--ink-2); word-break: keep-all; }
+.item-chip b { color: var(--ink); font-weight: 800; }
+.item-chip span { color: var(--ink-3); font-size: 12.5px; }
+html[data-theme="receipt"] .item-chip { border-radius: 3px; }
+
+/* v3.9c 킥3 : 보류권 */
+.hold-card { padding: 14px 16px; border: 1.5px solid var(--line-2); }
+.hold-card .hd-k { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); word-break: keep-all; }
+.hold-card .hd-t { margin: 6px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); word-break: keep-all; }
+.hold-card .hd-s { margin: 6px 0 0; font-size: 13px; line-height: 1.6; color: var(--ink-3); word-break: keep-all; }
+.hold-card .hd-why { color: var(--ink-2); overflow-wrap: anywhere; }
+.hold-card .cta { margin-top: 12px; }
+.hold-done { display: flex; align-items: flex-start; gap: 6px; margin: 10px 2px 0; font-size: 13px; line-height: 1.6; color: var(--ink-2); word-break: keep-all; overflow-wrap: anywhere; }
+.hold-done b { color: var(--ink); }
+.hold-offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; margin: 10px 2px 0; font-size: 12.5px; color: var(--ink-3); word-break: keep-all; }
+.hold-offer .linkbtn em { font-style: normal; color: var(--ink-3); font-weight: 500; margin-left: 2px; }
+
+/* v3.9c 킥3 : 이번 주 우리 집 1장 */
+.sp-card .gbtn.week-one { width: 100%; margin-top: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.sp-card .gbtn.week-one em { font-style: normal; color: var(--ink-3); font-weight: 700; }
