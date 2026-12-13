@@ -10576,6 +10576,27 @@
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       try {
         /* 안심핑#113 : sw.js?v= 는 앱 버전(VERSION)과 같이 올린다 — 캐시 이름 'jaksim301-v<버전>-<자원번호>' 와 짝 */
+        /* v3.9.4 : 새 워커는 설치 즉시 넘겨받는다(skipWaiting) — 'installed'·waiting 을 못 보고 지나가도
+           옛 워커가 이 화면을 맡고 있었다면 교체 순간(controllerchange)에 안내한다. 첫 설치는 안내하지 않는다 */
+        var hadCtl = !!navigator.serviceWorker.controller;
+        /* 새로고침 도중에 교체가 끝나 버리면 이벤트를 하나도 못 본다 — 이 화면의 파일 번호(app.js?v=)보다
+           새 캐시가 있으면 새 버전이 준비된 것 */
+        var newerCache = function () {
+          try {
+            var sc = document.querySelector('script[src*="app.js?v="]');
+            var mine = sc ? +((sc.getAttribute('src').match(/app\.js\?v=(\d+)/) || [])[1] || 0) : 0;
+            if (!mine || !window.caches) return;
+            caches.keys().then(function (ks) {
+              var newer = ks.some(function (k) { var m = k.match(/^jaksim301-v[0-9a-z]+-(\d+)(.*)$/); return m && (+m[1] > mine || (+m[1] === mine && m[2])); });
+              if (newer && !App.updateReady) { App.updateReady = true; render(); }
+            }).catch(function () {});
+          } catch (e) {}
+        };
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (hadCtl && !App.updateReady) { App.updateReady = true; render(); }
+          newerCache();
+        });
+        setTimeout(newerCache, 1500);
         navigator.serviceWorker.register('sw.js?v=54').then(function (reg) {
           function watch(nw) {
             if (!nw) return;
