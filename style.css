@@ -3572,3 +3572,21 @@ html[data-theme="receipt"] .item-chip { border-radius: 3px; }
 /* v3.9c 킥3 : 이번 주 우리 집 1장 */
 .sp-card .gbtn.week-one { width: 100%; margin-top: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .sp-card .gbtn.week-one em { font-style: normal; color: var(--ink-3); font-weight: 700; }
+
+/* v3.9.3 킬러 테스트 P0-1 : 카톡 인앱 덮개 · 알림 안 됨 */
+.kakao-gate { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,0.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.kakao-gate .kg-card { width: 100%; max-width: 380px; padding: 22px 18px 16px; border-radius: 20px; background: var(--bg-2, var(--bg)); border: 1px solid var(--line); text-align: center; color: var(--ink); }
+html[data-theme="receipt"] .kakao-gate .kg-card { border-radius: 4px; }
+.kakao-gate .kg-ico { display: inline-flex; padding: 10px; border-radius: 999px; background: rgba(254,229,0,0.18); color: var(--ink); }
+.kakao-gate h2 { margin: 10px 0 6px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.kakao-gate p { margin: 0 0 14px; font-size: 14px; line-height: 1.6; color: var(--ink-2); word-break: keep-all; }
+.kakao-gate .cta, .kakao-gate .gbtn { width: 100%; margin: 0 0 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.kakao-gate .linkbtn { margin-top: 2px; }
+.kakao-gate .kg-fine { margin: 8px 0 0; font-size: 12px; color: var(--ink-3); }
+.kakao-bar .linkbtn { padding: 0; font-size: 13px; font-weight: 700; text-decoration: underline; }
+.nob-no-t { color: var(--ink-2); }
+
+/* v3.9.3 킬러 테스트 P0-2 : 증인 화면 글자 크기 — 첫 블록 대신 아래 설정 한 줄 */
+.wset { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 2px 0; font-size: 13px; color: var(--ink-3); }
+.wset > span { display: inline-flex; align-items: center; gap: 5px; }
+.wset .chips { display: flex; gap: 6px; flex-wrap: wrap; }

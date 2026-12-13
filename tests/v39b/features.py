@@ -165,7 +165,11 @@ def main():
         check("첫 인증 직후 온보딩 시트", len(rows) == 3, len(rows))
         txt = pg.inner_text("#sheet") if pg.query_selector("#sheet") else ""
         check("① 알림 켜기 ② 캘린더 ③ 홈 화면 순서", txt.find("이 폰 알림 켜기") < txt.find("캘린더에 30일") < txt.find("홈 화면에 추가"), txt[:200])
-        check("기존 부품 연결 (nob-push · remind-ics · install-guide)", all(pg.query_selector(f'#sheet [data-act="{a}"]') for a in ("nob-push", "remind-ics")) and bool(pg.query_selector('#sheet [data-act="install-guide"], #sheet [data-act="install"]')))
+        # v3.9.3 : 권한이 거부된 브라우저(헤드리스 기본)면 ① 줄은 '켜기' 대신 '이 폰에선 알림이 안 돼요 · 캘린더에 넣기'
+        check("기존 부품 연결 (nob-push 또는 거부 안내 · remind-ics · install-guide)",
+              (pg.query_selector('#sheet [data-act="nob-push"]') is not None or "이 폰에선 알림이 안 돼요" in pg.inner_text("#sheet"))
+              and pg.query_selector('#sheet [data-act="remind-ics"]') is not None
+              and bool(pg.query_selector('#sheet [data-act="install-guide"], #sheet [data-act="install"]')))
         check("방마다 1회 키 저장", bool(pg.evaluate(f"localStorage.getItem('jaksim301:notify-onboard:{room}')")))
         shot(pg, "b01-onboard-android")
         click(pg, '#sheet [data-act="close"]'); pg.wait_for_timeout(300)
@@ -200,12 +204,15 @@ def main():
         o3.append({"k": "sign", "id": "k-sign", "t": 1700000000000, "role": "challenger", "sig": "data:image/png;base64,AAAA"})
         set_ops(pgk, roomk, o3)
         as_role(pgk, roomk, "challenger")
-        click(pgk, '[data-act="check"]'); pgk.wait_for_timeout(350)
-        click(pgk, '[data-act="submit-check"]'); pgk.wait_for_timeout(1400)
-        tk = pgk.inner_text("#sheet") if pgk.query_selector("#sheet") else ""
-        check("카톡 인앱 : '지금은 알림을 켤 수 없어요'", "지금은 알림을 켤 수 없어요" in tk, tk[:160])
-        check("카톡 인앱 : 다른 브라우저로 열기 버튼", pgk.query_selector('#sheet [data-act="open-external"]') is not None)
-        shot(pgk, "b03-onboard-kakao")
+        # v3.9.3 : 카톡 인앱은 첫 화면을 덮는 [브라우저로 열기] 카드 + 인증 잠금
+        gate = pgk.query_selector(".kakao-gate")
+        check("카톡 인앱 : 첫 화면 덮개 카드 [브라우저로 열기]", gate is not None and pgk.query_selector('.kakao-gate [data-act="open-external"]') is not None)
+        shot(pgk, "b03-kakao-gate")
+        click(pgk, '[data-act="kakao-stay"]'); pgk.wait_for_timeout(300)
+        check("카톡 인앱 : 둘러보기 → 덮개 접고 얇은 줄", pgk.query_selector(".kakao-gate") is None and pgk.query_selector(".kakao-bar") is not None)
+        click(pgk, '[data-act="check"]'); pgk.wait_for_timeout(400)
+        check("카톡 인앱 : 인증 잠금 (시트 없음 · 기록 없음 · 덮개 다시)", pgk.query_selector('#sheet [data-act="submit-check"]') is None
+              and not any(o.get("k") == "check" for o in ops_of(pgk, roomk)) and pgk.query_selector(".kakao-gate") is not None)
 
         # ---------------- P0-3 이틀 결석 카드 ----------------
         print("[P0-3 이틀 결석 카드]")
@@ -308,7 +315,7 @@ def main():
         check("기한 지난 미룸은 '건너뜀'", "건너뜀" in lab and "미룸" not in lab, lab)
         click(pg, '.today-card [data-act="defer"]'); pg.wait_for_timeout(300)
         st = pg.inner_text("#sheet") if pg.query_selector("#sheet") else ""
-        m = re.search(r"그냥 건너뛰기 \((\d+)번 남음\)", st)
+        m = re.search(r"건너뛰기 (\d+)번 그대로", st)   # v3.9.3 : '그냥 건너뛰기' 버튼을 뺐다 — 규칙 줄의 남은 횟수
         check("건너뛰기 1번 차감 (여유 3 → 2)", m is not None and m.group(1) == "2", st[:240])
         click(pg, '#sheet [data-act="close"]'); pg.wait_for_timeout(200)
         sr = pg.inner_text(".streak-row") if pg.query_selector(".streak-row") else ""
@@ -328,7 +335,7 @@ def main():
         click(pg, '[data-act="tab"][data-tab="settle"]'); pg.wait_for_timeout(500)
         a_test = pg.query_selector('a[data-eco="test"]')
         a_ch = pg.query_selector('a[data-eco="chores"]')
-        check("증명서 카드 아래 : minggi-test/?ref=cert", a_test is not None and a_test.get_attribute("href") == "minggi-test/?ref=cert")
+        check("v3.9.3 계약 진행 중엔 외부 테스트 링크 없음", a_test is None)
         check("정산 하단 : chores/?ref=settle", a_ch is not None and a_ch.get_attribute("href") == "chores/?ref=settle")
         if a_test:
             a_test.scroll_into_view_if_needed()
@@ -354,8 +361,17 @@ def main():
         check("정산 링크 → 맞춤도 도착 (ref=settle)", "/chores/?ref=settle" in pg.url, pg.url)
         after = pg.evaluate("Number(localStorage.getItem('jaksim301:fn:eco_chores') || 0)")
         check("eco_chores 1건 기록", after == before + 1, (before, after))
-        pg.goto(BASE + f"?room={room4}&role=sponsor&theme=photo", wait_until="load"); pg.wait_for_timeout(1200)
-        click(pg, '[data-act="tab"][data-tab="settle"]'); pg.wait_for_timeout(400)
+        # 끝난 계약에서만 테스트 링크 (실제 페이지 이름으로)
+        pg.goto(BASE + "?theme=photo", wait_until="load"); pg.wait_for_timeout(600)
+        room_over = make_room(pg)
+        seed(pg, room_over, -31, [{"k": "check", "date": dkey(-31 + i)} for i in range(28)])
+        as_role(pg, room_over, "sponsor")
+        click(pg, '[data-act="tab"][data-tab="settle"]'); pg.wait_for_timeout(500)
+        a_test = pg.query_selector('a[data-eco="test"]')
+        check("끝난 계약 : 증명서 아래 minggi-test/?ref=cert (직장인 다이어트 루틴)", a_test is not None and a_test.get_attribute("href") == "minggi-test/?ref=cert" and "다이어트 루틴" in a_test.inner_text(), a_test and a_test.inner_text())
+        if a_test:
+            a_test.scroll_into_view_if_needed()
+            shot(pg, "b12-eco-cert-over")
         pg.click('a[data-eco="test"]')
         pg.wait_for_url("**/minggi-test/**", timeout=8000)
         check("증명서 링크 → 밍기적 테스트 도착 (ref=cert)", "/minggi-test/?ref=cert" in pg.url, pg.url)

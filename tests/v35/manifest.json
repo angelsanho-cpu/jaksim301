@@ -8,7 +8,7 @@
    "probe": "VERSION: '3.5'",
    "next": {
     "file": "app.js",
-    "probe": "VERSION: '3.9.2'",
+    "probe": "VERSION: '3.9.3'",
     "why": "버전은 v3.7 에서 올라감"
    }
   },
@@ -19,7 +19,7 @@
    "probe": "app.js?v=42",
    "next": {
     "file": "index.html",
-    "probe": "app.js?v=58",
+    "probe": "app.js?v=59",
     "why": "버전은 v3.7.4 에서 올라감"
    }
   },
@@ -30,7 +30,7 @@
    "probe": "style.css?v=42",
    "next": {
     "file": "index.html",
-    "probe": "style.css?v=58",
+    "probe": "style.css?v=59",
     "why": "버전은 v3.7.4 에서 올라감"
    }
   },
@@ -41,7 +41,7 @@
    "probe": "jaksim301-v35-42",
    "next": {
     "file": "sw.js",
-    "probe": "jaksim301-v39-58",
+    "probe": "jaksim301-v39-59",
     "why": "버전은 v3.7.4 에서 올라감"
    }
   },
@@ -70,7 +70,7 @@
    "next": {
     "ver": "v3.6",
     "file": "README.md",
-    "probe": "# 작심삼공일 (jaksim301) — v3.9.2"
+    "probe": "# 작심삼공일 (jaksim301) — v3.9.3"
    }
   },
   {
@@ -729,9 +729,10 @@
    "file": "app.js",
    "probe": "아직 증인이 없어요. 아래에 호칭을 적고 링크를 만들면",
    "next": {
+    "ver": "v3.9.3",
     "file": "app.js",
-    "probe": "'<p class=\"empty-note\">아직 증인이 없어요. 아래에 호칭(예: 할머니)을 적고 링크를 만들어 보내세요.</p>'",
-    "why": "v3.7 최종 검토에서 문구 정리"
+    "probe": "'<p class=\"empty-note\">아직 증인이 없어요. 아래에 호칭(예: 이모)을 적고 링크를 만들어 보내세요.</p>'",
+    "why": "v3.9.3 라이브 킬러 테스트 P0-2 : 증인 화면 글자 크기는 아래 설정 한 줄로, 호칭 고정 문구는 일반 문구로"
    }
   },
   {

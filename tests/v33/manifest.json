@@ -774,7 +774,13 @@
    "area": "증인",
    "title": "증인 첫 화면 글자 크기 묻기 (#23)",
    "file": "app.js",
-   "probe": "글자를 얼마나 크게 볼까요?"
+   "probe": "글자를 얼마나 크게 볼까요?",
+   "next": {
+    "ver": "v3.9.3",
+    "file": "app.js",
+    "probe": "<div class=\"wset\" role=\"group\" aria-label=\"화면 설정\">",
+    "why": "v3.9.3 라이브 킬러 테스트 P0-2 : 증인 화면 글자 크기는 아래 설정 한 줄로, 호칭 고정 문구는 일반 문구로"
+   }
   },
   {
    "id": "V33-108",
@@ -788,7 +794,13 @@
    "area": "증인",
    "title": "빠른 응원 칩 5개 (#24)",
    "file": "app.js",
-   "probe": "var WITNESS_CHIPS = ['잘했다 우리 강아지'"
+   "probe": "var WITNESS_CHIPS = ['잘했다 우리 강아지'",
+   "next": {
+    "ver": "v3.9.3",
+    "file": "app.js",
+    "probe": "var WITNESS_CHIPS = ['정말 잘했어'",
+    "why": "v3.9.3 라이브 킬러 테스트 P0-2 : 증인 화면 글자 크기는 아래 설정 한 줄로, 호칭 고정 문구는 일반 문구로"
+   }
   },
   {
    "id": "V33-110",
@@ -925,7 +937,13 @@
    "area": "접근성",
    "title": "설정 시트에 아주 크게 버튼",
    "file": "app.js",
-   "probe": "data-act=\"fs\" data-fs=\"xlarge\">아주 크게</button></div></div>"
+   "probe": "data-act=\"fs\" data-fs=\"xlarge\">아주 크게</button></div></div>",
+   "next": {
+    "ver": "v3.9.3",
+    "file": "app.js",
+    "probe": "b('xlarge', '아주 크게')",
+    "why": "v3.9.3 라이브 킬러 테스트 P0-2 : 증인 화면 글자 크기는 아래 설정 한 줄로, 호칭 고정 문구는 일반 문구로"
+   }
   },
   {
    "id": "V33-128",
@@ -1768,7 +1786,7 @@
    "probe": "VERSION: '3.3',",
    "next": {
     "file": "app.js",
-    "probe": "VERSION: '3.9.2'",
+    "probe": "VERSION: '3.9.3'",
     "why": "버전은 v3.8.4 에서 올라감"
    }
   },
@@ -1780,7 +1798,7 @@
    "probe": "app.js?v=38",
    "next": {
     "file": "index.html",
-    "probe": "app.js?v=58",
+    "probe": "app.js?v=59",
     "why": "버전은 v3.8.4 에서 올라감"
    }
   },
@@ -1792,7 +1810,7 @@
    "probe": "style.css?v=38",
    "next": {
     "file": "index.html",
-    "probe": "style.css?v=58",
+    "probe": "style.css?v=59",
     "why": "버전은 v3.8.4 에서 올라감"
    }
   },
@@ -1804,7 +1822,7 @@
    "probe": "jaksim301-v33-38",
    "next": {
     "file": "sw.js",
-    "probe": "jaksim301-v39-58",
+    "probe": "jaksim301-v39-59",
     "why": "버전은 v3.8.4 에서 올라감"
    }
   },
