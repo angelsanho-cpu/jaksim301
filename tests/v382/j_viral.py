@@ -127,8 +127,8 @@ def main():
     sw = open(os.path.join(REPO, "sw.js"), encoding="utf-8").read()
 
     print("[정적 — J1~J4 코드·QR 파일]")
-    check("J1 네 가지 이미지 꼬리표 정의 (cert·receipt·brag·contract)",
-          "PROOF_REFS = { cert: 1, receipt: 1, brag: 1, contract: 1 }" in jsrc)
+    check("J1 이미지 꼬리표 정의 (cert·receipt·brag·contract · v3.9c week)",
+          "PROOF_REFS = { cert: 1, receipt: 1, brag: 1, contract: 1, week: 1 }" in jsrc)
     check("J1 증명서 → ref=cert", "drawProofFooter(x, { W: W, y: H - 232, qr: 176, dark: true, ref: 'cert'" in jsrc)
     check("J1 계약서 카드 → ref=contract",
           jsrc.count("ref: 'contract'") == 2)
@@ -146,7 +146,7 @@ def main():
     check("J3·J4 공유 문구에 각자 꼬리표",
           "?ref=share-witness" in jsrc and "shareApp('share-parent')" in jsrc)
     for r, t in [("brag", "자랑 카드를 보고 오셨네요"), ("receipt", "30일 영수증을 보고 오셨네요"),
-                 ("share-parent", "친구 부모님이 보낸 링크예요"), ("share-witness", "가족이 보낸 링크예요")]:
+                 ("share-parent", "친구 부모님이 보낸 링크예요"), ("share-witness", "지켜보던 분이 보낸 링크예요")]:
         check(f"유입 환영 문구 — {r}", r in jsrc and t in jsrc)
     for r in ("cert", "receipt", "brag", "contract"):
         path = os.path.join(REPO, f"qr-{r}.png")
@@ -239,7 +239,7 @@ def main():
             shared = js(pg2, "window.__shared")
             txt = (shared or {}).get("text", "")
             check("증인 공유 문구에 ?ref=share-witness", "?ref=share-witness" in txt, (txt or "")[-70:])
-            check("증인 공유 문구에 '손주'", "손주" in txt, txt[:40])
+            check("v3.9.3 증인 공유 문구 — '손주' 없이 일반 어휘", "손주" not in txt and "30일" in txt, txt[:40])
         pg2.screenshot(path=os.path.join(OUT, "jaksim-v382-witness-390.png"))
 
         # ---------- J4 : 7일 연속 부모 ----------
@@ -292,7 +292,7 @@ def main():
         # ---------- 유입 환영 문구 ----------
         print("[유입 환영 문구 — 새 꼬리표]")
         for ref, want in [("brag", "자랑 카드를 보고 오셨네요"), ("receipt", "30일 영수증을 보고 오셨네요"),
-                          ("share-parent", "친구 부모님이 보낸 링크예요"), ("share-witness", "가족이 보낸 링크예요")]:
+                          ("share-parent", "친구 부모님이 보낸 링크예요"), ("share-witness", "지켜보던 분이 보낸 링크예요")]:
             pg4.goto(BASE + "?ref=" + ref, wait_until="load")
             pg4.wait_for_timeout(700)
             txt = pg4.inner_text("#app")

@@ -100,7 +100,7 @@ def main():
     print("[정적]")
     check("서버 조건 잠금 가드는 그대로 (클라 amendStateOf locked = 기록 || 서명)", "locked: anyRecord || signedUp" in js)
     check("편지 최소 글자 200 유지", "LETTER_MIN = 200" in js)
-    check("증명서 PNG 에 '부모 서명 전' 표시 연결", js.count("mark: signedRole(rs, 'sponsor') ? '' : '부모 서명 전'") == 2)
+    check("증명서 PNG 에 '부모 서명 전' 표시 연결", js.count("mark: signedRole(rs, 'sponsor') ? '' : vWords('부모 서명 전')") == 2)
 
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -180,6 +180,11 @@ def main():
         check("부모 정산: 부모 확인 0일 · 확인 없이 인증 1일", "부모 확인 0일" in at and "확인 없이 인증 1일" in at, at)
         click(pg, '[data-act="tab"][data-tab="today"]'); pg.wait_for_timeout(400)
         click(pg, 'button[data-act="approve"]'); pg.wait_for_timeout(500)
+        # v3.9.3 : 부모도 첫 확인 도장 전에 1화면 서명 → 서명 후 도장이 이어서 찍힌다
+        check("v3.9.3 부모 첫 확인 → 서명 시트", pg.query_selector('[data-act="first-sign-save"]') is not None)
+        if pg.query_selector('[data-act="first-sign-save"]'):
+            pg.click('[data-act="first-sign-agree"]'); draw_sig(pg)
+            pg.click('[data-act="first-sign-save"]'); pg.wait_for_timeout(700)
         click(pg, '[data-act="tab"][data-tab="settle"]'); pg.wait_for_timeout(500)
         at = (pg.query_selector(".settle-audit") or pg.query_selector("#app")).inner_text()
         check("확인 도장 후 '부모 확인 1일 · 확인 없이 인증 0일'", "부모 확인 1일" in at and "확인 없이 인증 0일" in at, at)
