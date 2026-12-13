@@ -83,7 +83,14 @@ async function draw(p, sel) {
     const t = await txt(p);
     await p.screenshot({ path: path.join(OUT, 'd3_signed.png') });
     check(!/아직 서명 전/.test(t), '손가락 서명 저장 → "서명 전" 안내 사라짐');
-    check(/편지/.test(t) && (/잠김|열려요|도착/.test(t)), '200자 편지가 잠긴 상태로 남음');
+    /* v3.9.3 : 편지는 서명 시트에서 빠지고 선택 — 오늘 화면의 [편지 쓰기]로 쓰고 잠근다 */
+    if (!/잠김|열려요/.test(t)) {
+      await p.click('button[data-act="letter-open"]').catch(() => {}); await sleep(500);
+      await p.fill('#letterText', LETTER).catch(() => {}); await sleep(200);
+      await p.click('[data-act="letter-save"]').catch(() => {}); await sleep(1200);
+    }
+    const t2 = await txt(p);
+    check(/편지/.test(t2) && (/잠김|열려요|도착/.test(t2)), '200자 편지가 잠긴 상태로 남음');
     check(p.errs.length === 0, '서명·편지 흐름 스크립트 오류 0', p.errs.slice(0, 1).join(''));
     await m.ctx.close(); await ctx.close();
   }
