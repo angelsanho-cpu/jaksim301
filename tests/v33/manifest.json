@@ -1786,7 +1786,7 @@
    "probe": "VERSION: '3.3',",
    "next": {
     "file": "app.js",
-    "probe": "VERSION: '3.9.3'",
+    "probe": "VERSION: '3.9.4'",
     "why": "버전은 v3.8.4 에서 올라감"
    }
   },
@@ -1798,7 +1798,7 @@
    "probe": "app.js?v=38",
    "next": {
     "file": "index.html",
-    "probe": "app.js?v=59",
+    "probe": "app.js?v=60",
     "why": "버전은 v3.8.4 에서 올라감"
    }
   },
@@ -1810,7 +1810,7 @@
    "probe": "style.css?v=38",
    "next": {
     "file": "index.html",
-    "probe": "style.css?v=59",
+    "probe": "style.css?v=60",
     "why": "버전은 v3.8.4 에서 올라감"
    }
   },
@@ -1822,7 +1822,7 @@
    "probe": "jaksim301-v33-38",
    "next": {
     "file": "sw.js",
-    "probe": "jaksim301-v39-59",
+    "probe": "jaksim301-v39-60",
     "why": "버전은 v3.8.4 에서 올라감"
    }
   },

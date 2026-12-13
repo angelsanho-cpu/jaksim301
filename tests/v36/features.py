@@ -139,7 +139,7 @@ def main():
 
     with sync_playwright() as p:
         b = p.chromium.launch()
-        ctx = b.new_context(viewport={"width": 390, "height": 844})
+        ctx = b.new_context(viewport={"width": 390, "height": 844}, timezone_id="Asia/Seoul")   # 시드 날짜를 앱(한국 날짜)과 맞춘다
         pg = ctx.new_page()
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))

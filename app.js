@@ -156,11 +156,19 @@
       ctx.textAlign = 'left';
     } catch (e) {}
   }
+  /* v3.9.4 P1-1 : 스탬프는 한국 날짜·시각 (인증 날짜와 같은 기준) — 예전엔 기기 시각이라 뉴욕에서 14일 인증 사진에 '12.13'이 찍혔다.
+     기기 시간대가 한국과 30분 이상 다르면 '(현지 12.13 10:26)'을 뒤에 붙인다 */
   function stampLabel(kind) {
-    var d = new Date(), rs = (typeof roomState === 'function') ? roomState() : null;
-    var hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    var ms = nowMs(), rs = (typeof roomState === 'function') ? roomState() : null;
+    var k = new Date(ms + KST);
+    var hm = pad(k.getUTCHours()) + ':' + pad(k.getUTCMinutes());
     var day = rs && rs.todayDay ? ' · ' + rs.todayDay.i + '일차' : '';
-    return (d.getMonth() + 1) + '.' + pad(d.getDate()) + ' (' + DOW[d.getDay()] + ') ' + hm + day + (kind === 'album' ? ' · 앨범 사진' : '');
+    var loc = '';
+    var local = new Date(ms);
+    if (Math.abs(-local.getTimezoneOffset() * 60000 - KST) >= 1800000) {
+      loc = ' (현지 ' + (local.getMonth() + 1) + '.' + pad(local.getDate()) + ' ' + pad(local.getHours()) + ':' + pad(local.getMinutes()) + ')';
+    }
+    return (k.getUTCMonth() + 1) + '.' + pad(k.getUTCDate()) + ' (' + DOW[k.getUTCDay()] + ') ' + hm + day + loc + (kind === 'album' ? ' · 앨범 사진' : '');
   }
   function canvasToJpeg(cv) {
     var out = cv.toDataURL('image/jpeg', 0.75);
@@ -257,6 +265,8 @@
   function fmtDur(ms) {
     var t = Math.max(0, Math.floor(ms / 1000));
     var h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60);
+    /* v3.9.4 P0-1 : 자정 10분 전부터는 남은 초까지 — '1분 안'으로 뭉개면 자정 직전에 눌러도 되는지 알 수 없다 */
+    if (t < 600) return '00:' + pad(m) + ':' + pad(t % 60);
     if (h > 0) return h + '시간 ' + m + '분';
     if (m > 0) return m + '분';
     return '1분 안';
@@ -748,6 +758,11 @@
       }
     });
     var pendingDefer = null, deferN = 0;
+    /* v3.9.4 P0-3 : 미루기는 계약당 1번 — 미룬 기록(갚았든 아니든)이 하나라도 있으면 다시 못 건다.
+       예전엔 갚고 나면 다시 미룰 수 있어 '미루기 → 2칸 인증'을 반복하면 15번 인증으로 30칸이 찼다. */
+    var deferUsed = 0;
+    Object.keys(st.rec).forEach(function (rk) { var r0 = st.rec[rk]; if (r0 && r0.skip && r0.defer) deferUsed++; });
+    var repaidN = 0;
     for (var i = 1; i <= 30; i++) {
       var sd = days[i - 1];
       var date = sd.date;
@@ -755,7 +770,7 @@
       var status, deferSt = '';
       if (rec && rec.skip && rec.defer) {
         if (repaidBy[date]) {
-          deferSt = 'repaid';
+          deferSt = 'repaid'; repaidN++;
           rec = { check: { id: 'repay-' + date, t: 0, memo: '', hasPhoto: false, src: '', offT: 0, n: 1, repay: '', repaidOn: repaidBy[date] }, repaid: repaidBy[date] };
         } else if (!over && today <= rec.defer.due) deferSt = 'pending';
         else deferSt = 'lapsed';
@@ -816,12 +831,12 @@
     }
 
     /* v2.5 : 이번 주(오늘 포함 최근 7일, 시작 전·미래 제외) */
-    var weekDone = 0, weekTotal = 0;
+    var weekDone = 0, weekTotal = 0, weekPaid = 0;   /* v3.9.4 P0-3 : weekPaid = 돈으로 셀 날 (갚은 미룬 날 제외) */
     for (var w = 0; w < days.length; w++) {
       var wd = days[w], wDiff = diffDays(wd.date, today);
       if (wDiff > 6 || wDiff < 0) continue;
       weekTotal++;
-      if (wd.rec && wd.rec.check) weekDone++;
+      if (wd.rec && wd.rec.check) { weekDone++; if (wd.defer !== 'repaid') weekPaid++; }
     }
     /* v2.5 : 마일스톤 배지 — 달성한 것과 다음 목표 */
     var badges = MILESTONES.map(function (m) {
@@ -844,7 +859,9 @@
     (st.wishUsed || []).forEach(function (w) { wishesUsed += Math.max(1, Number(w.n) || 1); });
 
     var total = cfg.perDay * 30;
-    var saved = done * cfg.perDay;
+    /* v3.9.4 P0-3 : 보드는 갚은 미룬 날까지 2칸을 그대로 채우지만, 돈은 실제로 인증한 날만 — paidDays = done - 갚은 미룬 날 */
+    var paidDays = Math.max(0, done - repaidN);
+    var saved = paidDays * cfg.perDay;
     var daysAfterToday = over ? 0 : Math.max(0, 30 - passed - (todayIdx >= 0 ? 1 : 0));
     var todayCanAdd = (todayDay && !(todayDay.rec && (todayDay.rec.check || todayDay.rec.skip))) ? 1 : 0;
     var maxPossible = over ? done : Math.min(30, done + todayCanAdd + daysAfterToday + deferN);
@@ -854,7 +871,7 @@
     return {
       cfg: cfg, start: start, end: endDay, today: today,
       elapsed: elapsed, elapsedRaw: elapsedRaw, days: days,
-      done: done, skipped: skipped, missed: missed,
+      done: done, skipped: skipped, missed: missed, paidDays: paidDays, repaidN: repaidN, deferUsed: deferUsed,
       saved: saved, total: total, todayDay: todayDay,
       bonus: cfg.bonus || '', reward: st.reward, success: done >= passDays,
       /* v2.3 이전 계약(동의 기록 없음)은 그대로 사진 허용 */
@@ -877,7 +894,9 @@
       wishesUsed: wishesUsed, wishLeft: Math.max(0, wishes - wishesUsed),
       approvals: approvals, approvalCount: approvalCount, todayApproved: todayApproved,
       witnessNotes: st.witnessNotes || [], letter: st.letter || null,
-      weekDone: weekDone, weekTotal: weekTotal,
+      weekDone: weekDone, weekTotal: weekTotal, weekPaid: weekPaid,
+      /* v3.9.4 P0-3 : 돈으로 받을 수 있는 최대 일수 — 미룬 날(갚기 전·후)은 보드 칸일 뿐 돈이 아니다 */
+      maxPaid: Math.max(0, maxPossible - repaidN - deferN),
       badges: badges, nextBadge: nextBadge, stickerCount: stickerCount,
       round: Math.max(1, Number(cfg.round) || 1),
       prevRounds: Array.isArray(cfg.prevRounds) ? cfg.prevRounds : [],
@@ -1093,7 +1112,7 @@
         if (res.now) {
           this.skew = Number(res.now) - Date.now();
           var tk2 = todayKey();
-          if (typeof App !== 'undefined' && App.todayKey && tk2 !== App.todayKey) { App.todayKey = tk2; }
+          if (typeof App !== 'undefined' && App.todayKey && tk2 !== App.todayKey) { v394syncDay(); }
         }
         if (res.at) this.since[room] = Number(res.at);
       }
@@ -1237,6 +1256,68 @@
   var Sync = {
     room: '', ops: new Map(), status: 'init', adapter: 'local', token: '',
     known: new Set(),                /* 서버에 이미 있는 이벤트 id — 새것만 나눠 보낸다 */
+    /* v3.9.4 P0-2 : 서버가 버린 확인 도장(approve · approve_undo) 다시 보내기 — id → { n, at, date, k, failed }
+       서버(jaksim_push_v32)는 그 날짜의 check 가 서버에 아직 없으면 approve 를 버린다(아이 인증이 늦게 올라오는 경우).
+       예전엔 ok 응답에 chunk 전체를 known 에 넣어 다시 보낼 길이 없었다 → 부모 폰엔 '찍음', 아이 폰엔 영원히 없음.
+       이제 known 에서 빼고 60초 → 180초 → 180초 (최대 3번) 다시 보낸다. 그 날짜의 check 가 서버에서 보이면 바로 보낸다. */
+    apRetry: {},
+    RETRY_KINDS: { approve: 1, approve_undo: 1 },
+    retryKey: function () { return 'jaksim301:retry:' + this.room; },
+    loadRetry: function () {
+      try { this.apRetry = JSON.parse(localStorage.getItem(this.apRetryKey()) || '{}') || {}; } catch (e) { this.apRetry = {}; }
+    },
+    saveRetry: function () {
+      try {
+        if (Object.keys(this.apRetry).length) localStorage.setItem(this.apRetryKey(), JSON.stringify(this.apRetry));
+        else localStorage.removeItem(this.apRetryKey());
+      } catch (e) {}
+    },
+    /* 화면용 : 그 날짜의 확인 도장이 전달 대기(wait) · 실패(failed) 인지 */
+    approveRetryOf: function (date) {
+      var out = null, self = this;
+      Object.keys(this.apRetry).forEach(function (id) {
+        var r = self.apRetry[id];
+        if (r && r.k === 'approve' && r.date === date && self.ops.has(id)) out = r;
+      });
+      return out;
+    },
+    /* 다음 재전송 시각에 맞춰 깨운다 — 보내기 전에 먼저 받아 와서(pull) check 가 왔는지 본다 */
+    armRetry: function () {
+      var self = this, next = 0;
+      clearTimeout(this._apRetryT);
+      Object.keys(this.apRetry).forEach(function (id) { var r = self.apRetry[id]; if (r && !r.failed && (!next || r.at < next)) next = r.at; });
+      if (!next) return;
+      this._apRetryT = setTimeout(async function () {
+        if (!self.room) return;
+        self._fullAt = 0;
+        await self.pullOnce();
+        self.push();
+      }, Math.max(1000, next - Date.now()));
+    },
+    /* 받아 온 서버 기록으로 대기 목록 정리 : 서버에 이미 있으면 끝, 그 날짜 check 가 서버에 있으면 지금 보낸다 */
+    settleRetry: function (serverOps) {
+      var ids = Object.keys(this.apRetry);
+      if (!ids.length) return false;
+      var have = {}, checkOn = {}, self = this, now = false, changed = false;
+      /* 서버가 돌려준 목록에 그 날짜 check 가 있으면 = 서버에 아이 인증이 올라왔다 (부모 기기에만 있는 check 는 세지 않는다) */
+      (serverOps || []).forEach(function (o) { if (o && o.id) { have[o.id] = 1; if (o.k === 'check' && o.date) checkOn[o.date] = 1; } });
+      ids.forEach(function (id) {
+        var r = self.apRetry[id];
+        if (!self.ops.has(id) || have[id]) { delete self.apRetry[id]; self.known.add(id); changed = true; return; }
+        /* 처음 보일 때 한 번만 바로 보낸다 — 인증이 있는데도 다른 이유로 버려지면 그다음부턴 백오프대로 */
+        if (!r.failed && r.k === 'approve' && checkOn[r.date] && !r.ck) { r.ck = 1; r.at = 0; now = true; changed = true; }
+      });
+      if (changed) { this.saveRetry(); this.changed(); }
+      return now;
+    },
+    /* [다시 보내기] : 실패로 멈춘 도장을 한 번 더 3번까지 */
+    resendFailed: function () {
+      var self = this;
+      Object.keys(this.apRetry).forEach(function (id) { var r = self.apRetry[id]; if (r && r.failed) { r.failed = false; r.n = 0; r.at = 0; } });
+      this.saveRetry();
+      this._fullAt = 0;
+      this.pullOnce().then(function () { self.push(); });
+    },
     bc: null, _timer: null, _pushing: false, _dirty: false, _lastErr: 0, _ver: 0,
 
     storeKey: function () { return 'jaksim301:ops:' + this.room; },
@@ -1299,6 +1380,9 @@
       this.known = new Set();
       this._ver++;
       this.token = pickToken(room, App.role);
+      clearTimeout(this._apRetryT);
+      this.loadRetry();                    /* v3.9.4 P0-2 */
+      this.armRetry();                     /* 앱을 다시 열어도 대기 중인 도장의 다음 재전송 시각을 다시 건다 */
       photoBusy = {};                       /* V32-016 : 방을 바꾸면 진행 중 표시를 비운다 */
       this.load();
       if (typeof BroadcastChannel !== 'undefined') {
@@ -1472,6 +1556,8 @@
         var n = 0;
         if (row && Array.isArray(row.ops)) n = this.mergeAll(row.ops);
         if (n) { this.persist(); this.changed(); this.idle = 0; } else this.idle++;
+        /* v3.9.4 P0-2 : 버려진 확인 도장 — 서버에 들어갔으면 정리, 그 날짜 인증이 이제 보이면 바로 다시 보낸다 */
+        if (row && Array.isArray(row.ops) && this.settleRetry(row.ops)) this.push();
         this.errN = 0;
         if (this.status !== 'live') { this.status = 'live'; this.changed(); }
         if (App.syncError && /^(net|save)$/.test(App.syncError)) this.push();
@@ -1497,17 +1583,44 @@
       this._pushing = true;
       try {
         var self = this;
-        var pending = Array.from(this.ops.values()).filter(function (o) { return o && o.id && !self.known.has(o.id); });
+        var nowT = Date.now();
+        var pending = Array.from(this.ops.values()).filter(function (o) {
+          if (!o || !o.id || self.known.has(o.id)) return false;
+          var r = self.apRetry[o.id];
+          return !(r && (r.failed || r.at > nowT));     /* v3.9.4 P0-2 : 재전송 대기 중이면 시각이 될 때까지 둔다 */
+        });
         var tok = writeToken(this.room) || this.token;
         var ok = true;
         var chunk = [];
         Cloud.lastDropped = 0;
+        var heldDrop = 0, otherDrop = 0;
         for (var i = 0; i < pending.length && ok; i += 40) {
           chunk = pending.slice(i, i + 40);
+          var before = Cloud.lastDropped || 0;
           ok = await Cloud.push(this.room, tok, chunk);
           if (ok) chunk.forEach(function (o) { self.known.add(o.id); });
+          var dropped = ok ? (Cloud.lastDropped || 0) - before : 0;
+          if (dropped > 0) {
+            /* v3.9.4 P0-2 : 서버는 몇 개를 버렸는지만 알려 준다 → 이 chunk 의 확인 도장은 모두 '확인 필요'로 돌려
+               다음 받아 오기(pull)에서 서버에 있으면 정리하고, 없으면 60초 → 180초 백오프로 최대 3번 다시 보낸다 */
+            var mine = chunk.filter(function (o) { return self.RETRY_KINDS[o.k]; });
+            mine.forEach(function (o) {
+              self.known.delete(o.id);
+              var r = self.apRetry[o.id];
+              if (!r) r = self.apRetry[o.id] = { n: 0, at: 0, date: o.date || '', k: o.k, failed: false };
+              else r.n++;
+              if (r.n >= 3) { r.failed = true; r.at = 0; }
+              else r.at = Date.now() + (r.n === 0 ? 60000 : 180000);
+            });
+            heldDrop += Math.min(dropped, mine.length);
+            otherDrop += Math.max(0, dropped - mine.length);
+          } else if (ok) {
+            /* 버린 것 없이 들어간 chunk 의 대기 항목은 끝 */
+            chunk.forEach(function (o) { if (self.apRetry[o.id]) { delete self.apRetry[o.id]; heldDrop = heldDrop || -1; } });
+          }
         }
-        if (ok && Cloud.lastDropped) {
+        if (heldDrop) { this.saveRetry(); this._fullAt = 0; this.armRetry(); this.changed(); }   /* -1 = 대기 해소만 */
+        if (ok && otherDrop) {
           this.fail('dropped');
         } else if (ok) {
           this._pushN = 0;
@@ -1545,8 +1658,23 @@
       this._pushT = setTimeout(function () { if (self.room) self.push(); }, wait);
     },
 
+    /* v3.9.4 P1-2 : 같은 날 인증은 id 를 날짜로 고정 — 두 번 눌러도 · 탭 여러 개여도 서버엔 1건.
+       인증 취소(undo) 뒤 다시 인증하는 경우만 새 id 가 되도록 그 날짜의 취소 횟수를 붙인다 */
+    checkIdFor: function (date) {
+      var n = 0;
+      this.ops.forEach(function (o) { if (o && o.k === 'undo' && o.date === date) n++; });
+      return 'chk-' + date + (n ? '-' + n : '');
+    },
     send: function (op) {
       this.wake();
+      if (op.k === 'check' && op.id && this.ops.has(op.id)) {
+        /* 아직 서버에 안 간 같은 날 인증이면 마지막 것(새 사진·메모)으로 바꾸고, 이미 서버에 있으면 보내지 않는다 */
+        if (this.known.has(op.id)) return this.ops.get(op.id);
+        if (!op.t) op.t = Date.now();
+        this.ops.set(op.id, op); this._ver++;
+        this.persist(); this.changed(true); this.push();
+        return op;
+      }
       if (!op.id) op.id = uid();
       if (!op.t) op.t = Date.now();
       /* v3.0 : 한 이벤트가 서버 한도(400KB)를 넘지 않게 미리 막는다 */
@@ -1624,6 +1752,23 @@
     App._deriveKey = key;
     App._deriveSt = derive(Array.from(Sync.ops.values()));
     return App._deriveSt;
+  }
+
+  /* v3.9.4 P0-1 : 자정 창 — '오늘'은 로드 때와 30초마다만 바뀌어서 23:59:50 에 연 화면으로 00:00:05 에 누르면
+     어제 칸에 저장되거나, 어제가 이미 인증됐으면 '오늘은 이미 인증했어요'라는 틀린 안내가 떴다.
+     누르는 순간 날짜를 다시 계산하고, 바뀌었으면 화면을 새로 그린 뒤 true (호출한 쪽은 멈추고 새 날로 다시 시작).
+     같은 날짜로 두 번 불러도 토스트는 한 번만 (App.todayKey 를 먼저 바꾸므로 다음 호출은 false). */
+  function v394syncDay() {
+    var t = todayKey();
+    if (t === App.todayKey) return false;
+    App.todayKey = t;
+    App.signSkipped = false;
+    if (App.route !== 'room') return true;
+    App.st = deriveNow();
+    render();
+    var rs = roomState();
+    toast('날짜가 바뀌었어요 · 오늘은 ' + (rs ? rs.dLabel : '1일차') + '예요', true);
+    return true;
   }
 
   /* ---------------- v2.7 앱 안 카메라 ---------------- */
@@ -2837,7 +2982,7 @@
           '<button class="' + (d.startTomorrow ? 'on' : '') + '" data-act="startday" data-start="1" aria-pressed="' + d.startTomorrow + '">내일부터</button>' +
         '</div>' +
         '<p class="hint">' + (d.startTomorrow
-          ? '내일이 1일차예요.'
+          ? (kstHour() < 5 ? '지금은 새벽이라 내일부터 1일차예요.' : '내일이 1일차예요.')   /* v3.9.4 P2 : 규칙만 있고 설명이 없었다 */
           : (kstHour() >= 21 ? '밤늦게는 내일부터를 추천해요.' : '오늘이 1일차예요.')) + '</p>' +
       '</div>' +
 
@@ -3086,7 +3231,7 @@
         '<div class="pot-right"><b>' + rs.dLabel + '</b><span>' + rs.done + '일 인증</span></div>' +
       '</div>' +
       '<div class="pot-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-valuetext="30일 중 ' + rs.done + '일 인증"><i style="width:' + pct + '%"></i></div>' +
-      '<div class="pot-foot"><span>최대 ' + won(Math.max(rs.saved, (rs.maxPossible || 0) * rs.cfg.perDay)) + '원</span><span class="r">목표 ' + rs.cfg.passDays + '일 중 ' + rs.done + '일</span></div>' +
+      '<div class="pot-foot"><span>최대 ' + won(Math.max(rs.saved, (rs.maxPaid || 0) * rs.cfg.perDay)) + '원</span><span class="r">목표 ' + rs.cfg.passDays + '일 중 ' + rs.done + '일</span></div>' +
     '</section>';
   }
 
@@ -3669,12 +3814,22 @@
         '<div><p class="cf-t">' + (done ? '오늘 인증을 확인했어요' : '오늘 인증, 확인했나요?') + '</p>' +
           '<p class="cf-d">' + (done ? esc(nameOf('challenger')) + '에게 ‘확인했어요’가 보여요 · 지금까지 ' + rs.approvalCount + '일 확인' : (item ? '오늘의 물건 <b>' + esc(item) + '</b>' + josa(item, '이', '가').slice(item.length) + ' 사진에 보이나요? ' : '') + '한 번 누르면 아이 화면에 ‘' + esc(josa(nameOf('sponsor'), '이', '가')) + ' 오늘 인증을 봤어요’가 떠요') + '</p></div>' +
         '<span class="cf-act"><button data-act="' + (done ? 'approve-undo' : 'approve') + '" data-date="' + t.date + '"' + (App.confirmBusy ? ' disabled' : '') + '>' + (done ? '취소' : '확인 도장') + '</button></span>' +
+        approveRetryBand(t.date) +
       '</div>';
     }
     if (App.role === 'challenger' && done) {
       return '<p class="confirm-badge">' + ic('check', 12) + ' ' + esc(josa(nameOf('sponsor'), '이', '가')) + ' 오늘 인증을 봤어요</p>';
     }
     return '';
+  }
+
+  /* v3.9.4 P0-2 : 서버가 아직 받지 않은 확인 도장 — 성공으로 단정하지 않고 상태를 남긴다 */
+  function approveRetryBand(date) {
+    var r = Sync.approveRetryOf(date);
+    if (!r) return '';
+    if (r.failed) return '<p class="cf-retry fail" role="status"><span>' + ic('shield', 12) + ' 아직 ' + esc(vWords('아이')) + ' 폰에 전달되지 않았어요</span> ' +
+      '<button class="linkbtn" data-act="approve-resend">다시 보내기</button></p>';
+    return '<p class="cf-retry" role="status"><span>' + ic('clock', 12) + ' 도장은 찍혔어요 · ' + esc(vWords('아이')) + ' 인증이 올라오면 자동으로 전달돼요</span></p>';
   }
 
   function sendApprove(date, undo) {
@@ -4467,7 +4622,7 @@
     var allowance = 30 - cfg.passDays;
     /* v3.9b 킥1 : 포기 버튼(건너뛰기) 대신 '미루기' — 내일 2칸을 채우면 연속도 건너뛰기도 그대로.
        갚을 미룬 날이 이미 있거나 마지막 날이면 예전 건너뛰기를 보여 준다 (미룸은 계약당 1개) */
-    var canDefer = allowance > 0 && rs.skipLeft > 0 && !rs.pendingDefer && t.i < 30;
+    var canDefer = allowance > 0 && rs.skipLeft > 0 && !rs.pendingDefer && !rs.deferUsed && t.i < 30;   /* v3.9.4 P0-3 : 계약당 1번 */
     var skipBtn = allowance <= 0
       ? '<span class="skip-note">30일 모두 하는 약속이에요</span>'
       : (canDefer
@@ -4497,6 +4652,8 @@
         skipBtn +
         '<button class="nudgebtn" data-act="nudge">' + ic('zap', 14) + ' ' + esc(nameOf('sponsor')) + ' 찌르기</button>' +
       '</div>' +
+      /* v3.9.4 P0-3 : 미루기를 이미 쓴 계약 — 버튼 줄 아래 한 줄로 (버튼 줄 안에 넣으면 390px 에서 찌그러진다) */
+      (allowance > 0 && rs.deferUsed && !rs.pendingDefer && rs.skipLeft > 0 && t.i < 30 ? '<p class="defer-used">미루기는 계약에 한 번만 쓸 수 있어요</p>' : '') +
       (eff === 'photo' ? '<button class="linkbtn guide-link" data-act="guide">' + ic('camera', 13) + ' 이렇게 찍어요</button>' : '') +
     '</section>';
   }
@@ -4918,7 +5075,8 @@
           '<div class="rc-line"><span class="k">계약</span><span class="v" style="max-width:60%;text-align:right">' + esc(cfg.goal) + '</span></div>' +
           '<div class="rc-line"><span class="k">하루 금액</span><span class="v">' + won(cfg.perDay) + '원</span></div>' +
           '<hr class="rc-hr">' +
-          '<div class="rc-line"><span class="k">인증 ' + rs.done + '일 × ' + won(cfg.perDay) + '</span><span class="v">' + won(rs.saved) + '</span></div>' +
+          '<div class="rc-line"><span class="k">인증 ' + rs.paidDays + '일 × ' + won(cfg.perDay) + '</span><span class="v">' + won(rs.saved) + '</span></div>' +
+          (rs.repaidN ? '<div class="rc-line rc-defer"><span class="k">미룬 날 ' + rs.repaidN + '일 포함(보드 ' + (rs.repaidN * 2) + '칸, 정산 ' + rs.repaidN + '일치)</span><span class="v">—</span></div>' : '') +
           '<div class="rc-line"><span class="k">미인증 · 건너뜀 ' + (rs.skipped + rs.missed) + '일</span><span class="v">—</span></div>' +
           '<div class="rc-total"><span class="k">정산 예정</span><span class="v">' + won(rs.saved) + '<small>원</small></span></div>' +
           '<div class="rc-sub-lines">' +
@@ -4962,7 +5120,8 @@
       '<section class="card settle-top glow-card">' +
         '<p class="set-label">' + (App.role === 'challenger' ? '지금까지 모은 돈' : (rs.over ? '30일 정산' : '지금까지 쌓인 금액')) + '</p>' +
         '<p class="set-amount">' + won(rs.saved) + '<small>원</small></p>' +
-        '<p class="set-sub">' + rs.done + '일 × ' + won(cfg.perDay) + '원 · ' + esc(nameOf('sponsor')) + ' → ' + esc(nameOf('challenger')) + '</p>' +
+        '<p class="set-sub">' + rs.paidDays + '일 × ' + won(cfg.perDay) + '원 · ' + esc(nameOf('sponsor')) + ' → ' + esc(nameOf('challenger')) + '</p>' +
+        (rs.repaidN ? '<p class="set-sub set-defer">미룬 날 ' + rs.repaidN + '일 포함(보드 ' + (rs.repaidN * 2) + '칸, 정산 ' + rs.repaidN + '일치)</p>' : '') +
         '<div class="set-prog"><div class="sp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-valuetext="성공 기준 ' + cfg.passDays + '일 중 ' + rs.done + '일"><i style="width:' + pct + '%"></i></div>' +
           '<span><b>' + rs.done + ' / ' + cfg.passDays + '일</b> · ' + pct + '%</span></div>' +
         '<p class="set-rule">' + (App.role === 'challenger' ? cfg.passDays + '일을 못 채워도 채운 날만큼 받아요' : '성공 기준(' + cfg.passDays + '일)을 못 채워도 채운 날만큼 정산해요') + '</p>' +
@@ -5901,6 +6060,7 @@
   }
 
   function checkSheet() {
+    if (v394syncDay()) closeSheet();              /* v3.9.4 P0-1 : 날짜가 바뀌었으면 새 날 기준으로 다시 연다 */
     var rs = roomState(); if (!rs) return;
     if (rs.over) { toast('종료된 계약에는 기록을 더할 수 없어요'); return; }
     if (rs.beforeStart) { toast(fmtMD(rs.start) + '부터 기록할 수 있어요'); return; }
@@ -5999,6 +6159,8 @@
   }
 
   async function submitCheck() {
+    /* v3.9.4 P0-1 : 시트를 연 뒤 자정이 넘었으면 저장하지 않고 새 날 시트를 다시 연다 (사진 스탬프·오늘의 물건·2칸 여부가 바뀐다) */
+    if (v394syncDay()) { App.pendingPhoto = null; App.pendingSrc = ''; checkSheet(); return; }
     var rs = roomState(); if (!rs) return;
     if (rs.over) { toast('종료된 계약에는 기록을 더할 수 없어요'); return; }
     if (rs.beforeStart) { toast('아직 시작 전이에요'); return; }
@@ -6025,7 +6187,7 @@
       var photoRes = null;
       if (App.pendingPhoto) photoRes = await Photos.put(date, App.pendingPhoto);
       var offNow = Sync.status !== 'live' && Sync.status !== 'demo';
-      var checkOp = { k: 'check', date: date, memo: memo, hasPhoto: !!App.pendingPhoto, src: App.pendingPhoto ? (App.pendingSrc || 'camera') : '' };
+      var checkOp = { id: Sync.checkIdFor(date), k: 'check', date: date, memo: memo, hasPhoto: !!App.pendingPhoto, src: App.pendingPhoto ? (App.pendingSrc || 'camera') : '' };
       /* v3.0 : 오프라인에서 찍은 기록은 찍은 시각을 함께 보낸다 — 서버는 24시간 안이면 그 시각을 기준으로 받는다 */
       if (offNow) checkOp.offT = Date.now();
       /* v3.9b 킥1 : 미룬 날이 기한 안이면 오늘 인증이 2칸 (repay = 미룬 날) */
@@ -6304,7 +6466,7 @@
         '<div class="sign-sum">' +
           '<div class="ss-row"><span>하루 보상</span><b>' + (isTicket(rs) ? '「' + esc(ticketOf(cfg)) + '」 1칸' : won(cfg.perDay) + '원') + '</b></div>' +
           '<div class="ss-row"><span>성공 기준</span><b>30일 중 ' + cfg.passDays + '일</b></div>' +
-          (isTicket(rs) ? '' : '<div class="ss-row"><span>최대 금액</span><b>' + won(Math.max(rs.saved, (typeof rs.maxPossible === 'number' ? rs.maxPossible : 30) * cfg.perDay)) + '원</b></div>') +
+          (isTicket(rs) ? '' : '<div class="ss-row"><span>최대 금액</span><b>' + won(Math.max(rs.saved, (typeof rs.maxPaid === 'number' ? rs.maxPaid : 30) * cfg.perDay)) + '원</b></div>') +
           (cfg.bonus ? '<div class="ss-row"><span>완주 보너스</span><b>' + esc(cfg.bonus) + '</b></div>' : '') +
         '</div>' +
         '<button class="consent-row ' + (agree ? 'on' : '') + '" data-act="pledge-agree" role="checkbox" aria-checked="' + (agree ? 'true' : 'false') + '">' +
@@ -7037,7 +7199,7 @@
       '약속: ' + cfg.goal,
       '도전자 ' + nameOf('challenger') + ' · 응원자 ' + nameOf('sponsor'),
       '기간: ' + fmtDot(rs.start) + ' — ' + fmtDot(rs.end) + ' (30일)' + (rs.round > 1 ? ' · ' + rs.round + '회차' : ''),
-      '인증 ' + rs.done + '일 · 건너뜀 ' + rs.skipped + '일 · ' + (isTicket(rs) ? '보상 「' + ticketOf(cfg) + '」 ' + rs.done + '/' + cfg.passDays : '정산 ' + won(rs.saved) + '원') + ' (성공 기준 ' + cfg.passDays + '일)',
+      '인증 ' + rs.paidDays + '일 · 건너뜀 ' + rs.skipped + '일 · ' + (isTicket(rs) ? '보상 「' + ticketOf(cfg) + '」 ' + rs.done + '/' + cfg.passDays : '정산 ' + won(rs.saved) + '원') + ' (성공 기준 ' + cfg.passDays + '일)',
       ''
     ];
     (d.days || []).forEach(function (x) {
@@ -7310,6 +7472,7 @@
           '<span class="kg-ico">' + ic('link', 22) + '</span>' +
           '<h2 id="kgT">브라우저로 열어 주세요</h2>' +
           '<p>지금은 카카오톡 안에서 열린 화면이에요. 여기서 인증하면 기록·사진이 카톡 안에만 남고 알림도 오지 않아요.</p>' +
+          '<p class="kg-easy">열고 나서 3번만 누르면 끝나요.</p>' +
           '<button class="cta" data-act="open-external">' + ic('link', 16) + ' ' + (ios ? '사파리로 열기' : '브라우저로 열기') + '</button>' +
           '<button class="gbtn" data-act="kakao-copy">' + ic('url', 15) + ' 주소 복사</button>' +
           '<button class="linkbtn" data-act="kakao-stay">카톡에서 둘러보기만 할게요</button>' +
@@ -7518,8 +7681,17 @@
     var url = location.origin + location.pathname + '?ref=' + tag;
     var msg = '[작심삼공일] 부모와 아이가 30일 보상 계약서를 쓰고, 매일 5초 인증하는 웹앱이에요.\n' +
       '회원가입·광고·결제 없이 링크로 시작하고, 30칸 보드와 정산표·증명서가 남아요.\n' + url;
+    var ttl = '작심삼공일 · 30일 보상 계약';
+    /* v3.9.4 P2 : 둘의 내기에서 보내는 '소개 링크'는 /pair/ — 카톡 미리보기(OG)가 커플·성인용으로 뜬다.
+       (?pair=1 쿼리로는 OG 를 바꿀 수 없어서 정적 페이지를 따로 둔다 · 방 초대 링크는 그대로) */
+    if (App.heroFlavor === 'pair' || (App.route === 'room' && kindOf() === 'pair')) {
+      url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'pair/?ref=' + tag;
+      msg = '[작심삼공일] 둘이 거는 30일 내기 — 한 사람이 매일 인증하고 상대가 확인 도장을 찍어요.\n' +
+        '회원가입·광고·결제 없이 링크로 시작하고, 30일 뒤 결과가 한 장으로 남아요.\n' + url;
+      ttl = '작심삼공일 · 둘의 30일 내기';
+    }
     if (navigator.share) {
-      try { await navigator.share({ title: '작심삼공일 · 30일 보상 계약', text: msg }); track('share'); return; }
+      try { await navigator.share({ title: ttl, text: msg }); track('share'); return; }
       catch (e) { if (e && (e.name === 'AbortError' || e.name === 'NotAllowedError')) return; }
     }
     if (await copyText(msg, '소개 문구를 복사했어요 · 카톡에 붙여 넣어 주세요')) track('share');
@@ -8116,7 +8288,7 @@
     received: 'challenger', 'sign-save': '*', 'first-sign-save': '*',
     /* v3.0 */ 'ping-send': 'sponsor', 'pause-send': '*', 'pause-ok': '*', 'pause-no': '*', 'rep-send': '*', 'reward-photo': 'sponsor',
     'amend-send': '*', 'amend-accept': '*', 'amend-reject': '*', 'amend-cancel': '*',
-    /* v3.2 */ approve: 'sponsor', 'approve-undo': 'sponsor', 'wish-use': 'sponsor',
+    /* v3.2 */ approve: 'sponsor', 'approve-undo': 'sponsor', 'approve-resend': 'sponsor', 'wish-use': 'sponsor',
     'witness-note': 'witness', 'letter-save': 'challenger',
     'undo-yes': 'challenger', 'skip-yes': 'challenger', 'defer-yes': 'challenger', 'hold-send': 'challenger', 'holdoff-send': 'sponsor', 'reset-room': 'sponsor', 'reset-records': 'sponsor', 'delete-room': 'sponsor' };
 
@@ -8847,6 +9019,7 @@
       /* V32-106~111 : 부모 확인 도장 */
       case 'approve': sendApprove(el.getAttribute('data-date'), false); break;
       case 'approve-undo': sendApprove(el.getAttribute('data-date'), true); break;
+      case 'approve-resend': Sync.resendFailed(); toast('다시 보내 볼게요'); break;   /* v3.9.4 P0-2 */
       /* V32-121~122 : 소원권 사용 */
       case 'wish-use': {
         var wrs0 = roomState();
@@ -8957,6 +9130,7 @@
 
   /* A1 : 건너뛰기는 인증 버튼 바로 아래라 잘못 누르기 쉽다 — 한 번 묻는다 */
   function skipConfirm() {
+    if (v394syncDay()) { closeSheet(); return; }   /* v3.9.4 P0-1 */
     var rs = roomState(); if (!rs || !rs.todayDay) return;
     if (rs.over || rs.skipLeft <= 0) { skipToday(); return; }
     openSheet(
@@ -8968,7 +9142,9 @@
   }
   /* v3.9b 킥1 : 오늘 미루기 — 내일(~3일 안) 2칸 */
   function deferConfirm() {
+    if (v394syncDay()) { closeSheet(); return; }   /* v3.9.4 P0-1 */
     var rs = roomState(); if (!rs || !rs.todayDay) return;
+    if (rs.deferUsed && !rs.pendingDefer) { toast('미루기는 계약에 한 번만 쓸 수 있어요'); return; }   /* v3.9.4 P0-3 */
     if (rs.pendingDefer || rs.skipLeft <= 0 || rs.todayDay.i >= 30) { skipConfirm(); return; }
     var due = addDays(rs.todayDay.date, 3);
     openSheet(
@@ -8979,15 +9155,17 @@
         '<li><b>못 갚으면</b><span>' + fmtMD(due) + '이 지나면 건너뛰기 1번이 쓰이고 연속이 끊겨요</span></li>' +
       '</ul>' +
       /* v3.9.3 (킬러 테스트 P1) : 버전 안내·'그냥 건너뛰기' 도피처를 뺐다 — 미루기 아니면 오늘 하기, 둘 중 하나 */
-      '<p class="fineprint">미루기는 한 번에 하나만 걸 수 있어요</p>' +
+      '<p class="fineprint">미루기는 계약에 한 번만 쓸 수 있어요 · 정산은 실제 인증한 날만큼이에요</p>' +
       '<button class="cta" data-act="defer-yes">오늘 미루기 · 내일 2칸</button>' +
       '<button class="ghost" data-act="close">아니요, 오늘 할게요</button>'
     );
   }
   function deferToday() {
+    if (v394syncDay()) { closeSheet(); return; }   /* v3.9.4 P0-1 : 확인 시트를 연 채 자정이 넘은 경우 */
     var rs = roomState(); if (!rs || !rs.todayDay) return;
     if (rs.over) { toast('종료된 계약에는 기록을 더할 수 없어요'); return; }
     if (rs.pendingDefer) { toast('갚을 미룬 날이 이미 있어요'); return; }
+    if (rs.deferUsed) { toast('미루기는 계약에 한 번만 쓸 수 있어요'); return; }   /* v3.9.4 P0-3 */
     if (rs.skipLeft <= 0 || rs.todayDay.i >= 30) { toast('오늘은 미룰 수 없어요'); return; }
     var d = rs.todayDay.date;
     Sync.send({ k: 'skip', date: d, defer: 1, due: addDays(d, 3) });
@@ -8996,6 +9174,7 @@
     try { navigator.vibrate && navigator.vibrate(20); } catch (e) {}
   }
   function skipToday() {
+    if (v394syncDay()) { closeSheet(); return; }   /* v3.9.4 P0-1 */
     var rs = roomState(); if (!rs) return;
     if (rs.over) { toast('종료된 계약에는 기록을 더할 수 없어요'); return; }
     var allowance = 30 - rs.cfg.passDays;
@@ -9139,7 +9318,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.9.3',
+    VERSION: '3.9.4',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -9319,7 +9498,7 @@
       '<div class="wc-head"><span class="wc-k">' + ic('calendar', 13) + ' 이번 주 카드</span>' +
         '<button class="nb-x" data-act="week-close" aria-label="이번 주 카드 닫기">✕</button></div>' +
       '<p class="wc-t">이번 주 ' + rs.weekDone + '일 채웠어요</p>' +
-      '<p class="wc-d">' + esc(rs.cfg.goal) + ' · ' + rs.weekDone + '/' + rs.weekTotal + '일 · ' + (isTicket(rs) ? '보상 칸 ' + rs.done + '/' + rs.cfg.passDays : '이번 주 <span class="nw">' + won(rs.weekDone * rs.cfg.perDay) + '원</span>') +
+      '<p class="wc-d">' + esc(rs.cfg.goal) + ' · ' + rs.weekDone + '/' + rs.weekTotal + '일 · ' + (isTicket(rs) ? '보상 칸 ' + rs.done + '/' + rs.cfg.passDays : '이번 주 <span class="nw">' + won(rs.weekPaid * rs.cfg.perDay) + '원</span>') +
         (rs.streak ? '<br>' + rs.streak + '일 연속 이어가는 중이에요.' : '') + '</p>' +
       '<div class="wc-acts"><button class="gbtn sm" data-act="share-card-save">' + ic('save', 14) + ' 자랑 카드 저장</button>' +
         '<button class="gbtn sm" data-act="week-close">닫기</button></div>' +
@@ -9688,7 +9867,7 @@
       '<p class="slead">지금은 모든 기능이 무료예요.</p>' +
       '<div class="plan-grid">' +
         '<div class="plan-card"><b>지금 무료</b><ul><li>계약 여러 개(아이별)</li><li>30칸 보드·정산·증명서</li><li>사진 인증·앨범 보기</li><li>확인 도장·가족 증인</li><li>광고 없음</li></ul></div>' +
-        '<div class="plan-card pro"><b>유료 후보 <em>아직 안 정함</em></b><ul><li>서버 자동 알림(웹 푸시)</li><li>30일 앨범 PDF 서버 보관</li><li>학원 반 단위 현황판</li><li>여러 기기 열쇠 복구</li></ul></div>' +
+        '<div class="plan-card pro"><b>유료 후보 <em>아직 안 정함</em></b><ul><li>도달 보장 알림(문자/알림톡)</li><li>30일 이후 아카이브 보관 연장</li><li>다자녀·학급 한 화면 현황(B2B)</li></ul></div>' +
       '</div>' +
       '<p class="fineprint">지금은 결제를 받지 않아요.</p>' +
       '<button class="cta" data-act="close">알겠어요</button>'
@@ -10098,7 +10277,7 @@
     }).join('');
     openSheet(
       '<div class="sheet-head"><h3>' + ic('calendar', 17) + ' 이번 주 카드</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
-      '<p class="slead">' + esc(rs.cfg.goal) + ' · ' + rs.weekDone + '/' + rs.weekTotal + '일 · ' + (isTicket(rs) ? '보상 칸 ' + rs.done + '/' + rs.cfg.passDays : '이번 주 <span class="nw">' + won(rs.weekDone * rs.cfg.perDay) + '원</span>') + '</p>' +
+      '<p class="slead">' + esc(rs.cfg.goal) + ' · ' + rs.weekDone + '/' + rs.weekTotal + '일 · ' + (isTicket(rs) ? '보상 칸 ' + rs.done + '/' + rs.cfg.passDays : '이번 주 <span class="nw">' + won(rs.weekPaid * rs.cfg.perDay) + '원</span>') + '</p>' +
       '<div class="week-box">' + rows + '</div>' +
       '<button class="cta" data-act="week-card-share">' + ic('share', 16) + ' 이번 주 우리 집 1장 · 카톡 공유</button>' +
       '<button class="gbtn" data-act="week-card-save">' + ic('save', 15) + ' 이미지로 저장</button>' +
@@ -10347,21 +10526,15 @@
     }
 
     setInterval(function () {
-      var t = todayKey();
-      if (t !== App.todayKey) {
-        App.todayKey = t;
-        App.signSkipped = false;
-        if (App.route === 'room') {
-          App.st = deriveNow();
-          render();
-          var rs0 = roomState();
-          toast('날짜가 바뀌었어요 · 오늘은 ' + (rs0 ? rs0.dLabel : '1일차') + '예요', true);
-        }
-      }
+      v394syncDay();
       paintCountdown();
       Remind.check();
       if (App.route === 'room' && document.visibilityState === 'visible') Photos.retry();
     }, 30000);
+    /* v3.9.4 P0-1 : 자정 10분 전 ~ 자정 사이엔 1초마다 남은 시간을 다시 그리고, 자정이 넘으면 바로 날짜를 바꾼다 */
+    setInterval(function () {
+      if (msToMidnight() < 600000 || todayKey() !== App.todayKey) { if (!v394syncDay()) paintCountdown(); }
+    }, 1000);
 
     if (App.route === 'room' && Sync.room && Sync.room !== 'demo301') { Photos.loadPending(); setTimeout(function () { Remind.check(); }, 3000); }
 
@@ -10403,7 +10576,7 @@
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       try {
         /* 안심핑#113 : sw.js?v= 는 앱 버전(VERSION)과 같이 올린다 — 캐시 이름 'jaksim301-v<버전>-<자원번호>' 와 짝 */
-        navigator.serviceWorker.register('sw.js?v=53').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=54').then(function (reg) {
           reg.addEventListener('updatefound', function () {
             var nw = reg.installing;
             if (!nw) return;
@@ -10468,5 +10641,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.__jaksim = { App: App, Sync: Sync, derive: derive, roomState: roomState, growCard: growCard, PRESETS: PRESETS, setTheme: setTheme, render: render, Photos: Photos, Cloud: Cloud };
+  window.__jaksim = { App: App, Sync: Sync, derive: derive, roomState: roomState, stampLabel: stampLabel, v394syncDay: v394syncDay, growCard: growCard, PRESETS: PRESETS, setTheme: setTheme, render: render, Photos: Photos, Cloud: Cloud };
 })();

@@ -12,7 +12,7 @@ import json
 import os
 import socketserver
 import threading
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from playwright.sync_api import sync_playwright
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -42,6 +42,8 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch()
         ctx = b.new_context(viewport={"width": 360, "height": 780})
+        # v3.9.3 : '기기 알림 켜기'는 알림 권한이 있어야 보인다 — 허용한 폰으로 본다
+        ctx.add_init_script("(function(){function N(t,o){};N.requestPermission=function(){return Promise.resolve('granted')};Object.defineProperty(N,'permission',{get:function(){return 'granted'}});window.Notification=N;})();")
         pg = ctx.new_page()
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -79,7 +81,7 @@ def main():
         check("계약 만들기 (오프라인 · 이 기기 저장)", bool(room), room)
 
         # ---------- 소원권 : 8일 연속 → 1장 · 다음까지 6일 ----------
-        today = date.today()
+        today = datetime.now(timezone(timedelta(hours=9))).date()   # 앱은 한국 날짜 기준 (v3.7.4)
         start = today - timedelta(days=8)          # 오늘이 9일차
         ops = json.loads(pg.evaluate(f"localStorage.getItem('jaksim301:ops:{room}')"))
         for o in ops:
@@ -118,7 +120,7 @@ def main():
             hb2.click()
             pg.wait_for_timeout(300)
         pg.click('button[data-act="remind-on"]')
-        pg.wait_for_timeout(800)
+        pg.wait_for_timeout(2600)   # v3.9.3 : 권한 확인 + 서비스 워커 준비(최대 1.5초) 뒤에 저장된다
         meta = pg.evaluate("caches.open('jaksim301-meta').then(c => c.match('./remind.json')).then(r => r ? r.json() : null)")
         it = (meta or {}).get("list", [{}])[0] if meta else {}
         check("서비스 워커 요약: 숨김이면 약속 내용을 넣지 않음", it.get("hide") is True and it.get("goal") == "", it)

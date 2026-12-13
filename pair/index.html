@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- v3.9.4 P2 : '둘의 30일 내기' 소개 링크 전용 정적 페이지.
+     ★ 카톡·SNS 미리보기(OG)는 링크를 연 서버의 HTML 머리말만 읽는다 — 자바스크립트를 실행하지 않으므로
+       '/?pair=1' 처럼 쿼리스트링을 바꿔도 미리보기 제목·이미지는 바뀌지 않는다(늘 부모·아이용 index.html 의 OG).
+       그래서 커플·성인용 미리보기가 필요한 소개 링크에만 이 /pair/ 주소를 쓰고, 열면 바로 앱(?pair=1)으로 보낸다.
+       기존 방 초대 링크(?room=…#k=…)는 그대로 둔다. 이 페이지는 검색에 따로 올리지 않는다(noindex). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#07080B">
+<title>둘의 30일 내기 — 서로 인증하는 30일 계약 · 작심삼공일</title>
+<meta name="description" content="한 사람이 매일 인증하고 상대가 확인 도장을 찍는 30일 내기. 30일 뒤 결과를 한 장으로. 회원가입·광고·결제 없이 링크로 시작해요.">
+<link rel="canonical" href="https://angelsanho-cpu.github.io/jaksim301/pair/">
+<meta property="og:title" content="둘의 30일 내기 — 서로 인증하는 30일 계약">
+<meta property="og:description" content="한 사람이 매일 인증하고 상대가 확인 도장. 30일 뒤 결과를 한 장으로 남겨요. 회원가입 없이 무료.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://angelsanho-cpu.github.io/jaksim301/pair/">
+<meta property="og:image" content="https://angelsanho-cpu.github.io/jaksim301/og-pair.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="둘의 30일 내기 미리보기 — 도전자 나 · 응원자 상대, 30칸 보드 13칸 채움">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="작심삼공일">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="둘의 30일 내기 — 서로 인증하는 30일 계약">
+<meta name="twitter:description" content="한 사람이 매일 인증, 상대가 확인 도장. 30일 뒤 결과를 한 장으로.">
+<meta name="twitter:image" content="https://angelsanho-cpu.github.io/jaksim301/og-pair.png">
+<script src="go.js"></script>
+</head>
+<body style="margin:0;background:#07080B;color:#fff;font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center;padding:0 16px">
+<main>
+  <h1 style="font-size:22px;margin:0 0 10px">둘의 30일 내기</h1>
+  <p style="color:#A9AEB8;margin:0 0 18px">앱으로 이동하는 중이에요…</p>
+  <p><a id="go" href="../?pair=1" style="color:#C8FF00;font-weight:700">바로 열기</a></p>
+</main>
+</body>
+</html>

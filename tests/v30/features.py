@@ -200,6 +200,18 @@ def main():
         check("입력은 40자로 잘림", len(pg.input_value("#memoInput")) <= 40)
         pg.click('[data-act="submit-check"]')
         pg.wait_for_timeout(700)
+        # v3.9a : 서명 전 첫 인증이면 1화면 서명 시트가 먼저 — 서명하면 들고 있던 인증이 그대로 저장된다
+        if pg.query_selector('[data-act="first-sign-save"]'):
+            pg.click('[data-act="first-sign-agree"]')
+            box = pg.query_selector("#sig2").bounding_box()
+            pg.mouse.move(box["x"] + 20, box["y"] + 30); pg.mouse.down()
+            pg.mouse.move(box["x"] + 120, box["y"] + 60, steps=8); pg.mouse.move(box["x"] + 200, box["y"] + 25, steps=8)
+            pg.mouse.up()
+            pg.click('[data-act="first-sign-save"]')
+            pg.wait_for_timeout(900)
+        # v3.9b : 첫 인증 뒤 알림 안내 시트는 닫는다
+        pg.evaluate("document.querySelector('#sheet:not([hidden]) [data-act=\"close\"]') && document.querySelector('#sheet [data-act=\"close\"]').click()")
+        pg.wait_for_timeout(300)
         check("오프라인 인증에 찍은 시각(offT)", pg.evaluate(
             "(function(){var id=window.__jaksim.App.room;var a=JSON.parse(localStorage.getItem('jaksim301:ops:'+id));var c=a.filter(o=>o.k==='check');return c.length>0 && c[c.length-1].offT>0;})()"))
         check("인증 완료 + 오프라인 안내", "찍은 시각으로 남아요" in pg.inner_text("#app"))  # v3.7 아이 말로

@@ -160,7 +160,8 @@ def main():
 
         def new_ctx(w=390, h=844, scheme="dark"):
             c = b.new_context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True,
-                              color_scheme=scheme, accept_downloads=True)
+                              color_scheme=scheme, accept_downloads=True,
+                              timezone_id="Asia/Seoul")   # v3.9.4 : 앱 날짜는 한국 기준 — 기기 시각도 맞춘다
             c.route("**/dvguhjohruxjlynysams.supabase.co/**", lambda r: r.abort())
             return c
 

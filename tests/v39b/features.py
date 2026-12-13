@@ -313,11 +313,11 @@ def main():
         as_role(pg, room5, "challenger")
         lab = strip_label(pg)
         check("기한 지난 미룸은 '건너뜀'", "건너뜀" in lab and "미룸" not in lab, lab)
-        click(pg, '.today-card [data-act="defer"]'); pg.wait_for_timeout(300)
-        st = pg.inner_text("#sheet") if pg.query_selector("#sheet") else ""
-        m = re.search(r"건너뛰기 (\d+)번 그대로", st)   # v3.9.3 : '그냥 건너뛰기' 버튼을 뺐다 — 규칙 줄의 남은 횟수
-        check("건너뛰기 1번 차감 (여유 3 → 2)", m is not None and m.group(1) == "2", st[:240])
-        click(pg, '#sheet [data-act="close"]'); pg.wait_for_timeout(200)
+        # v3.9.4 P0-3 : 미루기는 계약에 한 번 — 기한 지난 미룸도 1번 쓴 것. 미루기 버튼 대신 건너뛰기 버튼에 남은 횟수
+        tc = pg.inner_text(".today-card") if pg.query_selector(".today-card") else ""
+        m = re.search(r"(\d+)번 남음", tc)
+        check("건너뛰기 1번 차감 (여유 3 → 2)", m is not None and m.group(1) == "2", tc[:240])
+        check("미루기 계약당 1번 : 버튼 없음 · 안내 줄", pg.query_selector('.today-card [data-act="defer"]') is None and "한 번만" in tc, tc[:240])
         sr = pg.inner_text(".streak-row") if pg.query_selector(".streak-row") else ""
         check("연속은 미룬 날 뒤부터 (3일)", "3일" in sr, sr[:120])
 

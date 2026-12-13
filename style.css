@@ -1034,7 +1034,7 @@ html[data-theme="receipt"] .toast { border-radius: 2px; background: var(--ink); 
 .toast.big { padding: 13px 20px; font-size: 13px; }
 
 /* ---------- 유틸 ---------- */
-.fade-up { animation: fadeUp .32s cubic-bezier(.2,.8,.3,1) both; }
+.fade-up { animation: fadeUp .32s cubic-bezier(.2,.8,.3,1) backwards; }   /* v3.9.4 : both면 끝난 뒤에도 transform이 남아 안의 position:fixed(카톡 게이트)가 화면 밖으로 밀렸다 */
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .empty-note { padding: 20px 4px; font-size: 13px; color: var(--ink-3); text-align: center; line-height: 1.6; }
 .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 12px; border-top: 1px solid var(--line); }
@@ -3590,3 +3590,23 @@ html[data-theme="receipt"] .kakao-gate .kg-card { border-radius: 4px; }
 .wset { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 2px 0; font-size: 13px; color: var(--ink-3); }
 .wset > span { display: inline-flex; align-items: center; gap: 5px; }
 .wset .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* v3.9.4 P0-2 : 확인 도장 전달 대기 · 실패 띠 (확인 카드 아래 줄로 내림) */
+.confirm-card:has(.cf-retry) { flex-wrap: wrap; }
+.confirm-card .cf-retry {
+  flex: 1 1 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  margin: 2px 0 0; padding: 8px 10px; border-radius: 10px;
+  font-size: var(--fs-xs); font-weight: 700; line-height: 1.45;
+  background: var(--card-2); color: var(--ink-2);
+}
+.confirm-card .cf-retry.fail { color: var(--ink); border: 1px dashed var(--line-2); }
+.confirm-card .cf-retry .linkbtn { min-height: 36px; font-weight: 800; color: var(--lime); text-decoration: underline; }
+html[data-theme="receipt"] .confirm-card .cf-retry .linkbtn { color: var(--red); }
+/* v3.9.4 P0-3 : 미룬 날 정산 안내 한 줄 */
+.rc-line.rc-defer .k, .set-sub.set-defer { color: var(--ink-3, var(--ink-2)); font-size: var(--fs-xs); }
+/* v3.9.4 P2 : 카톡 게이트 '3번만 누르면 끝' */
+.kakao-gate .kg-easy { margin: -6px 0 14px; font-size: 14px; font-weight: 800; color: var(--lime); }
+html[data-theme="receipt"] .kakao-gate .kg-easy { color: var(--red); }
+.today-card .defer-used { margin: 8px 2px 0; font-size: var(--fs-xs); color: var(--ink-3); text-align: center; }
+.confirm-card .cf-retry > span { flex: 1 1 auto; min-width: 0; }
+.confirm-card .cf-retry > span svg { vertical-align: -2px; margin-right: 2px; }
