@@ -1,0 +1,39 @@
+# 작심삼공일 라이브 매일 점검 — 실제 라이브 사이트 + 실서버로 하루 한 바퀴
+# 계약서 생성 → 아이 서명·사진 인증 → 부모 서명·확인 도장 → 양쪽 화면 반영 → 시험 방 삭제
+# 실패하면 이 작업이 빨간색이 되고 GitHub 가 메일로 알려 준다. 결과 표는 작업 요약(Summary)에 한국어로.
+name: live-daily
+
+on:
+  schedule:
+    - cron: "17 1 * * *"   # 매일 한국 시각 10:17 (UTC 01:17) — 자정 근처를 피한다
+  workflow_dispatch: {}     # Actions 탭에서 [Run workflow] 로 바로 실행
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-daily
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Playwright 설치
+        run: |
+          pip install playwright==1.48.0
+          python -m playwright install --with-deps chromium
+      - name: 라이브 점검
+        run: python3 tests/live/daily.py live-out
+      - name: 화면 캡처 보관
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-daily-screens
+          path: live-out/
+          retention-days: 7

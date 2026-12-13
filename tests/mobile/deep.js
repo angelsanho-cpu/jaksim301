@@ -85,7 +85,9 @@ async function draw(p, sel) {
     check(!/아직 서명 전/.test(t), '손가락 서명 저장 → "서명 전" 안내 사라짐');
     /* v3.9.3 : 편지는 서명 시트에서 빠지고 선택 — 오늘 화면의 [편지 쓰기]로 쓰고 잠근다 */
     if (!/잠김|열려요/.test(t)) {
-      await p.click('button[data-act="letter-open"]').catch(() => {}); await sleep(500);
+      /* 1~2일차엔 오늘 화면에 편지 카드가 없다(3일차부터) — 받을 돈 탭에서 쓴다 */
+      if (!(await p.$('button[data-act="letter-open"]'))) { await p.click('[data-act="tab"][data-tab="settle"]').catch(() => {}); await sleep(600); }
+      await p.click('button[data-act="letter-open"]', { timeout: 5000 }).catch(() => {}); await sleep(500);
       await p.fill('#letterText', LETTER).catch(() => {}); await sleep(200);
       await p.click('[data-act="letter-save"]').catch(() => {}); await sleep(1200);
     }

@@ -10577,13 +10577,16 @@
       try {
         /* 안심핑#113 : sw.js?v= 는 앱 버전(VERSION)과 같이 올린다 — 캐시 이름 'jaksim301-v<버전>-<자원번호>' 와 짝 */
         navigator.serviceWorker.register('sw.js?v=54').then(function (reg) {
-          reg.addEventListener('updatefound', function () {
-            var nw = reg.installing;
+          function watch(nw) {
             if (!nw) return;
             nw.addEventListener('statechange', function () {
               if (nw.state === 'installed' && navigator.serviceWorker.controller) { App.updateReady = true; render(); }
             });
-          });
+          }
+          /* v3.9.4 : 새로고침 도중 브라우저가 먼저 새 워커를 받아 두면 updatefound 를 놓친다 — 이미 기다리는(설치 중인) 워커도 본다 */
+          if (reg.waiting && navigator.serviceWorker.controller) { App.updateReady = true; render(); }
+          else watch(reg.installing);
+          reg.addEventListener('updatefound', function () { watch(reg.installing); });
         }).catch(function () {});
       } catch (e) {}
     }
