@@ -7,6 +7,7 @@
    G4 느린 등록(3초) 중에는 초대 링크·복사 버튼이 보이지 않음 (등록 전 공유 방지) */
 const { chromium, devices } = require('playwright');
 const fs = require('fs'), path = require('path');
+const { signIfAsked, closeSheet, SIGN_JS } = require('./sign.js');   // v3.9a~ 첫 기록 전 서명
 const OUT = process.argv[2] || '/tmp/fault'; fs.mkdirSync(OUT, { recursive: true });
 const PORT = process.argv[3] || '8771';
 const BASE = 'http://localhost:' + PORT + '/index.html';
@@ -67,6 +68,7 @@ const linkOf = async p => { const el = await p.$('.link-box'); return el ? (awai
       await kid.p.click('button[data-act="check"]').catch(() => {}); await sleep(400);
       await kid.p.setInputFiles('#photoInput', IMG).catch(() => {}); await sleep(900);
       await kid.p.click('#submitCheck').catch(() => {}); await sleep(1500);
+      if (await signIfAsked(kid.p)) await closeSheet(kid.p);
       check('G', /오늘 인증 완료|인증했어요|완료/.test(await txt(kid.p)), '아이 인증이 서버에 받아들여짐');
     }
     check('G', mom.p.errs.length + kid.p.errs.length === 0, '스크립트 오류 0', mom.p.errs.concat(kid.p.errs).slice(0, 2).join(' | '));

@@ -2,6 +2,7 @@
    실행: LANG=C.UTF-8 node tests/mobile/deep.js <결과폴더>   (서버: tests/mobile/server.js) */
 const { chromium, devices } = require('playwright');
 const fs = require('fs'), path = require('path');
+const { signIfAsked, closeSheet, SIGN_JS } = require('./sign.js');   // v3.9a~ 첫 기록 전 서명
 const OUT = process.argv[2] || '/tmp/mob'; fs.mkdirSync(OUT, { recursive: true });
 const BASE = 'http://localhost:8770/index.html';
 const IMG = path.join(__dirname, '..', '..', 'demo', 'sample-3.jpg');
@@ -57,7 +58,7 @@ async function draw(p, sel) {
     await k.p.goto(lk, { waitUntil: 'networkidle' }); await sleep(1200);
     const ok = await k.p.$('button[data-act="check"]');
     check(!!ok && !/내일부터 1일차/.test(await txt(k.p)), '시간대가 달라도 아이 화면이 오늘을 1일차로 표시');
-    if (ok) { await ok.click(); await sleep(300); await k.p.setInputFiles('#photoInput', IMG); await sleep(700); await k.p.click('#submitCheck'); await sleep(1500); }
+    if (ok) { await ok.click(); await sleep(300); await k.p.setInputFiles('#photoInput', IMG); await sleep(700); await k.p.click('#submitCheck'); await sleep(1500); if (await signIfAsked(k.p)) await closeSheet(k.p); }
     const room = new URL(lk).searchParams.get('room');
     await m.p.goto(BASE + '?room=' + room + '&role=sponsor&theme=photo', { waitUntil: 'networkidle' }); await sleep(1200);
     check((await txt(m.p)).includes('오늘 인증 완료'), '해외 아이 인증을 서버가 받아들이고 부모가 오늘 칸으로 봄');
@@ -98,7 +99,7 @@ async function draw(p, sel) {
     if (co) { await co.click(); await sleep(2000); const sh = await p.$('[data-act="cam-shot"]'); if (sh) { await sh.click(); await sleep(1500); } }
     const prev = await p.evaluate(() => !!document.querySelector('#photoDrop img'));
     check(!!co && prev, '앱 카메라 열기 → 촬영 → 미리보기', co ? '' : '카메라 버튼 없음');
-    if (prev) { await p.click('#submitCheck'); await sleep(1500); }
+    if (prev) { await p.click('#submitCheck'); await sleep(1500); if (await signIfAsked(p)) await closeSheet(p); }
     check(/오늘 인증 완료|완료/.test(await txt(p)) && p.errs.length === 0, '카메라 사진으로 인증 완료');
     await m.ctx.close(); await ctx.close();
   }

@@ -5,6 +5,7 @@
 const fs = require('fs'), path = require('path');
 const { chromium, devices } = require('playwright');
 const WK = require('./wk.js');
+const { SIGN_JS } = require('./sign.js');   // v3.9a~ 첫 기록 전 서명
 const OUT = process.argv[2] || '/tmp/mob'; fs.mkdirSync(OUT, { recursive: true });
 const BASE = 'http://localhost:8770/index.html';
 const IMG = path.join(__dirname, '..', '..', 'demo', 'sample-3.jpg');
@@ -61,6 +62,7 @@ async function j(method, url, body) { const r = await fetch(url, { method, heade
   const has = await s.js('return !!(document.querySelector("#photoDrop img")||document.querySelector(".photo-drop img"))');
   check(has, 'WebKit: 사진 고르기 → 미리보기(이미지 디코딩·축소)', up);
   await s.js('var m=document.getElementById("memoInput"); if(m){m.value="WebKit 인증"; m.dispatchEvent(new Event("input"))} '); await tap(s, '#submitCheck'); await sleep(2500);
+  if (await s.js(SIGN_JS)) { await sleep(2000); await s.js('var x=document.querySelector("#sheet:not([hidden]) [data-act=close]"); if(x) x.click()'); }
   const done = await s.js('return document.body.innerText');
   check(/오늘 인증 완료|완료/.test(done), 'WebKit: 인증 제출 완료');
   await mom.goto(BASE + '?room=' + room + '&role=sponsor&theme=photo', { waitUntil: 'networkidle' }); await sleep(1500);

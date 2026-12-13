@@ -6,6 +6,7 @@
      A 다크·큰 글씨·대비·터치 10 · K 키보드·한글 조합 5 · I 카톡·삼성·웨일 인앱 5 · T 안정성 10 */
 const { chromium, devices } = require('playwright');
 const fs = require('fs'), path = require('path');
+const { signIfAsked, closeSheet, SIGN_JS } = require('./sign.js');   // v3.9a~ 첫 기록 전 서명
 const OUT = process.argv[2] || '/tmp/mob'; fs.mkdirSync(OUT, { recursive: true });
 const BASE = 'http://localhost:8770/index.html';
 const NET = q => fetch('http://localhost:8770/__net?' + q).then(r => r.json());
@@ -79,6 +80,7 @@ async function kidCheck(p, memo) {
   await p.setInputFiles('#photoInput', IMG); await sleep(900);
   if (memo != null) await p.fill('#memoInput', memo);
   await p.click('#submitCheck'); await sleep(1500);
+  if (await signIfAsked(p)) await closeSheet(p);
 }
 
 (async () => {
@@ -119,7 +121,7 @@ async function kidCheck(p, memo) {
   check('F', (await txt(mom.p)).includes('오늘 인증 완료'), '부모 화면에 새로고침 없이 인증 반영(화면 복귀 동기화)');
   /* 부모 확인 도장 */
   const ap = await mom.p.$('button[data-act="approve"]');
-  if (ap) { await ap.click(); await sleep(1200); }
+  if (ap) { await ap.click(); await sleep(1200); await signIfAsked(mom.p); }
   check('F', !!ap, '부모 확인 도장 버튼 존재·누름');
   await kid.p.reload({ waitUntil: 'networkidle' }); await sleep(1500);
   check('F', kid.p.errs.length === 0 && mom.p.errs.length === 0, '두 기기 스크립트 오류 0', kid.p.errs.concat(mom.p.errs).slice(0, 2).join(' | '));
@@ -284,6 +286,7 @@ async function kidCheck(p, memo) {
     check('K', /책/.test(val) && !/책책/.test(val), '한글 조합 입력 값 정상(중복 없음)', JSON.stringify(val));
     await k.p.setViewportSize({ width: 412, height: 915 });
     await k.p.click('#submitCheck'); await sleep(1500);
+    if (await signIfAsked(k.p)) await closeSheet(k.p);
     check('K', /오늘 인증 완료|완료/.test(await txt(k.p)), '키보드 입력 후 제출 완료');
     await m.ctx.close(); await k.ctx.close();
   }
