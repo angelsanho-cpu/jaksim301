@@ -2,7 +2,8 @@
 
 > 기준 기획안 : 「작심삼공일 핵심 업데이트 기획안 v3.8.4 → v3.9 / v4.0」(2026-12-11)
 > 넘기는 단위 : v3.9a → v3.9b → **v3.9c + v3.9.3(라이브, 함께 배포)** → v4.0
-> 라이브 : https://angelsanho-cpu.github.io/jaksim301/ · `VERSION 3.9.3` · 캐시 `jaksim301-v39-59` · main `d15dba9` (2026-12-13)
+> 다음 : **v3.9.4 → [V394_REPORT.md](V394_REPORT.md)** (2026-12-13 라이브)
+> 라이브(v3.9.3 당시) : https://angelsanho-cpu.github.io/jaksim301/ · `VERSION 3.9.3` · 캐시 `jaksim301-v39-59` · main `d15dba9` (2026-12-13)
 
 ---
 
