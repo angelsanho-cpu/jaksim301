@@ -89,6 +89,8 @@ def make_room(pg, q="", verify="check", goal=None):
     pg.wait_for_timeout(200)
     click(pg, 'button[data-act="startday"][data-start="0"]')
     click(pg, 'button[data-act="consent-toggle"]')
+    pg.fill("#nameChallenger", "지우")
+    pg.fill("#nameSponsor", "엄마")
     click(pg, 'button[data-act="create-nosig"]')
     pg.wait_for_timeout(1200)
     click(pg, 'button[data-act="enter-room"]')
@@ -232,6 +234,16 @@ def main():
         # ---------------- P0-2 어휘 ----------------
         print("[P0-2 둘의 내기(?pair=1) 어휘]")
         goal = "부모님께 매일 전화"
+        # v3.9.6 : 이름은 빈칸 + placeholder — 내기 모드의 기본 호칭('상대')은 예시로만 보인다
+        pg.goto(BASE + "?new=1&theme=photo&adult=1&pair=1", wait_until="load")
+        pg.wait_for_timeout(400)
+        pg.evaluate("() => { try { localStorage.removeItem('jaksim301:draft'); } catch (e) {} }")
+        pg.goto(BASE + "?new=1&theme=photo&adult=1&pair=1", wait_until="load")
+        pg.wait_for_timeout(600)
+        check("내기 · 이름 칸은 예시만 (예: 친구)",
+              pg.input_value("#nameSponsor") == "" and pg.get_attribute("#nameSponsor", "placeholder") == "예: 친구",
+              [pg.input_value("#nameSponsor"), pg.get_attribute("#nameSponsor", "placeholder")])
+        check("내기 · 만들기 안내가 '상대'", "상대에게 보낼 링크" in app_text(pg), app_text(pg)[:120])
         roomp = make_room(pg, "&adult=1&pair=1", goal=goal)
         seed(pg, roomp, -2, [{"k": "check", "date": dkey(-2)}, {"k": "check", "date": dkey(-1)}])
         for role in ("challenger", "sponsor"):
@@ -245,7 +257,7 @@ def main():
         check("사용자가 쓴 목표는 그대로 ('부모님께 매일 전화')", goal in app_text(pg))
         check("문서 제목 : 둘의 30일 내기", "둘의 30일 내기" in pg.title(), pg.title())
         as_role(pg, roomp, "sponsor")
-        check("내기 기본 이름 : 상대의 화면", "상대의 화면" in app_text(pg) or "상대" in app_text(pg))
+        check("내기 · 화면 이름은 사용자가 적은 이름", "엄마의 화면" in app_text(pg), app_text(pg)[:120])
         check("형제·자매 팀 도장 없음", pg.query_selector(".team-card") is None)
 
         print("[P0-2 성인 계약 어휘]")

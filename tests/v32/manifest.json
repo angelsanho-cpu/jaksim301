@@ -298,8 +298,8 @@
    "probe": "placeholder=\"예: 지우\" autocomplete=\"off\"",
    "next": {
     "file": "app.js",
-    "probe": "placeholder=\"호칭 예: 첫째\"",
-    "why": "v3.7 최종 검토에서 문구·위치 정리"
+    "probe": "nh.challenger",
+    "why": "v3.9.6 : 이름은 value 가 아니라 placeholder(예: 지우) — 성인·내기는 nameHints 가 정한다"
    }
   },
   {

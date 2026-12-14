@@ -83,6 +83,8 @@ def make_room(pg, verify="photo"):
     pg.wait_for_timeout(200)
     click(pg, 'button[data-act="startday"][data-start="0"]')
     click(pg, 'button[data-act="consent-toggle"]')
+    pg.fill("#nameChallenger", "지우")
+    pg.fill("#nameSponsor", "엄마")
     click(pg, 'button[data-act="create-nosig"]')
     pg.wait_for_timeout(1200)
     click(pg, 'button[data-act="enter-room"]')

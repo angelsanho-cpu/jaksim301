@@ -102,6 +102,8 @@ def make_room(pg, verify="check"):
     pg.wait_for_timeout(200)
     click(pg, 'button[data-act="startday"][data-start="0"]')
     click(pg, 'button[data-act="consent-toggle"]')
+    pg.fill("#nameChallenger", "지우")
+    pg.fill("#nameSponsor", "엄마")
     click(pg, 'button[data-act="create-nosig"]')
     pg.wait_for_timeout(1200)
     click(pg, 'button[data-act="enter-room"]')
@@ -199,9 +201,10 @@ def main():
     idx = open(os.path.join(REPO, "index.html"), encoding="utf-8").read()
 
     print("[정적 · 버전]")
-    check("VERSION 3.9.5 · index ?v=62 두 곳 · CSS ?v=62", "VERSION: '3.9.5'" in js and idx.count("app.js?v=62") == 2 and "style.css?v=62" in idx)
-    check("sw : CACHE v39-62 · 프리캐시 ?v=62 · 머리 주석 v3.9.5",
-          "var CACHE = 'jaksim301-v39-62'" in sw and "'./app.js?v=62'" in sw and "'./style.css?v=62'" in sw and sw.startswith("/* 작심삼공일 v3.9.5"))
+    # v3.9.6 : 버전 표기는 빌드마다 바뀐다 — 이 검사는 '지금 빌드'의 표기를 본다
+    check("VERSION 3.9.6 · index ?v=63 두 곳 · CSS ?v=63", "VERSION: '3.9.6'" in js and idx.count("app.js?v=63") == 2 and "style.css?v=63" in idx)
+    check("sw : CACHE v39-63 · 프리캐시 ?v=63 · 머리 주석 v3.9.6",
+          "var CACHE = 'jaksim301-v39-63'" in sw and "'./app.js?v=63'" in sw and "'./style.css?v=63'" in sw and sw.startswith("/* 작심삼공일 v3.9.6"))
     check("P0-1 : 탭 4곳 + 미루기·건너뛰기 실행 앞에서 날짜 다시 계산", js.count("v394syncDay()") >= 8)
     check("P0-2 : 서버 SQL 은 그대로 (supabase/ 변경 없음 — 앱에서만 재전송)", "RETRY_KINDS: { approve: 1, approve_undo: 1 }" in js)
     check("P2 유료 후보 3개 교체 · '결제를 받지 않아요' 유지",

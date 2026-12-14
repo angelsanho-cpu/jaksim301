@@ -175,10 +175,14 @@ def main():
         # 폼 오류: 금액을 0으로
         pg.evaluate("window.__jaksim.App.draft.perDay = 0")
         pg.click('[data-act="consent-toggle"]')  # v3.7 보호자 확인
+        pg.fill("#nameChallenger", "지우")
+        pg.fill("#nameSponsor", "엄마")
         pg.click('[data-act="create-nosig"]')
         pg.wait_for_timeout(400)
         check("금액 오류를 칸 아래에 보여줌", pg.query_selector(".field-err") is not None)
         pg.evaluate("window.__jaksim.App.draft.perDay = 5000")
+        pg.fill("#nameChallenger", "지우")
+        pg.fill("#nameSponsor", "엄마")
         pg.click('[data-act="create-nosig"]')
         pg.wait_for_timeout(800)
         check("계약서 완성 화면 (v3.7: 서버 저장 전엔 '거의 다 됐어요')", any(w in pg.inner_text("#app") for w in ("완성", "거의 다 됐어요")))

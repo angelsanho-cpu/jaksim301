@@ -263,6 +263,8 @@ def main():
         check("티켓 이름을 고치면 미리보기도 바뀐다", "오디션 지원권" in pre, pre)
         click(pg, '.consent-row[data-act="consent-toggle"]')
         pg.wait_for_timeout(200)
+        pg.fill("#nameChallenger", "지우")
+        pg.fill("#nameSponsor", "엄마")
         click(pg, 'button[data-act="create-nosig"]')
         pg.wait_for_timeout(1500)
         click(pg, 'button[data-act="enter-room"]')

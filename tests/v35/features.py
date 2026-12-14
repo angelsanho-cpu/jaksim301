@@ -165,6 +165,8 @@ def main():
         pg.fill("#letterInput", FILLER)
         pg.dispatch_event("#letterInput", "input")
         click(pg, 'button[data-act="consent-toggle"]')  # v3.7 보호자 확인
+        pg.fill("#nameChallenger", "지우")
+        pg.fill("#nameSponsor", "엄마")
         click(pg, 'button[data-act="create-nosig"]')
         pg.wait_for_timeout(1000)
         click(pg, 'button[data-act="enter-room"]')

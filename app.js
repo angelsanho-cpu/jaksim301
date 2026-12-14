@@ -2394,6 +2394,12 @@
     var v = vocab(cfg); if (v) return v.def;
     return (PRESETS[cfg && cfg.preset] || PRESETS.parent).defNames;
   }
+  /* v3.9.6 : 성함 칸은 비워 두고 placeholder 로만 예시를 보여 준다 (기본 이름이 value 에 박혀 엉뚱한 이름으로 만들어지던 문제) */
+  function nameHints(d) {
+    if (d && d.pair) return { challenger: '예: 나', sponsor: '예: 친구' };
+    if (d && d.adult) return { challenger: '예: 나', sponsor: '예: 엄마' };
+    return { challenger: '예: 지우', sponsor: '예: 엄마' };
+  }
   function nameOf(role) {
     var cfg = cfgOf(); if (!cfg) return role === 'sponsor' ? '상대' : '나';
     return (cfg.names && cfg.names[role]) || defNamesOf(cfg)[role];
@@ -2401,13 +2407,13 @@
   function nameOf2(cfg, role) {
     return (cfg.names && cfg.names[role]) || defNamesOf(cfg)[role];
   }
-  /* 성인·내기로 바뀌면 아직 기본 이름(지우·엄마)인 칸만 새 기본 이름으로 */
+  /* 성인·내기로 바뀌면 앱이 넣어 둔 기본 이름만 비운다 — 사용자가 적은 이름은 그대로 둔다 */
   function vDraftNames(d) {
     if (!d || !d.names) return;
     var kidDef = PRESETS.parent.defNames, nd = defNamesOf(d);
     ['challenger', 'sponsor'].forEach(function (r) {
       var cur = d.names[r];
-      if (!cur || cur === kidDef[r] || cur === VOCAB.adult.def[r] || cur === VOCAB.pair.def[r]) d.names[r] = nd[r];
+      if (!cur || cur === kidDef[r] || cur === VOCAB.adult.def[r] || cur === VOCAB.pair.def[r] || cur === nd[r]) d.names[r] = '';
     });
   }
 
@@ -2837,7 +2843,7 @@
       '<div class="tp-bonus" id="tpBonus"' + (cfg.bonus ? '' : ' hidden') + '>완주 보너스 · ' + esc(cfg.bonus || '') + '</div>' +
       '<div class="tp-mini">' + mini + '</div>' +
       '<div class="tp-bottom">' +
-        '<div class="tp-names"><span class="tp-role">도전자</span> <b id="tpChallenger">' + esc(names.challenger || p.defNames.challenger) + '</b><br><span class="tp-role">응원자</span> <b id="tpSponsor">' + esc(names.sponsor || p.defNames.sponsor) + '</b></div>' +
+        '<div class="tp-names"><span class="tp-role">도전자</span> <b id="tpChallenger"' + (String(names.challenger || '').trim() ? '' : ' class="tp-ph"') + '>' + esc(String(names.challenger || '').trim() || '이름') + '</b><br><span class="tp-role">응원자</span> <b id="tpSponsor"' + (String(names.sponsor || '').trim() ? '' : ' class="tp-ph"') + '>' + esc(String(names.sponsor || '').trim() || '이름') + '</b></div>' +
         '<div class="tp-amount"><b id="tpAmount">' + (tk ? '보상 1개' : won(maxPay(cfg))) + '</b><span>' + (tk ? '성공 기준 ' + cfg.passDays + '일' : '30일 최대') + '</span></div>' +
       '</div>' +
     '</div>';
@@ -2859,7 +2865,8 @@
       round: 1, prevRounds: [],
       /* 밤 11시에 시작하면 1일차가 10분짜리가 된다 — 21시 이후엔 내일부터 */
       startTomorrow: hour >= 21 || hour < 5,
-      names: { challenger: p.defNames.challenger, sponsor: p.defNames.sponsor }
+      /* v3.9.6 : 이름은 비워 두고 placeholder 로 예시만 (놓치면 엉뚱한 이름으로 만들어지던 문제) */
+      names: { challenger: '', sponsor: '' }
     };
   }
 
@@ -2875,6 +2882,30 @@
     packItems('life', age).forEach(push);
     packItems('health', age).forEach(push);
     return out.slice(0, 6);
+  }
+
+  /* v3.9.6 : '하루 금액 × 30일 + 완주 보너스 = 최대 ○○원'을 한 줄로 보여 준다.
+     완주 보너스가 '자전거' 같은 물건이면 금액에 더하지 않고 이름만 보여 준다. */
+  function bonusMoney(txt) {
+    var s = String(txt || '').replace(/[,\s]/g, '');
+    var m = s.match(/(\d+(?:\.\d+)?)(만)?원/);
+    if (!m) return 0;
+    return Math.round(parseFloat(m[1]) * (m[2] ? 10000 : 1));
+  }
+  function rewardMax(d) {
+    var per = Number(d.perDay) || 0;
+    var base = per * 30;
+    var extra = Math.round(base * ((d.tiers ? 20 : 0) + (Number(d.match) || 0)) / 100 / 10) * 10;
+    var bm = bonusMoney(d.bonus);
+    return { base: base, extra: extra, bonus: bm, total: base + extra + bm };
+  }
+  function maxLineHtml(d) {
+    var m = rewardMax(d);
+    if (!m.base) return '';
+    var s = '하루 <b>' + won(Number(d.perDay) || 0) + '원</b> × 30일 + 완주 보너스 ' +
+      (d.bonus ? (m.bonus ? '<b>' + won(m.bonus) + '원</b>' : '「' + esc(d.bonus) + '」') : '<b>0원</b>');
+    if (m.extra) s += ' + 달성 보너스 <b>' + won(m.extra) + '원</b>';
+    return s + ' = 최대 <b class="mx">' + won(m.total) + '원</b>';
   }
 
   /* v2.5 : 처음 계약 추천 조합 — 측정치가 아니라 우리가 권하는 기본값임을 문구에 밝힌다 */
@@ -2924,6 +2955,9 @@
     var parentFirst = d.creator !== 'challenger';
     /* v3.6 : 성인·역방향 계약이면 '아이/부모' 대신 '도전자/응원자'로 말한다 */
     var adult = !!d.adult;
+    var nmC = String(d.names.challenger || '').trim() === '';
+    var nmS = String(d.names.sponsor || '').trim() === '';
+    var nh = nameHints(d);
     var ticket = !!d.ticket || Number(d.perDay) === 0;
     var stepHead = function (n, t, sub) {
       return '<div class="step-h"><span class="step-n">' + n + '</span><h3>' + t + '</h3>' + (sub ? '<span class="step-sub">' + sub + '</span>' : '') + '</div>';
@@ -3007,7 +3041,7 @@
             '<div class="amount-line">매일 <b>+1칸</b> · ' + d.passDays + '일을 채우면 <b>🔓 보상 열림</b></div>'
           : '<div class="chips">' + amounts + '</div>' +
             (d.custom ? '<input class="input" id="customAmt" type="number" inputmode="numeric" step="1000" min="1000" max="100000" value="' + (d.perDay || '') + '" placeholder="예: 3000" aria-label="하루 금액 직접 입력" aria-describedby="errAmt" autocomplete="off">' : '') +
-            '<div class="amount-line">하루 <b>' + won(d.perDay) + '원</b> × 30일 = <b>' + won(d.perDay * 30) + '원</b></div>') +
+            '<div class="amount-line" id="amountLine">' + maxLineHtml(d) + '</div>') +
         (App.formErr && App.formErr.amt ? '<p class="field-err" id="errAmt" role="alert">' + ic('help', 12) + ' ' + esc(App.formErr.amt) + '</p>' : '') +
       '</div>' +
 
@@ -3034,13 +3068,14 @@
 
       /* ---- 3. 이름 · 서명 ---- */
       stepHead(3, '이름 · 서명', '실명 대신 호칭도 좋아요') +
-      '<div class="field">' +
+      '<div class="field' + (App.formErr && App.formErr.names ? ' err' : '') + '" id="nameFieldWrap">' +
         '<div class="name-grid">' +
           '<div class="name-cell"><label class="name-role" for="nameChallenger">' + (adult ? '도전자' : '도전자 · 아이') + '</label>' +
-            '<input class="input" id="nameChallenger" maxlength="8" value="' + esc(d.names.challenger) + '" placeholder="호칭 예: 첫째" autocomplete="off" aria-label="도전자 이름"></div>' +
+            '<input class="input' + (App.formErr && App.formErr.names && nmC ? ' bad' : '') + '" id="nameChallenger" maxlength="8" value="' + esc(d.names.challenger) + '" placeholder="' + nh.challenger + '" autocomplete="off" aria-label="도전자 이름"' + (App.formErr && App.formErr.names && nmC ? ' aria-describedby="errNames"' : '') + '></div>' +
           '<div class="name-cell"><label class="name-role" for="nameSponsor">' + (adult ? '응원자' : '응원자 · 부모') + '</label>' +
-            '<input class="input" id="nameSponsor" maxlength="8" value="' + esc(d.names.sponsor) + '" placeholder="예: 엄마" autocomplete="off" aria-label="응원자 이름"></div>' +
+            '<input class="input' + (App.formErr && App.formErr.names && nmS ? ' bad' : '') + '" id="nameSponsor" maxlength="8" value="' + esc(d.names.sponsor) + '" placeholder="' + nh.sponsor + '" autocomplete="off" aria-label="응원자 이름"' + (App.formErr && App.formErr.names && nmS ? ' aria-describedby="errNames"' : '') + '></div>' +
         '</div>' +
+        (App.formErr && App.formErr.names ? '<p class="field-err" id="errNames" role="alert">' + ic('help', 12) + ' ' + esc(App.formErr.names) + '</p>' : '') +
       '</div>' +
 
       '<div class="field">' +
@@ -3263,7 +3298,7 @@
   }
   function notebookOpenBtn(rs, nb) {
     nb = nb || notebookStats(rs);
-    return '<button class="nb-open" data-act="notebook" aria-label="인증 수첩 · 날짜별 인증 사진과 기록 모아보기">' +
+    return '<button class="nb-open" data-act="notebook" aria-label="인증 수첩 · ' + (rs.verifyEff === 'photo' ? '날짜별 인증 사진과 기록 모아보기' : '날짜별 인증 기록 모아보기') + '">' +
       ic('book', 15) + '<span>인증 수첩</span>' +
       '<em>' + (nb.ph ? '사진 ' + nb.ph + '장' : nb.rec ? '기록 ' + nb.rec + '일' : '아직 비어 있어요') + '</em>' +
       '<span class="nb-chev" aria-hidden="true">' + ic('chev', 14) + '</span></button>';
@@ -3301,31 +3336,34 @@
         '<span class="nb-meta">' + meta.join(' · ') + '</span>' +
       '</span></button>';
   }
+  /* v3.9.6 : 인증 수첩 이름도 인증 방식에 맞춘다 */
+  function notebookLabel(rs) { return '인증 수첩 · ' + (rs && rs.verifyEff === 'photo' ? '날짜별 사진' : '날짜별 기록'); }
   function notebookSheet() {
     if (isWitness()) return;              /* 증인에게는 사진·메모를 열지 않는다 (daySheet 와 같은 규칙) */
     var rs = roomState(); if (!rs) return;
+    var photoMode = rs.verifyEff === 'photo';
     var items = rs.days.filter(function (d) { return !!(d.rec && d.rec.check); }).slice().reverse();
     var nb = notebookStats(rs);
     var html = '<div class="sheet-head"><h3>' + ic('book', 17) + ' 인증 수첩</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>';
     if (!items.length) {
       html += '<div class="nb-empty">' +
-        '<span class="nb-empty-ic" aria-hidden="true">' + ic('camera', 26) + '</span>' +
-        '<p class="nb-empty-t">아직 인증 사진이 없어요</p>' +
+        '<span class="nb-empty-ic" aria-hidden="true">' + ic(photoMode ? 'camera' : 'check', 26) + '</span>' +
+        '<p class="nb-empty-t">' + (photoMode ? '아직 인증 사진이 없어요' : '아직 인증 기록이 없어요') + '</p>' +
         '<p class="nb-empty-d">' + (rs.beforeStart
-          ? fmtMD(rs.start) + '부터 시작해요. 첫 인증을 하면 이 수첩에 날짜별로 한 장씩 모여요.'
-          : '오늘 인증 한 장이면 여기에 날짜별로 모여요. 사진 없이 체크만 해도 기록은 남아요.') + '</p>' +
+          ? fmtMD(rs.start) + '부터 시작해요. 첫 인증을 하면 이 수첩에 날짜별로 ' + (photoMode ? '한 장씩' : '하나씩') + ' 모여요.'
+          : (photoMode ? '오늘 인증 한 장이면 여기에 날짜별로 모여요. 사진 없이 체크만 해도 기록은 남아요.' : '오늘 인증 한 번이면 여기에 날짜별로 모여요.')) + '</p>' +
         (!rs.beforeStart && !rs.over && App.role === 'challenger' && canWrite()
-          ? '<button class="cta" data-act="check">' + ic('camera', 16) + ' 오늘 인증하기</button>' : '') +
+          ? '<button class="cta" data-act="check">' + ic(photoMode ? 'camera' : 'check', 16) + ' 오늘 인증하기</button>' : '') +
         '<button class="gbtn" data-act="close">닫기</button>' +
       '</div>';
       openSheet(html);
       track('notebook');
       return;
     }
-    html += '<p class="slead">' + esc(rs.cfg.goal) + ' · 사진 <b class="nb-b">' + nb.ph + '장</b> · 기록 <b class="nb-b">' + nb.rec + '일</b></p>';
-    if (!nb.ph) html += '<p class="nb-note">' + ic('help', 13) + ' 아직 사진은 없어요. 사진으로 인증하면 이 수첩에 한 장씩 모여요.</p>';
+    html += '<p class="slead">' + esc(rs.cfg.goal) + ' · ' + (photoMode ? '사진 <b class="nb-b">' + nb.ph + '장</b> · ' : '') + '기록 <b class="nb-b">' + nb.rec + '일</b></p>';
+    if (photoMode && !nb.ph) html += '<p class="nb-note">' + ic('help', 13) + ' 아직 사진은 없어요. 사진으로 인증하면 이 수첩에 한 장씩 모여요.</p>';
     html += '<div class="nb-list">' + items.map(function (d) { return notebookRow(rs, d); }).join('') + '</div>' +
-      '<p class="fineprint">날짜를 누르면 그날 사진을 크게 볼 수 있어요 · 두 사람만 봐요.</p>';
+      '<p class="fineprint">' + (photoMode ? '날짜를 누르면 그날 사진을 크게 볼 수 있어요' : '날짜를 누르면 그날 기록을 볼 수 있어요') + ' · 두 사람만 봐요.</p>';
     openSheet(html);
     hydratePhotos();                   /* 수첩 사진도 화면에 가까운 것부터 불러온다 */
     track('notebook');
@@ -5017,7 +5055,7 @@
       '<div class="share-head"><b>' + ic('image', 15) + ' 30일 앨범</b><span>' + (App.role === 'challenger' ? '인쇄용 PDF' : 'PDF · 카드뉴스') + '</span></div>' +
       '<div class="extra-acts">' +
         '<button class="gbtn" data-act="album">' + ic('image', 15) + ' 앨범 · PDF</button>' +
-        '<button class="gbtn" data-act="notebook">' + ic('book', 15) + ' 인증 수첩 · 날짜별 사진</button>' +
+        '<button class="gbtn" data-act="notebook">' + ic('book', 15) + ' ' + notebookLabel(rs) + '</button>' +
         (App.role === 'challenger' ? '' : '<button class="gbtn" data-act="cardnews">' + ic('share', 15) + ' 카드뉴스 4장</button>') +
       '</div>' +
     '</section>';
@@ -5350,7 +5388,7 @@
           (cfg.tiers ? '<div><em>+</em><span><b>달성률 보너스</b> 27일 이상 모은 돈의 10% · 30일이면 20% (둘 중 하나)</span></div>' : '') +
           (cfg.match ? '<div><em>+</em><span><b>저축 매칭</b> 모은 돈의 ' + cfg.match + '%를 ' + esc(josa(nameOf('sponsor'), '이', '가')) + ' 더해요</span></div>' : '') +
           (cfg.pledge ? '<div><em>♡</em><span><b>' + esc(nameOf('sponsor')) + '의 약속</b> ' + esc(cfg.pledge) + '</span></div>' : '') +
-          '<div><em>' + (cfg.bonus ? 6 : 5) + '</em><span><b>기록·사진</b> 우리 둘만 봐요 · 계약서 탭에서 언제든 지울 수 있어요</span></div>' +
+          '<div><em>' + (cfg.bonus ? 6 : 5) + '</em><span><b>' + (rs.verifyEff === 'photo' ? '기록·사진' : '기록') + '</b> 우리 둘만 봐요 · 계약서 탭에서 언제든 지울 수 있어요</span></div>' +
           (rs.cfg.className ? '<div><em>' + (cfg.bonus ? 7 : 6) + '</em><span><b>학원 반</b> ' + esc(rs.cfg.className) + (rs.cfg.classTeacher ? ' · ' + esc(rs.cfg.classTeacher) + ' 선생님' : '') + ' 링크로 시작 · 반 전체 기록은 모으지 않음</span></div>' : '') +
         '</div>' +
         '<div class="cc-note">' + (isTicket(rs) ? '이 계약의 보상은 두 사람이 직접 주고받습니다. 작심삼공일은 보상을 보관하지 않고 기록만 남깁니다.' : '이 계약의 금액은 두 사람이 직접 주고받습니다. 작심삼공일은 금액을 보관하지 않고 기록과 계산만 합니다.') + '</div>' +
@@ -5376,7 +5414,7 @@
       amendBlock(rs) +
       roundHistory(rs) +
       classBlock(rs) +
-      reportBlock(rs) +
+      (rs.verifyEff === 'photo' ? reportBlock(rs) : '') +   /* v3.9.6 : 체크 인증 계약에는 사진 신고·삭제 자리가 없다 */
       /* V32-115 : 부모가 가족 증인을 초대하는 자리 (읽기 전용 링크) */
       (isSponsorMe && !demo && canWrite()
         ? '<button class="gbtn" data-act="witness-open">' + ic('users', 15) + ' 가족 증인 초대</button>'
@@ -5397,7 +5435,7 @@
           ? '<button class="menu-item" data-act="sign-open"><span class="mi-ico">' + ic('pen', 18) + '</span><span class="mi-t">계약서 확인하고 서명하기</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>'
           : '') +
         '<button class="menu-item" data-act="save-contract"><span class="mi-ico">' + ic('image', 18) + '</span><span class="mi-t">계약서 카드 이미지 저장</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
-        '<button class="menu-item" data-act="notebook"><span class="mi-ico">' + ic('book', 18) + '</span><span class="mi-t">인증 수첩 · 날짜별 사진</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
+        '<button class="menu-item" data-act="notebook"><span class="mi-ico">' + ic('book', 18) + '</span><span class="mi-t">' + notebookLabel(rs) + '</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
         (App.role === 'challenger' ? '' : '<button class="menu-item" data-act="tpl"><span class="mi-ico">' + ic('receipt', 18) + '</span><span class="mi-t">빈 계약서 인쇄 템플릿 3종</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>') +
         (App.role === 'challenger' ? '' : '<button class="menu-item" data-act="copy-summary"><span class="mi-ico">' + ic('pen', 18) + '</span><span class="mi-t">계약 요약 문구 복사</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>') +
         '<button class="menu-item" data-act="my-link"><span class="mi-ico">' + ic('link', 18) + '</span><span class="mi-t">내 링크 보관 · 카톡으로 보내기</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
@@ -5644,14 +5682,18 @@
   /* 보호자 동의 — 아이가 만든 v2.3 계약은 부모가 링크를 열고 동의해야 사진 인증이 열린다 */
   function consentBanner(rs) {
     if (rs.consent || App.room === 'demo301') return '';
+    /* v3.9.6 : 체크 인증 계약에는 '사진' 대신 '인증 기록'으로 묻는다 */
+    var photoMode = rs.cfg.verify === 'photo';
     if (App.role === 'sponsor' && canWrite()) {
       return '<section class="card consent-card fade-up">' +
         '<p class="cc-k">' + ic('shield', 15) + ' 보호자 동의</p>' +
-        '<p class="cc-t">' + esc(nameOf('challenger')) + '의 인증 사진을 기록해도 될까요?</p>' +
-        '<p class="cc-d">이름·인증 사진·메모가 이 계약에만 저장되고, 두 사람만 볼 수 있어요. 언제든 계약서 탭에서 지울 수 있어요.</p>' +
+        '<p class="cc-t">' + esc(nameOf('challenger')) + '의 ' + (photoMode ? '인증 사진' : '인증 기록') + '을 저장해도 될까요?</p>' +
+        '<p class="cc-d">이름·' + (photoMode ? '인증 사진' : '인증 기록') + '·메모가 이 계약에만 저장되고, 두 사람만 볼 수 있어요. 언제든 계약서 탭에서 지울 수 있어요.</p>' +
         '<button class="cta" data-act="consent">동의하고 시작하기</button>' +
       '</section>';
     }
+    /* 체크 인증은 동의 전후 모두 버튼 한 번이라 안내를 띄우지 않는다 */
+    if (!photoMode) return '';
     return '<div class="soft-note">' + ic('shield', 14) + ' ' + esc(josa(nameOf('sponsor'), '이', '가')) + ' 사진을 허락하기 전이라 오늘은 체크만 하면 돼요</div>';
   }
 
@@ -5820,18 +5862,41 @@
   }
 
   /* ---------------- 만들기 입력 ---------------- */
+  /* v3.9.6 : 오류 문구를 한 칸만 지우거나, 다 채우면 바로 거둔다 */
+  function clearFormErr(key) {
+    if (!App.formErr || App.formErr[key] === undefined) return;
+    try { delete App.formErr[key]; } catch (e) { App.formErr[key] = undefined; }
+    var left = false;
+    for (var k in App.formErr) if (Object.prototype.hasOwnProperty.call(App.formErr, k) && App.formErr[k]) { left = true; break; }
+    if (!left) App.formErr = null;
+  }
+  function clearNameErr() {
+    var d = App.draft; if (!d) return;
+    if (!App.formErr || !App.formErr.names) return;
+    if (!String(d.names.challenger || '').trim() || !String(d.names.sponsor || '').trim()) return;
+    clearFormErr('names');
+    var wrap = document.getElementById('nameFieldWrap');
+    if (wrap) wrap.classList.remove('err');
+    var em = document.getElementById('errNames'); if (em) em.remove();
+    ['nameChallenger', 'nameSponsor'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) { el.classList.remove('bad'); el.removeAttribute('aria-describedby'); }
+    });
+  }
   function patchPreview() {
     var d = App.draft; if (!d) return;
     var tk = Number(d.perDay) === 0;
     var t = document.getElementById('tpTitle');
     if (t) t.innerHTML = (d.goal || '').trim() ? esc(d.goal) : '<span style="color:var(--ink-3)">' + (d.creator === 'challenger' ? '내가 지킬 약속' : (d.adult ? '도전자와 지킬 약속' : '아이와 지킬 약속')) + '</span>';
-    var a = document.getElementById('tpAmount'); if (a) a.textContent = tk ? '보상 1개' : won(maxPay(d));
+    var a = document.getElementById('tpAmount'); if (a) a.textContent = tk ? '보상 1개' : won(maxPay(d) + bonusMoney(d.bonus));
     var pd = document.getElementById('tpPerDay'); if (pd) pd.textContent = tk ? '매일 +1칸' : '매일 ' + won(d.perDay) + '원';
     var ps = document.getElementById('tpPass'); if (ps) ps.textContent = '30일 중 ' + d.passDays + '일';
     var tt = document.getElementById('tpTicket');
     if (tt) { tt.hidden = !tk; if (tk) tt.textContent = '🔓 보상 티켓 · ' + (String(d.ticket || '').trim() || '보상 이름을 적어 주세요'); }
-    var n1 = document.getElementById('tpChallenger'); if (n1) n1.textContent = d.names.challenger || '';
-    var n2 = document.getElementById('tpSponsor'); if (n2) n2.textContent = d.names.sponsor || '';
+    var n1 = document.getElementById('tpChallenger');
+    if (n1) { n1.textContent = d.names.challenger || '이름'; n1.className = d.names.challenger ? '' : 'tp-ph'; }
+    var n2 = document.getElementById('tpSponsor');
+    if (n2) { n2.textContent = d.names.sponsor || '이름'; n2.className = d.names.sponsor ? '' : 'tp-ph'; }
     var b = document.getElementById('tpBonus');
     if (b) {
       if (d.bonus) { b.hidden = false; b.textContent = '완주 보너스 · ' + d.bonus; }
@@ -5868,15 +5933,15 @@
       var v = parseInt(String(ca.value).replace(/[^0-9]/g, ''), 10);
       if (isNaN(v)) return;   /* 다 지운 순간 0원(=보상 티켓 계약)으로 바뀌지 않게 */
       d.perDay = Math.max(1, Math.min(100000, v));   /* 치는 중에는 1,000원으로 튀지 않게 — 범위 보정은 칸을 벗어날 때 */
-      var line = document.querySelector('.amount-line');
-      if (line) line.innerHTML = '하루 <b>' + won(d.perDay) + '원</b> × 30일 = <b>' + won(d.perDay * 30) + '원</b>';
+      var line = document.getElementById('amountLine');
+      if (line) line.innerHTML = maxLineHtml(d);
       patchPreview();
     });
     if (ca) ca.addEventListener('change', function () {
       d.perDay = clamp(Number(d.perDay) || 1000, 1000, 100000);
       ca.value = d.perDay;                         /* 칸과 안내 줄이 같은 값을 보이게 */
-      var line = document.querySelector('.amount-line');
-      if (line) line.innerHTML = '하루 <b>' + won(d.perDay) + '원</b> × 30일 = <b>' + won(d.perDay * 30) + '원</b>';
+      var line = document.getElementById('amountLine');
+      if (line) line.innerHTML = maxLineHtml(d);
       patchPreview();
     });
     var tki = document.getElementById('ticketInput');
@@ -5885,13 +5950,23 @@
       patchPreview();
     });
     var me = document.getElementById('nameChallenger');
-    if (me) me.addEventListener('input', function () { d.names.challenger = me.value.slice(0, 8); patchPreview(); });
+    if (me) me.addEventListener('input', function () {
+      d.names.challenger = me.value.slice(0, 8);
+      clearNameErr();
+      patchPreview();
+    });
     var you = document.getElementById('nameSponsor');
-    if (you) you.addEventListener('input', function () { d.names.sponsor = you.value.slice(0, 8); patchPreview(); });
+    if (you) you.addEventListener('input', function () {
+      d.names.sponsor = you.value.slice(0, 8);
+      clearNameErr();
+      patchPreview();
+    });
     var bi = document.getElementById('bonusInput');
     if (bi) bi.addEventListener('input', function () {
       d.bonus = bi.value.trim().slice(0, 14);
       $$('.chip[data-act="bonus"]').forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-bonus') === d.bonus); });
+      var line = document.getElementById('amountLine');
+      if (line) line.innerHTML = maxLineHtml(d);
       patchPreview();
     });
     var pli = document.getElementById('pledgeInput');
@@ -6006,6 +6081,16 @@
       letterNudge('letterInput');
       var lfw = document.getElementById('letterFieldWrap');
       if (lfw) { try { lfw.scrollIntoView({ block: 'center' }); document.getElementById('letterInput').focus(); } catch (e) {} }
+      return;
+    }
+    /* v3.9.6 : 이름이 비어 있으면 기본 이름으로 만들지 않고 그 자리에서 적게 한다 */
+    if (!String(d.names.challenger || '').trim() || !String(d.names.sponsor || '').trim()) {
+      var lackC = !String(d.names.challenger || '').trim();
+      App.formErr = { names: lackC ? (d.pair ? '내 이름을' : (d.adult ? '도전자 이름을' : '아이 이름을')) + ' 적어 주세요'
+        : (d.adult || d.pair ? '상대 이름을' : '보호자 이름을') + ' 적어 주세요' };
+      render();
+      var nf = document.getElementById(lackC ? 'nameChallenger' : 'nameSponsor');
+      if (nf) { try { nf.scrollIntoView({ block: 'center' }); nf.focus(); } catch (e) { nf.focus(); } }
       return;
     }
     if (!d.consent) {
@@ -6218,8 +6303,11 @@
     if (rs.pausedNow) { toast('쉼표 중이에요 · 쉬는 날이 끝나면 인증해요'); return; }
     if (rs.todayDay && rs.todayDay.rec && rs.todayDay.rec.check) { toast('오늘은 이미 인증했어요'); return; }
     var cfg = rs.cfg;
-    var photoOk = !!rs.consent;                          /* 보호자 동의 전에는 사진을 받지 않는다 */
-    var needPhoto = cfg.verify === 'photo' && photoOk;
+    /* v3.9.6 : 체크 인증 계약에는 카메라·사진 안내를 띄우지 않는다.
+       rs.verifyEff 는 '보호자 동의 전'이면 체크로 낮춰 주는 값이라, 체크 계약은 늘 'check' 다. */
+    var photoMode = rs.verifyEff === 'photo';
+    var photoOk = photoMode && !!rs.consent;             /* 보호자 동의 전에는 사진을 받지 않는다 */
+    var needPhoto = photoOk;
     var allowAlbum = cfg.allowAlbum !== false;
     openSheet(
       '<div class="sheet-head"><h3>' + (isR() ? '오늘 도장 찍기' : '오늘의 인증') + '</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
@@ -6228,34 +6316,36 @@
         ? '<p class="item-chip">' + ic('eye', 14) + ' 오늘의 물건 · <b>' + esc(itemToday(rs)) + '</b><span>사진 한쪽에 같이 찍어요</span></p>' : '') +
       (photoOk
         ? '<div class="shot-guide">' + ic('camera', 14) + '<span><b>이렇게 찍어요</b> ' + esc(guideSteps(rs)[0]) + '</span></div>' : '') +
-      (photoOk
-        ? (Cam.can()
-            ? '<button class="cam-open" data-act="cam-open">' + ic('camera', 22) + '<span><b>앱 카메라로 찍기</b><em>날짜가 사진에 새겨져요</em></span></button>'
-            : '') +
-          '<div class="photo-pick' + (allowAlbum ? '' : ' one') + '" id="photoPickWrap">' +
-            '<label class="photo-drop" id="photoDrop">' +
-              '<input type="file" accept="image/*" id="photoInput" capture="environment">' +
-              '<div class="pd-empty"><span class="cam">' + ic('camera', 24) + '</span><b>' + (Cam.can() ? '휴대폰 카메라' : '카메라로 찍기') + '</b>' +
-              '<span>' + (needPhoto ? '평소 쓰는 카메라로' : '남기고 싶으면 한 장') + '</span></div>' +
-            '</label>' +
-            (allowAlbum
-              ? '<label class="photo-drop sub" id="albumDrop">' +
-                  '<input type="file" accept="image/*" id="albumInput">' +
-                  '<div class="pd-empty"><span class="cam">' + ic('image', 22) + '</span><b>앨범에서 고르기</b><span>‘앨범’ 표시가 붙어요</span></div>' +
-                '</label>'
+      (photoMode
+        ? (photoOk
+          ? (Cam.can()
+              ? '<button class="cam-open" data-act="cam-open">' + ic('camera', 22) + '<span><b>앱 카메라로 찍기</b><em>날짜가 사진에 새겨져요</em></span></button>'
               : '') +
-          '</div>' +
-          (allowAlbum
-            ? '<p class="hint">카메라가 안 되면 앨범에서 골라요.</p>'
-            : '<p class="hint">이 계약은 카메라 인증만 허용해요.</p>')
-        : '<p class="soft-note">' + ic('shield', 14) + ' 보호자 동의 전이라 사진 없이 인증해요</p>') +
+            '<div class="photo-pick' + (allowAlbum ? '' : ' one') + '" id="photoPickWrap">' +
+              '<label class="photo-drop" id="photoDrop">' +
+                '<input type="file" accept="image/*" id="photoInput" capture="environment">' +
+                '<div class="pd-empty"><span class="cam">' + ic('camera', 24) + '</span><b>' + (Cam.can() ? '휴대폰 카메라' : '카메라로 찍기') + '</b>' +
+                '<span>' + (needPhoto ? '평소 쓰는 카메라로' : '남기고 싶으면 한 장') + '</span></div>' +
+              '</label>' +
+              (allowAlbum
+                ? '<label class="photo-drop sub" id="albumDrop">' +
+                    '<input type="file" accept="image/*" id="albumInput">' +
+                    '<div class="pd-empty"><span class="cam">' + ic('image', 22) + '</span><b>앨범에서 고르기</b><span>‘앨범’ 표시가 붙어요</span></div>' +
+                  '</label>'
+                : '') +
+            '</div>' +
+            (allowAlbum
+              ? '<p class="hint">카메라가 안 되면 앨범에서 골라요.</p>'
+              : '<p class="hint">이 계약은 카메라 인증만 허용해요.</p>')
+          : '<p class="soft-note">' + ic('shield', 14) + ' 보호자 동의 전이라 사진 없이 인증해요</p>')
+        : '<p class="soft-note">' + ic('check', 14) + ' 오늘은 버튼 한 번이면 인증돼요</p>') +
       '<div class="chips memo-chips" aria-label="자주 쓰는 메모">' + ['오늘도 완료', '끝까지 했어요', '조금 늦었어요'].map(function (q) {
         return '<button class="chip" data-act="memo-quick" data-note="' + esc(q) + '">' + esc(q) + '</button>';
       }).join('') + '</div>' +
       '<input class="memo-input" id="memoInput" maxlength="40" autocomplete="off" placeholder="오늘 한 줄 (안 써도 돼요)">' +
       memoEmojiRow() +
       '<button class="cta" id="submitCheck" data-act="submit-check">' + (isTicket(rs) ? '인증하기 · 보상 +1칸' : '인증하기 · +' + won(cfg.perDay) + '원') + '</button>' +
-      '<p class="fineprint">사진은 우리 둘만 볼 수 있어요</p>'
+      '<p class="fineprint">' + (photoMode ? '사진은 우리 둘만 볼 수 있어요' : '인증 기록은 두 사람만 볼 수 있어요') + '</p>'
     );
     App.pendingPhoto = null;
     App.pendingSrc = '';
@@ -8458,12 +8548,18 @@
         if (App.draft) { App.draft.creator = d.who === 'challenger' ? 'challenger' : 'sponsor'; render(); }
         break;
       case 'consent-toggle':
-        if (App.draft) { App.draft.consent = !App.draft.consent; render(); }
+        if (App.draft) {
+          App.draft.consent = !App.draft.consent;
+          /* v3.9.6 : 체크하는 순간 남아 있던 '동의해 주세요' 오류 문구를 거둔다 */
+          if (App.draft.consent) clearFormErr('consent');
+          render();
+        }
         break;
       case 'consent':
         Sync.send({ k: 'consent', ver: 'v' + V30.VERSION });
         track('consent');
-        toast('동의 완료 · 사진 인증이 열렸어요', true);
+        /* v3.9.6 : 체크 인증 계약에는 '사진 인증이 열렸어요'라고 하지 않는다 */
+        toast(roomState() && roomState().cfg.verify === 'photo' ? '동의 완료 · 사진 인증이 열렸어요' : '동의 완료 · 이제 인증할 수 있어요', true);
         break;
       /* v2.6 : 승인 전 조건 수정 제안 */
       case 'amend-open': {
@@ -8816,8 +8912,7 @@
         var wasDefaultGoal = !dd0.goal || dd0.goal === prevP.examples[0];
         dd0.preset = nk;
         if (wasDefaultGoal) dd0.goal = PRESETS[nk].examples[0];
-        if (!dd0.names.challenger || dd0.names.challenger === prevP.defNames.challenger) dd0.names.challenger = PRESETS[nk].defNames.challenger;
-        if (!dd0.names.sponsor || dd0.names.sponsor === prevP.defNames.sponsor) dd0.names.sponsor = PRESETS[nk].defNames.sponsor;
+        vDraftNames(dd0);        /* v3.9.6 : 성인·내기는 이름도 비워 두고 placeholder 로 */
         render();
         break;
       }
@@ -9470,7 +9565,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.9.5',
+    VERSION: '3.9.6',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -10305,6 +10400,10 @@
   /* ---------------- v3.0 : 새 기능 안내 ---------------- */
   function whatsNewSheet() {
     var rows = [
+      /* v3.9.6 */
+      ['check', '체크 인증엔 사진 안내 없이', '체크로 만든 계약은 인증 창에 카메라 대신 버튼 한 번만 보여요'],
+      ['receipt', '최대 금액 한눈에', '하루 금액 × 30일 + 완주 보너스 = 최대 ○○원 · 정하기 화면에서 바로'],
+      ['pen', '이름은 직접 적어요', '성함 칸은 비워 두고 예시(지우·엄마)만 보여 줘요 · 동의 오류도 체크하면 바로 사라져요'],
       /* v3.5 */
       ['leaf', '나무 잎 하나하나 누를 수 있게', '잎을 누르면 그날 기록 · 키보드와 화면 낭독기에서도 열려요'],
       ['receipt', '인쇄용 증명서 · 미달 영수증', '30일 완주 증명서와 미달 영수증을 A4로 인쇄해 냉장고에 붙여요'],
@@ -10411,8 +10510,10 @@
       out += '<button class="pill" data-act="more">' + ic('type', 13) + ' 설정·기능</button>';
       out += '<button class="pill" data-act="album">' + ic('image', 13) + ' 30일 앨범</button>';
       out += '<button class="pill" data-act="notebook">' + ic('book', 13) + ' 인증 수첩</button>';
-      out += '<button class="pill" data-act="guide">' + ic('camera', 13) + ' 이렇게 찍어요</button>';
-      out += '<button class="pill" data-act="report-open">' + ic('shield', 13) + ' 사진 지우기 요청</button>';
+      if (rs.verifyEff === 'photo') {
+        out += '<button class="pill" data-act="guide">' + ic('camera', 13) + ' 이렇게 찍어요</button>';
+        out += '<button class="pill" data-act="report-open">' + ic('shield', 13) + ' 사진 지우기 요청</button>';
+      }
       out += '<button class="pill" data-act="support">' + ic('help', 13) + ' 1:1 오류 문의</button>';
       out += '<a class="pill" href="qa.html" target="_blank" rel="noopener">' + ic('shield', 13) + ' 내 폰 점검</a>';   /* v3.7.4 : 실기기 점검 페이지 */
       if (!demo && ownRole(App.room) === 'sponsor' && App.role === 'sponsor') {
@@ -10640,8 +10741,8 @@
               round: Math.max(1, Number(nx.round) || 1),
               prevRounds: Array.isArray(nx.prevRounds) ? nx.prevRounds : [],
               names: {
-                challenger: (nx.names && nx.names.challenger) || '지우',
-                sponsor: (nx.names && nx.names.sponsor) || '엄마'
+                challenger: (nx.names && nx.names.challenger) || '',
+                sponsor: (nx.names && nx.names.sponsor) || ''
               }
             });
             App.draft.custom = !AMOUNTS.some(function (a) { return a.v === App.draft.perDay; });

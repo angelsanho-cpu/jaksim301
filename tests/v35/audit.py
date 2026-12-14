@@ -281,6 +281,8 @@ def main():
                     el = pg.query_selector('button[data-act="startday"][data-start="0"]')
                     if el:
                         el.dispatch_event("click")
+                    pg.fill("#nameChallenger", "지우")
+                    pg.fill("#nameSponsor", "엄마")
                     el = pg.query_selector('button[data-act="create-nosig"]')
                     if el:
                         el.dispatch_event("click")

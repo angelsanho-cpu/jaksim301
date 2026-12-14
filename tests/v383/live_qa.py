@@ -214,6 +214,8 @@ def main():
         pg.fill("#goalInput", "")
         pg.dispatch_event("#goalInput", "input")
         pg.wait_for_timeout(200)
+        pg.fill("#nameChallenger", "지우")
+        pg.fill("#nameSponsor", "엄마")
         click(pg, '[data-act="create-nosig"]', 600)
         errs = pg.eval_on_selector_all(".field-err", "els => els.map(e => e.innerText)")
         check("빈 약속으로 만들기 → 칸 안내 + 그 칸으로 이동",

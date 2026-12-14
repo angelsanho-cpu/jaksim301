@@ -55,6 +55,8 @@ def new_room(pg, creator="challenger", letter="", goal="매일 책 20분 읽기"
     if creator == "challenger":
         pg.fill("#letterInput", letter or LONG_LETTER)
         pg.dispatch_event("#letterInput", "input")
+    pg.fill("#nameChallenger", "지우")
+    pg.fill("#nameSponsor", "엄마")
     pg.click('[data-act="create-nosig"]')
     pg.wait_for_timeout(900)
     room = pg.evaluate("window.__jaksim && window.__jaksim.App.created && window.__jaksim.App.created.id")
@@ -152,6 +154,8 @@ def main():
         check("30일 뒤 편지 입력칸 (아이가 만들 때)", pg.query_selector("#letterInput") is not None)
         pg.click('[data-act="creator"][data-who="sponsor"]')
         pg.wait_for_timeout(200)
+        pg.fill("#nameChallenger", "지우")
+        pg.fill("#nameSponsor", "엄마")
         pg.click('[data-act="create-nosig"]')
         pg.wait_for_timeout(300)
         check("보호자 동의 없이 시작 → 안내 + 초점", pg.query_selector("#errConsent") is not None and

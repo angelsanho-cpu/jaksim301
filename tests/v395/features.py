@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""작심삼공일 v3.9.5 검사 — 인증 수첩 · 30일 여정 예고
+"""작심삼공일 v3.9.5 검사 — 인증 수첩 · 30일 여정 예고 (v3.9.6 빌드에서 회귀 확인)
 
     python3 tests/v395/features.py            # 결과만
     SHOTS=/경로 python3 tests/v395/features.py  # 390×844 캡처도 저장
@@ -75,6 +75,8 @@ def make_room(pg):
     pg.wait_for_timeout(200)
     click(pg, 'button[data-act="startday"][data-start="0"]')
     click(pg, 'button[data-act="consent-toggle"]')
+    pg.fill("#nameChallenger", "지우")
+    pg.fill("#nameSponsor", "엄마")
     click(pg, 'button[data-act="create-nosig"]')
     pg.wait_for_timeout(1200)
     click(pg, 'button[data-act="enter-room"]')
@@ -178,13 +180,14 @@ def main():
     readme = open(os.path.join(REPO, "README.md"), encoding="utf-8").read()
 
     print("[정적 · 버전]")
-    check("VERSION 3.9.5 · index ?v=62 두 곳 · CSS ?v=62",
-          "VERSION: '3.9.5'" in js and idx.count("app.js?v=62") == 2 and "style.css?v=62" in idx)
-    check("sw : CACHE v39-62 · 프리캐시 ?v=62 · 머리 주석 v3.9.5",
-          "var CACHE = 'jaksim301-v39-62'" in sw and "'./app.js?v=62'" in sw and "'./style.css?v=62'" in sw
-          and sw.startswith("/* 작심삼공일 v3.9.5"))
+    # v3.9.6 : 버전 표기는 빌드마다 바뀐다 — 이 검사는 '지금 빌드'의 표기를 본다
+    check("VERSION 3.9.6 · index ?v=63 두 곳 · CSS ?v=63",
+          "VERSION: '3.9.6'" in js and idx.count("app.js?v=63") == 2 and "style.css?v=63" in idx)
+    check("sw : CACHE v39-63 · 프리캐시 ?v=63 · 머리 주석 v3.9.6",
+          "var CACHE = 'jaksim301-v39-63'" in sw and "'./app.js?v=63'" in sw and "'./style.css?v=63'" in sw
+          and sw.startswith("/* 작심삼공일 v3.9.6"))
     check("sw 등록 ?v=56", "serviceWorker.register('sw.js?v=56')" in js)
-    check("README v3.9.5 · 인증 수첩 · 여정", readme.startswith("# 작심삼공일 (jaksim301) — v3.9.5")
+    check("README v3.9.6 · 인증 수첩 · 여정", readme.startswith("# 작심삼공일 (jaksim301) — v3.9.6")
           and "## v3.9.5 — 인증 수첩 · 30일 여정 예고" in readme)
 
     print("[정적 · 기능]")
@@ -307,7 +310,8 @@ def main():
         audit(pg, "계약서 여정")
         click(pg, '.menu-item[data-act="notebook"]')
         pg.wait_for_timeout(800)
-        check("빈 상태 : 안내 문구", "아직 인증 사진이 없어요" in text(pg, "#sheet .nb-empty"))
+        # v3.9.6 : 체크 인증 계약의 수첩은 '사진' 대신 '기록'으로 말한다
+        check("빈 상태 : 안내 문구", "아직 인증 기록이 없어요" in text(pg, "#sheet .nb-empty"), text(pg, "#sheet .nb-empty"))
         check("빈 상태 : 시작 전엔 [오늘 인증하기] 없음", not pg.query_selector('#sheet [data-act="check"]'))
         shot(pg, "v395_empty")
         click(pg, '#sheet [data-act="close"]')
@@ -334,7 +338,8 @@ def main():
             pg.wait_for_timeout(800)
         n = pg.eval_on_selector_all(".nb-item", "e=>e.length")
         check("체크만 한 기록 3일", n == 3, n)
-        check("사진 없음 안내 한 줄", "아직 사진은 없어요" in text(pg, "#sheet .nb-note"), text(pg, "#sheet .nb-note"))
+        # v3.9.6 : 체크 인증 계약에는 '아직 사진은 없어요' 줄을 띄우지 않는다 (v396 에서 사진 계약 쪽을 확인)
+        check("사진 없음 안내는 체크 계약에 없음", pg.query_selector("#sheet .nb-note") is None)
         check("메타 · 확인 도장 표시", "체크 인증" in text(pg, ".nb-item .nb-meta") and "엄마 확인" in text(pg, ".nb-item .nb-meta"))
         check("사진 없는 칸은 체크 표시", pg.eval_on_selector_all(".nb-thumb .nb-mark", "e=>e.length") == 3)
         audit(pg, "수첩 체크만")

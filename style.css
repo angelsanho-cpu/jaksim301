@@ -1019,6 +1019,9 @@ html[data-theme="receipt"] .role-opt { border-radius: 2px; border-style: dashed;
 html[data-theme="receipt"] .invite-msg { background: transparent; border: 1px dashed var(--line-2); font-family: var(--mono); }
 .amount-line { margin-top: 9px; font-size: 13px; color: var(--ink-2); font-family: var(--mono); }
 .amount-line b { color: var(--ink); }
+/* ============ v3.9.6 : 최대 금액 계산식 · 이름 자리표시 ============ */
+.amount-line .mx { color: var(--ink); font-weight: 800; }
+.tp-names b.tp-ph { color: var(--ink-3); font-weight: 500; }
 
 /* ---------- 토스트 ---------- */
 .toast {

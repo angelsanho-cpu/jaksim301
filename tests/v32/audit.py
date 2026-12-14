@@ -211,6 +211,8 @@ def main():
                 pg.click('[data-act="startday"][data-start="0"]')
                 pg.click('[data-act="verify"][data-verify="check"]')
                 pg.click('[data-act="consent-toggle"]')  # v3.7 보호자 확인
+                pg.fill("#nameChallenger", "지우")
+                pg.fill("#nameSponsor", "엄마")
                 pg.click('[data-act="create-nosig"]')
                 pg.wait_for_timeout(700)
                 pg.click('[data-act="enter-room"]')
