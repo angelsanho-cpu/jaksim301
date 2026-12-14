@@ -2748,6 +2748,7 @@
         '<button class="cta" data-act="new">' + (hero.cta || (hero.season ? '겨울방학 30일 계약서 쓰기' : '부모·자녀 30일 계약서 쓰기')) + ' ' + ic('arrow', 17) + '</button>' +
         '<button class="ghost" data-act="demo">예시 계약 구경하기</button>' +
         homeBoard() +
+        journeyStrip() +
         (hero.season ? '<button class="ghost" data-act="tpl">' + ic('receipt', 15) + ' 인쇄용 계약서 3종 보기</button>' : '') +
         '<button class="linkbtn help-link" data-act="help">처음이면 15초 사용법 보기</button>' +
       '</section>' +
@@ -2941,6 +2942,7 @@
       '</div>' +
       classBanner() +
       ticketPreview(d, { serial: 'DRAFT' }) +
+      journeyCard(d) +
 
       /* ---- 1. 약속 ---- */
       stepHead(1, '약속', '무엇을, 어떻게') +
@@ -3236,11 +3238,97 @@
   }
 
   function photoBoardCard(rs) {
+    var nb = notebookStats(rs);
     return '<section class="card board-card fade-up">' +
       '<div class="board-top"><span class="t">' + (isR() ? '도장 카드' : '포토 보드') + '</span><span class="c">' + rs.done + ' / 30</span></div>' +
       mosaic(rs) +
       boardLegend(rs) +
+      notebookOpenBtn(rs, nb) +
     '</section>';
+  }
+
+  /* ============================================================
+     v3.9.5 — 인증 수첩 : 아이가 올린 인증 사진·메모를 날짜별로 한곳에
+     기존 기록(rec.check)과 기기·서버에 이미 있는 사진을 그대로 불러온다 (새 저장 없음)
+     ============================================================ */
+  function notebookStats(rs) {
+    var rec = 0, ph = 0;
+    if (!rs) return { rec: 0, ph: 0 };
+    rs.days.forEach(function (d) {
+      if (!(d.rec && d.rec.check)) return;
+      rec++;
+      if (d.rec.check.hasPhoto || demoPhotoFor(d)) ph++;
+    });
+    return { rec: rec, ph: ph };
+  }
+  function notebookOpenBtn(rs, nb) {
+    nb = nb || notebookStats(rs);
+    return '<button class="nb-open" data-act="notebook" aria-label="인증 수첩 · 날짜별 인증 사진과 기록 모아보기">' +
+      ic('book', 15) + '<span>인증 수첩</span>' +
+      '<em>' + (nb.ph ? '사진 ' + nb.ph + '장' : nb.rec ? '기록 ' + nb.rec + '일' : '아직 비어 있어요') + '</em>' +
+      '<span class="nb-chev" aria-hidden="true">' + ic('chev', 14) + '</span></button>';
+  }
+  function clockText(t) {
+    if (!Number(t)) return '';
+    var x = new Date(Number(t));
+    return (x.getHours() < 12 ? '오전 ' : '오후 ') + (((x.getHours() + 11) % 12) + 1) + ':' + pad(x.getMinutes());
+  }
+  function notebookRow(rs, d) {
+    var ck = d.rec.check;
+    var src = photoSrc(d);
+    var hasPh = !!(ck.hasPhoto || demoPhotoFor(d));
+    var cheer = rs.cheers && rs.cheers[d.date];
+    var sticker = cheer && stickerOf(cheer.st);
+    var meta = [hasPh ? (ck.src === 'album' ? '앨범 사진' : (ck.src === 'cam' || ck.src === 'camera') ? '카메라 인증' : '사진 인증') : '체크 인증'];
+    var tTxt = clockText(ck.t);
+    if (tTxt) meta.push(tTxt);
+    if (d.repaid || d.defer === 'repaid') meta.push('미룬 날 갚음');
+    else if (ck.n === 2) meta.push('2칸');
+    if (rs.approvals && rs.approvals[d.date]) meta.push(esc(nameOf('sponsor')) + ' 확인');
+    if (sticker) meta.push(sticker.label);
+    var label = d.i + '일차 ' + fmtMDDOW(d.date) + ' · ' + (hasPh ? '인증 사진' : '체크 인증') + (ck.memo ? ' · 메모 있음' : '') + (sticker ? ' · ' + sticker.label : '');
+    var thumb = src
+      ? '<img class="loaded" src="' + esc(src) + '" alt="" width="128" height="128" loading="lazy" decoding="async">'
+      : hasPh
+        ? '<img data-photo="' + d.date + '" alt="" width="128" height="128" loading="lazy" decoding="async">'
+        : '<span class="nb-mark">' + ic('check', 22) + '</span>';
+    return '<button class="nb-item" data-act="day" data-day="' + d.i + '" aria-label="' + esc(label) + '">' +
+      '<span class="nb-thumb" aria-hidden="true">' + thumb + '</span>' +
+      '<span class="nb-body">' +
+        '<span class="nb-date">' + d.i + '일차 · ' + fmtMDDOW(d.date) + '</span>' +
+        (ck.memo ? '<span class="nb-memo">“' + esc(ck.memo) + '”</span>'
+          : '<span class="nb-memo none">메모 없이 인증했어요</span>') +
+        '<span class="nb-meta">' + meta.join(' · ') + '</span>' +
+      '</span></button>';
+  }
+  function notebookSheet() {
+    if (isWitness()) return;              /* 증인에게는 사진·메모를 열지 않는다 (daySheet 와 같은 규칙) */
+    var rs = roomState(); if (!rs) return;
+    var items = rs.days.filter(function (d) { return !!(d.rec && d.rec.check); }).slice().reverse();
+    var nb = notebookStats(rs);
+    var html = '<div class="sheet-head"><h3>' + ic('book', 17) + ' 인증 수첩</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>';
+    if (!items.length) {
+      html += '<div class="nb-empty">' +
+        '<span class="nb-empty-ic" aria-hidden="true">' + ic('camera', 26) + '</span>' +
+        '<p class="nb-empty-t">아직 인증 사진이 없어요</p>' +
+        '<p class="nb-empty-d">' + (rs.beforeStart
+          ? fmtMD(rs.start) + '부터 시작해요. 첫 인증을 하면 이 수첩에 날짜별로 한 장씩 모여요.'
+          : '오늘 인증 한 장이면 여기에 날짜별로 모여요. 사진 없이 체크만 해도 기록은 남아요.') + '</p>' +
+        (!rs.beforeStart && !rs.over && App.role === 'challenger' && canWrite()
+          ? '<button class="cta" data-act="check">' + ic('camera', 16) + ' 오늘 인증하기</button>' : '') +
+        '<button class="gbtn" data-act="close">닫기</button>' +
+      '</div>';
+      openSheet(html);
+      track('notebook');
+      return;
+    }
+    html += '<p class="slead">' + esc(rs.cfg.goal) + ' · 사진 <b class="nb-b">' + nb.ph + '장</b> · 기록 <b class="nb-b">' + nb.rec + '일</b></p>';
+    if (!nb.ph) html += '<p class="nb-note">' + ic('help', 13) + ' 아직 사진은 없어요. 사진으로 인증하면 이 수첩에 한 장씩 모여요.</p>';
+    html += '<div class="nb-list">' + items.map(function (d) { return notebookRow(rs, d); }).join('') + '</div>' +
+      '<p class="fineprint">날짜를 누르면 그날 사진을 크게 볼 수 있어요 · 두 사람만 봐요.</p>';
+    openSheet(html);
+    hydratePhotos();                   /* 수첩 사진도 화면에 가까운 것부터 불러온다 */
+    track('notebook');
   }
 
   function receiptToday(rs) {
@@ -3759,6 +3847,65 @@
     el.textContent = (urgent ? '자정까지 ' : '오늘 인증 마감까지 ') + fmtDur(ms);
     var box = el.parentNode;
     if (box && box.classList) box.classList.toggle('urgent', urgent);
+  }
+
+  /* ============================================================
+     v3.9.5 — 30일 여정 예고 (7일차 첫 주 체크 · 15일차 반환점 · 성공 기준일 보상 달성선)
+     시작 전·홈·계약서에 '언제 무슨 일이 생기는지'를 세 칸으로 미리 보여 준다.
+     ============================================================ */
+  function journeySteps(cfg) {
+    cfg = cfg || {};
+    var passDays = Math.max(1, Math.min(30, Math.round(Number(cfg.passDays)) || 27));
+    var ticket = !(Number(cfg.perDay) > 0);
+    var last;
+    if (ticket) last = '「' + ticketOf(cfg) + '」가 열리는 날 · 목표 ' + passDays + '일';
+    else if (passDays >= 30) last = '하루도 빠짐없이 30일 — 보상이 확정되는 날';
+    else last = '성공 기준 ' + passDays + '일 · 남은 ' + (30 - passDays) + '일은 보너스';
+    var steps = [
+      { d: 7, title: '첫 주 체크', short: '첫 주 체크', sub: '7일 연속이면 소원권 1장 · 습관이 붙는 첫 고비', icon: 'flame' },
+      { d: 15, title: '반환점', short: '반환점', sub: '30일의 절반 — 여기까지 오면 끝이 보여요', icon: 'medal' },
+      { d: passDays, title: '최종 보상 달성선', short: '보상 달성선', sub: last, icon: 'gift' }
+    ];
+    /* 성공 기준이 7·15일이면 같은 날 두 칸이 되지 않게 한 줄로 합친다 */
+    var seen = {}, out = [];
+    steps.sort(function (a, b) { return a.d - b.d; }).forEach(function (s) {
+      if (seen[s.d]) { seen[s.d].sub += ' · 이날 보상도 확정돼요'; return; }
+      seen[s.d] = s; out.push(s);
+    });
+    return out;
+  }
+
+  function journeyCard(cfg, rs) {
+    var steps = journeySteps(cfg);
+    var cur = rs ? (rs.beforeStart ? 0 : Math.min(30, rs.elapsed + 1)) : 0;
+    var rows = steps.map(function (s) {
+      var st = '', when = '';
+      if (rs) {
+        if (rs.beforeStart) { st = 'ahead'; when = s.d + '일 뒤'; }
+        else if (rs.over || cur > s.d) { st = 'past'; when = '지났어요'; }
+        else if (cur === s.d) { st = 'today'; when = '오늘'; }
+        else { st = 'ahead'; when = (s.d - cur) + '일 뒤'; }
+      }
+      return '<li class="j-row' + (st ? ' ' + st : '') + '">' +
+        '<span class="j-dot" aria-hidden="true">' + (st === 'past' ? ic('check', 14) : String(s.d)) + '</span>' +
+        '<span class="j-tx"><span class="j-t"><b>' + s.d + '일차 · ' + s.title + '</b>' +
+          (when ? '<span class="j-when">' + when + '</span>' : '') + '</span>' +
+          '<span class="j-sub">' + s.sub + '</span></span></li>';
+    }).join('');
+    var head = steps.map(function (s) { return s.d; }).join(' · ') + '일차';
+    return '<section class="card j-card fade-up" aria-label="30일 여정 예고">' +
+      '<div class="share-head"><b>' + ic('flame', 15) + ' 30일 여정</b><span>' + head + '</span></div>' +
+      '<ol class="j-list">' + rows + '</ol></section>';
+  }
+
+  /* 홈 첫 화면용 — 한 줄로 7 · 15 · 27일차만 */
+  function journeyStrip() {
+    var steps = journeySteps({ passDays: 27, perDay: 5000 });
+    return '<div class="jstrip" role="list" aria-label="30일 여정 미리보기">' +
+      steps.map(function (s) {
+        return '<div class="js-e" role="listitem"><b>' + s.d + '일차</b><span>' + s.short + '</span></div>';
+      }).join('') + '</div>' +
+      '<p class="jstrip-cap">7일 연속이면 소원권, 성공 기준을 채우면 보상이 확정돼요.</p>';
   }
 
   /* v2.5 : 마일스톤 배지 — 3 · 7 · 15 · 21 · 30일 */
@@ -4567,6 +4714,7 @@
         '<li class="' + ((Remind.get(App.room) || {}).time ? 'ok' : '') + '">' + ic('bell', 14) + ' 알림 시각 정하기</li>' +
         (App.role === 'sponsor' ? '<li>' + ic('link', 14) + ' ' + esc(nameOf('challenger')) + '에게 링크 보냈는지 확인</li>' : '<li>' + ic('camera', 14) + ' 무엇을 찍을지 미리 정하기</li>') +
       '</ul>' +
+      journeyCard(rs.cfg, rs) +
       '<div class="ended-acts">' +
         (!(rs.signs && rs.signs[App.role]) && !(rs.cfg.sigBy === App.role && rs.cfg.sig) && canWrite() ? '<button class="cta" data-act="sign-open">계약서 읽고 서명하기</button>' : '<button class="cta" data-act="tab" data-tab="contract">계약서 보기</button>') +
         (App.room !== 'demo301' ? '<button class="gbtn" data-act="remind">' + ic('bell', 15) + ' 알림 시각 정하기</button>' : '') +
@@ -4869,6 +5017,7 @@
       '<div class="share-head"><b>' + ic('image', 15) + ' 30일 앨범</b><span>' + (App.role === 'challenger' ? '인쇄용 PDF' : 'PDF · 카드뉴스') + '</span></div>' +
       '<div class="extra-acts">' +
         '<button class="gbtn" data-act="album">' + ic('image', 15) + ' 앨범 · PDF</button>' +
+        '<button class="gbtn" data-act="notebook">' + ic('book', 15) + ' 인증 수첩 · 날짜별 사진</button>' +
         (App.role === 'challenger' ? '' : '<button class="gbtn" data-act="cardnews">' + ic('share', 15) + ' 카드뉴스 4장</button>') +
       '</div>' +
     '</section>';
@@ -5223,6 +5372,7 @@
 
     return '<div class="fade-up">' +
       (isR() ? '<div class="rcpt-wrap">' + card + '</div>' : card) +
+      journeyCard(rs.cfg, rs) +
       amendBlock(rs) +
       roundHistory(rs) +
       classBlock(rs) +
@@ -5247,6 +5397,7 @@
           ? '<button class="menu-item" data-act="sign-open"><span class="mi-ico">' + ic('pen', 18) + '</span><span class="mi-t">계약서 확인하고 서명하기</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>'
           : '') +
         '<button class="menu-item" data-act="save-contract"><span class="mi-ico">' + ic('image', 18) + '</span><span class="mi-t">계약서 카드 이미지 저장</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
+        '<button class="menu-item" data-act="notebook"><span class="mi-ico">' + ic('book', 18) + '</span><span class="mi-t">인증 수첩 · 날짜별 사진</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
         (App.role === 'challenger' ? '' : '<button class="menu-item" data-act="tpl"><span class="mi-ico">' + ic('receipt', 18) + '</span><span class="mi-t">빈 계약서 인쇄 템플릿 3종</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>') +
         (App.role === 'challenger' ? '' : '<button class="menu-item" data-act="copy-summary"><span class="mi-ico">' + ic('pen', 18) + '</span><span class="mi-t">계약 요약 문구 복사</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>') +
         '<button class="menu-item" data-act="my-link"><span class="mi-ico">' + ic('link', 18) + '</span><span class="mi-t">내 링크 보관 · 카톡으로 보내기</span><span class="mi-ar">' + ic('arrow', 14) + '</span></button>' +
@@ -8478,6 +8629,7 @@
       case 'reward-photo': rewardPhotoSheet(); break;
       case 'album': albumSheet(); break;
       case 'album-print': printAlbum(); break;
+      case 'notebook': notebookSheet(); break;   /* v3.9.5 : 인증 수첩 */
       case 'cardnews': cardNews(); break;
       case 'save-card': {
         var ci2 = Number(d.i) || 0;
@@ -9318,7 +9470,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.9.4',
+    VERSION: '3.9.5',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -10192,6 +10344,9 @@
       ['moon', '3일 쉼표', '여행·시험·아픈 날, 둘 다 동의하면 3일 쉬고 계약 끝이 밀려요']
     ];
     rows = [
+      /* v3.9.5 */
+      ['book', '인증 수첩', '아이가 올린 사진·메모를 날짜별로 한곳에 모아 봐요 · 포토 보드에서 [인증 수첩]'],
+      ['flame', '30일 여정 미리보기', '7일차 소원권 · 15일차 반환점 · 보상 달성선에 무슨 일이 생기는지 미리 보여요'],
       /* v3.7.4 */
       ['clock', '하루는 한국 시각 기준', '해외에 있거나 시간대가 다른 폰에서도 부모·아이가 같은 날짜를 봐요'],
       ['plus', '아이폰 홈 화면 추가 안내', '사파리에서 열면 홈 화면에 추가하는 방법을 알려 드려요 · 알림은 홈 화면 앱에서 와요'],
@@ -10255,6 +10410,7 @@
       if ((App.installEvent || iosAddable()) && !installClosed()) out += '<button class="pill" data-act="install-guide">' + ic('plus', 13) + ' 홈 화면 추가</button>';
       out += '<button class="pill" data-act="more">' + ic('type', 13) + ' 설정·기능</button>';
       out += '<button class="pill" data-act="album">' + ic('image', 13) + ' 30일 앨범</button>';
+      out += '<button class="pill" data-act="notebook">' + ic('book', 13) + ' 인증 수첩</button>';
       out += '<button class="pill" data-act="guide">' + ic('camera', 13) + ' 이렇게 찍어요</button>';
       out += '<button class="pill" data-act="report-open">' + ic('shield', 13) + ' 사진 지우기 요청</button>';
       out += '<button class="pill" data-act="support">' + ic('help', 13) + ' 1:1 오류 문의</button>';
@@ -10307,6 +10463,7 @@
         (rs.pausePending ? '<span class="pill static">답 기다리는 중</span>' : rs.pauseUsed ? '<span class="pill static">사용함</span>' : '<button class="gbtn sm" data-act="pause-open"' + (canPause ? '' : ' disabled') + '>쉬자고 하기</button>') + '</div>' : '') +
       '<div class="opt-row"><div><b>이번 주 카드</b><span>일요일에 이번 주를 한 장으로</span></div><button class="gbtn sm" data-act="week-card">보기</button></div>' +
       '<div class="opt-row"><div><b>30일 앨범</b><span>사진을 모아 인쇄·PDF로</span></div><button class="gbtn sm" data-act="album">열기</button></div>' +
+      '<div class="opt-row"><div><b>인증 수첩</b><span>인증 사진·메모를 날짜별로</span></div><button class="gbtn sm" data-act="notebook">열기</button></div>' +
       (App.role === 'challenger' ? '' : '<div class="opt-row"><div><b>빈 계약서 템플릿</b><span>인쇄해서 쓰는 3종</span></div><button class="gbtn sm" data-act="tpl">보기</button></div>') +
       '<button class="gbtn" data-act="help" style="margin-top:8px">' + ic('help', 15) + (App.role === 'challenger' ? ' 사용법' : ' 사용법 · 버전 ' + V30.VERSION) + '</button>' +
       (App.role === 'challenger' ? '' : promoLine())
@@ -10597,7 +10754,7 @@
           newerCache();
         });
         setTimeout(newerCache, 1500);
-        navigator.serviceWorker.register('sw.js?v=55').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=56').then(function (reg) {
           function watch(nw) {
             if (!nw) return;
             nw.addEventListener('statechange', function () {
