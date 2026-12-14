@@ -199,9 +199,9 @@ def main():
     idx = open(os.path.join(REPO, "index.html"), encoding="utf-8").read()
 
     print("[정적 · 버전]")
-    check("VERSION 3.9.4 · index ?v=60 두 곳 · CSS ?v=60", "VERSION: '3.9.4'" in js and idx.count("app.js?v=60") == 2 and "style.css?v=60" in idx)
-    check("sw : CACHE v39-60 · 프리캐시 ?v=60 · 머리 주석 v3.9.4",
-          "var CACHE = 'jaksim301-v39-60'" in sw and "'./app.js?v=60'" in sw and "'./style.css?v=60'" in sw and sw.startswith("/* 작심삼공일 v3.9.4"))
+    check("VERSION 3.9.4 · index ?v=61 두 곳 · CSS ?v=61", "VERSION: '3.9.4'" in js and idx.count("app.js?v=61") == 2 and "style.css?v=61" in idx)
+    check("sw : CACHE v39-61 · 프리캐시 ?v=61 · 머리 주석 v3.9.4",
+          "var CACHE = 'jaksim301-v39-61'" in sw and "'./app.js?v=61'" in sw and "'./style.css?v=61'" in sw and sw.startswith("/* 작심삼공일 v3.9.4"))
     check("P0-1 : 탭 4곳 + 미루기·건너뛰기 실행 앞에서 날짜 다시 계산", js.count("v394syncDay()") >= 8)
     check("P0-2 : 서버 SQL 은 그대로 (supabase/ 변경 없음 — 앱에서만 재전송)", "RETRY_KINDS: { approve: 1, approve_undo: 1 }" in js)
     check("P2 유료 후보 3개 교체 · '결제를 받지 않아요' 유지",

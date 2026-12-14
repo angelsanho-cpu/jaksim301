@@ -3219,7 +3219,7 @@
           '<div><p class="pot-label">' + (rs.success ? '🔓' : '🔒') + ' 보상 티켓</p><p class="pot-name">' + esc(ticketOf(rs.cfg)) + '</p></div>' +
           '<div class="pot-right"><b>' + rs.done + ' / ' + rs.cfg.passDays + '</b><span>' + tpct + '% 완성</span></div>' +
         '</div>' +
-        '<div class="pot-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + tpct + '" aria-valuetext="목표 ' + rs.cfg.passDays + '일 중 ' + rs.done + '일"><i style="width:' + tpct + '%"></i></div>' +
+        '<div class="pot-bar" role="progressbar" aria-label="30일 저금통 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + tpct + '" aria-valuetext="목표 ' + rs.cfg.passDays + '일 중 ' + rs.done + '일"><i style="width:' + tpct + '%"></i></div>' +
         '<div class="pot-foot"><span>' + (rs.success ? '🔓 보상 열림!' : tleft + '일 더 채우면 열려요') + '</span><span class="r">목표 ' + rs.cfg.passDays + '일</span></div>' +
       '</section>';
     }
@@ -3230,7 +3230,7 @@
           '<p class="pot-amount">' + won(rs.saved) + '<small>원</small></p></div>' +
         '<div class="pot-right"><b>' + rs.dLabel + '</b><span>' + rs.done + '일 인증</span></div>' +
       '</div>' +
-      '<div class="pot-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-valuetext="30일 중 ' + rs.done + '일 인증"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="pot-bar" role="progressbar" aria-label="30일 저금통 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-valuetext="30일 중 ' + rs.done + '일 인증"><i style="width:' + pct + '%"></i></div>' +
       '<div class="pot-foot"><span>최대 ' + won(Math.max(rs.saved, (rs.maxPaid || 0) * rs.cfg.perDay)) + '원</span><span class="r">목표 ' + rs.cfg.passDays + '일 중 ' + rs.done + '일</span></div>' +
     '</section>';
   }
@@ -3563,7 +3563,7 @@
       '<div class="grow-stage" aria-hidden="true">' + TREE.STAGES.map(function (s) {
         return '<i class="' + (n >= s.n ? 'on' : '') + (st === s ? ' cur' : '') + '" title="' + s.s + '"></i>';
       }).join('') + '</div>' +
-      '<svg viewBox="0 0 ' + TREE.W + ' ' + TREE.H + '" class="grow-svg' + (n >= 30 ? ' done30' : '') + '" role="img" aria-label="' + esc(title) + ': 잎 ' + n + '장, 열매 ' + Math.min(4, Math.max(0, rs.wishLeft != null ? rs.wishLeft : (rs.wishes || 0))) + '개">' + treeSvg(rs) + '</svg>' +
+      '<svg viewBox="0 0 ' + TREE.W + ' ' + TREE.H + '" class="grow-svg' + (n >= 30 ? ' done30' : '') + '" role="group" aria-label="' + esc(title) + ': 잎 ' + n + '장, 열매 ' + Math.min(4, Math.max(0, rs.wishLeft != null ? rs.wishLeft : (rs.wishes || 0))) + '개">' + treeSvg(rs) + '</svg>' +
       (lead ? '<p class="grow-t">' + lead + '</p>' : '') +
       (goals.length ? '<div class="grow-goals">' + goals.slice(0, 1).map(function (g) { return '<span>' + g + '</span>'; }).join('') + '</div>' : '') +
       '<div class="grow-legend">' + legend.filter(function (l) { return l[2]; }).map(function (l) {
@@ -4683,7 +4683,7 @@
       (stk && !ch.note ? '<p class="stk-note">' + esc(nameOf('sponsor')) + '의 칭찬 스티커가 붙었어요</p>' : '') +
       '<div class="done-foot"><span class="plus">' + (tk ? rs.done + ' / ' + cfg.passDays + ' 완성 (' + pct + '%)' : '+' + won(cfg.perDay) + '원') + '</span>' +
         '<span class="day">' + t.i + '일차 · ' + fmtMDDOW(t.date) + '</span></div>' +
-      (tk ? '<div class="unlock-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-valuetext="목표 ' + cfg.passDays + '일 중 ' + rs.done + '일"><i style="width:' + pct + '%"></i></div>' : '') +
+      (tk ? '<div class="unlock-bar" role="progressbar" aria-label="보상 해금 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-valuetext="목표 ' + cfg.passDays + '일 중 ' + rs.done + '일"><i style="width:' + pct + '%"></i></div>' : '') +
       (Remind.devOn() && t.i < 30 ? '<p class="next-remind">' + ic('bell', 12) + ' 내일 ' + esc(Remind.get(App.room).time) + '에 다시 알려 줄게요</p>' : '') +
       '<div class="tc-row" style="margin-top:10px">' +
         '<button class="nudgebtn" data-act="nudge">' + ic('zap', 14) + ' ' + esc(nameOf('sponsor')) + ' 찌르기</button>' +
@@ -4976,7 +4976,7 @@
         '<p class="uc-name">' + esc(ticketOf(cfg)) + '</p>' +
         '<div class="uc-cells" aria-hidden="true">' + cells + '</div>' +
         '<div class="uc-line"><b>' + rs.done + ' / ' + cfg.passDays + '</b><span>' + pct + '%</span></div>' +
-        '<div class="uc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-valuetext="목표 ' + cfg.passDays + '일 중 ' + rs.done + '일"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="uc-bar" role="progressbar" aria-label="보상 해금 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-valuetext="목표 ' + cfg.passDays + '일 중 ' + rs.done + '일"><i style="width:' + pct + '%"></i></div>' +
         '<p class="uc-status ' + (open ? 'ok' : '') + '">' + (open ? '🔓 보상 열림!' : '🔒 ' + left + '칸 더 채우면 열려요') + '</p>' +
         '<p class="uc-note">돈 대신 약속한 보상 하나</p>' +
       '</section>' +
@@ -5122,7 +5122,7 @@
         '<p class="set-amount">' + won(rs.saved) + '<small>원</small></p>' +
         '<p class="set-sub">' + rs.paidDays + '일 × ' + won(cfg.perDay) + '원 · ' + esc(nameOf('sponsor')) + ' → ' + esc(nameOf('challenger')) + '</p>' +
         (rs.repaidN ? '<p class="set-sub set-defer">미룬 날 ' + rs.repaidN + '일 포함(보드 ' + (rs.repaidN * 2) + '칸, 정산 ' + rs.repaidN + '일치)</p>' : '') +
-        '<div class="set-prog"><div class="sp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-valuetext="성공 기준 ' + cfg.passDays + '일 중 ' + rs.done + '일"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="set-prog"><div class="sp-bar" role="progressbar" aria-label="성공 기준 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-valuetext="성공 기준 ' + cfg.passDays + '일 중 ' + rs.done + '일"><i style="width:' + pct + '%"></i></div>' +
           '<span><b>' + rs.done + ' / ' + cfg.passDays + '일</b> · ' + pct + '%</span></div>' +
         '<p class="set-rule">' + (App.role === 'challenger' ? cfg.passDays + '일을 못 채워도 채운 날만큼 받아요' : '성공 기준(' + cfg.passDays + '일)을 못 채워도 채운 날만큼 정산해요') + '</p>' +
         '<span class="pass-badge ' + (successNow ? 'ok' : (rs.impossible ? 'bad' : '')) + '">' + passText + '</span>' +
@@ -10597,7 +10597,7 @@
           newerCache();
         });
         setTimeout(newerCache, 1500);
-        navigator.serviceWorker.register('sw.js?v=54').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=55').then(function (reg) {
           function watch(nw) {
             if (!nw) return;
             nw.addEventListener('statechange', function () {
