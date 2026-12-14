@@ -69,4 +69,12 @@
 - 테스트 쪽 변경 : 이름이 빈칸이 된 만큼 계약을 만드는 모든 테스트가 성함을 채운다(`tests/v30~v395`).
   v394·v395·manifest 의 빌드 버전 표기(3.9.6 · `?v=63` · `v39-63`)를 현재 빌드로 맞췄고,
   v395 의 수첩 빈 상태 문구는 체크 계약의 새 문구로, v393 의 내기 이름 검사는 placeholder 기준으로 바꿨다.
-- CI : `.github/workflows/security-scan.yml` browser 작업에 `tests/v396/features.py` 단계 추가.
+- CI : `tests/v396/features.py` 를 `.github/workflows/security-scan.yml` browser 작업에 넣으려 했으나,
+  이 저장소에 푸시하는 GitHub App 토큰에 `workflows` 권한이 없어 워크플로 파일은 바꾸지 못했다(푸시 거부).
+  새 검사는 기기에서 직접 돌려 통과를 확인했고, CI 에 상시로 걸려면 워크플로 권한이 있는 사람이 아래 한 단계를
+  browser 작업(v3.4 기능 검사 다음)에 넣으면 된다.
+
+  ```yaml
+      - name: v3.9.6 기능 검사 (체크 인증 문구 · 이름 빈칸 · 최대 금액 계산식)
+        run: python3 tests/v396/features.py
+  ```
