@@ -19,8 +19,8 @@
 
 ## 검사 (출시 직전 동결 기간)
 
-- **올리기 전에** `python3 tests/run_all.py` — 28개 묶음이 모두 통과할 때만 main에 올려요(`--quick` 정적만 · `MOBILE=1` 모바일 1회전 포함).
-- main에 올라가면 GitHub Actions `test-all`이 같은 명령을 다시 돌려요. 라이브는 `live-daily`가 매일 10:17(KST)에 봐요.
+- **올리기 전에** `python3 tests/run_all.py` — 29개 묶음(맞춤도 `chores/` 포함)이 모두 통과할 때만 main에 올려요(`--quick` 정적만 · `MOBILE=1` 모바일 1회전 포함).
+- main에 올라가면 GitHub Actions `test-all`이 같은 명령을 다시 돌려요. 라이브는 `live-daily`가 매일 10:17(KST)에 봐요(맞춤도 포함 16단계). 설치 패키지는 `tests/requirements.txt`.
 - 시간대는 서울로 고정, 새벽 실행용 시계는 `tests/kst_clock.py`.
 
 ## v3.10.1 — 초등 집중 : 어른 계약 칩 접기 · 계약서 폼 줄이기 (2026-12-15)

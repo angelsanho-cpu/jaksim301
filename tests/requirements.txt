@@ -1,0 +1,3 @@
+# 검사에 필요한 파이썬 패키지 (tests/run_all.py · GitHub test-all). 로컬 검증 환경과 같은 버전.
+playwright==1.63.0
+pillow==12.3.0

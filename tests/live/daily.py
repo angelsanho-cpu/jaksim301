@@ -86,6 +86,17 @@ def main():
                 check(name + " : 가로 넘침 0", d.evaluate(LAYOUT_JS) <= 1, d.evaluate(LAYOUT_JS))
             check("첫 화면 · 데모 : 스크립트 오류 0", not d.errs, d.errs[:2])
 
+            print("[2b] 우리 집안일 맞춤도 (chores/)")
+            ch = phone()
+            ch.goto(LIVE + "chores/", wait_until="networkidle"); ch.wait_for_timeout(800)
+            ch_ok = "맞춤도" in ch.inner_text("h1") and ch.query_selector("#go") is not None
+            if ch_ok:
+                ch.click("#go"); ch.wait_for_timeout(300)
+                ch_ok = ch.query_selector(".opts button") is not None
+            check("맞춤도 : 열림 · 첫 질문 · 가로 넘침 0 · 오류 0", ch_ok and ch.evaluate(LAYOUT_JS) <= 1 and not ch.errs,
+                  (ch_ok, ch.evaluate(LAYOUT_JS), ch.errs[:2]))
+            ch.context.close()
+
             print("[3] 부모 폰 : 계약서 생성")
             mom = phone()
             mom.goto(LIVE + "?new=1&theme=photo", wait_until="networkidle")

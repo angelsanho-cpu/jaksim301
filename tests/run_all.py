@@ -27,6 +27,7 @@ SUITES = [
     "v34/features", "v35/features", "v36/features", "v37/features", "v38/features", "v39/features",
     "v39b/features", "v39c/features", "v393/features", "v394/features", "v395/features", "v396/features",
     "v397/features", "v398/features", "v399/features", "v3100/features", "v3101/features", "v382/j_viral",
+    "chores/features",   # 우리 집안일 맞춤도 (같은 사이트의 작은 앱)
 ]
 STATIC = [
     ("매니페스트 v32", ["tests/v32/verify_manifest.py"]),
