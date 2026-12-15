@@ -1,3 +1,5 @@
 # 검사에 필요한 파이썬 패키지 (tests/run_all.py · GitHub test-all). 로컬 검증 환경과 같은 버전.
 playwright==1.63.0
 pillow==12.3.0
+opencv-python-headless==5.1.0.95   # j_viral : 저장 이미지 속 QR 읽기
+pglast==8.9                        # security_scan : SQL 구문 검사 6개 (없으면 건너뜀)
