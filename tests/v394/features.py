@@ -202,9 +202,9 @@ def main():
 
     print("[정적 · 버전]")
     # v3.9.6 : 버전 표기는 빌드마다 바뀐다 — 이 검사는 '지금 빌드'의 표기를 본다
-    check("VERSION 3.9.6 · index ?v=63 두 곳 · CSS ?v=63", "VERSION: '3.9.6'" in js and idx.count("app.js?v=63") == 2 and "style.css?v=63" in idx)
-    check("sw : CACHE v39-63 · 프리캐시 ?v=63 · 머리 주석 v3.9.6",
-          "var CACHE = 'jaksim301-v39-63'" in sw and "'./app.js?v=63'" in sw and "'./style.css?v=63'" in sw and sw.startswith("/* 작심삼공일 v3.9.6"))
+    check("VERSION 3.9.8 · index ?v=65 두 곳 · CSS ?v=65", "VERSION: '3.9.8'" in js and idx.count("app.js?v=65") == 2 and "style.css?v=65" in idx)
+    check("sw : CACHE v39-65 · 프리캐시 ?v=65 · 머리 주석 v3.9.8",
+          "var CACHE = 'jaksim301-v39-65'" in sw and "'./app.js?v=65'" in sw and "'./style.css?v=65'" in sw and sw.startswith("/* 작심삼공일 v3.9.8"))
     check("P0-1 : 탭 4곳 + 미루기·건너뛰기 실행 앞에서 날짜 다시 계산", js.count("v394syncDay()") >= 8)
     check("P0-2 : 서버 SQL 은 그대로 (supabase/ 변경 없음 — 앱에서만 재전송)", "RETRY_KINDS: { approve: 1, approve_undo: 1 }" in js)
     check("P2 유료 후보 3개 교체 · '결제를 받지 않아요' 유지",

@@ -3452,6 +3452,31 @@
     return '<div class="fail-bar soft" role="status"><span>' + ic('clock', 14) + ' 휴대폰 시계가 ' + min + '분 ' + (Cloud.skew > 0 ? '느려요' : '빨라요') + ' · 설정에서 자동 시간을 켜 주세요</span></div>';
   }
 
+  /* v3.9.8 : '최대 ○○원'이 어디서 나온 숫자인지 — 지금까지 모은 돈 + 남은 날 × 하루 금액
+     · 돈 받을 수 있는 날(maxPaid)은 미룬 날을 뺀 날이라 30일보다 적을 수 있다 (v3.9.4 P0-3 그대로)
+     · 성공 기준(passDays)이 아니라 '채울 수 있는 날'로 센다 — 27일 성공이어도 30일 채우면 30일치 */
+  function maxMoney(rs) {
+    var per = Math.max(0, Number(rs && rs.cfg && rs.cfg.perDay) || 0);
+    var days = Math.max(0, Number((rs && typeof rs.maxPaid === 'number') ? rs.maxPaid : 30) || 0);
+    var paid = Math.max(0, Number(rs && rs.paidDays) || 0);
+    var now = Math.max(0, Number(rs && rs.saved) || 0);
+    return { per: per, days: days, paid: paid, now: now, left: Math.max(0, days - paid), total: per * days };
+  }
+  /* 괄호 안 — '남은 18일 모두 채우면' */
+  function maxNote(rs) {
+    var m = maxMoney(rs);
+    if (!m.per || !m.days) return '';
+    return m.left ? '남은 ' + m.left + '일 모두 채우면' : '돈 받는 날 ' + m.days + '일을 다 채운 금액';
+  }
+  /* 계산식 — '지금 100,000원 + 남은 18일 × 하루 10,000원' */
+  function maxCalc(rs) {
+    var m = maxMoney(rs);
+    if (!m.per || !m.days) return '';
+    if (!m.left) return '하루 ' + won(m.per) + '원 × ' + m.days + '일';
+    if (!m.now) return '남은 ' + m.left + '일 × 하루 ' + won(m.per) + '원';
+    return '지금 ' + won(m.now) + '원 + 남은 ' + m.left + '일 × 하루 ' + won(m.per) + '원';
+  }
+
   function potBlock(rs) {
     if (isR()) return '';
     /* v3.6 : 하루 0원 계약 — 저금통 대신 보상 티켓 진행 */
@@ -3475,7 +3500,8 @@
         '<div class="pot-right"><b>' + rs.dLabel + '</b><span>' + rs.done + '일 인증</span></div>' +
       '</div>' +
       '<div class="pot-bar" role="progressbar" aria-label="30일 저금통 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-valuetext="30일 중 ' + rs.done + '일 인증"><i style="width:' + pct + '%"></i></div>' +
-      '<div class="pot-foot"><span>최대 ' + won(Math.max(rs.saved, (rs.maxPaid || 0) * rs.cfg.perDay)) + '원</span><span class="r">목표 ' + rs.cfg.passDays + '일 중 ' + rs.done + '일</span></div>' +
+      '<div class="pot-foot"><span>최대 ' + won(Math.max(rs.saved, maxMoney(rs).total)) + '원' + (maxNote(rs) ? ' <em class="mx-note">(' + maxNote(rs) + ')</em>' : '') + '</span><span class="r">목표 ' + rs.cfg.passDays + '일 중 ' + rs.done + '일</span></div>' +
+      (maxCalc(rs) ? '<p class="pot-calc">' + maxCalc(rs) + '</p>' : '') +
     '</section>';
   }
 
@@ -3598,7 +3624,8 @@
       '<div class="rc-line"><span class="k">' + (isTicket(rs) ? '보상 티켓' : '하루 금액') + '</span><span class="v">' + (isTicket(rs) ? esc(ticketOf(cfg)) : won(cfg.perDay) + '원') + '</span></div>' +
       '<hr class="rc-hr">' +
       '<div class="rc-line"><span class="k">인증 ' + rs.done + (isTicket(rs) ? '칸' : '일') + '</span><span class="v">' + (isTicket(rs) ? rs.done + ' / ' + cfg.passDays : won(rs.saved)) + '</span></div>' +
-      '<div class="rc-line"><span class="k">' + (isTicket(rs) ? '보상까지' : '남은 ' + remaining + '일') + '</span><span class="v">' + (isTicket(rs) ? Math.max(0, cfg.passDays - rs.done) + '칸' : '최대 ' + won(remaining * cfg.perDay)) + '</span></div>' +
+      /* v3.9.8 : 영수증 스킨에도 '최대 ○○원'의 근거를 괄호로 (남은 18일 × 10,000원) */
+      '<div class="rc-line"><span class="k">' + (isTicket(rs) ? '보상까지' : '남은 ' + remaining + '일') + '</span><span class="v">' + (isTicket(rs) ? Math.max(0, cfg.passDays - rs.done) + '칸' : '최대 ' + won(remaining * cfg.perDay) + (remaining && Number(cfg.perDay) > 0 ? ' <em class="mx-note">(' + remaining + '일 × ' + won(cfg.perDay) + '원)</em>' : '')) + '</span></div>' +
       '<div class="rc-total"><span class="k">' + (isTicket(rs) ? '보상' : '모은 돈') + '</span><span class="v">' + (isTicket(rs) ? (rs.success ? '🔓 열림' : goalPct(rs.done, cfg.passDays) + '%') : won(rs.saved) + '<small>원</small>') + '</span></div>' +
       '<div class="board-top" style="margin-top:16px"><span class="t">도장 카드</span><span class="c">' + rs.done + ' / 30</span></div>' +
       mosaic(rs) +
@@ -4083,6 +4110,8 @@
     return '<p class="countdown' + (urgent ? ' urgent' : '') + '" data-countdown="1">' +
       '<span class="cd-ico">' + ic('clock', 13) + '</span>' +
       '<span class="cd-txt">' + (urgent ? '자정까지 ' + fmtDur(ms) : '오늘 인증 마감까지 ' + fmtDur(ms)) + '</span>' +
+      /* v3.9.8 : 남은 시간만으로는 '언제까지'인지 감이 안 온다 — 끝나는 시각을 괄호로 같이 적는다 (초등 아이도 바로 이해) */
+      '<span class="cd-when">(오늘 밤 12시까지)</span>' +
       (ms < 600000 ? '<span class="cd-tip">자정이 지나면 오늘 칸은 못 채워요</span>' : '') + '</p>';
   }
   function paintCountdown() {
@@ -6920,7 +6949,7 @@
         '<div class="sign-sum">' +
           '<div class="ss-row"><span>하루 보상</span><b>' + (isTicket(rs) ? '「' + esc(ticketOf(cfg)) + '」 1칸' : won(cfg.perDay) + '원') + '</b></div>' +
           '<div class="ss-row"><span>성공 기준</span><b>30일 중 ' + cfg.passDays + '일</b></div>' +
-          (isTicket(rs) ? '' : '<div class="ss-row"><span>최대 금액</span><b>' + won(Math.max(rs.saved, (typeof rs.maxPaid === 'number' ? rs.maxPaid : 30) * cfg.perDay)) + '원</b></div>') +
+          (isTicket(rs) ? '' : '<div class="ss-row"><span>최대 금액</span><b>' + won(Math.max(rs.saved, maxMoney(rs).total)) + '원' + (maxNote(rs) ? ' <em class="mx-note">(' + maxNote(rs) + ')</em>' : '') + '</b></div>') +
           (cfg.bonus ? '<div class="ss-row"><span>완주 보너스</span><b>' + esc(cfg.bonus) + '</b></div>' : '') +
         '</div>' +
         '<button class="consent-row ' + (agree ? 'on' : '') + '" data-act="pledge-agree" role="checkbox" aria-checked="' + (agree ? 'true' : 'false') + '">' +
@@ -9821,7 +9850,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.9.7',
+    VERSION: '3.9.8',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
