@@ -211,6 +211,8 @@ def main():
         pg.wait_for_timeout(500)
         click(pg, '[data-act="verify"][data-verify="photo"]'); pg.wait_for_timeout(250)
         check("새 계약 폼: 앨범 허용 기본 꺼짐", pg.get_attribute('[data-act="allow-album"]', "aria-checked") == "false")
+        # v3.10.1 : 앨범 허용은 '사진 옵션' 아래 접혀 있다 — 펼쳐서 본다
+        click(pg, 'details[data-det="album"] > summary'); pg.wait_for_timeout(200)
         check("힌트: 카메라 날짜 · 앨범 '확인 필요'", "확인 필요" in pg.inner_text("#app"))
         room_p = make_room(pg, "sponsor", photo=True)
         ops = ops_of(pg, room_p)

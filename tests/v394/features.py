@@ -202,9 +202,12 @@ def main():
 
     print("[정적 · 버전]")
     # v3.9.6 : 버전 표기는 빌드마다 바뀐다 — 이 검사는 '지금 빌드'의 표기를 본다
-    check("VERSION 3.9.8 · index ?v=65 두 곳 · CSS ?v=65", "VERSION: '3.9.8'" in js and idx.count("app.js?v=65") == 2 and "style.css?v=65" in idx)
-    check("sw : CACHE v39-65 · 프리캐시 ?v=65 · 머리 주석 v3.9.8",
-          "var CACHE = 'jaksim301-v39-65'" in sw and "'./app.js?v=65'" in sw and "'./style.css?v=65'" in sw and sw.startswith("/* 작심삼공일 v3.9.8"))
+    # 버전 번호는 최신 검사(tests/v3101)가 정확히 본다 — 여기서는 3.9.4 이상 + 번호 짝만
+    qv = re.search(r"app\.js\?v=(\d+)", idx).group(1)
+    ver = tuple(map(int, re.search(r"VERSION: '([\d.]+)'", js).group(1).split(".")))
+    check("VERSION 3.9.4 이상 · index ?v= 두 곳 · CSS 같은 번호", ver >= (3, 9, 4) and idx.count("app.js?v=" + qv) == 2 and "style.css?v=" + qv in idx, (ver, qv))
+    check("sw : CACHE · 프리캐시 번호가 index 와 같다",
+          re.search(r"var CACHE = 'jaksim301-v3\d+-" + qv + "'", sw) is not None and "'./app.js?v=" + qv + "'" in sw and "'./style.css?v=" + qv + "'" in sw, qv)
     check("P0-1 : 탭 4곳 + 미루기·건너뛰기 실행 앞에서 날짜 다시 계산", js.count("v394syncDay()") >= 8)
     check("P0-2 : 서버 SQL 은 그대로 (supabase/ 변경 없음 — 앱에서만 재전송)", "RETRY_KINDS: { approve: 1, approve_undo: 1 }" in js)
     check("P2 유료 후보 3개 교체 · '결제를 받지 않아요' 유지",

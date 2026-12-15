@@ -161,7 +161,8 @@ def main():
         pg.wait_for_timeout(500)
         check("신고가 목록에 남는다", pg.query_selector(".rep-row") is not None)
         # 서명 전 버튼(도전자)
-        check("서명 전에는 버튼", pg.query_selector(".sign-now") is not None)
+        # v3.10.0 : 데모 방은 두 사람 서명 완료 상태로 시드된다 — 서명 버튼이 없어야 맞다
+        check("데모 방(서명 완료)에는 서명 버튼 없음", pg.query_selector(".sign-now") is None)
 
         # ---------- 인증 흐름(오프라인 새 계약) ----------
         pg.goto(BASE + "?new=1", wait_until="load")

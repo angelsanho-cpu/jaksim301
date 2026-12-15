@@ -114,7 +114,7 @@ def main():
     qv = re.search(r"app\.js\?v=(\d+)", html).group(1)
     check(f"앱 v3.6 · 자원 v{qv} · SW 캐시 v36-{qv}",
           mv and mv.group(1) == "3" and int(mv.group(2)) >= 6 and int(qv) >= 43
-          and re.search(r"jaksim301-v3\d-" + qv + "'", sw) is not None and f"style.css?v={qv}" in html
+          and re.search(r"jaksim301-v3\d+-" + qv + "'", sw) is not None and f"style.css?v={qv}" in html
           and f"./app.js?v={qv}" in sw, (mv and mv.group(0), qv))
     check("추천 팩 4개 대상 (초등·청소년·대학생·취준·직장인·부모)",
           "var AGE_KEYS = ['elem', 'teen', 'univ', 'work']" in jsrc
@@ -182,6 +182,10 @@ def main():
         print("[추천 팩 : 4개 칩 한 줄 · 직장인·부모 예시]")
         pg.goto(BASE, wait_until="load")
         pg.wait_for_timeout(700)
+        # v3.10.1 : 홈에는 초등·청소년만 — '어른 계약 보기 ›'를 눌러 4개를 펼친 뒤 검사
+        if pg.query_selector('[data-act="pack-adult"]'):
+            click(pg, '[data-act="pack-adult"]')
+            pg.wait_for_timeout(300)
         rows = js(pg, """() => { const g = document.querySelectorAll('.pack-chips')[0];
             const bs = [...g.querySelectorAll('.chip')];
             return { labels: bs.map(x => x.innerText.trim()),

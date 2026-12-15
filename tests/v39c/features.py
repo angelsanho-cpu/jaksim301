@@ -137,7 +137,7 @@ def main():
     ver = re.search(r"VERSION: '([\d.]+)'", js).group(1)
     qv = re.search(r"app\.js\?v=(\d+)", html).group(1)
     check("버전 3.9.2 이상", tuple(map(int, ver.split("."))) >= (3, 9, 2), ver)
-    check("index ?v= 와 SW 캐시 번호 일치", f"jaksim301-v39-{qv}" in sw and f"./app.js?v={qv}" in sw and f"style.css?v={qv}" in html, qv)
+    check("index ?v= 와 SW 캐시 번호 일치", re.search(r"jaksim301-v3\d+-" + qv + "'", sw) is not None and f"./app.js?v={qv}" in sw and f"style.css?v={qv}" in html, qv)
     check("README 제목 · SW 머리말 같은 버전", f"— v{ver}" in readme.splitlines()[0] and f"v{ver}" in sw.splitlines()[0])
     check("SW 등록 번호 ?v=52 이상", int(re.search(r"sw\.js\?v=(\d+)", js).group(1)) >= 52)
     check("qr-week.png 있음 · 프리캐시", os.path.exists(os.path.join(REPO, "qr-week.png")) and "'./qr-week.png'" in sw)

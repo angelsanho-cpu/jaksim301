@@ -16,6 +16,7 @@ import functools
 import http.server
 import json
 import os
+import re
 import socketserver
 import threading
 from playwright.sync_api import sync_playwright
@@ -160,12 +161,13 @@ def main():
     css = open(os.path.join(REPO, "style.css"), encoding="utf-8").read()
 
     print("[정적 · 버전]")
-    check("VERSION 3.9.9 · index ?v=66 두 곳 · CSS ?v=66",
-          "VERSION: '3.9.9'" in js and idx.count("app.js?v=66") == 2 and "style.css?v=66" in idx)
-    check("sw : CACHE v39-66 · 프리캐시 ?v=66 · 머리 주석 v3.9.9",
-          "var CACHE = 'jaksim301-v39-66'" in sw and "'./app.js?v=66'" in sw and "'./style.css?v=66'" in sw
-          and sw.startswith("/* 작심삼공일 v3.9.9"))
-    check("README v3.9.9 · 이번 절", readme.startswith("# 작심삼공일 (jaksim301) — v3.9.9")
+    check("VERSION 3.9.9 이상 · index ?v= 두 곳 · CSS 같은 번호",
+          tuple(map(int, re.search(r"VERSION: '([\d.]+)'", js).group(1).split("."))) >= (3, 9, 9)
+          and (lambda q: idx.count("app.js?v=" + q) == 2 and "style.css?v=" + q in idx)(re.search(r"app\.js\?v=(\d+)", idx).group(1)))
+    check("sw : CACHE · 프리캐시 번호가 index 와 같다",
+          (lambda q: re.search(r"var CACHE = 'jaksim301-v3\d+-" + q + "'", sw) is not None and "'./app.js?v=" + q + "'" in sw
+           and "'./style.css?v=" + q + "'" in sw)(re.search(r"app\.js\?v=(\d+)", idx).group(1)))
+    check("README v3.9.9 · 이번 절", readme.startswith("# 작심삼공일 (jaksim301) — v3.")
           and "## v3.9.9 — 보상 규칙 한 문장" in readme
           and "## v3.9.6 — 체크 인증 문구 · 이름 빈칸 · 최대 금액 계산식" in readme)
 
@@ -239,6 +241,9 @@ def main():
         line = text(pg, "#amountLine")
         check("기본 5,000원 → 30일 + 보너스 0원 = 최대 150,000원",
               "5,000" in line and "× 30일" in line and "완주 보너스" in line and "150,000" in line, line)
+        # v3.10.1 : 완주 보너스는 접혀 있다 — 펼쳐서 입력
+        pg.evaluate("() => { const d = document.querySelector('details[data-det=bonus]'); if (d) d.open = true; }")
+        pg.wait_for_timeout(150)
         pg.fill("#bonusInput", "2만원")
         pg.wait_for_timeout(350)
         line = text(pg, "#amountLine")
@@ -367,6 +372,8 @@ def main():
             pgw = new_page(b, w)
             to_create(pgw)
             pgw.fill("#goalInput", "매일 책 20분 읽기")
+            pgw.evaluate("() => { const d = document.querySelector('details[data-det=bonus]'); if (d) d.open = true; }")   # v3.10.1 : 접힌 칸
+            pgw.wait_for_timeout(150)
             pgw.fill("#bonusInput", "2만원")
             pgw.wait_for_timeout(300)
             check(f"{w} · 만들기 화면 가로 넘침 0", not overflow(pgw), overflow(pgw)[:2])

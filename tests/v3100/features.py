@@ -11,6 +11,7 @@
 ④ FAQ 열림/닫힘 표시(+ · −)는 aria-hidden 장식 — 접근성 트리에 '＋＋＋…'로 읽히지 않는다.
 크로미움이 없는 환경(로컬 파이썬만 있는 경우)에서는 화면 검사를 건너뛰고 정적 검사만 합니다.
 """
+import re
 import datetime
 import functools
 import http.server
@@ -65,12 +66,12 @@ def static_checks():
     terms = open(os.path.join(REPO, "terms.html"), encoding="utf-8").read()
 
     print("[정적 · 버전]")
-    check("VERSION 3.10.0", "VERSION: '3.10.0'," in js)
-    check("index ?v=67 (app 2곳 · css)", idx.count("app.js?v=68") == 2 and "style.css?v=68" in idx)
+    check("VERSION 3.10.x", re.search(r"VERSION: '3\.10\.\d+',", js) is not None)
+    check("index ?v=67 (app 2곳 · css)", idx.count("app.js?v=69") == 2 and "style.css?v=69" in idx)
     check("sw : CACHE v310-68 · 프리캐시 ?v=67 · 머리 주석 v3.10.0",
-          "var CACHE = 'jaksim301-v310-68'" in sw and "'./app.js?v=68'" in sw and "'./style.css?v=68'" in sw
-          and sw.startswith("/* 작심삼공일 v3.10.0"))
-    check("README v3.10.0 (이번 절 + 지난 절)", readme.startswith("# 작심삼공일 (jaksim301) — v3.10.0")
+          "var CACHE = 'jaksim301-v3101-69'" in sw and "'./app.js?v=69'" in sw and "'./style.css?v=69'" in sw
+          and sw.startswith("/* 작심삼공일 v3.10."))
+    check("README v3.10.0 (이번 절 + 지난 절)", readme.startswith("# 작심삼공일 (jaksim301) — v3.10.")
           and "## v3.10.0 — 데모 시드 정합" in readme and "## v3.9.9 — 보상 규칙 한 문장" in readme)
     check("구현 기록 docs/V3100_CHANGES.md", os.path.getsize(os.path.join(REPO, "docs", "V3100_CHANGES.md")) > 1000)
 

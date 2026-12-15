@@ -2712,9 +2712,13 @@
     var cat = App.packCat || 'study';
     var age = App.packAge || 'elem';
     var items = packItems(cat, age);
-    var ages = AGE_KEYS.map(function (k) {
+    /* v3.10.1 : 초등 집중 — 홈에는 초등·청소년만, 어른 계약(대학생·취준 · 직장인·부모)은 '어른 계약 보기'로 접는다.
+       성인·둘의 내기 링크로 왔거나 어른 대상을 이미 골랐으면 처음부터 펼친다. 칩·링크·역방향 계약은 그대로 남는다. */
+    var adultOpen = App.adultAgesOpen || adultAge(age) || App.heroFlavor === 'adult' || App.heroFlavor === 'pair';
+    var ages = AGE_KEYS.filter(function (k) { return adultOpen || !adultAge(k); }).map(function (k) {
       return '<button class="chip sm ' + (age === k ? 'on' : '') + '" data-act="pack-age" data-age="' + k + '" aria-pressed="' + (age === k) + '">' + AGE_LABELS[k] + '</button>';
-    }).join('');
+    }).join('') + (adultOpen ? '' :
+      '<button class="chip sm ghost adult-more" data-act="pack-adult" aria-expanded="false">어른 계약 보기 ›</button>');
     var cats = PACK_CATS.map(function (c) {
       return '<button class="chip sm ' + (cat === c.key ? 'on' : '') + '" data-act="pack-cat" data-cat="' + c.key + '" aria-pressed="' + (cat === c.key) + '">' + ic(c.icon, 13) + ' ' + c.label + '</button>';
     }).join('');
@@ -3146,6 +3150,7 @@
     /* 보상 티켓(하루 0원)에는 금액 추천이 맞지 않아 숨긴다 · 추천 팩(3천원)과 말이 어긋나지 않게 범위로 */
     if (!(Number(d.perDay) > 0)) return '';
     var diff = (Number(d.perDay) < 3000 || Number(d.perDay) > 5000 || Number(d.passDays) !== 27);
+    if (!diff) return '';   /* v3.10.1 : 이미 추천값이면 상자를 숨긴다 (폼 길이 줄이기) */
     return '<div class="rec-box">' +
       '<p class="rec-t">' + ic('spark', 14) + ' 처음이면 이렇게 권해요</p>' +
       '<p class="rec-d">하루 <b>3천~5천원</b> · 30일 중 <b>27일</b><br>감기·시험 같은 날 3번은 건너뛰어도 성공</p>' +
@@ -3192,6 +3197,13 @@
     var nmS = String(d.names.sponsor || '').trim() === '';
     var nh = nameHints(d);
     var ticket = !!d.ticket || Number(d.perDay) === 0;
+    /* v3.10.1 : 단계 제목 옆에 지금 고른 내용을 요약 — 접어 둔 항목이 있어도 한눈에 */
+    var gTrim = String(d.goal || '').trim();
+    var sum1 = gTrim ? esc(gTrim.length > 9 ? gTrim.slice(0, 9) + '…' : gTrim) + ' · ' + (d.verify === 'check' ? '체크' : '사진') + ' · ' + d.passDays + '일' : '무엇을, 어떻게';
+    var sum2 = ticket ? (d.ticket ? esc(d.ticket) : '보상 티켓 1장') : '하루 ' + won(Number(d.perDay) || 0) + '원' + (d.bonus ? ' + 보너스' : '');
+    var nmCv = String(d.names.challenger || '').trim(), nmSv = String(d.names.sponsor || '').trim();
+    var sum3 = nmCv && nmSv ? esc(nmCv) + ' · ' + esc(nmSv) : '실명 대신 호칭도 좋아요';
+    var detOpen = function (k, force) { return (force || (App.det && App.det[k])) ? ' open' : ''; };
     var stepHead = function (n, t, sub) {
       return '<div class="step-h"><span class="step-n">' + n + '</span><h3>' + t + '</h3>' + (sub ? '<span class="step-sub">' + sub + '</span>' : '') + '</div>';
     };
@@ -3208,11 +3220,9 @@
         (d.round > 1 ? '<p class="round-note">' + ic('medal', 14) + ' 지난 30일을 이어받은 <b>' + d.round + '회차</b> 계약이에요' + (d.prevRounds && d.prevRounds.length ? ' · 지난번 ' + (Number(d.prevRounds[d.prevRounds.length - 1].done) || 0) + '일 ' + (Number(d.prevRounds[d.prevRounds.length - 1].done) >= Number(d.prevRounds[d.prevRounds.length - 1].passDays || 27) ? '성공' : '미달') : '') + '</p>' : '') +
       '</div>' +
       classBanner() +
-      ticketPreview(d, { serial: 'DRAFT' }) +
-      journeyCard(d) +
 
       /* ---- 1. 약속 ---- */
-      stepHead(1, '약속', '무엇을, 어떻게') +
+      stepHead(1, '약속', sum1) +
       '<div class="field">' +
         '<label>지금 누가 쓰고 있나요?</label>' +
         '<div class="seg">' +
@@ -3237,10 +3247,11 @@
         '</div>' +
         '<p class="hint">' + (d.verify === 'photo' ? '사진 한 장으로 인증해요. 계약한 두 사람만 볼 수 있어요.' : '버튼 한 번으로 인증해요. 사진은 남기지 않아요.') + '</p>' +
         (d.verify === 'photo'
-          ? '<div class="consent-row tiny ' + (d.allowAlbum ? 'on' : '') + '" data-act="allow-album" role="checkbox" tabindex="0" aria-checked="' + (d.allowAlbum ? 'true' : 'false') + '">' +
+          ? '<details class="opt-det" data-det="album"' + detOpen('album', d.allowAlbum) + '><summary>' + ic('plus', 13) + ' 사진 옵션 <span class="counter">' + (d.allowAlbum ? '앨범 허용' : '카메라만') + '</span></summary>' +
+            '<div class="consent-row tiny ' + (d.allowAlbum ? 'on' : '') + '" data-act="allow-album" role="checkbox" tabindex="0" aria-checked="' + (d.allowAlbum ? 'true' : 'false') + '">' +
               '<span class="cbox">' + (d.allowAlbum ? ic('check', 14) : '') + '</span>' +
               '<span><b>앨범에서 고르는 것도 허용</b><em>카메라로 찍으면 날짜가 사진에 새겨져요. 앨범 사진은 ‘확인 필요’로 표시돼요.</em></span>' +
-            '</div>'
+            '</div></details>'
           : '') +
       '</div>' +
 
@@ -3255,35 +3266,35 @@
           : (kstHour() >= 21 ? '밤늦게는 내일부터를 추천해요.' : '오늘이 1일차예요.')) + '</p>' +
       '</div>' +
 
-      '<div class="field">' +
-        '<label>성공 기준</label>' +
+      /* v3.10.1 : 성공 기준은 기본값 한 줄 + '바꾸기' (펼치면 기존 칩 그대로) */
+      '<details class="field pass-det" data-det="pass"' + detOpen('pass') + '>' +
+        '<summary><span class="pd-l">성공 기준</span><span class="pd-v"><b>30일 중 ' + d.passDays + '일</b>' + (d.passDays < 30 ? ' · ' + (30 - d.passDays) + '번 건너뛰어도 성공' : ' · 하루도 빠짐없이') + '</span><span class="pd-b">바꾸기</span></summary>' +
         '<div class="chips">' + passes + '</div>' +
-        '<p class="hint">30일 중 ' + d.passDays + '일을 채우면 성공이에요.' + (d.passDays < 30 ? ' ' + (30 - d.passDays) + '번은 건너뛰어도 돼요.' : '') + '</p>' +
-      '</div>' +
+      '</details>' +
       recommendBox(d) +
 
       /* ---- 2. 보상 ---- */
-      stepHead(2, '보상', ticket ? '보상 티켓 1장' : '하루 금액 + 완주 보너스') +
+      stepHead(2, '보상', sum2) +
       '<div class="field">' +
         '<label>' + (ticket ? '보상 티켓' : '하루 보상 금액') + '</label>' +
         '<button class="toggle-line" data-act="ticket-toggle" aria-pressed="' + ticket + '">' +
           '<span class="tl-box">' + (ticket ? ic('check', 13) : '') + '</span>' +
-          '<span><b>돈 대신 보상 티켓</b><em>' + (adult ? '오디션 지원권·전공 찬성권' : '놀이공원 하루·갖고 싶던 책') + '처럼 성공하면 한 번에 받는 보상</em></span></button>' +
+          '<span><b>돈 대신 보상 티켓</b><em>' + (adult ? '예: 오디션 지원권' : '예: 놀이공원 하루') + ' · 성공하면 한 번에</em></span></button>' +
         (ticket
           ? '<input class="input" id="ticketInput" maxlength="20" value="' + esc(d.ticket || '') + '" placeholder="' + (adult ? '예: 오디션 지원권' : '예: 놀이공원 하루') + '" aria-label="보상 티켓 이름" autocomplete="off">' +
             '<div class="amount-line">매일 <b>+1칸</b> · ' + d.passDays + '일을 채우면 <b>🔓 보상 열림</b></div>'
-          : '<div class="chips">' + amounts + '</div>' +
+          : '<div class="chips amt-grid">' + amounts + '</div>' +
             (d.custom ? '<input class="input" id="customAmt" type="number" inputmode="numeric" step="1000" min="1000" max="100000" value="' + (d.perDay || '') + '" placeholder="예: 3000" aria-label="하루 금액 직접 입력" aria-describedby="errAmt" autocomplete="off">' : '') +
             '<div class="amount-line" id="amountLine">' + maxLineHtml(d) + '</div>') +
         (App.formErr && App.formErr.amt ? '<p class="field-err" id="errAmt" role="alert">' + ic('help', 12) + ' ' + esc(App.formErr.amt) + '</p>' : '') +
       '</div>' +
 
-      '<div class="field">' +
-        '<label for="bonusInput">완주 보너스 <span class="counter">선택</span></label>' +
+      '<details class="field opt-det" data-det="bonus"' + detOpen('bonus', d.bonus) + '>' +
+        '<summary>' + ic('plus', 13) + ' 완주 보너스 <span class="counter">' + (d.bonus ? esc(d.bonus) : '선택') + '</span></summary>' +
         '<div class="chips">' + bonusChips + '</div>' +
-        '<input class="input" id="bonusInput" maxlength="14" value="' + esc(bonusCustom) + '" placeholder="직접 입력 · 예: 자전거, 30분 게임">' +
+        '<input class="input" id="bonusInput" maxlength="14" value="' + esc(bonusCustom) + '" placeholder="직접 입력 · 예: 자전거, 30분 게임" aria-label="완주 보너스 직접 입력">' +
         '<p class="hint">성공하면 한 번 더 주는 보상이에요.</p>' +
-      '</div>' +
+      '</details>' +
       /* v3.3 : 더 정하기 (선택) — 챌린저스 달성률 구간 · BusyKid 저축 매칭 · '부모가 지는 계약' */
       '<details class="field more-terms"' + (d.tiers || d.match || d.pledge ? ' open' : '') + '><summary>' + ic('plus', 14) + ' 더 정하기 <span class="counter">선택</span></summary>' +
         (ticket ? '' : '<button class="toggle-line" data-act="tiers-toggle" aria-pressed="' + !!d.tiers + '">' +
@@ -3300,7 +3311,7 @@
       '</details>' +
 
       /* ---- 3. 이름 · 서명 ---- */
-      stepHead(3, '이름 · 서명', '실명 대신 호칭도 좋아요') +
+      stepHead(3, '이름 · 서명', sum3) +
       '<div class="field' + (App.formErr && App.formErr.names ? ' err' : '') + '" id="nameFieldWrap">' +
         '<div class="name-grid">' +
           '<div class="name-cell"><label class="name-role" for="nameChallenger">' + (adult ? '도전자' : '도전자 · 아이') + '</label>' +
@@ -3311,15 +3322,15 @@
         (App.formErr && App.formErr.names ? '<p class="field-err" id="errNames" role="alert">' + ic('help', 12) + ' ' + esc(App.formErr.names) + '</p>' : '') +
       '</div>' +
 
-      '<div class="field">' +
-        '<label>화면 스타일 <span class="counter">나중에 바꿔도 돼요</span></label>' +
+      '<details class="field opt-det" data-det="theme"' + detOpen('theme') + '>' +
+        '<summary>' + ic('plus', 13) + ' 화면 스타일 <span class="counter">' + (App.theme === 'receipt' ? '영수증' : '포토캘린더') + ' · 나중에 바꿔도 돼요</span></summary>' +
         '<div class="theme-pick">' +
           '<button class="' + (App.theme === 'photo' ? 'on' : '') + '" data-act="pick-theme" data-theme="photo" aria-pressed="' + (App.theme === 'photo') + '">' +
             '<span class="sw p">' + ic('camera', 15) + '</span><span><b>포토캘린더</b><em>사진으로 채우는 보드</em></span></button>' +
           '<button class="' + (App.theme === 'receipt' ? 'on' : '') + '" data-act="pick-theme" data-theme="receipt" aria-pressed="' + (App.theme === 'receipt') + '">' +
             '<span class="sw r">' + ic('receipt', 15) + '</span><span><b>영수증</b><em>도장으로 채우는 종이</em></span></button>' +
         '</div>' +
-      '</div>' +
+      '</details>' +
 
       /* V32-129 : 30일 뒤 편지 (선택) */
       (d.creator === 'challenger'
@@ -3332,6 +3343,11 @@
         /* v3.9.3 (킬러 테스트 P1) : 편지는 두 사람 모두 선택 — 아이 서명 화면과 같은 규칙으로 안내 */
         : '<div class="field"><p class="hint">' + ic('pen', 13) + ' <b>30일 뒤 나에게 편지</b>는 선택이에요. ' + (adult ? '도전자가' : '아이가') + ' 원하면 계약서 탭에서 ' + LETTER_MIN + '자 넘게 써서 잠가 두고, 30일이 끝나는 날 열려요.</p></div>') +
 
+      /* v3.10.1 : 미리보기는 서명 바로 위 — 약속·금액·성공 기준을 한 장으로 보고 서명한다 */
+      '<div class="pre-sign"><p class="pre-sign-t">' + ic('check', 13) + ' 서명 전에 한 장으로 확인해요</p>' +
+        ticketPreview(d, { serial: 'DRAFT' }) +
+        '<details class="opt-det j-det" data-det="journey"' + detOpen('journey') + '><summary>' + ic('plus', 13) + ' 30일은 이렇게 흘러가요 <span class="counter">7 · 15 · 27일차</span></summary>' + journeyCard(d) + '</details>' +
+      '</div>' +
       '<div class="field">' +
         '<label>서명 <span class="counter">손가락으로</span></label>' +
         '<div class="sign-box" id="signBox"><canvas id="sig"></canvas><div class="ph">여기에 서명</div></div>' +
@@ -9074,7 +9090,11 @@
         location.href = location.pathname + '?new=1&p=' + (d.preset || 'parent') + gp + ap + pp + tp + adp + cnp + agp + '&theme=' + App.theme;
         break;
       }
-      case 'pack-age': App.packAge = AGE_KEYS.indexOf(d.age) >= 0 ? d.age : 'elem'; render(); break;
+      case 'pack-age': App.packAge = AGE_KEYS.indexOf(d.age) >= 0 ? d.age : 'elem';
+        if (adultAge(App.packAge)) track('pack_adult');   /* track 이 이 기기 퍼널도 함께 센다 */
+        render(); break;
+      case 'pack-adult': App.adultAgesOpen = true; track('adult_open'); render();
+        setTimeout(function () { var c = document.querySelector('[data-act="pack-age"][data-age="univ"]'); if (c) c.focus(); }, 30); break;
       case 'pack-cat': App.packCat = PACK_CATS.some(function (c) { return c.key === d.cat; }) ? d.cat : 'study'; render(); break;
       case 'mine-filter': App.mineFilter = d.filter === 'run' || d.filter === 'end' ? d.filter : 'all'; render(); break;
       case 'mine-manage': mineManageSheet(); break;
@@ -9843,6 +9863,20 @@
   }
 
   /* ---------------- 이벤트 ---------------- */
+  /* v3.10.1 : 계약서 폼의 접는 항목 — 다시 그려도 펼친 상태를 기억한다 (toggle 은 버블링이 없어 capture) */
+  document.addEventListener('toggle', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute || !t.getAttribute('data-det')) return;
+    App.det = App.det || {};
+    App.det[t.getAttribute('data-det')] = t.open;
+  }, true);
+  document.addEventListener('click', function (e) {
+    /* 펼친 항목 안에서 고르면(앨범 허용 끄기 등) 다시 그려도 펼친 채로 둔다 */
+    try {
+      var dt = e.target && e.target.closest && e.target.closest('details[data-det]');
+      if (dt && dt.open && !(e.target.closest('summary'))) { App.det = App.det || {}; App.det[dt.getAttribute('data-det')] = true; }
+    } catch (er) {}
+  }, true);
   document.addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest('[data-act]') : null;
     /* v3.7.3 : 나무 잎은 투명 판이 서로 겹친다 — 누른 점에서 가장 가까운 잎 몸통을 고른다 */
@@ -9891,7 +9925,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.10.0',
+    VERSION: '3.10.1',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -11105,6 +11139,8 @@
       App.route = 'home';
       /* v3.9a : 성인(?adult=1)·둘의 내기(?pair=1) 링크로 온 사람에게는 홈 문구를 바꾼다 (랜딩 메타는 그대로) */
       App.heroFlavor = q.get('pair') === '1' ? 'pair' : (q.get('adult') === '1' ? 'adult' : '');
+      /* v3.10.1 : ?age=univ|work 로 홈에 오면 그 대상을 고른 채(어른 칩 펼침) */
+      if (AGE_KEYS.indexOf(q.get('age')) >= 0) App.packAge = q.get('age');
       track('home_view');
       render();
     }
@@ -11181,7 +11217,7 @@
           newerCache();
         });
         setTimeout(newerCache, 1500);
-        navigator.serviceWorker.register('sw.js?v=56').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=57').then(function (reg) {
           function watch(nw) {
             if (!nw) return;
             nw.addEventListener('statechange', function () {

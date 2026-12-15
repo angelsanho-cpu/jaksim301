@@ -14,6 +14,7 @@ import functools
 import http.server
 import json
 import os
+import re
 import socketserver
 import threading
 from playwright.sync_api import sync_playwright
@@ -181,13 +182,14 @@ def main():
 
     print("[정적 · 버전]")
     # v3.9.6 : 버전 표기는 빌드마다 바뀐다 — 이 검사는 '지금 빌드'의 표기를 본다
-    check("VERSION 3.9.9 · index ?v=66 두 곳 · CSS ?v=66",
-          "VERSION: '3.9.9'" in js and idx.count("app.js?v=66") == 2 and "style.css?v=66" in idx)
-    check("sw : CACHE v39-66 · 프리캐시 ?v=66 · 머리 주석 v3.9.9",
-          "var CACHE = 'jaksim301-v39-66'" in sw and "'./app.js?v=66'" in sw and "'./style.css?v=66'" in sw
-          and sw.startswith("/* 작심삼공일 v3.9.9"))
-    check("sw 등록 ?v=56", "serviceWorker.register('sw.js?v=56')" in js)
-    check("README v3.9.8 · 인증 수첩 · 여정", readme.startswith("# 작심삼공일 (jaksim301) — v3.9.9")
+    check("VERSION 3.9.9 이상 · index ?v= 두 곳 · CSS 같은 번호",
+          tuple(map(int, re.search(r"VERSION: '([\d.]+)'", js).group(1).split("."))) >= (3, 9, 9)
+          and (lambda q: idx.count("app.js?v=" + q) == 2 and "style.css?v=" + q in idx)(re.search(r"app\.js\?v=(\d+)", idx).group(1)))
+    check("sw : CACHE · 프리캐시 번호가 index 와 같다",
+          (lambda q: re.search(r"var CACHE = 'jaksim301-v3\d+-" + q + "'", sw) is not None and "'./app.js?v=" + q + "'" in sw
+           and "'./style.css?v=" + q + "'" in sw)(re.search(r"app\.js\?v=(\d+)", idx).group(1)))
+    check("sw 등록 ?v=56 이상", int((re.search(r"serviceWorker\.register\('sw\.js\?v=(\d+)'\)", js) or [0, 0])[1]) >= 56)
+    check("README v3.9.8 · 인증 수첩 · 여정", readme.startswith("# 작심삼공일 (jaksim301) — v3.")
           and "## v3.9.5 — 인증 수첩 · 30일 여정 예고" in readme)
 
     print("[정적 · 기능]")
@@ -225,6 +227,9 @@ def main():
         print("[새 계약서 · 여정 카드]")
         pg.goto(BASE + "?new=1&theme=photo", wait_until="load")
         pg.wait_for_timeout(800)
+        # v3.10.1 : 30일 여정은 서명 위 '30일은 이렇게 흘러가요' 아래 접혀 있다 — 펼쳐서 본다(다시 그려도 펼친 채)
+        pg.evaluate("() => { const d = document.querySelector('details[data-det=journey]'); if (d) d.open = true; }")
+        pg.wait_for_timeout(200)
         t = text(pg, ".j-card")
         check("새 계약서 : 세 줄", pg.eval_on_selector_all(".j-card .j-row", "e=>e.length") == 3, t)
         check("새 계약서 : 7·15·27일차 · 보상 달성선", "7일차 · 첫 주 체크" in t and "15일차 · 반환점" in t

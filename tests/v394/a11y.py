@@ -16,6 +16,9 @@ BASE = f"http://127.0.0.1:{PORT}/"
 SCREENS = [
     ("첫 화면", ""),
     ("새 계약서", "?new=1"),
+    # v3.10.1 : 접힌 선택 항목을 모두 펼친 폼 · 어른 칩을 펼친 홈
+    ("새 계약서 · 접힌 칸 펼침", "?new=1", "document.querySelectorAll('details[data-det]').forEach(d => { d.open = true; })"),
+    ("홈 · 어른 계약 펼침", "?adult=1"),
     ("아이 오늘 (데모)", "?room=demo301&theme=photo"),
     ("부모 오늘 (데모)", "?room=demo301&role=sponsor&theme=photo"),
     ("받을 돈 탭", "?room=demo301&theme=photo&tab=settle"),
@@ -54,8 +57,11 @@ def main():
             c.route("**/dvguhjohruxjlynysams.supabase.co/**", lambda r: r.abort())
             c.route("**/cdn.jsdelivr.net/**", lambda r: r.abort())
             pg = c.new_page()
-            for name, q in SCREENS:
+            for item in SCREENS:
+                name, q = item[0], item[1]
                 pg.goto(BASE + q, wait_until="load"); pg.wait_for_timeout(900)
+                if len(item) > 2:
+                    pg.evaluate("() => { " + item[2] + " }"); pg.wait_for_timeout(250)
                 pg.add_script_tag(path=AXE)
                 res = pg.evaluate("""async () => { const r = await axe.run(document, { resultTypes: ['violations'] });
                   return r.violations.filter(v => v.impact === 'critical' || v.impact === 'serious')

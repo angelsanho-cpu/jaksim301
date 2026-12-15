@@ -3735,3 +3735,24 @@ html[data-theme="receipt"] .rv-ask { background: #FFFCF4; border-color: #C9A227;
 .rv-ask-t span { display: block; margin-top: 3px; font-size: 13.5px; color: var(--ink-2); }
 .rv-ask-b { display: flex; gap: 8px; margin-top: 10px; }
 .rv-ask-b .cta, .rv-ask-b .gbtn { flex: 1; min-height: 46px; font-size: 15px; }
+
+/* v3.10.1 : 홈 대상 칩 — 어른 계약은 접어 둔다 */
+.chip.adult-more { border-style: dashed; color: var(--ink-2); font-weight: 600; }
+/* v3.10.1 : 계약서 폼 줄이기 — 선택 항목 접기 · 성공 기준 한 줄 · 금액 3칸 · 미리보기는 서명 위 */
+.opt-det > summary, .pass-det > summary { display: flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; font-size: 14px; cursor: pointer; list-style: none; }
+.opt-det > summary::-webkit-details-marker, .pass-det > summary::-webkit-details-marker { display: none; }
+.opt-det > summary .counter { font-weight: 600; margin-left: auto; text-align: right; }
+.opt-det:not(.field) { margin-top: 6px; }
+.pass-det > summary { justify-content: space-between; flex-wrap: wrap; row-gap: 2px; }
+.pass-det .pd-l { font-size: 13.5px; }
+.pass-det .pd-v { flex: 1 1 auto; font-weight: 600; font-size: 13.5px; color: var(--ink-2); }
+.pass-det .pd-v b { color: var(--ink); }
+.pass-det .pd-b { font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px; color: var(--ink); padding: 10px 0 10px 8px; }
+.pass-det[open] .pd-b { visibility: hidden; }
+.field .chips.amt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.amt-grid .chip { padding: 9px 6px; text-align: center; }
+.amt-grid .chip small { font-size: 12.5px; }
+.pre-sign { margin: 18px 0 4px; }
+.pre-sign-t { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; color: var(--ink-2); margin: 0 0 8px; }
+.pre-sign .ticket-preview { margin-top: 0; }
+.j-det .j-card { margin-top: 6px; }

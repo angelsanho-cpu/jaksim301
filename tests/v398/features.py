@@ -155,13 +155,14 @@ def main():
     css = open(os.path.join(REPO, "style.css"), encoding="utf-8").read()
 
     print("[정적 · 버전]")
-    check("VERSION 3.9.9 · index ?v=66 두 곳 · CSS ?v=66",
-          "VERSION: '3.9.9'" in js and idx.count("app.js?v=66") == 2 and "style.css?v=66" in idx)
-    check("sw : CACHE v39-66 · 프리캐시 ?v=66 · 머리 주석 v3.9.9",
-          "var CACHE = 'jaksim301-v39-66'" in sw and "'./app.js?v=66'" in sw and "'./style.css?v=66'" in sw
-          and sw.startswith("/* 작심삼공일 v3.9.9"))
+    check("VERSION 3.9.9 이상 · index ?v= 두 곳 · CSS 같은 번호",
+          tuple(map(int, re.search(r"VERSION: '([\d.]+)'", js).group(1).split("."))) >= (3, 9, 9)
+          and (lambda q: idx.count("app.js?v=" + q) == 2 and "style.css?v=" + q in idx)(re.search(r"app\.js\?v=(\d+)", idx).group(1)))
+    check("sw : CACHE · 프리캐시 번호가 index 와 같다",
+          (lambda q: re.search(r"var CACHE = 'jaksim301-v3\d+-" + q + "'", sw) is not None and "'./app.js?v=" + q + "'" in sw
+           and "'./style.css?v=" + q + "'" in sw)(re.search(r"app\.js\?v=(\d+)", idx).group(1)))
     check("README v3.9.9 · 이번 절 + 지난 절",
-          readme.startswith("# 작심삼공일 (jaksim301) — v3.9.9")
+          readme.startswith("# 작심삼공일 (jaksim301) — v3.")
           and "## v3.9.9 — 보상 규칙 한 문장" in readme
           and "## v3.9.7 — 한 줄 후기 벽 · 후기 모달" in readme)
 

@@ -127,7 +127,7 @@ def main():
     ver = re.search(r"VERSION: '([\d.]+)'", js).group(1)
     qv = re.search(r"app\.js\?v=(\d+)", html).group(1)
     check("버전 3.9.1 이상", tuple(map(int, ver.split("."))) >= (3, 9, 1), ver)
-    check("index ?v= 와 SW 캐시 번호 일치", f"jaksim301-v39-{qv}" in sw and f"./app.js?v={qv}" in sw and f"style.css?v={qv}" in html, qv)
+    check("index ?v= 와 SW 캐시 번호 일치", re.search(r"jaksim301-v3\d+-" + qv + "'", sw) is not None and f"./app.js?v={qv}" in sw and f"style.css?v={qv}" in html, qv)
     check("README 제목에 같은 버전", f"— v{ver}" in readme.splitlines()[0], readme.splitlines()[0])
     check("SW 머리말에 같은 버전", f"v{ver}" in sw.splitlines()[0], sw.splitlines()[0])
     check("SW 등록 번호 ?v=51 이상", int(re.search(r"sw\.js\?v=(\d+)", js).group(1)) >= 51)
