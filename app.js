@@ -2730,10 +2730,216 @@
       '<div class="chips">' + chips + '</div>';
   }
 
+  /* ---------- v3.9.7 한 줄 후기 (공용 표 app_reviews · 공개 뷰 public_app_reviews) ----------
+     - 후기 벽: 첫 화면(홈) 맨 아래. 승인된 공개 후기만 최대 3장.
+     - 후기 모달: 별점 · 한 줄(2~160자) · 역할 · 공개 동의(직접 고르기) · 아쉬운 점(선택·비공개)
+     - 성공 순간 1회 요청: 첫 오늘 인증 직후 · 30일 완주 순간 (이 기기에서 한 번만, 닫으면 다시 안 문음)
+     - 가짜 후기·가짜 이용자 수는 쓰지 않는다. 0건이면 정직한 빈 상태만 보여 준다. */
+  var RV = { app: 'jaksim301', roles: ['초등 자녀 부모', '중·고등 자녀 부모', '가족·지인', '기타'] };
+  var RV_ASK_KEY = 'jaksim301:review:ask';
+  var RV_DONE_KEY = 'jaksim301:review:done';
+  var RV_EMPTY = '아직 첫 후기를 기다리고 있어요. 써보신 분의 한 줄이 이 자리의 첫 번째가 됩니다.';
+
+  function rvState() {
+    if (!App.rv) App.rv = { list: null, err: '', busy: false, stars: 0, text: '', role: '', consent: '', note: '', sendErr: '', done: '' };
+    return App.rv;
+  }
+  function rvStars(n) {
+    var k = Math.max(0, Math.min(5, Number(n) || 0));
+    return '★★★★★'.slice(0, k) + '☆☆☆☆☆'.slice(0, 5 - k);
+  }
+  function lsSetRV(k) { try { localStorage.setItem(k, '1'); } catch (e) {} }
+  function lsGetRV(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  async function rvLoad() {
+    var s = rvState();
+    if (s.busy) return;
+    s.busy = true;
+    s.err = '';
+    if (!s.list) rvWallPaint();
+    var url = SUPA.url.replace(/\/$/, '') + '/rest/v1/public_app_reviews' +
+      '?select=id,app_id,stars,content,role,display_month,is_event,created_at&app_id=eq.' + encodeURIComponent(RV.app) + '&limit=3';
+    try {
+      var r = await fetchT(url, { headers: H(), cache: 'no-store' }, 12000);
+      var rows = null;
+      try { rows = await r.json(); } catch (e) { rows = null; }
+      if (r.ok && Array.isArray(rows)) s.list = rows.slice(0, 3);
+      else { s.list = s.list || []; s.err = '후기를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'; }
+    } catch (e) {
+      s.list = s.list || [];
+      s.err = '후기를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.';
+    }
+    s.busy = false;
+    rvWallPaint();
+  }
+  function rvEnsureLoad() {
+    var s = rvState();
+    if (s.list !== null || s.busy) return;
+    rvLoad();
+  }
+  function rvCardHtml(r) {
+    var stars = Math.max(1, Math.min(5, Number(r && r.stars) || 0));
+    return '<article class="rv-card">' +
+      '<div class="rv-card-top"><span class="rv-stars" role="img" aria-label="별점 5점 중 ' + stars + '점">' + rvStars(stars) + '</span>' +
+        '<span class="rv-month">' + esc(r && r.display_month || '') + '</span></div>' +
+      '<p class="rv-text">' + esc((r && r.content) || '') + '</p>' +
+      '<div class="rv-meta">' + (r && r.is_event ? '<span class="rv-event">🎁 이벤트 참여 후기</span>' : '') +
+        (r && r.role ? '<span class="rv-role">' + esc(r.role) + '</span>' : '') + '</div>' +
+    '</article>';
+  }
+  function rvWallHtml() {
+    var s = rvState();
+    var body;
+    if (s.list === null) body = '<div class="rv-empty">후기를 불러오는 중…</div>';
+    else if (!s.list.length) body = '<div class="rv-empty">' + (s.err ? esc(s.err) : RV_EMPTY) + '</div>';
+    else body = '<div class="rv-cards">' + s.list.map(rvCardHtml).join('') + '</div>';
+    return '<section class="rv-wall" id="review-wall" aria-labelledby="rvWallH">' +
+      '<div class="rv-wall-head"><h2 id="rvWallH">💬 써보신 분의 한 줄</h2>' +
+        (s.list && s.list.length ? '<span class="rv-who">확인 후 올라온 후기</span>' : '') + '</div>' +
+      body +
+      '<button type="button" class="rv-write" data-act="rv-open">한 줄 후기 남기기 (30초)</button>' +
+      (s.err ? '<button type="button" class="rv-retry" data-act="rv-reload">다시 불러오기</button>' : '') +
+      '<p class="rv-fine">후기는 남겨 주신 분이 공개에 동의하고 확인을 마친 글만 보여요. 광고·가짜 후기는 올리지 않습니다.</p>' +
+    '</section>';
+  }
+  function rvWallPaint() {
+    var el = document.getElementById('review-wall');
+    if (!el) return;
+    var tmp = document.createElement('div');
+    tmp.innerHTML = rvWallHtml();
+    var next = tmp.firstChild;
+    if (next) el.parentNode.replaceChild(next, el);
+  }
+
+  function rvCollect() {
+    var s = rvState();
+    var t = document.getElementById('rvText');
+    if (t) s.text = t.value;
+    var n = document.getElementById('rvNote');
+    if (n) s.note = n.value;
+  }
+  function rvSheetHtml() {
+    var s = rvState();
+    var len = String(s.text || '').length;
+    var starsPick = [1, 2, 3, 4, 5].map(function (n) {
+      return '<button type="button" class="rv-star' + (s.stars >= n ? ' on' : '') + '" data-act="rv-star" data-v="' + n + '" aria-pressed="' + (s.stars === n ? 'true' : 'false') + '" aria-label="별 ' + n + '개">★</button>';
+    }).join('');
+    var roles = RV.roles.map(function (r) {
+      return '<button type="button" class="chip rv-chip' + (s.role === r ? ' on' : '') + '" data-act="rv-role" data-v="' + esc(r) + '" aria-pressed="' + (s.role === r ? 'true' : 'false') + '">' + esc(r) + '</button>';
+    }).join('');
+    var cons = [['1', '네, 공개해도 돼요'], ['0', '아니요, 참고만 해주세요']].map(function (c) {
+      return '<button type="button" class="chip rv-chip' + (s.consent === c[0] ? ' on' : '') + '" data-act="rv-consent" data-v="' + c[0] + '" aria-pressed="' + (s.consent === c[0] ? 'true' : 'false') + '">' + c[1] + '</button>';
+    }).join('');
+    if (s.done) {
+      return '<div class="sheet-head"><h3>💬 한 줄 후기</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+        '<div class="rv-done" role="status"><b>' + esc(s.done) + '</b>' +
+          '<button type="button" class="cta" data-act="close">닫기</button></div>';
+    }
+    return '<div class="sheet-head"><h3>💬 한 줄 후기</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
+      '<p class="slead">써 보신 그대로 한 줄만 남겨 주세요. 확인한 뒤 첫 화면에 올라가요.</p>' +
+      '<div class="rv-field"><span class="rv-lab">별점</span><div class="rv-star-pick" role="group" aria-label="별점">' + starsPick +
+        '<span class="rv-star-lab">' + (s.stars ? s.stars + '점' : '눌러서 고르기') + '</span></div></div>' +
+      '<div class="rv-field"><label class="rv-lab" for="rvText">한 줄 후기 <small class="rv-cnt" id="rvCnt">' + len + '/160</small></label>' +
+        '<textarea id="rvText" maxlength="160" rows="2" placeholder="예: 30일 같이 채우니 아이가 스스로 해요">' + esc(s.text) + '</textarea></div>' +
+      '<div class="rv-field"><span class="rv-lab">어떤 입장에서 쓰셨어요?</span><div class="rv-chips" role="group" aria-label="역할">' + roles + '</div></div>' +
+      '<div class="rv-field"><span class="rv-lab">첫 화면에 공개해도 될까요?</span><div class="rv-chips" role="group" aria-label="공개 여부">' + cons + '</div></div>' +
+      '<div class="rv-field"><label class="rv-lab" for="rvNote">아쉬웠던 점 한 줄 (선택 · 비공개)</label>' +
+        '<input id="rvNote" type="text" maxlength="200" autocomplete="off" placeholder="고쳐졌으면 하는 점" value="' + esc(s.note) + '"></div>' +
+      '<p class="fineprint" style="text-align:left">아쉬웠던 점은 앱 화면에 보이지 않아요. 만든 사람만 확인합니다.</p>' +
+      '<button type="button" class="cta" data-act="rv-send"' + (s.busy ? ' disabled' : '') + '>' + (s.busy ? '보내는 중…' : '후기 보내기') + '</button>' +
+      (s.sendErr ? '<p class="rv-err" role="alert">' + esc(s.sendErr) + '</p>' : '');
+  }
+  function rvRenderSheet() {
+    openSheet(rvSheetHtml());
+    var t = document.getElementById('rvText');
+    if (t) t.addEventListener('input', function () {
+      rvState().text = t.value;
+      var c = document.getElementById('rvCnt');
+      if (c) c.textContent = t.value.length + '/160';
+    });
+    var n = document.getElementById('rvNote');
+    if (n) n.addEventListener('input', function () { rvState().note = n.value; });
+  }
+  function rvOpen() {
+    var s = rvState();
+    s.sendErr = '';
+    s.done = '';
+    lsSetRV(RV_ASK_KEY);
+    App.rvAsk = null;
+    rvRenderSheet();
+  }
+  async function rvSend() {
+    var s = rvState();
+    rvCollect();
+    if (s.busy) return;
+    var text = String(s.text || '').trim();
+    if (!s.stars) { s.sendErr = '별점을 먼저 골라 주세요.'; rvRenderSheet(); return; }
+    if (text.length < 2) { s.sendErr = '한 줄 후기는 2자 이상 적어 주세요.'; rvRenderSheet(); var t0 = document.getElementById('rvText'); if (t0) t0.focus(); return; }
+    if (text.length > 160) { s.sendErr = '한 줄 후기는 160자까지예요.'; rvRenderSheet(); return; }
+    if (!s.role) { s.sendErr = '어떤 입장에서 쓰셨는지 골라 주세요.'; rvRenderSheet(); return; }
+    if (s.consent !== '1' && s.consent !== '0') { s.sendErr = '첫 화면 공개 여부를 골라 주세요.'; rvRenderSheet(); return; }
+    if (!navigator.onLine) { s.sendErr = '인터넷이 끊겼어요. 적은 내용은 그대로 있으니 연결되면 다시 눌러 주세요.'; rvRenderSheet(); return; }
+    s.busy = true; s.sendErr = '';
+    rvRenderSheet();
+    var ok = false;
+    try {
+      var r = await fetch(SUPA.url.replace(/\/$/, '') + '/rest/v1/app_reviews', {
+        method: 'POST',
+        cache: 'no-store',
+        headers: HJ(),
+        body: JSON.stringify({
+          app_id: RV.app, stars: Number(s.stars), content: text, role: String(s.role),
+          consent_public: s.consent === '1', improvement_note: String(s.note || '').trim() || null,
+          approved: false, is_event: false
+        })
+      });
+      ok = r.ok;
+    } catch (e) { ok = false; }
+    s.busy = false;
+    if (ok) {
+      lsSetRV(RV_DONE_KEY);
+      lsSetRV(RV_ASK_KEY);
+      App.rvAsk = null;
+      s.done = '소중한 한 줄 고맙습니다! 확인 후 첫 화면에 반영돼요.';
+      s.stars = 0; s.text = ''; s.role = ''; s.consent = ''; s.note = '';
+      track('review_send');
+      toast('후기를 보냈어요', true);
+      rvRenderSheet();
+      return;
+    }
+    s.sendErr = '보내지 못했어요 — 잠시 뒤 다시 눌러 주세요. 적은 내용은 그대로 있어요.';
+    rvRenderSheet();
+  }
+
+  /* 성공 순간 1회 부탁 */
+  function rvAskDue() {
+    if (!App.room || App.room === 'demo301' || isPreview() || isWitness()) return false;
+    if (lsGetRV(RV_ASK_KEY) || lsGetRV(RV_DONE_KEY)) return false;
+    return true;
+  }
+  function rvAskHtml() {
+    return '<div class="rv-ask" id="rvAsk" role="region" aria-label="한 줄 후기 부탁">' +
+      '<div class="rv-ask-t"><b>' + esc(App.rvAsk || '') + '</b><span>한 줄 후기로 다른 가족에게도 알려 주실래요? (30초)</span></div>' +
+      '<div class="rv-ask-b"><button type="button" class="cta" data-act="rv-ask-go">한 줄 남기기</button>' +
+        '<button type="button" class="gbtn" data-act="rv-ask-close">나중에</button></div>' +
+    '</div>';
+  }
+  function rvAskPaint() {
+    if (!App.rvAsk) return;
+    var app = document.getElementById('app');
+    if (!app || document.getElementById('rvAsk')) return;
+    app.insertAdjacentHTML('beforeend', rvAskHtml());
+  }
+  function rvAskAfter(msg) {
+    if (App.rvAsk || !rvAskDue()) return;
+    App.rvAsk = msg;
+    rvAskPaint();
+  }
+
   function renderHome() {
     var T = isR();
     var pack = SEASON_PACKS[seasonKey()] || null;
     var hero = heroCopy(T);
+    rvEnsureLoad();   /* v3.9.7 첫 화면 후기 벽 — 처음 한 번만 서버에 물어봄 */
     return '<div class="app fade-up">' +
       (App.updateReady ? updateBar() : '') +
       '<header class="topbar">' + brand() +
@@ -2802,6 +3008,7 @@
       '</details>' +
       '</section>' +
       '<button class="linkbtn help-link" data-act="recover-open">휴대폰을 바꿨다면 · 복구 코드로 열기</button>' +
+      rvWallHtml() +   /* v3.9.7 써보신 분의 한 줄 (승인된 공개 후기 최대 3장 · 0건이면 정직한 빈 상태) */
       '<p class="trust-line">' + ic('shield', 13) + ' 회원가입·광고·결제 없음</p>' +
       '<p class="fineprint" style="margin-top:18px">작심삼공일 v' + V30.VERSION + ' · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + ' · ' + termsLink() + '</p>' +
       installBar() +
@@ -5738,6 +5945,7 @@
     detectNudgeToast();
     detectCheerToast();
     detectAmendToast();
+    rvAskPaint();   /* v3.9.7 첫 인증·30일 완주 직후 한 번 — 한 줄 후기 부탁 */
   }
 
   function preserveSig() {
@@ -6452,6 +6660,11 @@
       confetti(18);
       bumpCheckCount();
       var after = roomState();
+      /* v3.9.7 첫 오늘 인증 직후·30일 완주 순간에 한 번만 — 한 줄 후기 부탁 (이 기기에서 닫으면 다시 안 문음) */
+      if (after) {
+        if (after.done >= 30) rvAskAfter('30일 완주, 정말 대단해요');
+        else if (after.done === 1) rvAskAfter('첫 인증 성공했어요 🎉');
+      }
       if (after && !after.over) {
         var ms = null;
         for (var mi = 0; mi < MILESTONES.length; mi++) {
@@ -8804,6 +9017,49 @@
       case 'banner-close': App.bannerClosed = true; render(); break;
       case 'help': App.lastHelp = Date.now(); helpSheet(); break;
       /* v3.5 : 1:1 오류 문의 (공통 support_* RPC) */
+      /* v3.9.7 한 줄 후기 (첫 화면 후기 벽 · 모달 · 성공 순간 1회 부탁) */
+      case 'rv-open': rvOpen(); break;
+      case 'rv-reload': {
+        var rvS0 = rvState(); rvS0.list = null; rvS0.err = '';
+        rvWallPaint(); rvLoad();
+        break;
+      }
+      case 'rv-star': {
+        rvCollect();
+        var rvS1 = rvState();
+        rvS1.stars = Math.max(1, Math.min(5, Number(d.v) || 0));
+        rvS1.sendErr = '';
+        rvRenderSheet();
+        break;
+      }
+      case 'rv-role': {
+        rvCollect();
+        rvState().role = String(d.v || '');
+        rvState().sendErr = '';
+        rvRenderSheet();
+        break;
+      }
+      case 'rv-consent': {
+        rvCollect();
+        rvState().consent = (d.v === '1' || d.v === '0') ? d.v : '';
+        rvState().sendErr = '';
+        rvRenderSheet();
+        break;
+      }
+      case 'rv-send': rvSend(); break;
+      case 'rv-ask-go': {
+        App.rvAsk = null;
+        lsSetRV(RV_ASK_KEY);
+        var rvA0 = document.getElementById('rvAsk'); if (rvA0 && rvA0.parentNode) rvA0.parentNode.removeChild(rvA0);
+        rvOpen();
+        break;
+      }
+      case 'rv-ask-close': {
+        lsSetRV(RV_ASK_KEY);   /* 닫으면 다시 안 문습니다 */
+        App.rvAsk = null;
+        var rvA1 = document.getElementById('rvAsk'); if (rvA1 && rvA1.parentNode) rvA1.parentNode.removeChild(rvA1);
+        break;
+      }
       case 'support': Support.open('form'); break;
       case 'sp-cat':
         if (d.c) { Support.grab(); Support.cat = d.c; Support.render(); }
@@ -9565,7 +9821,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.9.6',
+    VERSION: '3.9.7',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */

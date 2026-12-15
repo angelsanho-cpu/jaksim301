@@ -160,13 +160,13 @@ def main():
     css = open(os.path.join(REPO, "style.css"), encoding="utf-8").read()
 
     print("[정적 · 버전]")
-    check("VERSION 3.9.6 · index ?v=63 두 곳 · CSS ?v=63",
-          "VERSION: '3.9.6'" in js and idx.count("app.js?v=63") == 2 and "style.css?v=63" in idx)
-    check("sw : CACHE v39-63 · 프리캐시 ?v=63 · 머리 주석 v3.9.6",
-          "var CACHE = 'jaksim301-v39-63'" in sw and "'./app.js?v=63'" in sw and "'./style.css?v=63'" in sw
-          and sw.startswith("/* 작심삼공일 v3.9.6"))
-    check("README v3.9.6 · 이번 절", readme.startswith("# 작심삼공일 (jaksim301) — v3.9.6")
-          and "## v3.9.6 — 체크 인증 문구 · 이름 빈칸 · 최대 금액 계산식" in readme)
+    check("VERSION 3.9.7 · index ?v=64 두 곳 · CSS ?v=64",
+          "VERSION: '3.9.7'" in js and idx.count("app.js?v=64") == 2 and "style.css?v=64" in idx)
+    check("sw : CACHE v39-64 · 프리캐시 ?v=64 · 머리 주석 v3.9.7",
+          "var CACHE = 'jaksim301-v39-64'" in sw and "'./app.js?v=64'" in sw and "'./style.css?v=64'" in sw
+          and sw.startswith("/* 작심삼공일 v3.9.7"))
+    check("README v3.9.7 · 이번 절", readme.startswith("# 작심삼공일 (jaksim301) — v3.9.7")
+          and "## v3.9.7 — 한 줄 후기 벽 · 후기 모달" in readme and "## v3.9.6 — 체크 인증 문구 · 이름 빈칸 · 최대 금액 계산식" in readme)
 
     print("[정적 · 코드]")
     sheet = js.split("function checkSheet(")[1][:3600]

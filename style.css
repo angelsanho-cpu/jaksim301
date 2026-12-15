@@ -3676,3 +3676,58 @@ html[data-theme="receipt"] .nb-thumb { border-radius: 1px; }
 .nb-empty-ic { display: inline-flex; padding: 12px; border-radius: 999px; background: var(--chip); color: var(--ink-3); }
 .nb-empty-t { margin-top: 11px; font-size: var(--fs-b); font-weight: 700; }
 .nb-empty-d { max-width: 300px; margin: 6px auto 0; font-size: var(--fs-xs); line-height: 1.6; color: var(--ink-2); word-break: keep-all; }
+
+/* =========================================================================
+   v3.9.7 한 줄 후기 — 첫 화면 후기 벽 · 후기 모달 · 성공 순간 1회 부탁
+   (승인된 공개 후기만 · 0건이면 정직한 빈 상태 · 가짜 후기·가짜 숫자 없음)
+   ========================================================================= */
+.rv-wall { margin: 22px 0 4px; padding: 16px 14px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-s); }
+html[data-theme="receipt"] .rv-wall { background: #fff; border-color: rgba(0,0,0,.14); }
+.rv-wall-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.rv-wall-head h2 { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+.rv-who { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.rv-cards { display: grid; gap: 10px; }
+.rv-card { padding: 12px 13px; background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; }
+html[data-theme="receipt"] .rv-card { background: #FAF7F0; border-color: rgba(0,0,0,.12); }
+.rv-card-top { display: flex; align-items: center; gap: 8px; }
+.rv-stars { color: var(--lime); font-size: 15px; letter-spacing: 2px; }
+html[data-theme="receipt"] .rv-stars { color: #B45309; }
+.rv-month { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.rv-text { margin: 6px 0 8px; font-size: 14.5px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+.rv-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rv-role { font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.rv-event { font-size: 13px; font-weight: 800; color: var(--ok); background: rgba(200,255,0,.12); border: 1px solid rgba(200,255,0,.4); border-radius: 999px; padding: 2px 9px; }
+html[data-theme="receipt"] .rv-event { color: #7A4A00; background: #FFF3D6; border-color: #E7B95A; }
+.rv-empty { padding: 14px 12px; background: var(--card-2); border: 1px dashed var(--line-2); border-radius: 14px; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); text-align: center; }
+html[data-theme="receipt"] .rv-empty { background: #FAF7F0; }
+.rv-write { display: block; width: 100%; margin-top: 12px; min-height: 48px; border-radius: 14px; background: var(--lime); color: #0A0C10; font-size: 15px; font-weight: 800; }
+html[data-theme="receipt"] .rv-write { background: #1A1A1A; color: #FFF7E4; }
+.rv-write:active { transform: scale(.985); }
+.rv-retry { display: block; width: 100%; margin-top: 8px; min-height: 44px; border-radius: 12px; border: 1px solid var(--line-2); background: transparent; color: var(--ink); font-size: 14px; font-weight: 700; }
+.rv-fine { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-3); text-align: center; }
+/* 후기 모달 */
+.rv-field { margin-bottom: 14px; }
+.rv-lab { display: block; font-size: 13.5px; font-weight: 800; color: var(--ink-2); margin-bottom: 6px; }
+.rv-cnt { font-weight: 700; color: var(--ink-3); }
+.rv-star-pick { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.rv-star { min-width: 46px; min-height: 46px; border: 1px solid var(--line-2); background: var(--card-2); border-radius: 12px; font-size: 24px; line-height: 1; color: var(--ink-3); }
+.rv-star.on { color: var(--lime); border-color: var(--lime); background: rgba(200,255,0,.1); }
+html[data-theme="receipt"] .rv-star.on { color: #B45309; border-color: #E7B95A; background: #FFF3D6; }
+.rv-star-lab { margin-left: 8px; font-size: 14px; font-weight: 700; color: var(--ink-3); }
+.rv-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.rv-chip { min-height: 44px; padding: 0 12px; font-size: 14px; }
+#rvText { width: 100%; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card-2); color: var(--ink); padding: 11px 12px; font-size: 15px; line-height: 1.5; resize: vertical; }
+#rvNote { width: 100%; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card-2); color: var(--ink); padding: 11px 12px; font-size: 15px; }
+html[data-theme="receipt"] #rvText, html[data-theme="receipt"] #rvNote { background: #FAF7F0; border-color: rgba(0,0,0,.16); }
+.rv-err { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,122,89,.14); border: 1px solid rgba(255,122,89,.5); color: #FFB4A0; font-size: 14px; font-weight: 700; }
+html[data-theme="receipt"] .rv-err { color: #8A2E12; background: #FDEBE4; border-color: #E3A28C; }
+.rv-done { padding: 6px 0 2px; }
+.rv-done b { display: block; padding: 14px 12px; margin-bottom: 12px; border-radius: 14px; background: rgba(200,255,0,.1); border: 1px solid rgba(200,255,0,.4); color: var(--ok); font-size: 14.5px; font-weight: 800; text-align: center; }
+html[data-theme="receipt"] .rv-done b { color: #2F4A00; background: #F2F8DC; border-color: #C6D98A; }
+/* 성공 순간 1회 부탁 */
+.rv-ask { position: sticky; bottom: 10px; z-index: 30; margin: 14px 14px 8px; padding: 13px 14px; background: var(--card-2); border: 1px solid var(--lime); border-radius: 16px; box-shadow: var(--shadow-s); }
+html[data-theme="receipt"] .rv-ask { background: #FFFCF4; border-color: #C9A227; }
+.rv-ask-t b { display: block; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+.rv-ask-t span { display: block; margin-top: 3px; font-size: 13.5px; color: var(--ink-2); }
+.rv-ask-b { display: flex; gap: 8px; margin-top: 10px; }
+.rv-ask-b .cta, .rv-ask-b .gbtn { flex: 1; min-height: 46px; font-size: 15px; }
