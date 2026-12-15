@@ -67,9 +67,9 @@
 ## 5. 버전·캐시
 
 - `app.js` : `VERSION: '3.10.0'`
-- `index.html` : `app.js?v=67`(preload + script) · `style.css?v=67`
-- `sw.js` : `CACHE = 'jaksim301-v310-67'` · 프리캐시 `?v=67`
-- `tests/v33/manifest.json` : 버전 항목의 `next`(V33-237~240)를 v3.10.0·67·v310-67로 갱신
+- `index.html` : `app.js?v=68`(preload + script) · `style.css?v=68`
+- `sw.js` : `CACHE = 'jaksim301-v310-68'` · 프리캐시 `?v=68`
+- `tests/v33/manifest.json` : 버전 항목의 `next`(V33-237~240)를 v3.10.0·68·v310-68로 갱신
 
 ## 6. 검사
 
