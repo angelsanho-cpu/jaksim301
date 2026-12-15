@@ -224,11 +224,11 @@ def static_scan():
     check("v3.5: 나무 잎은 키보드로 열 수 있는 단추", 'role="button"' in js and 'tabindex="0"' in js and "rect class=\"hit\"" in js, file="app.js")
     check("v3.5: 인쇄물은 흰 바탕 검정 글자", "#printArea .cert-sheet" in css and "body.printing #printArea" in css, file="style.css")
     check("v3.5: 낮 테마 날짜 배지 대비 보정", '[data-day="1"] .mcell.skip' in css and '[data-day="1"] .mcell .num' in css, file="style.css")
-    check("v3.5+: 개인정보처리방침·약관 개정 표시", bool(re.search(r"개정 v3\.[5-9]", privacy)) and bool(re.search(r"개정 v3\.[5-9]", terms)), file="privacy.html")
+    check("v3.5+: 개인정보처리방침·약관 개정 표시", bool(re.search(r"개정 v3\.(?:[5-9]|1\d)", privacy)) and bool(re.search(r"개정 v3\.(?:[5-9]|1\d)", terms)), file="privacy.html")
 
     # 8. 문서
-    check("개인정보처리방침 v3.2+·서울 리전·IP 해시·증인", bool(re.search(r"개정 v3\.[2-9]", privacy)) and "ap-northeast-2" in privacy and "해시" in privacy and "가족 증인" in privacy, file="privacy.html")
-    check("약관 v3.2+·쉼표·반 링크·증인 조항", bool(re.search(r"개정 v3\.[2-9]", terms)) and "3일 쉼표" in terms and "반 단위 링크" in terms and "가족 증인" in terms, file="terms.html")
+    check("개인정보처리방침 v3.2+·서울 리전·IP 해시·증인", bool(re.search(r"개정 v3\.(?:[2-9]|1\d)", privacy)) and "ap-northeast-2" in privacy and "해시" in privacy and "가족 증인" in privacy, file="privacy.html")
+    check("약관 v3.2+·쉼표·반 링크·증인 조항", bool(re.search(r"개정 v3\.(?:[2-9]|1\d)", terms)) and "3일 쉼표" in terms and "반 단위 링크" in terms and "가족 증인" in terms, file="terms.html")
 
     # 9. 비밀키 패턴 — 공개 저장소에 서비스 키가 섞이지 않게
     secret_pat = [
