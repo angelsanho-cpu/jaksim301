@@ -159,8 +159,8 @@ def main():
     check("서명 PNG 두 장이 있다",
           os.path.getsize(os.path.join(REPO, "demo", "sign-1.png")) > 1000
           and os.path.getsize(os.path.join(REPO, "demo", "sign-2.png")) > 1000)
-    check("데모 목표가 부모–아이 (책 읽기) · 완주 보너스",
-          "goal: '30일 책 20분 읽기'" in js and "bonus: '가족 영화 보기'" in js)
+    check("데모 목표가 부모–아이 (책 읽기 · 초등 프리셋 3,000원) · 완주 보너스",
+          "goal: '매일 책 20분 읽기'" in js and "bonus: '가족 영화 보기'" in js and "perDay: 3000" in js)
     check("성인 댄스 목표·메모가 남아 있지 않다",
           "춤 연습" not in js and "오디션 지원'" not in js and "새 안무" not in js)
 
@@ -191,7 +191,7 @@ def main():
         body = pg.evaluate("() => document.body.innerText")
         check("상단에 '아직 서명 전이에요'가 없다", "아직 서명 전" not in body)
         check("'부모 서명 전'도 없다", "부모 서명 전" not in body)
-        check("계약 목표가 '30일 책 20분 읽기'", "30일 책 20분 읽기" in body)
+        check("계약 목표가 '매일 책 20분 읽기' (v3.10.0 프리셋 문구)", "매일 책 20분 읽기" in body)
 
         open_tab(pg, "contract")
         sigs = pg.evaluate("() => [...document.querySelectorAll('.cc-sign img')].map(i => [i.getAttribute('src'), i.naturalWidth])")
@@ -203,8 +203,8 @@ def main():
         open_tab(pg, "settle")
         rule = txt(pg, ".set-rule")
         check("받을 돈 탭 규칙 줄 = 채운 날만큼 쌓임 + 완주 도장/보너스",
-              rule.strip() == "채운 날만큼 하루 10,000원이 쌓여요. 성공 기준 27일을 채우면 완주 도장과 완주 보너스도 함께예요.", rule)
-        check("저금통 금액은 그대로 100,000원", "100,000" in pg.evaluate("() => document.body.innerText"))
+              rule.strip() == "채운 날만큼 하루 3,000원이 쌓여요. 성공 기준 27일을 채우면 완주 도장과 완주 보너스도 함께예요.", rule)
+        check("저금통 금액은 3,000원 × 10일 = 30,000원", "30,000" in pg.evaluate("() => document.body.innerText"))
         check("390 · 넘침 0 · JS 오류 0", overflow(pg) <= 0 and not pg.errs, (overflow(pg), pg.errs))
         shot(pg, "p02-demo-settle")
         drop(pg)
@@ -220,7 +220,7 @@ def main():
             click(pg2, '[data-act="takeover-yes"]')
             pg2.wait_for_timeout(900)
         open_tab(pg2, "settle")
-        check("엄마 화면도 같은 문장", "채운 날만큼 하루 10,000원이 쌓여요" in txt(pg2, ".set-rule"), txt(pg2, ".set-rule"))
+        check("엄마 화면도 같은 문장", "채운 날만큼 하루 3,000원이 쌓여요" in txt(pg2, ".set-rule"), txt(pg2, ".set-rule"))
         check("엄마 화면에도 '부모 서명 전'이 없다", "부모 서명 전" not in pg2.evaluate("() => document.body.innerText"))
         check("JS 오류 0 (응원자)", not pg2.errs, pg2.errs)
         drop(pg2)
@@ -253,7 +253,7 @@ def main():
         }""")
         check("360 · 홈 가로 넘침 0", overflow(pg4) <= 0, overflow(pg4))
         check("360 · 규칙 줄·캡션이 화면 안", wide == [], wide)
-        check("360 · 규칙 문장 그대로", "채운 날만큼 하루 10,000원이 쌓여요" in txt(pg4, ".set-rule"), txt(pg4, ".set-rule"))
+        check("360 · 규칙 문장 그대로", "채운 날만큼 하루 3,000원이 쌓여요" in txt(pg4, ".set-rule"), txt(pg4, ".set-rule"))
         check("360 · JS 오류 0", not pg4.errs, pg4.errs)
         shot(pg4, "p03-360")
         drop(pg4)

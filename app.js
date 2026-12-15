@@ -1704,17 +1704,19 @@
       this._timer = setTimeout(function () { self._timer = null; render(); }, 40);
     },
 
-    /* 데모 방: 부모–아이 30일 책 읽기 → 완주 보너스 (10,000원 × 30일 = 30만)
+    /* 데모 방: 부모–아이 30일 책 읽기 → 완주 보너스 (3,000원 × 30일 = 9만)
        v3.9.9 : 성인 댄스 목표를 부모–아이 정체성에 맞는 목표로 바꾸고, 두 사람 서명을 미리 받아 둔다
-       (10일 인증이 쌓였는데 '아직 서명 전'이 뜨던 모순 제거). */
+       (10일 인증이 쌓였는데 '아직 서명 전'이 뜨던 모순 제거).
+       v3.10.0 : 하루 금액을 초등 프리셋(매일 책 20분 = 3,000원 · 27일)과 같게 맞추고, 목표 문구도 프리셋과 통일.
+       이전 성인 목표에서 남은 칭찬 문구를 책 읽기로 바꾼다. */
     seedDemo: function () {
       var today = App.todayKey;
       var start = addDays(today, -12);
       var now = Date.now();
       var cfg = {
         preset: 'parent',
-        goal: '30일 책 20분 읽기',
-        perDay: 10000, days: 30, verify: 'photo', passDays: 27,
+        goal: '매일 책 20분 읽기',
+        perDay: 3000, days: 30, verify: 'photo', passDays: 27,
         bonus: '가족 영화 보기',
         names: { challenger: '지우', sponsor: '엄마' },
         start: start, createdAt: now - 13 * 864e5, demo: true, theme: 'photo'
@@ -1745,8 +1747,8 @@
       }
       ops.push({ id: 'demo-nudge-1', t: now - 2 * 3600e3, k: 'nudge', from: 'sponsor', note: '오늘도 화이팅!' });
       /* v2.5 : 데모에서도 칭찬 스티커가 보이게 */
-      ops.push({ id: 'demo-cheer-8', t: now - 4 * 864e5 + 7200e3, k: 'cheer', date: addDays(start, 6), note: '영상으로 폼 체크 멋졌어', st: 'best' });
-      ops.push({ id: 'demo-cheer-11', t: now - 1 * 864e5 + 5400e3, k: 'cheer', date: addDays(start, 10), note: '친구 앞에서도 잘 했어', st: 'thanks' });
+      ops.push({ id: 'demo-cheer-8', t: now - 4 * 864e5 + 7200e3, k: 'cheer', date: addDays(start, 6), note: '도서관 책 골라 온 것 멋졌어', st: 'best' });
+      ops.push({ id: 'demo-cheer-11', t: now - 1 * 864e5 + 5400e3, k: 'cheer', date: addDays(start, 10), note: '친구 앞에서도 소리 내어 읽었구나', st: 'thanks' });
       this.sendMany(ops);
     }
   };
@@ -2999,17 +3001,19 @@
       '</section>' +
       '<section class="faq" aria-label="자주 묻는 질문">' +
         /* v3.6 : 기본 접힘 — 첫 화면 스크롤을 줄인다 (누르면 전체 FAQ, 각 질문은 그대로 아코디언) */
+        /* v3.10.0 : 열림/닫힘 표시(+ · −)를 CSS 가상 요소에서 aria-hidden 장식으로 옮겼다.
+           가상 요소의 '+' 는 화면 낭독기 접근성 트리에 '＋＋＋…'로 읽혔다(장식이 이름이 됨). */
         '<details class="faq-acc">' +
-        '<summary><span class="faq-tt">' + ic('help', 14) + ' 자주 묻는 질문</span><span class="faq-n">8가지</span></summary>' +
+        '<summary><span class="faq-tt">' + ic('help', 14) + ' 자주 묻는 질문</span><span class="faq-n">8가지</span>' + faqMark() + '</summary>' +
         '<div class="faq-list">' +
-        '<details><summary>돈은 앱이 보내 주나요?</summary><p>아니요. 앱은 기록과 계산만 하고, 송금은 부모와 아이가 직접 해요. 앱은 돈을 보관하지 않아요.</p></details>' +
-        '<details><summary>아이가 초대 링크를 잃어버리면?</summary><p>화면 위 ‘내 링크 보관’ 버튼에서 내 화면 링크를 다시 복사해 카카오톡 ‘나에게 보내기’로 두면 돼요. 홈 화면에 추가해 두면 다음부터 한 번에 열려요.</p></details>' +
-        '<details><summary>아이폰에서도 알림이 오나요?</summary><p>홈 화면에 추가한 앱(iOS 16.4 이상)에서 와요. ‘캘린더에 알림 넣기’가 가장 확실해요.</p></details>' +
-        '<details><summary>사진은 누가 볼 수 있나요?</summary><p>그 계약서의 초대 열쇠를 가진 두 사람만 볼 수 있어요. 기록을 취소하거나 계약서 탭에서 계약을 삭제하면 서버의 사진도 함께 지워요.</p></details>' +
-        '<details><summary>하루를 놓치면 처음부터 다시 하나요?</summary><p>아니요. 성공 기준을 30일 중 27일·25일·30일에서 고를 수 있어요. 남은 건너뛰기 횟수 안에서 ‘오늘은 건너뛰기’를 쓸 수 있어요. 연속 기록은 그날 끊기지만, 지난 기록과 받은 배지는 그대로 남아요.</p></details>' +
-        '<details><summary>학원에서 반 단위로 쓸 수 있나요?</summary><p>네. 선생님이 ?class=반이름 링크를 보내면 학부모가 각자 계약해요. 선생님께는 완주 현황만 보내고, 사진·점수는 모으지 않아요.</p></details>' +
-      '<details><summary>냉장고에 QR을 붙여 두고 바로 인증할 수 있나요?</summary><p>네. 이 주소로 QR을 만들어 붙이세요: <b>' + esc(location.origin + location.pathname) + '?last=1&amp;act=check</b> — 열쇠가 없는 주소라 인쇄해도 안전해요. 계약서가 있는 휴대폰으로 찍으면 오늘 인증이 열려요.</p></details>' +
-      '<details><summary>회원가입이나 결제가 필요한가요?</summary><p>없어요. 링크로만 시작하고, 무료이며 광고도 없어요.</p></details>' +
+        '<details><summary>돈은 앱이 보내 주나요?' + faqMark() + '</summary><p>아니요. 앱은 기록과 계산만 하고, 송금은 부모와 아이가 직접 해요. 앱은 돈을 보관하지 않아요.</p></details>' +
+        '<details><summary>아이가 초대 링크를 잃어버리면?' + faqMark() + '</summary><p>화면 위 ‘내 링크 보관’ 버튼에서 내 화면 링크를 다시 복사해 카카오톡 ‘나에게 보내기’로 두면 돼요. 홈 화면에 추가해 두면 다음부터 한 번에 열려요.</p></details>' +
+        '<details><summary>아이폰에서도 알림이 오나요?' + faqMark() + '</summary><p>홈 화면에 추가한 앱(iOS 16.4 이상)에서 와요. ‘캘린더에 알림 넣기’가 가장 확실해요.</p></details>' +
+        '<details><summary>사진은 누가 볼 수 있나요?' + faqMark() + '</summary><p>그 계약서의 초대 열쇠를 가진 두 사람만 볼 수 있어요. 기록을 취소하거나 계약서 탭에서 계약을 삭제하면 서버의 사진도 함께 지워요.</p></details>' +
+        '<details><summary>하루를 놓치면 처음부터 다시 하나요?' + faqMark() + '</summary><p>아니요. 성공 기준을 30일 중 27일·25일·30일에서 고를 수 있어요. 남은 건너뛰기 횟수 안에서 ‘오늘은 건너뛰기’를 쓸 수 있어요. 연속 기록은 그날 끊기지만, 지난 기록과 받은 배지는 그대로 남아요.</p></details>' +
+        '<details><summary>학원에서 반 단위로 쓸 수 있나요?' + faqMark() + '</summary><p>네. 선생님이 ?class=반이름 링크를 보내면 학부모가 각자 계약해요. 선생님께는 완주 현황만 보내고, 사진·점수는 모으지 않아요.</p></details>' +
+      '<details><summary>냉장고에 QR을 붙여 두고 바로 인증할 수 있나요?' + faqMark() + '</summary><p>네. 이 주소로 QR을 만들어 붙이세요: <b>' + esc(location.origin + location.pathname) + '?last=1&amp;act=check</b> — 열쇠가 없는 주소라 인쇄해도 안전해요. 계약서가 있는 휴대폰으로 찍으면 오늘 인증이 열려요.</p></details>' +
+      '<details><summary>회원가입이나 결제가 필요한가요?' + faqMark() + '</summary><p>없어요. 링크로만 시작하고, 무료이며 광고도 없어요.</p></details>' +
       '</div>' +
       '</details>' +
       '</section>' +
@@ -3019,6 +3023,11 @@
       '<p class="fineprint" style="margin-top:18px">작심삼공일 v' + V30.VERSION + ' · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + ' · ' + termsLink() + '</p>' +
       installBar() +
     '</div>';
+  }
+
+  /* v3.10.0 : FAQ 열림/닫힘 표시 — 장식이라 접근성 트리에서 숨긴다(aria-hidden). */
+  function faqMark() {
+    return '<span class="fx" aria-hidden="true"><i class="fx-p">+</i><i class="fx-m">−</i></span>';
   }
 
   function privacyLink() {
@@ -3335,6 +3344,7 @@
         '<button class="cta" data-act="create">' + (App.creating ? '계약서 저장 중…' : '서명하고 계약서 만들기') + '</button>' +
         '<button class="ghost nosig-link" data-act="create-nosig">서명 없이 만들기</button>' +
       '</div>' +
+      '<p class="fineprint nosig-note">서명 없이 만들면 두 사람 모두 첫 인증·첫 확인 도장 때 서명해요. 그 전에는 인증·적립이 쌓이지 않아요.</p>' +
       '<p class="fineprint">작심삼공일은 돈을 보내거나 맡지 않아요<br>' + privacyLink() + '</p>' +
     '</div>';
   }
@@ -3352,8 +3362,10 @@
       '</header>' +
       '<div class="done-hero">' +
         '<div class="mark">' + ic('check', 26) + '</div>' +
-        '<h2>' + (cr.ok ? '계약서가 완성됐어요' : '거의 다 됐어요') + '</h2>' +
-        '<p>' + (cr.ok ? esc(otherName) + '에게 링크를 보내면 시작이에요.' : '서버에 아직 못 올렸어요. 인터넷을 확인하고 다시 저장해 주세요. 계약서는 이 기기에 있어요.') + '</p>' +
+        '<h2>' + (!cr.ok ? '거의 다 됐어요' : cr.unsigned ? '계약서를 만들었어요 · 아직 서명 전' : '계약서가 완성됐어요') + '</h2>' +
+        '<p>' + (!cr.ok ? '서버에 아직 못 올렸어요. 인터넷을 확인하고 다시 저장해 주세요. 계약서는 이 기기에 있어요.'
+          : cr.unsigned ? '서명은 두 사람이 첫 인증·첫 확인 도장 바로 전에 해요. 그때까지는 기록이 쌓이지 않아요.'
+          : esc(otherName) + '에게 링크를 보내면 시작이에요.') + '</p>' +
       '</div>' +
       ticketPreview(cfg, { serial: 'NO. 0301-NEW' }) +
       (!cr.ok
@@ -6446,7 +6458,7 @@
 
     clearTimeout(safeT);
     App.creating = false;
-    App.created = { id: id, cfg: cfg, ok: ok, tokens: tokens, own: creator, witnessOk: wit, ops: ops };
+    App.created = { id: id, cfg: cfg, ok: ok, tokens: tokens, own: creator, witnessOk: wit, unsigned: !useSig, ops: ops };
     if (!ok) retryCreateLater();
     App.draftTouched = false;
     clearDraft();
@@ -6455,7 +6467,7 @@
     applyThemeDom();
     render();
     window.scrollTo(0, 0);
-    if (ok) toast('계약서가 만들어졌어요', true);
+    if (ok) toast(!useSig ? '계약서를 만들었어요 · 아직 서명 전이에요' : '계약서가 만들어졌어요', true);
     else toast('서버에 아직 못 올렸어요 · 다시 저장을 눌러 주세요', false, 'error');
   }
 
@@ -9868,7 +9880,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.9.9',
+    VERSION: '3.10.0',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */

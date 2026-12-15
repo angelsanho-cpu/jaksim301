@@ -5,11 +5,11 @@
     SHOTS=/경로 python3 tests/v398/features.py  # 390×844 캡처도 저장
 
 드림보트 리뷰 2건(@withdaeng · @chia) 반영 확인
-  · 저금통 '최대 280,000원' 옆에 (남은 18일 모두 채우면) — 숫자가 어디서 나왔는지
-  · 그 아래 계산식 '지금 100,000원 + 남은 18일 × 하루 10,000원' — 합이 실제 최대 금액과 같다
+  · 저금통 '최대 84,000원' 옆에 (남은 18일 모두 채우면) — 숫자가 어디서 나왔는지
+  · 그 아래 계산식 '지금 30,000원 + 남은 18일 × 하루 3,000원' — 합이 실제 최대 금액과 같다
   · 서명 요약 2단계 '최대 금액' 도 같은 괄호 (새 계약은 '남은 30일 모두 채우면')
   · 하루 0원 보상 티켓 계약에는 금액 괄호가 붙지 않는다
-  · 영수증 스킨 '남은 18일 최대 180,000 (18일 × 10,000원)'
+  · 영수증 스킨 '남은 18일 최대 54,000 (18일 × 3,000원)'
   · 카운트다운 '오늘 인증 마감까지 6시간 35분' 옆에 '(오늘 밤 12시까지)' (자정 직전에도 유지)
 Supabase 는 막고(오프라인) 기기 저장만으로 확인한다. 시각은 Date 를 덮어써 앞당긴다(window.__off).
 """
@@ -183,17 +183,17 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch()
 
-        # ---------- 1. 데모 방(13일차 · 10일 인증 · 하루 1만원) : 280,000원 ----------
+        # ---------- 1. 데모 방(13일차 · 10일 인증 · 하루 3,000원) : 84,000원 ----------
         print("[데모 방 · 저금통 최대 금액]")
         pg = new_page(b, 390, kst_ms(2026, 12, 15, 9, 0))
         pg.goto(BASE + "?room=demo301&theme=photo", wait_until="load")
         pg.wait_for_timeout(1600)
         foot = txt(pg, ".pot .pot-foot")
         calc = txt(pg, ".pot .pot-calc")
-        check("저금통 최대 280,000원 (남은 18일 모두 채우면)",
-              "최대 280,000원" in foot and "(남은 18일 모두 채우면)" in foot, foot)
-        check("계산식 '지금 100,000원 + 남은 18일 × 하루 10,000원'",
-              calc.strip() == "지금 100,000원 + 남은 18일 × 하루 10,000원", calc)
+        check("저금통 최대 84,000원 (남은 18일 모두 채우면)",
+              "최대 84,000원" in foot and "(남은 18일 모두 채우면)" in foot, foot)
+        check("계산식 '지금 30,000원 + 남은 18일 × 하루 3,000원'",
+              calc.strip() == "지금 30,000원 + 남은 18일 × 하루 3,000원", calc)
         mx = re.search(r"최대 ([\d,]+)원", foot)
         m = re.search(r"지금 ([\d,]+)원 \+ 남은 (\d+)일 × 하루 ([\d,]+)원", calc)
         check("계산이 맞는다 — 지금 + 남은 날 × 하루 금액 = 최대",
@@ -267,8 +267,8 @@ def main():
         pg7.goto(BASE + "?room=demo301&theme=receipt", wait_until="load")
         pg7.wait_for_timeout(1600)
         rc = pg7.evaluate("""() => { const e = [...document.querySelectorAll('.rc-line')].find(x => x.innerText.includes('최대')); return e ? e.innerText : ''; }""").replace("\n", " ")
-        check("영수증 '남은 18일 최대 180,000 (18일 × 10,000원)'",
-              "남은 18일" in rc and "최대 180,000" in rc and "(18일 × 10,000원)" in rc, rc)
+        check("영수증 '남은 18일 최대 54,000 (18일 × 3,000원)'",
+              "남은 18일" in rc and "최대 54,000" in rc and "(18일 × 3,000원)" in rc, rc)
         check("영수증 스킨도 '(오늘 밤 12시까지)'", "(오늘 밤 12시까지)" in txt(pg7, ".countdown"), txt(pg7, ".countdown"))
         check("영수증 스킨 넘침 0 · JS 오류 0", overflow(pg7) <= 0 and not pg7.errs, (overflow(pg7), pg7.errs))
         shot(pg7, "p05-receipt")
@@ -290,8 +290,8 @@ def main():
         }""")
         check("360 · 홈 가로 넘침 0", over6 <= 0, over6)
         check("360 · 저금통 괄호·계산식·마감 문구가 화면 안", wide == [], wide)
-        check("360 · 여전히 최대 280,000원 + 오늘 밤 12시까지",
-              "최대 280,000원" in txt(pg6, ".pot .pot-foot") and "오늘 밤 12시까지" in txt(pg6, ".countdown"))
+        check("360 · 여전히 최대 84,000원 + 오늘 밤 12시까지",
+              "최대 84,000원" in txt(pg6, ".pot .pot-foot") and "오늘 밤 12시까지" in txt(pg6, ".countdown"))
         check("360 · JS 오류 0", not pg6.errs, pg6.errs)
         shot(pg6, "p04-360")
         drop(pg6)
