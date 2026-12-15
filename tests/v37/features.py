@@ -120,9 +120,15 @@ def main():
         click(pg, '[data-act="close"]', 300)
 
         print("[이렇게 찍어요 · 조사]")
+        # v3.10.0 : 데모 약속이 '매일 책 20분 읽기'(받침 없음)로 바뀌었다 — 받침 없음 '는' + 받침 있음 '은' 둘 다 본다
         click(pg, '[data-act="guide"]', 500)
         gt = pg.inner_text("#sheet")
-        check("「…지원」은 (받침)", "지원」은" in gt, gt[:80])
+        check("「…읽기」는 (받침 없음)", "읽기」는" in gt, gt[:80])
+        pg.keyboard.press("Escape")
+        pg.wait_for_timeout(300)
+        lead = pg.evaluate("""() => { const r = window.__jaksim.roomState(); r.cfg.goal = '한 달 미라클 모닝 지원';
+            document.querySelector('[data-act="guide"]').click(); const e = document.querySelector('#sheet .slead'); return e ? e.innerText : ''; }""")
+        check("「…지원」은 (받침)", "지원」은" in lead, lead)
         pg.keyboard.press("Escape")
         pg.wait_for_timeout(300)
 

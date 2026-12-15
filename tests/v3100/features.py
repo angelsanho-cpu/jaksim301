@@ -190,8 +190,13 @@ def browser_checks():
         pg2 = new_page(b, 390, kst_ms(2026, 12, 15, 9, 0))
         pg2.goto(BASE + "?theme=photo", wait_until="load")
         pg2.wait_for_timeout(1600)
-        names = pg2.evaluate("""() => [...document.querySelectorAll('.faq summary')].map(s => s.innerText.trim())""")
-        check("FAQ summary 이름에 '+'·'−'가 없다", bool(names) and all("+" not in n and "−" not in n for n in names), names[:3])
+        # 화면 글자(innerText)에는 장식 '+'가 보이는 게 맞다 — 낭독기가 읽는 접근성 트리(aria snapshot)로 본다 (접힘·펼침 둘 다)
+        snap1 = pg2.locator(".faq-acc").aria_snapshot()
+        pg2.click(".faq-acc > summary"); pg2.wait_for_timeout(300)
+        snap2 = pg2.locator(".faq-acc").aria_snapshot()
+        names = [l.strip() for l in (snap1 + "\n" + snap2).splitlines() if l.strip()]
+        check("FAQ summary 이름에 '+'·'−'가 없다 (접근성 트리 · 바깥 줄 + 질문 8개)",
+              len([n for n in names if n.startswith("- group:")]) >= 9 and all("+" not in n and "−" not in n for n in names), names[:4])
         fx = pg2.evaluate("""() => [...document.querySelectorAll('.faq summary .fx')].map(e => e.getAttribute('aria-hidden'))""")
         check("장식 9개가 모두 aria-hidden", len(fx) == 9 and set(fx) == {"true"}, fx)
         check("화면에는 + 가 그대로 보인다", pg2.evaluate("""() => [...document.querySelectorAll('.faq summary .fx-p')].filter(e => e.offsetParent !== null).length""") >= 1)
