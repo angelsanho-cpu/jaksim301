@@ -85,6 +85,8 @@ def static_checks():
     check("13일차(오늘) · 인증 10일 · 건너뜀 2일", "addDays(today, -12)" in seed and "i <= 12" in seed
           and "10: '새 책 첫 장'" in seed and "skippedDays = { 5: 1, 9: 1 }" in seed)
     check("춤 연습 잔재가 없다", "춤 연습" not in js and "폼 체크" not in js and "새 안무" not in js)
+    check("시드 버전이 다르면 같은 날에도 다시 시드", "var SEED_V = 'v3.10.0'" in js
+          and "seedV !== SEED_V" in js and "'jaksim301:demo:v'" in js)
     check("칭찬 문구도 책 읽기", "도서관 책 골라 온 것 멋졌어" in seed and "친구 앞에서도 소리 내어 읽었구나" in seed)
 
     print("[정적 · ② 서명 전 상태]")

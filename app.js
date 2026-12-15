@@ -1076,6 +1076,10 @@
     return j;
   }
 
+  /* v3.10.0 : 데모 시드 버전 — 시드 내용을 바꾸면 이 값을 올린다.
+     기기에 적힌 값과 다르면 날짜가 같아도 한 번 다시 시드한다(오늘 이미 데모를 본 사람도 새 시드를 본다). */
+  var SEED_V = 'v3.10.0';
+
   /* 저장소 어댑터 — rpc(토큰 보호) 우선, SQL 미적용이면 기존 REST로 폴백 */
   var Cloud = {
     mode: 'unknown',                 /* unknown | rpc | down (v3.3 : rest 경로 없음) */
@@ -1401,15 +1405,22 @@
       await this.startCloud();
     },
 
-    /* 데모는 서버를 아예 보지 않는다 — 기기에서 '오늘-12일'로 다시 시드해서 날짜가 흘러가지 않게 */
+    /* 데모는 서버를 아예 보지 않는다 — 기기에서 '오늘-12일'로 다시 시드해서 날짜가 흘러가지 않게
+       v3.10.0 : 시드 버전(SEED_V)을 함께 적어, 시드를 바꾼 날 오늘 이미 데모를 열었던 기기도 새 시드로 바뀐다. */
     demoLocal: function () {
-      var seedDay = '';
-      try { seedDay = localStorage.getItem('jaksim301:demo:day') || ''; } catch (e) {}
-      if (this.ops.size === 0 || seedDay !== App.todayKey) {
+      var seedDay = '', seedV = '';
+      try {
+        seedDay = localStorage.getItem('jaksim301:demo:day') || '';
+        seedV = localStorage.getItem('jaksim301:demo:v') || '';
+      } catch (e) {}
+      if (this.ops.size === 0 || seedDay !== App.todayKey || seedV !== SEED_V) {
         var self = this;
         Array.from(this.ops.keys()).forEach(function (k) { if (/^demo-/.test(k)) self.ops.delete(k); });
         this.persist();
-        try { localStorage.setItem('jaksim301:demo:day', App.todayKey); } catch (e) {}
+        try {
+          localStorage.setItem('jaksim301:demo:day', App.todayKey);
+          localStorage.setItem('jaksim301:demo:v', SEED_V);
+        } catch (e) {}
         this.seedDemo();
       }
       this.adapter = 'local';
