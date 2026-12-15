@@ -1,0 +1,44 @@
+# 작심삼공일 전체 검사 — main 에 올라올 때마다(그리고 PR·수동 실행) 한 번에 돈다.
+# 명령은 로컬과 같다: python3 tests/run_all.py  (서울 시간대 고정 · 새벽에도 거짓 실패 없음)
+# 실패하면 이 작업이 빨간색이 되고 GitHub 가 메일로 알려 준다. 결과 표는 작업 요약(Summary)에 한국어로.
+# 라이브 사이트·실서버는 건드리지 않는다(Supabase 요청은 검사 안에서 막는다). 라이브는 live-daily 가 따로 본다.
+name: test-all
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-all-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  all:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TZ: Asia/Seoul
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 한글 글꼴 · Playwright 설치
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q fonts-noto-cjk
+          pip install playwright==1.48.0
+          python -m playwright install --with-deps chromium
+      - name: 전체 검사
+        run: python3 tests/run_all.py

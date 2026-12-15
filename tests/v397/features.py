@@ -11,6 +11,9 @@ import functools
 import http.server
 import json
 import os
+import sys as _sys
+_sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from kst_clock import day_clock_js  # noqa: E402
 import socketserver
 import threading
 from playwright.sync_api import sync_playwright
@@ -77,7 +80,9 @@ def text(pg, sel):
 
 
 def new_page(b, width=390, rows=None, posted=None):
-    ctx = b.new_context(viewport={"width": width, "height": 844})
+    # 서울 시간대 + 서울 오전 10시 시계 — 새벽에 돌려도 '내일부터 1일차'로 거짓 실패하지 않게 (tests/kst_clock.py)
+    ctx = b.new_context(viewport={"width": width, "height": 844}, timezone_id="Asia/Seoul")
+    ctx.add_init_script(day_clock_js())
     pg = ctx.new_page()
     pg.errs = []
     pg.on("pageerror", lambda e: pg.errs.append(str(e)))
