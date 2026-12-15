@@ -2902,7 +2902,7 @@
       s.done = '소중한 한 줄 고맙습니다! 확인 후 첫 화면에 반영돼요.';
       s.stars = 0; s.text = ''; s.role = ''; s.consent = ''; s.note = '';
       track('review_send');
-      toast('후기를 보냈어요', true);
+      /* 시트 안 안내와 겹치지 않게 토스트는 띄우지 않는다 */
       rvRenderSheet();
       return;
     }
