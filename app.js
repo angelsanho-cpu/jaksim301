@@ -93,6 +93,7 @@
   function safeImg(u) {
     var s = String(u || '');
     if (/^demo\/sample-\d+\.jpg$/.test(s)) return s;
+    if (/^demo\/sign-\d+\.png$/.test(s)) return s;   /* v3.9.9 : 데모 시드의 서명(미리 받아 둔 두 사람) */
     if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s)) return s;
     return '';
   }
@@ -1703,30 +1704,35 @@
       this._timer = setTimeout(function () { self._timer = null; render(); }, 40);
     },
 
-    /* 데모 방: 30일 춤 연습 → 오디션 지원 (10,000원 × 30일 = 30만) */
+    /* 데모 방: 부모–아이 30일 책 읽기 → 완주 보너스 (10,000원 × 30일 = 30만)
+       v3.9.9 : 성인 댄스 목표를 부모–아이 정체성에 맞는 목표로 바꾸고, 두 사람 서명을 미리 받아 둔다
+       (10일 인증이 쌓였는데 '아직 서명 전'이 뜨던 모순 제거). */
     seedDemo: function () {
       var today = App.todayKey;
       var start = addDays(today, -12);
       var now = Date.now();
       var cfg = {
         preset: 'parent',
-        goal: '30일 춤 연습 → 오디션 지원',
+        goal: '30일 책 20분 읽기',
         perDay: 10000, days: 30, verify: 'photo', passDays: 27,
+        bonus: '가족 영화 보기',
         names: { challenger: '지우', sponsor: '엄마' },
         start: start, createdAt: now - 13 * 864e5, demo: true, theme: 'photo'
       };
       var ops = [{ id: 'demo-cfg', t: now - 13 * 864e5, k: 'config', v: cfg }];
+      ops.push({ id: 'demo-sign-c', t: now - 13 * 864e5 + 3600e3, k: 'sign', role: 'challenger', sig: 'demo/sign-1.png' });
+      ops.push({ id: 'demo-sign-s', t: now - 13 * 864e5 + 3900e3, k: 'sign', role: 'sponsor', sig: 'demo/sign-2.png' });
       var memos = {
-        1: '학원 첫날 · 워밍업 20분',
-        2: '기본 스텝 30분',
-        3: '거울 보면서 8카운트',
-        4: '몸이 무거워서 15분만',
-        6: '새 안무 1절 외우기',
-        7: '영상으로 내 폼 체크',
-        8: '스트레칭 + 30분 연습',
-        10: '오디션 곡으로 처음부터',
-        11: '친구 앞에서 한 번',
-        12: '촬영해서 엄마한테 보여줌'
+        1: '첫날 · 만화책 20분',
+        2: '좋아하는 책 처음부터',
+        3: '소리 내어 10분',
+        4: '피곤해서 15분만',
+        6: '도서관에서 빌린 책',
+        7: '엄마한테 줄거리 이야기',
+        8: '이불 속에서 20분',
+        10: '새 책 첫 장',
+        11: '읽은 책 목록에 한 줄',
+        12: '책 덮고 감상 한 줄'
       };
       var skippedDays = { 5: 1, 9: 1 };
       for (var i = 1; i <= 12; i++) {
@@ -4127,14 +4133,26 @@
      v3.9.5 — 30일 여정 예고 (7일차 첫 주 체크 · 15일차 반환점 · 성공 기준일 보상 달성선)
      시작 전·홈·계약서에 '언제 무슨 일이 생기는지'를 세 칸으로 미리 보여 준다.
      ============================================================ */
+  /* v3.9.9 : 보상 규칙은 화면마다 다른 말을 하지 않는다 — 한 곳에서 만들어 모든 화면이 같은 문장을 쓴다.
+     실제 계산 : 채운 날만큼 하루 금액이 쌓이고(성공 기준과 상관없이 계속), 성공 기준을 채우면 완주 도장(+완주 보너스).
+     보상 티켓(하루 0원)만 성공 기준에서 열린다. */
+  function ruleLine(cfg) {
+    if (!cfg) return '채운 날만큼 하루 금액이 쌓이고, 성공 기준을 채우면 완주 도장과 보너스도 함께예요.';
+    var pass = Math.max(1, Math.min(30, Math.round(Number(cfg.passDays)) || 27));
+    var per = Math.max(0, Number(cfg.perDay) || 0);
+    if (!per) return '성공 기준 ' + pass + '일을 채우면 「' + ticketOf(cfg) + '」 보상이 열려요 · 못 채우면 열리지 않아요.';
+    return '채운 날만큼 하루 ' + won(per) + '원이 쌓여요. 성공 기준 ' + pass + '일을 채우면 완주 도장' +
+      (cfg.bonus ? '과 완주 보너스' : '') + '도 함께예요.';
+  }
+
   function journeySteps(cfg) {
     cfg = cfg || {};
     var passDays = Math.max(1, Math.min(30, Math.round(Number(cfg.passDays)) || 27));
     var ticket = !(Number(cfg.perDay) > 0);
     var last;
     if (ticket) last = '「' + ticketOf(cfg) + '」가 열리는 날 · 목표 ' + passDays + '일';
-    else if (passDays >= 30) last = '하루도 빠짐없이 30일 — 보상이 확정되는 날';
-    else last = '성공 기준 ' + passDays + '일 · 남은 ' + (30 - passDays) + '일은 보너스';
+    else if (passDays >= 30) last = '하루도 빠짐없이 30일 — 완주 도장을 찍는 날';
+    else last = '성공 기준 ' + passDays + '일 · 남은 ' + (30 - passDays) + '일도 채우면 그만큼 더 쌓여요';
     var steps = [
       { d: 7, title: '첫 주 체크', short: '첫 주 체크', sub: '7일 연속이면 소원권 1장 · 습관이 붙는 첫 고비', icon: 'flame' },
       { d: 15, title: '반환점', short: '반환점', sub: '30일의 절반 — 여기까지 오면 끝이 보여요', icon: 'medal' },
@@ -4143,7 +4161,7 @@
     /* 성공 기준이 7·15일이면 같은 날 두 칸이 되지 않게 한 줄로 합친다 */
     var seen = {}, out = [];
     steps.sort(function (a, b) { return a.d - b.d; }).forEach(function (s) {
-      if (seen[s.d]) { seen[s.d].sub += ' · 이날 보상도 확정돼요'; return; }
+      if (seen[s.d]) { seen[s.d].sub += ' · 이날 완주 도장도 함께'; return; }
       seen[s.d] = s; out.push(s);
     });
     return out;
@@ -4179,7 +4197,7 @@
       steps.map(function (s) {
         return '<div class="js-e" role="listitem"><b>' + s.d + '일차</b><span>' + s.short + '</span></div>';
       }).join('') + '</div>' +
-      '<p class="jstrip-cap">7일 연속이면 소원권, 성공 기준을 채우면 보상이 확정돼요.</p>';
+      '<p class="jstrip-cap">7일 연속이면 소원권, ' + ruleLine() + '</p>';
   }
 
   /* v2.5 : 마일스톤 배지 — 3 · 7 · 15 · 21 · 30일 */
@@ -5547,7 +5565,7 @@
         (rs.repaidN ? '<p class="set-sub set-defer">미룬 날 ' + rs.repaidN + '일 포함(보드 ' + (rs.repaidN * 2) + '칸, 정산 ' + rs.repaidN + '일치)</p>' : '') +
         '<div class="set-prog"><div class="sp-bar" role="progressbar" aria-label="성공 기준 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-valuetext="성공 기준 ' + cfg.passDays + '일 중 ' + rs.done + '일"><i style="width:' + pct + '%"></i></div>' +
           '<span><b>' + rs.done + ' / ' + cfg.passDays + '일</b> · ' + pct + '%</span></div>' +
-        '<p class="set-rule">' + (App.role === 'challenger' ? cfg.passDays + '일을 못 채워도 채운 날만큼 받아요' : '성공 기준(' + cfg.passDays + '일)을 못 채워도 채운 날만큼 정산해요') + '</p>' +
+        '<p class="set-rule">' + ruleLine(cfg) + '</p>' +
         '<span class="pass-badge ' + (successNow ? 'ok' : (rs.impossible ? 'bad' : '')) + '">' + passText + '</span>' +
       '</section>' +
       payBlock +
@@ -5618,7 +5636,7 @@
           '<div><em>1</em><span><b>기간</b> ' + fmtDot(rs.start) + ' — ' + fmtDot(rs.end) + ' (30일)</span></div>' +
           '<div><em>2</em><span><b>매일 인증</b> ' + (cfg.verify === 'photo' ? ('사진 1장' + (cfg.allowAlbum !== false ? ', 앨범 사진도 돼요' : ', 카메라로만')) : '체크 1번') + ' · ' + (isTicket(rs) ? '보상 칸 +1' : '하루 ' + won(cfg.perDay) + '원') + '</span></div>' +
           '<div><em>3</em><span><b>성공 기준</b> 30일 중 ' + cfg.passDays + '일 이상</span></div>' +
-          '<div><em>4</em><span><b>' + (isTicket(rs) ? '보상' : '정산') + '</b> ' + (isTicket(rs) ? '「' + esc(ticketOf(cfg)) + '」 한 번, 목표 ' + cfg.passDays + '일' : '인증일수 × ' + won(cfg.perDay) + '원, ' + esc(nameOf('sponsor')) + ' → ' + esc(nameOf('challenger')) + ' · ' + cfg.passDays + '일을 못 채워도 채운 날만큼') + '</span></div>' +
+          '<div><em>4</em><span><b>' + (isTicket(rs) ? '보상' : '정산') + '</b> ' + (isTicket(rs) ? '「' + esc(ticketOf(cfg)) + '」 한 번, 목표 ' + cfg.passDays + '일' : esc(nameOf('sponsor')) + ' → ' + esc(nameOf('challenger')) + ' · ' + ruleLine(cfg)) + '</span></div>' +
           (cfg.bonus ? '<div><em>5</em><span><b>완주 보너스</b> ' + esc(cfg.bonus) + '</span></div>' : '') +
           /* v3.3 : 추가 조항 */
           (cfg.tiers ? '<div><em>+</em><span><b>달성률 보너스</b> 27일 이상 모은 돈의 10% · 30일이면 20% (둘 중 하나)</span></div>' : '') +
@@ -7920,7 +7938,7 @@
       '<div class="celebrate">' +
         '<div class="cb-seal">' + (perfect ? '30' : '✓') + '</div>' +
         '<h3>' + (perfect ? '30칸을 모두 채웠어요' : '성공 기준을 넘었어요') + '</h3>' +
-        '<p>' + rs.done + '일 인증 · ' + (isTicket(rs) ? '「' + esc(ticketOf(rs.cfg)) + '」 열림' : won(rs.saved) + '원') + '<br>' + (perfect ? '한 칸도 안 남기고 채운 30일이에요.' : rs.cfg.passDays + '일 목표를 넘었어요. 이제 보상을 받아요!') + '</p>' +
+        '<p>' + rs.done + '일 인증 · ' + (isTicket(rs) ? '「' + esc(ticketOf(rs.cfg)) + '」 열림' : won(rs.saved) + '원') + '<br>' + (perfect ? '한 칸도 안 남기고 채운 30일이에요.' : (isTicket(rs) ? rs.cfg.passDays + '일 목표를 넘었어요. 이제 보상을 받아요!' : rs.cfg.passDays + '일 목표를 넘었어요. 이제 완주 도장' + (rs.cfg.bonus ? '과 완주 보너스' : '') + '를 챙겨요!')) + '</p>' +
         '<button class="cta" data-act="cert">증명서 만들기</button>' +
         '<button class="gbtn" data-act="share-invite">' + esc(nameOf('sponsor')) + '에게 보여주기</button>' +
         '<button class="gbtn" data-act="close">나중에</button>' +
@@ -9850,7 +9868,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.9.8',
+    VERSION: '3.9.9',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
