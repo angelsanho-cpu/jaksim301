@@ -3702,6 +3702,12 @@ html[data-theme="receipt"] .rv-stars { color: #B45309; }
 .rv-role { font-size: 13px; font-weight: 700; color: var(--ink-3); }
 .rv-event { font-size: 13px; font-weight: 800; color: var(--ok); background: rgba(200,255,0,.12); border: 1px solid rgba(200,255,0,.4); border-radius: 999px; padding: 2px 9px; }
 html[data-theme="receipt"] .rv-event { color: #7A4A00; background: #FFF3D6; border-color: #E7B95A; }
+/* v3.10.2 내가 남긴 후기(승인 전 이 기기 미리보기) */
+.rv-mine-wrap { margin-bottom: 10px; }
+.rv-card-mine { border: 1px dashed var(--line-2); }
+.rv-mine-badge { margin-left: auto; font-size: 13px; font-weight: 800; color: var(--ok); background: rgba(200,255,0,.12); border: 1px solid rgba(200,255,0,.4); border-radius: 999px; padding: 2px 9px; }
+html[data-theme="receipt"] .rv-mine-badge { color: #7A4A00; background: #FFF3D6; border-color: #E7B95A; }
+.rv-pending { font-size: 13px; font-weight: 700; color: var(--ink-3); }
 .rv-empty { padding: 14px 12px; background: var(--card-2); border: 1px dashed var(--line-2); border-radius: 14px; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); text-align: center; }
 html[data-theme="receipt"] .rv-empty { background: #FAF7F0; }
 .rv-write { display: block; width: 100%; margin-top: 12px; min-height: 48px; border-radius: 14px; background: var(--lime); color: #0A0C10; font-size: 15px; font-weight: 800; }

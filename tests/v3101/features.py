@@ -60,7 +60,7 @@ def static_checks():
     css = open(os.path.join(REPO, "style.css"), encoding="utf-8").read()
     sql = open(os.path.join(REPO, "supabase", "jaksim301_v3101_track.sql"), encoding="utf-8").read()
     print("[정적]")
-    check("VERSION 3.10.1", "VERSION: '3.10.1'," in js)
+    check("VERSION 3.10.2", "VERSION: '3.10.2'," in js)
     check("pack-adult 동작 + 이벤트 2개", "case 'pack-adult':" in js and "track('adult_open')" in js and "track('pack_adult')" in js)
     check("어른 칩 펼침 조건(성인·둘의 내기 링크)", "App.heroFlavor === 'adult' || App.heroFlavor === 'pair'" in js)
     check("AGE_KEYS 4개 그대로(링크 호환)", "var AGE_KEYS = ['elem', 'teen', 'univ', 'work']" in js)

@@ -67,9 +67,9 @@ def static_checks():
 
     print("[정적 · 버전]")
     check("VERSION 3.10.x", re.search(r"VERSION: '3\.10\.\d+',", js) is not None)
-    check("index ?v=67 (app 2곳 · css)", idx.count("app.js?v=69") == 2 and "style.css?v=69" in idx)
+    check("index ?v=70 (app 2곳 · css)", idx.count("app.js?v=70") == 2 and "style.css?v=70" in idx)
     check("sw : CACHE v310-68 · 프리캐시 ?v=67 · 머리 주석 v3.10.0",
-          "var CACHE = 'jaksim301-v3101-69'" in sw and "'./app.js?v=69'" in sw and "'./style.css?v=69'" in sw
+          "var CACHE = 'jaksim301-v3102-70'" in sw and "'./app.js?v=70'" in sw and "'./style.css?v=70'" in sw
           and sw.startswith("/* 작심삼공일 v3.10."))
     check("README v3.10.0 (이번 절 + 지난 절)", readme.startswith("# 작심삼공일 (jaksim301) — v3.10.")
           and "## v3.10.0 — 데모 시드 정합" in readme and "## v3.9.9 — 보상 규칙 한 문장" in readme)

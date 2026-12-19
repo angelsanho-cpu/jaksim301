@@ -2761,6 +2761,7 @@
   var RV = { app: 'jaksim301', roles: ['초등 자녀 부모', '중·고등 자녀 부모', '가족·지인', '기타'] };
   var RV_ASK_KEY = 'jaksim301:review:ask';
   var RV_DONE_KEY = 'jaksim301:review:done';
+  var RV_MINE_KEY = 'jaksim301:review:mine';   /* v3.10.2 이 기기에서 방금 남긴 내 후기 (승인 전 미리보기) */
   var RV_EMPTY = '아직 첫 후기를 기다리고 있어요. 써보신 분의 한 줄이 이 자리의 첫 번째가 됩니다.';
 
   function rvState() {
@@ -2773,6 +2774,30 @@
   }
   function lsSetRV(k) { try { localStorage.setItem(k, '1'); } catch (e) {} }
   function lsGetRV(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  /* v3.10.2 내가 남긴 후기 — 승인 전에도 이 기기에서만 '확인 중'으로 보여 주려고 localStorage에 둡니다.
+     저장 실패가 제출 성공을 깨지 않게 모두 try/catch로 감쌉니다. */
+  function rvMineGet() {
+    try {
+      var m = JSON.parse(lsGetRV(RV_MINE_KEY) || 'null');
+      if (!m || typeof m !== 'object') return null;
+      var content = String(m.content || '').trim();
+      if (content.length < 2) return null;
+      return { stars: Math.max(1, Math.min(5, Number(m.stars) || 0)), content: content, role: String(m.role || ''), at: Number(m.at) || 0 };
+    } catch (e) { return null; }
+  }
+  function rvMineSet(o) {
+    try { localStorage.setItem(RV_MINE_KEY, JSON.stringify(o)); } catch (e) {}
+  }
+  function rvMineDrop() {
+    try { localStorage.removeItem(RV_MINE_KEY); } catch (e) {}
+  }
+  /* 공개 목록에 내 저장값과 같은 글이 올라왔는지 (승인 완료 → '확인 중' 카드 중복 제거) */
+  function rvMineInList(m, list) {
+    if (!m || !list || !list.length) return false;
+    return list.some(function (r) {
+      return r && String(r.content || '').trim() === m.content && Number(r.stars) === Number(m.stars);
+    });
+  }
   async function rvLoad() {
     var s = rvState();
     if (s.busy) return;
@@ -2785,7 +2810,12 @@
       var r = await fetchT(url, { headers: H(), cache: 'no-store' }, 12000);
       var rows = null;
       try { rows = await r.json(); } catch (e) { rows = null; }
-      if (r.ok && Array.isArray(rows)) s.list = rows.slice(0, 3);
+      if (r.ok && Array.isArray(rows)) {
+        s.list = rows.slice(0, 3);
+        /* v3.10.2 승인되어 공개 목록에 올라왔으면 내 저장값은 지워 '확인 중' 카드가 겹치지 않게 */
+        var mineNow = rvMineGet();
+        if (mineNow && rvMineInList(mineNow, s.list)) rvMineDrop();
+      }
       else { s.list = s.list || []; s.err = '후기를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'; }
     } catch (e) {
       s.list = s.list || [];
@@ -2809,8 +2839,22 @@
         (r && r.role ? '<span class="rv-role">' + esc(r.role) + '</span>' : '') + '</div>' +
     '</article>';
   }
+  /* v3.10.2 내가 남긴 후기 카드 — 이 기기에만 보이는 미리보기 (승인 전 '확인 중') */
+  function rvMineCardHtml(m) {
+    var stars = Math.max(1, Math.min(5, Number(m && m.stars) || 0));
+    return '<article class="rv-card rv-card-mine" id="rvMineCard">' +
+      '<div class="rv-card-top"><span class="rv-stars" role="img" aria-label="별점 5점 중 ' + stars + '점">' + rvStars(stars) + '</span>' +
+        '<span class="rv-mine-badge">내가 남긴 후기 · 확인 중</span></div>' +
+      '<p class="rv-text">' + esc(m.content) + '</p>' +
+      '<div class="rv-meta">' +
+        (m.role ? '<span class="rv-role">' + esc(m.role) + '</span>' : '') +
+        '<span class="rv-pending">확인 후 첫 화면에 올라가요</span></div>' +
+    '</article>';
+  }
   function rvWallHtml() {
     var s = rvState();
+    var mine = rvMineGet();
+    if (mine && rvMineInList(mine, s.list)) mine = null;   /* 공개 목록에 이미 있으면 목록 카드로만 보임 */
     var body;
     if (s.list === null) body = '<div class="rv-empty">후기를 불러오는 중…</div>';
     else if (!s.list.length) body = '<div class="rv-empty">' + (s.err ? esc(s.err) : RV_EMPTY) + '</div>';
@@ -2818,6 +2862,7 @@
     return '<section class="rv-wall" id="review-wall" aria-labelledby="rvWallH">' +
       '<div class="rv-wall-head"><h2 id="rvWallH">💬 써보신 분의 한 줄</h2>' +
         (s.list && s.list.length ? '<span class="rv-who">확인 후 올라온 후기</span>' : '') + '</div>' +
+      (mine ? '<div class="rv-cards rv-mine-wrap">' + rvMineCardHtml(mine) + '</div>' : '') +
       body +
       '<button type="button" class="rv-write" data-act="rv-open">한 줄 후기 남기기 (30초)</button>' +
       (s.err ? '<button type="button" class="rv-retry" data-act="rv-reload">다시 불러오기</button>' : '') +
@@ -2922,11 +2967,14 @@
       lsSetRV(RV_DONE_KEY);
       lsSetRV(RV_ASK_KEY);
       App.rvAsk = null;
+      /* v3.10.2 방금 보낸 후기를 이 기기에 저장 — 승인 전에도 후기 벽에 '확인 중'으로 보입니다 */
+      try { rvMineSet({ stars: Number(s.stars), content: text, role: String(s.role), at: Date.now() }); } catch (eM) {}
       s.done = '소중한 한 줄 고맙습니다! 확인 후 첫 화면에 반영돼요.';
       s.stars = 0; s.text = ''; s.role = ''; s.consent = ''; s.note = '';
       track('review_send');
       /* 시트 안 안내와 겹치지 않게 토스트는 띄우지 않는다 */
       rvRenderSheet();
+      rvWallPaint();
       return;
     }
     s.sendErr = '보내지 못했어요 — 잠시 뒤 다시 눌러 주세요. 적은 내용은 그대로 있어요.';
@@ -9925,7 +9973,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.10.1',
+    VERSION: '3.10.2',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -11217,7 +11265,7 @@
           newerCache();
         });
         setTimeout(newerCache, 1500);
-        navigator.serviceWorker.register('sw.js?v=57').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=58').then(function (reg) {
           function watch(nw) {
             if (!nw) return;
             nw.addEventListener('statechange', function () {
