@@ -150,17 +150,17 @@ def static_checks():
     idx = open(os.path.join(REPO, "index.html"), encoding="utf-8").read()
     sw = open(os.path.join(REPO, "sw.js"), encoding="utf-8").read()
     rdm = open(os.path.join(REPO, "README.md"), encoding="utf-8").read()
-    check("VERSION 3.10.2", "VERSION: '3.10.2'," in js)
-    check("index ?v=70 (app 2곳 · css)", idx.count("app.js?v=70") == 2 and "style.css?v=70" in idx and "?v=69" not in idx)
-    check("sw CACHE jaksim301-v3102-70 · 자산 ?v=70",
-          "var CACHE = 'jaksim301-v3102-70'" in sw and "'./app.js?v=70'" in sw and "'./style.css?v=70'" in sw
-          and sw.startswith("/* 작심삼공일 v3.10.2"))
-    check("sw.js?v=58 등록", "serviceWorker.register('sw.js?v=58')" in js)
-    check("README v3.10.2 절", rdm.startswith("# 작심삼공일 (jaksim301) — v3.10.2") and "## v3.10.2 — 한 줄 후기" in rdm
-          and "jaksim301-v3102-70" in rdm)
+    check("VERSION 3.10.3", "VERSION: '3.10.3'," in js)
+    check("index ?v=71 (app 2곳 · css)", idx.count("app.js?v=71") == 2 and "style.css?v=71" in idx and "?v=70" not in idx)
+    check("sw CACHE jaksim301-v3103-71 · 자산 ?v=71",
+          "var CACHE = 'jaksim301-v3103-71'" in sw and "'./app.js?v=71'" in sw and "'./style.css?v=71'" in sw
+          and sw.startswith("/* 작심삼공일 v3.10.3"))
+    check("sw.js?v=59 등록", "serviceWorker.register('sw.js?v=59')" in js)
+    check("README v3.10.2 절", rdm.startswith("# 작심삼공일 (jaksim301) — v3.10.3") and "## v3.10.2 — 한 줄 후기" in rdm
+          and "## v3.10.3 — 한 줄 후기 비공개" in rdm and "jaksim301-v3103-71" in rdm)
     check("docs/V3102_CHANGES.md 있음", os.path.exists(os.path.join(REPO, "docs", "V3102_CHANGES.md")))
     check("저장 키 jaksim301:review:mine", "var RV_MINE_KEY = 'jaksim301:review:mine';" in js)
-    check("성공 자리에서 저장", "rvMineSet({ stars: Number(s.stars), content: text, role: String(s.role), at: Date.now() })" in js)
+    check("성공 자리에서 저장", "rvMineSet({ stars: Number(s.stars), content: text, role: String(s.role), consent: s.consent === '0' ? '0' : '1', at: Date.now() })" in js)
     check("공개 목록에서 중복 제거", "rvMineInList(mineNow, s.list)) rvMineDrop();" in js)
     check("내 카드 함수 · 문구", "function rvMineCardHtml(m)" in js and "내가 남긴 후기 · 확인 중" in js and "확인 후 첫 화면에 올라가요" in js)
     check("CSS: 내 카드 스타일 · 중괄호 균형", ".rv-card-mine" in css and ".rv-mine-badge" in css and css.count('{') == css.count('}'))
@@ -200,10 +200,11 @@ def browser_checks():
         send_review(pg, 4, "아이가 스스로 인증해요", "초등 자녀 부모")
         check("보내면 1건 저장 요청", len(state.get('posted', [])) == 1, state.get('posted'))
         stored = pg.evaluate("(k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }", MINE_KEY)
-        check("성공하면 localStorage에 {stars, content, role, at} 저장",
+        check("성공하면 localStorage에 {stars, content, role, consent, at} 저장",
               isinstance(stored, dict) and stored.get('stars') == 4 and stored.get('content') == "아이가 스스로 인증해요"
-              and stored.get('role') == "초등 자녀 부모" and isinstance(stored.get('at'), (int, float)) and stored.get('at') > 0, stored)
-        check("저장값은 네 칸만", sorted((stored or {}).keys()) == ['at', 'content', 'role', 'stars'], stored)
+              and stored.get('role') == "초등 자녀 부모" and stored.get('consent') == '1'
+              and isinstance(stored.get('at'), (int, float)) and stored.get('at') > 0, stored)
+        check("저장값은 다섯 칸(별점·한 줄·역할·공개 동의·시각)", sorted((stored or {}).keys()) == ['at', 'consent', 'content', 'role', 'stars'], stored)
         click(pg, '#sheet [data-act="close"]')
         pg.wait_for_timeout(350)
         st = wall_state(pg)
