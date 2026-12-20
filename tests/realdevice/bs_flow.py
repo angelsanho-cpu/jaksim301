@@ -210,6 +210,18 @@ def main():
                 ov = dev.js(LAYOUT_JS)
                 check(name + " : 가로 넘침 0", ov is not None and ov <= 1, ov)
                 dev.shot(os.path.join(out, "a1-%d.png" % i))
+            # v3.10.4 : 첫 화면 탭 3개 — 진짜 손가락 탭으로 칸을 바꾸고, 칸마다 넘침 0 · 고른 칸만 보임
+            dev.goto(LIVE)
+            for t in ("info", "mine", "make"):
+                dev.click('[data-act="home-tab"][data-tab="%s"]' % t)
+                st = dev.js("return [...document.querySelectorAll('.home-panel')].filter(function (p) { return !p.hidden; }).map(function (p) { return p.id; }).join(',');")
+                ov = dev.js(LAYOUT_JS)
+                small = dev.js("""var n = 0; document.querySelectorAll('#hp-%s *').forEach(function (el) {
+                    if (!el.offsetParent) return; var has = [].some.call(el.childNodes, function (c) { return c.nodeType === 3 && c.textContent.trim(); });
+                    if (has && parseFloat(getComputedStyle(el).fontSize) < 14) n++; }); return n;""" % t)
+                check("첫 화면 '%s' 칸 : 그 칸만 보임 · 가로 넘침 0 · 14px 미만 글씨 0" % t,
+                      st == "hp-" + t and ov is not None and ov <= 1 and small == 0, (st, ov, small))
+                dev.shot(os.path.join(out, "a1-tab-%s.png" % t))
             dev.collect() if hasattr(dev, "collect") else None
             check("첫 화면 · 데모 : 스크립트 오류 0", not dev.errs, dev.errs[:2])
 
