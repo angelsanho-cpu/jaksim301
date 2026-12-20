@@ -50,7 +50,7 @@ def main():
         pg.route("**/dvguhjohruxjlynysams.supabase.co/**", lambda r: r.abort())
 
         # ---------- 홈 ----------
-        pg.goto(BASE, wait_until="load")
+        pg.goto(BASE + "?tab=info", wait_until="load")  # v3.10.4 : 신뢰 안내·표 는 「후기·안내」 칸
         pg.wait_for_timeout(700)
         html = pg.content()
         check("코드에 개인 이메일 없음 (문의처는 개인정보처리방침으로)", "@gmail" not in open(os.path.join(REPO, "app.js"), encoding="utf-8").read())

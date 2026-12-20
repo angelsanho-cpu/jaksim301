@@ -11,6 +11,8 @@
 ④ FAQ 열림/닫힘 표시(+ · −)는 aria-hidden 장식 — 접근성 트리에 '＋＋＋…'로 읽히지 않는다.
 크로미움이 없는 환경(로컬 파이썬만 있는 경우)에서는 화면 검사를 건너뛰고 정적 검사만 합니다.
 """
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))))
+from version_pair import version_checks  # v3.10.4 : 정확한 번호 대신 짝 검사
 import re
 import datetime
 import functools
@@ -66,11 +68,7 @@ def static_checks():
     terms = open(os.path.join(REPO, "terms.html"), encoding="utf-8").read()
 
     print("[정적 · 버전]")
-    check("VERSION 3.10.x", re.search(r"VERSION: '3\.10\.\d+',", js) is not None)
-    check("index ?v=71 (app 2곳 · css)", idx.count("app.js?v=71") == 2 and "style.css?v=71" in idx)
-    check("sw : CACHE v310-68 · 프리캐시 ?v=67 · 머리 주석 v3.10.0",
-          "var CACHE = 'jaksim301-v3103-71'" in sw and "'./app.js?v=71'" in sw and "'./style.css?v=71'" in sw
-          and sw.startswith("/* 작심삼공일 v3.10."))
+    version_checks(check, "3.10.0", 68, 56)
     check("README v3.10.0 (이번 절 + 지난 절)", readme.startswith("# 작심삼공일 (jaksim301) — v3.10.")
           and "## v3.10.0 — 데모 시드 정합" in readme and "## v3.9.9 — 보상 규칙 한 문장" in readme)
     check("구현 기록 docs/V3100_CHANGES.md", os.path.getsize(os.path.join(REPO, "docs", "V3100_CHANGES.md")) > 1000)
@@ -188,7 +186,7 @@ def browser_checks():
 
         print("[화면 · FAQ 접근성 390]")
         pg2 = new_page(b, 390, kst_ms(2026, 12, 15, 9, 0))
-        pg2.goto(BASE + "?theme=photo", wait_until="load")
+        pg2.goto(BASE + "?tab=info&theme=photo", wait_until="load")  # v3.10.4 : FAQ 는 「후기·안내」 칸
         pg2.wait_for_timeout(1600)
         # 화면 글자(innerText)에는 장식 '+'가 보이는 게 맞다 — 낭독기가 읽는 접근성 트리(aria snapshot)로 본다 (접힘·펼침 둘 다)
         snap1 = pg2.locator(".faq-acc").aria_snapshot()

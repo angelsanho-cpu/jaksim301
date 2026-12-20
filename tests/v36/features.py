@@ -146,7 +146,7 @@ def main():
         pg.route("**/dvguhjohruxjlynysams.supabase.co/**", lambda r: r.abort())
 
         print("[홈 : 자주 묻는 질문 기본 접힘]")
-        pg.goto(BASE, wait_until="load")
+        pg.goto(BASE + "?tab=info", wait_until="load")  # v3.10.4 : FAQ 는 「후기·안내」 칸
         pg.wait_for_timeout(700)
         faq = js(pg, """() => { const acc = document.querySelector('.faq details.faq-acc');
             if (!acc) return null;

@@ -162,7 +162,7 @@ def main():
         # ============ 1) 홈 — 후기 0건이면 정직한 빈 상태 ============
         print("[홈 · 후기 0건]")
         pg = new_page(b, 390, rows=[])
-        pg.goto(BASE, wait_until="load")
+        pg.goto(BASE + "?tab=info", wait_until="load")  # v3.10.4 : 후기 벽은 「후기·안내」 칸
         pg.wait_for_timeout(1200)
         check("후기 벽(#review-wall)이 첫 화면에 있다", pg.query_selector("#review-wall") is not None)
         t = text(pg, ".rv-empty")

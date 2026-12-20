@@ -8,6 +8,8 @@ Supabase 는 가로채서 흉내 냅니다(실제 DB에 쓰지 않음).
   · 보내기 성공 → localStorage jaksim301:review:mine 저장 → 후기 벽에 '확인 중' 카드
   · 공개 목록에 같은 글(별점 포함)이 오면 저장값 삭제 · 중복 카드 없음
 """
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))))
+from version_pair import version_checks  # v3.10.4 : 정확한 번호 대신 짝 검사
 import functools
 import http.server
 import json
@@ -124,7 +126,7 @@ def wall_state(pg):
 
 
 def open_review(pg):
-    pg.goto(BASE, wait_until="load")
+    pg.goto(BASE + "?tab=info", wait_until="load")  # v3.10.4 : 후기 벽은 「후기·안내」 칸
     pg.wait_for_timeout(1100)
 
 
@@ -150,14 +152,8 @@ def static_checks():
     idx = open(os.path.join(REPO, "index.html"), encoding="utf-8").read()
     sw = open(os.path.join(REPO, "sw.js"), encoding="utf-8").read()
     rdm = open(os.path.join(REPO, "README.md"), encoding="utf-8").read()
-    check("VERSION 3.10.3", "VERSION: '3.10.3'," in js)
-    check("index ?v=71 (app 2곳 · css)", idx.count("app.js?v=71") == 2 and "style.css?v=71" in idx and "?v=70" not in idx)
-    check("sw CACHE jaksim301-v3103-71 · 자산 ?v=71",
-          "var CACHE = 'jaksim301-v3103-71'" in sw and "'./app.js?v=71'" in sw and "'./style.css?v=71'" in sw
-          and sw.startswith("/* 작심삼공일 v3.10.3"))
-    check("sw.js?v=59 등록", "serviceWorker.register('sw.js?v=59')" in js)
-    check("README v3.10.2 절", rdm.startswith("# 작심삼공일 (jaksim301) — v3.10.3") and "## v3.10.2 — 한 줄 후기" in rdm
-          and "## v3.10.3 — 한 줄 후기 비공개" in rdm and "jaksim301-v3103-71" in rdm)
+    version_checks(check, "3.10.2", 70, 58)
+    check("README v3.10.2 · v3.10.3 절", "## v3.10.2 — 한 줄 후기" in rdm and "## v3.10.3 — 한 줄 후기 비공개" in rdm)
     check("docs/V3102_CHANGES.md 있음", os.path.exists(os.path.join(REPO, "docs", "V3102_CHANGES.md")))
     check("저장 키 jaksim301:review:mine", "var RV_MINE_KEY = 'jaksim301:review:mine';" in js)
     check("성공 자리에서 저장", "rvMineSet({ stars: Number(s.stars), content: text, role: String(s.role), consent: s.consent === '0' ? '0' : '1', at: Date.now() })" in js)
@@ -302,7 +298,7 @@ def browser_checks():
         for theme in ('photo', 'receipt'):
             state = {'rows': [ROW]}
             pg = new_page(b, 360, state, mine=mine, theme=theme)
-            pg.goto(BASE + '?theme=' + theme, wait_until="load")
+            pg.goto(BASE + '?tab=info&theme=' + theme, wait_until="load")  # v3.10.4 : 후기 벽은 「후기·안내」 칸
             pg.evaluate("(t) => { try { document.documentElement.setAttribute('data-theme', t); } catch (e) {} }", theme)
             pg.wait_for_timeout(1100)
             r = pg.evaluate("""() => {

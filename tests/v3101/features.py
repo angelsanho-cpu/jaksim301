@@ -10,6 +10,8 @@
 ④ 접어 둔 칸에 값을 넣어도 계약서가 그대로 만들어진다(성공 기준 25일 · 보너스).
 크로미움이 없는 환경(로컬 파이썬만 있는 경우)에서는 화면 검사를 건너뛰고 정적 검사만 합니다.
 """
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))))
+from version_pair import version_checks  # v3.10.4 : 정확한 번호 대신 짝 검사
 import re
 import datetime
 import functools
@@ -60,7 +62,7 @@ def static_checks():
     css = open(os.path.join(REPO, "style.css"), encoding="utf-8").read()
     sql = open(os.path.join(REPO, "supabase", "jaksim301_v3101_track.sql"), encoding="utf-8").read()
     print("[정적]")
-    check("VERSION 3.10.3", "VERSION: '3.10.3'," in js)
+    version_checks(check, "3.10.1", 69, 57)
     check("pack-adult 동작 + 이벤트 2개", "case 'pack-adult':" in js and "track('adult_open')" in js and "track('pack_adult')" in js)
     check("어른 칩 펼침 조건(성인·둘의 내기 링크)", "App.heroFlavor === 'adult' || App.heroFlavor === 'pair'" in js)
     check("AGE_KEYS 4개 그대로(링크 호환)", "var AGE_KEYS = ['elem', 'teen', 'univ', 'work']" in js)

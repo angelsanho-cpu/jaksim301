@@ -3016,6 +3016,7 @@
     var pack = SEASON_PACKS[seasonKey()] || null;
     var hero = heroCopy(T);
     rvEnsureLoad();   /* v3.9.7 첫 화면 후기 벽 — 처음 한 번만 서버에 물어봄 */
+    var tab = homeTab();
     return '<div class="app fade-up">' +
       (App.updateReady ? updateBar() : '') +
       '<header class="topbar">' + brand() +
@@ -3026,9 +3027,15 @@
       classBanner() +
       challengeBlock() +
       refBanner() +
-      /* v2.7 : 다시 온 사람은 '내 계약서'가 맨 위 (예전엔 추천 팩 아래로 한참 내려가야 했다) */
-      (mineList().length ? mineBlock() : '') +
-      planBlock() +
+      /* v3.10.4 : 첫 화면을 탭 3개로 나눠 스크롤을 줄인다 (소개·추천·후기 벽이 한꺼번에 길게 쌓이던 문제).
+         세 칸은 모두 그려 두고 고른 칸만 보인다 — 다른 칸의 버튼·링크는 그대로 살아 있다. */
+      homeTabsBar(tab) +
+      '<div class="home-panel" id="hp-mine" role="tabpanel" aria-labelledby="ht-mine"' + (tab === 'mine' ? '' : ' hidden') + '>' +
+        (mineList().length ? mineBlock() : mineEmpty()) +
+        planBlock() +
+        '<button class="linkbtn help-link" data-act="recover-open">휴대폰을 바꿨다면 · 복구 코드로 열기</button>' +
+      '</div>' +
+      '<div class="home-panel" id="hp-make" role="tabpanel" aria-labelledby="ht-make"' + (tab === 'make' ? '' : ' hidden') + '>' +
       '<section class="hero' + (mineList().length ? ' compact' : '') + (hero.season ? ' winter' : '') + '">' +
         '<span class="hero-eyebrow">' + hero.eyebrow + '</span>' +
         '<h1 class="hero-title">' + hero.title + '</h1>' +
@@ -3042,6 +3049,8 @@
       '</section>' +
       (pack ? seasonBlock() : '') +
       packBlock() +
+      '</div>' +
+      '<div class="home-panel" id="hp-info" role="tabpanel" aria-labelledby="ht-info"' + (tab === 'info' ? '' : ' hidden') + '>' +
       '<section class="trust-box" aria-label="작심삼공일이 지키는 것">' +
         '<h3>부모가 먼저 확인하는 3가지</h3>' +
         '<div class="trust-row">' + ic('shield', 16) + '<div><b>돈은 앱이 만지지 않아요</b><span>송금은 부모와 아이가 직접 해요.</span></div></div>' +
@@ -3085,12 +3094,53 @@
       '</div>' +
       '</details>' +
       '</section>' +
-      '<button class="linkbtn help-link" data-act="recover-open">휴대폰을 바꿨다면 · 복구 코드로 열기</button>' +
-      rvWallHtml() +   /* v3.9.7 써보신 분의 한 줄 (승인된 공개 후기 최대 3장 · 0건이면 정직한 빈 상태) */
+      rvWallHtml() +   /* v3.9.7 써보신 분의 한 줄 — 칸 맨 아래(회원가입 안내 위) 자리 그대로 */
       '<p class="trust-line">' + ic('shield', 13) + ' 회원가입·광고·결제 없음</p>' +
+      '</div>' +
       '<p class="fineprint" style="margin-top:18px">작심삼공일 v' + V30.VERSION + ' · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + ' · ' + termsLink() + '</p>' +
       installBar() +
     '</div>';
+  }
+
+  /* v3.10.4 : 첫 화면 탭 — 기본은 내 계약서가 있으면 '진행 중인 약속', 없으면 '약속 만들기' */
+  var HOME_TABS = [
+    { key: 'make', label: '약속 만들기' },
+    { key: 'mine', label: '진행 중인 약속' },
+    { key: 'info', label: '후기·안내' }
+  ];
+  function homeTab() {
+    var ok = function (k) { return k === 'make' || k === 'mine' || k === 'info'; };
+    if (!ok(App.homeTab)) App.homeTab = mineList().length ? 'mine' : 'make';
+    return App.homeTab;
+  }
+  function homeTabsBar(cur) {
+    var n = mineList().filter(function (m) { return !m.over; }).length;
+    return '<nav class="home-tabs" role="tablist" aria-label="첫 화면 메뉴">' +
+      HOME_TABS.map(function (t) {
+        var on = t.key === cur;
+        return '<button type="button" class="ht' + (on ? ' on' : '') + '" role="tab" id="ht-' + t.key + '" data-act="home-tab" data-tab="' + t.key + '"' +
+          ' aria-selected="' + on + '" aria-controls="hp-' + t.key + '" tabindex="' + (on ? '0' : '-1') + '">' + t.label +
+          (t.key === 'mine' && n ? '<span class="ht-n" aria-label="진행 중 ' + n + '개">' + n + '</span>' : '') + '</button>';
+      }).join('') + '</nav>';
+  }
+  function mineEmpty() {
+    return '<section class="mine-empty">' +
+      '<p class="me-t">아직 진행 중인 약속이 없어요</p>' +
+      '<p class="me-s">계약서를 만들거나 받은 링크를 열면 여기에 모여요.</p>' +
+      '<button class="cta" data-act="home-tab" data-tab="make">약속 만들러 가기 ' + ic('arrow', 17) + '</button>' +
+      '</section>';
+  }
+  /* 다시 그리지 않고 칸만 바꾼다 (스크롤 위치 · 입력 상태 유지) */
+  function setHomeTab(k, focus) {
+    if (k !== 'make' && k !== 'mine' && k !== 'info') return;
+    App.homeTab = k;
+    HOME_TABS.forEach(function (t) {
+      var b = document.getElementById('ht-' + t.key), p = document.getElementById('hp-' + t.key), on = t.key === k;
+      if (b) { b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); b.setAttribute('tabindex', on ? '0' : '-1'); if (on && focus) b.focus(); }
+      if (p) p.hidden = !on;
+    });
+    var bar = document.querySelector('.home-tabs');
+    if (bar && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({ block: 'start' });
   }
 
   /* v3.10.0 : FAQ 열림/닫힘 표시 — 장식이라 접근성 트리에서 숨긴다(aria-hidden). */
@@ -9146,6 +9196,7 @@
       case 'pack-age': App.packAge = AGE_KEYS.indexOf(d.age) >= 0 ? d.age : 'elem';
         if (adultAge(App.packAge)) track('pack_adult');   /* track 이 이 기기 퍼널도 함께 센다 */
         render(); break;
+      case 'home-tab': setHomeTab(d.tab, false); break;
       case 'pack-adult': App.adultAgesOpen = true; track('adult_open'); render();
         setTimeout(function () { var c = document.querySelector('[data-act="pack-age"][data-age="univ"]'); if (c) c.focus(); }, 30); break;
       case 'pack-cat': App.packCat = PACK_CATS.some(function (c) { return c.key === d.cat; }) ? d.cat : 'study'; render(); break;
@@ -9953,6 +10004,20 @@
     if (e.target && e.target.id === 'sheet') closeSheet();
   });
 
+  /* v3.10.4 : 첫 화면 탭 — 왼쪽·오른쪽 화살표, Home·End 로 이동 (WAI-ARIA 탭 패턴) */
+  document.addEventListener('keydown', function (e) {
+    var t = e.target && e.target.closest && e.target.closest('.home-tabs [role="tab"]');
+    if (!t) return;
+    var keys = HOME_TABS.map(function (x) { return x.key; });
+    var i = keys.indexOf(t.getAttribute('data-tab')), j = -1;
+    if (e.key === 'ArrowRight') j = (i + 1) % keys.length;
+    else if (e.key === 'ArrowLeft') j = (i + keys.length - 1) % keys.length;
+    else if (e.key === 'Home') j = 0;
+    else if (e.key === 'End') j = keys.length - 1;
+    if (j < 0) return;
+    e.preventDefault();
+    setHomeTab(keys[j], true);
+  });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { if (Cam.stream || (document.getElementById('camLayer') && !document.getElementById('camLayer').hidden)) Cam.close(); else closeSheet(); return; }
     /* V32-034 : div 로 만든 체크박스(앨범 허용)도 스페이스·엔터로 누를 수 있게 */
@@ -9978,7 +10043,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.10.3',
+    VERSION: '3.10.4',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -11194,6 +11259,9 @@
       App.heroFlavor = q.get('pair') === '1' ? 'pair' : (q.get('adult') === '1' ? 'adult' : '');
       /* v3.10.1 : ?age=univ|work 로 홈에 오면 그 대상을 고른 채(어른 칩 펼침) */
       if (AGE_KEYS.indexOf(q.get('age')) >= 0) App.packAge = q.get('age');
+      /* v3.10.4 : ?tab=make|mine|info 로 첫 화면 칸을 고른 채 · 어른 계약 링크는 만들기 칸 */
+      if (['make', 'mine', 'info'].indexOf(q.get('tab')) >= 0) App.homeTab = q.get('tab');
+      else if (App.heroFlavor || q.get('age')) App.homeTab = 'make';
       track('home_view');
       render();
     }
@@ -11270,7 +11338,7 @@
           newerCache();
         });
         setTimeout(newerCache, 1500);
-        navigator.serviceWorker.register('sw.js?v=59').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=60').then(function (reg) {
           function watch(nw) {
             if (!nw) return;
             nw.addEventListener('statechange', function () {

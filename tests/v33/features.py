@@ -86,7 +86,7 @@ def main():
         pg.route("**/dvguhjohruxjlynysams.supabase.co/**", lambda r: r.abort())
 
         print("[홈]")
-        pg.goto(BASE, wait_until="load")
+        pg.goto(BASE + "?tab=info", wait_until="load")  # v3.10.4 : 신뢰 안내 는 「후기·안내」 칸
         pg.wait_for_timeout(700)
         t = pg.inner_text("#app")
         check("홈 하단 " + CUR, "작심삼공일 " + CUR in t, t[-200:])

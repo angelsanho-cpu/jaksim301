@@ -8,6 +8,8 @@ Supabase 는 가로채서 흉내 냅니다(실제 DB에 쓰지 않음).
   · '아니요, 참고만 해주세요'(0) → 저장값 consent '0' → '내가 남긴 후기 · 전달완료' · '후기는 공개되지 않아요'
   · consent 필드가 없는 예전 저장값은 공개 동의('1')로 취급
 """
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))))
+from version_pair import version_checks  # v3.10.4 : 정확한 번호 대신 짝 검사
 import functools
 import http.server
 import json
@@ -126,7 +128,7 @@ def wall_state(pg):
 
 
 def open_review(pg):
-    pg.goto(BASE, wait_until="load")
+    pg.goto(BASE + "?tab=info", wait_until="load")  # v3.10.4 : 후기 벽은 「후기·안내」 칸
     pg.wait_for_timeout(1100)
 
 
@@ -152,14 +154,8 @@ def static_checks():
     idx = open(os.path.join(REPO, "index.html"), encoding="utf-8").read()
     sw = open(os.path.join(REPO, "sw.js"), encoding="utf-8").read()
     rdm = open(os.path.join(REPO, "README.md"), encoding="utf-8").read()
-    check("VERSION 3.10.3", "VERSION: '3.10.3'," in js)
-    check("index ?v=71 (app 2곳 · css)", idx.count("app.js?v=71") == 2 and "style.css?v=71" in idx and "?v=70" not in idx)
-    check("sw CACHE jaksim301-v3103-71 · 자산 ?v=71",
-          "var CACHE = 'jaksim301-v3103-71'" in sw and "'./app.js?v=71'" in sw and "'./style.css?v=71'" in sw
-          and sw.startswith("/* 작심삼공일 v3.10.3"))
-    check("sw.js?v=59 등록", "serviceWorker.register('sw.js?v=59')" in js)
-    check("README v3.10.3 절", rdm.startswith("# 작심삼공일 (jaksim301) — v3.10.3")
-          and "## v3.10.3 — 한 줄 후기 비공개" in rdm and "jaksim301-v3103-71" in rdm)
+    version_checks(check, "3.10.3", 71, 59)
+    check("README v3.10.3 절", "## v3.10.3 — 한 줄 후기 비공개" in rdm)
     check("docs/V3103_CHANGES.md 있음", os.path.exists(os.path.join(REPO, "docs", "V3103_CHANGES.md")))
     check("저장 키 jaksim301:review:mine", "var RV_MINE_KEY = 'jaksim301:review:mine';" in js)
     check("성공 자리에서 공개 동의 함께 저장",
@@ -250,7 +246,7 @@ def browser_checks():
 
         for theme in ('photo', 'receipt'):
             pg2 = new_page(b, 360, {'rows': []}, mine={'stars': 4, 'content': '비공개로 남긴 후기예요', 'role': '기타', 'at': 1766000000000, 'consent': '0'})
-            pg2.goto(BASE + '?theme=' + theme, wait_until="load")
+            pg2.goto(BASE + '?tab=info&theme=' + theme, wait_until="load")  # v3.10.4 : 후기 벽은 「후기·안내」 칸
             pg2.evaluate("(t) => { try { document.documentElement.setAttribute('data-theme', t); } catch (e) {} }", theme)
             pg2.wait_for_timeout(1100)
             r = pg2.evaluate("""() => {
