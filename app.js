@@ -5120,7 +5120,7 @@
     return '<div class="challenge-bar" role="status">' +
       '<span class="cb2-ico">' + ic('spark', 15) + '</span>' +
       '<div class="cb2-body"><span class="cb2-k">겨울방학 공식 챌린지 · ' + label + '</span>' +
-        '<span class="cb2-t">' + year + '년 1월 1일, 같이 30일 시작</span></div>' +
+        '<span class="cb2-t">' + year + '년 1/1 시작 · 30일 함께</span></div>' +
       '<button class="cb2-x" data-act="challenge-close" aria-label="챌린지 안내 닫기">✕</button></div>';
   }
 
@@ -10043,7 +10043,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.10.4',
+    VERSION: '3.10.5',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -11338,7 +11338,7 @@
           newerCache();
         });
         setTimeout(newerCache, 1500);
-        navigator.serviceWorker.register('sw.js?v=60').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=61').then(function (reg) {
           function watch(nw) {
             if (!nw) return;
             nw.addEventListener('statechange', function () {
