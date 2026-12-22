@@ -2130,7 +2130,15 @@
       '</ul></details>'
     );
     var ti = document.getElementById('remindTime');
-    if (ti) ti.addEventListener('change', function () { if (/^\d{2}:\d{2}$/.test(ti.value)) saveRemind({ time: ti.value }); });
+    if (ti) ti.addEventListener('change', function () {
+      if (!/^\d{2}:\d{2}$/.test(ti.value)) return;
+      saveRemind({ time: ti.value });
+      /* v3.10.6 : 칩에 없는 시각을 직접 넣으면 칩 강조를 풀고, 같은 시각 칩이 있으면 그 칩만 강조 */
+      document.querySelectorAll('[data-act="remind-time"]').forEach(function (c) {
+        var on = c.getAttribute('data-time') === ti.value;
+        c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on));
+      });
+    });
     V34.fillPushBox();
   }
   function saveRemind(patch) {
@@ -10043,7 +10051,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.10.5',
+    VERSION: '3.10.6',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -11338,7 +11346,7 @@
           newerCache();
         });
         setTimeout(newerCache, 1500);
-        navigator.serviceWorker.register('sw.js?v=61').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=62').then(function (reg) {
           function watch(nw) {
             if (!nw) return;
             nw.addEventListener('statechange', function () {
