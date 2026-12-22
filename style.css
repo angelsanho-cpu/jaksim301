@@ -560,9 +560,9 @@ html[data-theme="receipt"] .tc-row .nudgebtn { border-radius: 2px; font-family: 
   border-radius: var(--r) var(--r) 0 0; background: var(--card-3);
 }
 html[data-theme="receipt"] .done-today .photo-hero { margin: -18px -18px 12px; border-radius: 0; }
-.done-today .photo-hero img { width: 100%; height: 100%; object-fit: cover; }
+.done-today .photo-hero img { width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
 .done-today .photo-hero .glass {
-  position: absolute; left: 12px; bottom: 12px; padding: 6px 10px; border-radius: 999px;
+  position: absolute; left: 12px; top: 12px; padding: 6px 10px; border-radius: 999px;
   background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); color: #fff;
   font-size: 14px; font-weight: 700; letter-spacing: 0.02em;
 }
@@ -1985,8 +1985,8 @@ html[data-theme="receipt"] .cam-open { background: var(--ink); color: var(--pape
 .mcell .alb { position: absolute; right: 3px; bottom: 3px; padding: 1px 4px; border-radius: 4px; font-size: 11px; line-height: 1.2; background: rgba(0,0,0,.62); color: #fff; }
 html[data-theme="receipt"] .mcell .alb { background: transparent; color: var(--ink-2); }
 .sp-card .photo-hero { position: relative; margin: -18px -18px 14px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r) var(--r) 0 0; background: var(--card-3); }
-.sp-card .photo-hero img { width: 100%; height: 100%; object-fit: cover; }
-.sp-card .photo-hero .glass { position: absolute; left: 12px; bottom: 12px; padding: 6px 10px; border-radius: 999px; background: rgba(0,0,0,.5); color: #fff; font-size: var(--fs-xs); font-weight: 700; }
+.sp-card .photo-hero img { width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+.sp-card .photo-hero .glass { position: absolute; left: 12px; top: 12px; padding: 6px 10px; border-radius: 999px; background: rgba(0,0,0,.5); color: #fff; font-size: var(--fs-xs); font-weight: 700; }
 html[data-theme="receipt"] .sp-card .photo-hero { border-radius: 0; }
 .cam-open[hidden] { display: none; }
 
@@ -3774,3 +3774,6 @@ html[data-theme="receipt"] .rv-ask { background: #FFFCF4; border-color: #C9A227;
 .mine-empty .me-t { margin: 0 0 6px; font-size: 17px; font-weight: 800; }
 .mine-empty .me-s { margin: 0 0 14px; font-size: 14px; color: var(--ink-3); word-break: keep-all; }
 html[data-theme="receipt"] .home-tabs .ht { font-family: var(--mono); }
+
+/* v3.10.6 : 사진 아래에 새긴 날짜 도장(stampCanvas)이 보이게 — 세로 사진을 4:3 칸에 넣으면 아래가 잘려 도장이 안 보였다.
+   사진은 아래쪽 기준으로 맞추고, 「오늘의 사진」 이름표는 위로 옮겨 도장을 덮지 않게 한다 (폴드7 실기기 점검) */

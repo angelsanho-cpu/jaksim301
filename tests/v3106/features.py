@@ -69,6 +69,15 @@ def main():
         pg.wait_for_timeout(300)
         check("07:30 칩 누름 → 시각 칸 07:30 · 칩 07:30", pg.input_value("#remindTime") == "07:30" and pg.evaluate(CHIPS) == ["07:30"], (pg.input_value("#remindTime"), pg.evaluate(CHIPS)))
         check("07:30 저장", saved() == "07:30", saved())
+        # ---------- 사진 날짜 도장이 「오늘의 사진」 칸에서 보인다 ----------
+        print("[오늘의 사진 · 날짜 도장]")
+        st = pg.evaluate("""() => { const w = document.createElement('div'); w.className = 'done-today';
+            w.innerHTML = '<div class="photo-hero" style="width:360px"><img alt="t" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><span class="glass">오늘의 사진</span></div>';
+            document.body.appendChild(w); const im = w.querySelector('img'), g = w.querySelector('.glass'), h = w.querySelector('.photo-hero');
+            const r = { pos: getComputedStyle(im).objectPosition, gTop: g.getBoundingClientRect().top - h.getBoundingClientRect().top, gBottom: h.getBoundingClientRect().bottom - g.getBoundingClientRect().bottom };
+            w.remove(); return r; }""")
+        check("사진은 아래쪽 기준 (도장 안 잘림)", st["pos"] in ("50% 100%", "center bottom"), st)
+        check("「오늘의 사진」 이름표는 위쪽 (도장 안 덮음)", st["gTop"] < 20 and st["gBottom"] > 100, st)
         # ---------- P0 : 카톡 「브라우저로 열기」 에 초대 열쇠가 붙어 넘어간다 ----------
         print("[브라우저로 열기 · 초대 열쇠]")
         ctx = b.new_context(viewport={"width": 390, "height": 844}, permissions=["clipboard-read", "clipboard-write"])
