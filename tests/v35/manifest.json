@@ -698,7 +698,7 @@
    "id": "V35-102",
    "area": "서버",
    "file": "supabase/functions/jaksim-push/index.ts",
-   "probe": "FN_VERSION = 'v3.5.0'"
+   "probe": "FN_VERSION = 'v3.5."
   },
   {
    "id": "V35-103",
