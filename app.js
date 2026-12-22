@@ -9550,7 +9550,13 @@
       case 'notify-onboard': notifyOnboardSheet(false); break;
       case 'open-external': {
         /* 카톡 인앱 → 기본 브라우저(사파리·크롬)로 같은 주소 열기 */
-        var exUrl = location.href;
+        /* v3.10.6 (P0 · 폴드7 실기기) : 진입 때 #k= 열쇠를 주소창에서 지우므로 location.href 에는 열쇠가 없다.
+           이 방에 저장한 내 역할 열쇠를 다시 붙여 넘긴다 — 안 붙이면 바깥 브라우저에서 「이 링크로는 열 수 없어요」 */
+        var exUrl = location.href.split('#')[0];
+        try {
+          var exTk = App.room && App.room !== 'demo301' ? tokenStore(App.room)[App.role] : '';
+          if (exTk && /^[A-Za-z0-9_-]{16,200}$/.test(exTk)) exUrl += '#k=' + exTk;
+        } catch (e) {}
         if (App.kakao) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(exUrl);
         else { try { navigator.clipboard.writeText(exUrl); } catch (e) {} toast('주소를 복사했어요 · ⋮ 메뉴에서 다른 브라우저로 열어 주세요', true); }
         break;
