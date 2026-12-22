@@ -15,7 +15,7 @@
 // ============================================================
 import webpush from 'npm:web-push@3.6.7';
 
-export const FN_VERSION = 'v3.5.0';
+export const FN_VERSION = 'v3.5.1';
 
 type Due = { id: number; endpoint: string; p256dh: string; auth: string; title: string; body: string; url: string; kind: string };
 
@@ -92,9 +92,11 @@ Deno.serve(async (req) => {
 
   const due: Due[] = await rpc('jaksim_push_due', { p_now: new Date().toISOString() });
   const res = await sendAll(due || [], async (d) => {
+    /* v3.5.1 : 정한 시각 알림(c1 · c2 · s1)은 'high' — 안드로이드 절전(도즈) 중에도 바로 깨워 받게 한다.
+       12/23 에뮬레이터 점검: 'normal' 인 c1 이 화면을 켤 때까지 늦게 도착. 주간 소식(w1)만 'normal'. */
     const payload = JSON.stringify({ title: d.title, body: d.body, url: d.url, tag: 'jaksim-' + d.kind });
     const r = await webpush.sendNotification({ endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } }, payload,
-      { TTL: 3 * 3600, urgency: d.kind === 'c2' ? 'high' : 'normal', timeout: 10000 });
+      { TTL: 3 * 3600, urgency: d.kind === 'w1' ? 'normal' : 'high', timeout: 10000 });
     return r.statusCode;
   });
   const rep = await rpc('jaksim_push_report', { p_res: res, p_version: FN_VERSION, p_vapid: pub });

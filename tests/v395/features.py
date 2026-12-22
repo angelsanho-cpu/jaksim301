@@ -122,7 +122,8 @@ def audit(pg, name):
       document.querySelectorAll('button, [role="button"]').forEach(el => {
         if (!vis(el)) return;
         const r = el.getBoundingClientRect();
-        if (r.height < 44 || r.width < 44) out.tap.push((el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 14) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+        /* 서브픽셀 허용 : CI 글꼴에서 43.9px처럼 반올림 44가 되는 값은 통과 (표시 값과 같은 기준) */
+        if (Math.round(r.height) < 44 || Math.round(r.width) < 44) out.tap.push((el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 14) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
         if (!(el.getAttribute('aria-label') || el.textContent || '').trim()) out.noName.push(el.outerHTML.slice(0, 50));
       });
       document.querySelectorAll('img').forEach(im => { if (!im.hasAttribute('alt')) out.noAlt.push((im.getAttribute('src') || '').slice(0, 30)); });

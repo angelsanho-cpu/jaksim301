@@ -108,7 +108,7 @@ function decrypt(body, ua, auth) {
   check('크론 호출 성공', r1.status === 200 && j1.ok === true, r1.body.slice(0, 300));
   check('보낼 알림 2건 (아이 c1 · 부모 s1)', j1.due === 2, j1);
   if (process.env.PE_DEBUG) console.log(JSON.stringify(j1), log.slice(-1500));
-  check('함수 버전 응답 (v3.5)', j1.fnVersion === 'v3.5.0', j1.fnVersion);
+  check('함수 버전 응답 (v3.5)', /^v3\.5\.\d+$/.test(j1.fnVersion), j1.fnVersion);
   const okReq = got.find((g) => g.path.endsWith('/ok'));
   check('푸시 서비스가 아이 알림을 받음', !!okReq);
   if (okReq) {
