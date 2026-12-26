@@ -2732,8 +2732,8 @@
   }
   function themeSwitch() {
     return '<div class="theme-sw" role="group" aria-label="테마 전환">' +
-      '<button class="' + (App.theme === 'photo' ? 'on' : '') + '" data-act="theme" data-theme="photo" aria-label="포토캘린더 테마" aria-pressed="' + (App.theme === 'photo') + '"><span class="em">' + ic('camera', 13) + '</span>포토</button>' +
-      '<button class="' + (App.theme === 'receipt' ? 'on' : '') + '" data-act="theme" data-theme="receipt" aria-label="영수증 테마" aria-pressed="' + (App.theme === 'receipt') + '"><span class="em">' + ic('receipt', 13) + '</span>영수증</button>' +
+      '<button class="' + (App.theme === 'photo' ? 'on' : '') + '" data-act="theme" data-theme="photo" aria-label="포토캘린더 테마" aria-pressed="' + (App.theme === 'photo') + '"><span class="em">' + ic('camera', 13) + '</span><span class="tl">포토</span></button>' +
+      '<button class="' + (App.theme === 'receipt' ? 'on' : '') + '" data-act="theme" data-theme="receipt" aria-label="영수증 테마" aria-pressed="' + (App.theme === 'receipt') + '"><span class="em">' + ic('receipt', 13) + '</span><span class="tl">영수증</span></button>' +
       '</div>';
   }
   function brand() {
@@ -3246,12 +3246,11 @@
       '<header class="topbar">' + brand() +
         '<div class="spacer"></div>' +
         '<button class="icon-btn" data-act="help" aria-label="사용법 보기">' + ic('help', 18) + '</button>' +
-        themeSwitch() + '</header>' +
+        themeSwitch() + authTopBtn() + '</header>' +
       kakaoBar() +
       classBanner() +
       challengeBlock() +
       refBanner() +
-      authHomeBlock() +
       /* v3.10.4 : 첫 화면을 탭 3개로 나눠 스크롤을 줄인다 (소개·추천·후기 벽이 한꺼번에 길게 쌓이던 문제).
          세 칸은 모두 그려 두고 고른 칸만 보인다 — 다른 칸의 버튼·링크는 그대로 살아 있다. */
       homeTabsBar(tab) +
@@ -10347,7 +10346,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.11.0',
+    VERSION: '3.11.1',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -11382,22 +11381,14 @@
     }
     return withFlags({ authlogin: '1' });
   }
-  /* 첫 화면(탭 위) 로그인 줄 — 로그인 전에는 카카오·이메일 두 버튼, 로그인 뒤에는 내 계정 */
-  function authHomeBlock() {
+  /* v3.11.1 : 상단 헤더 오른쪽 로그인 버튼 — 로그인 전 「로그인」 · 로그인 뒤 「계정」
+     기존 로그인 시트(auth-open) · 내 계정 시트(auth-account)를 그대로 연다.
+     홈 머리글 전용이라 초대 링크(?room=…#k=)로 들어온 방 화면(아이·부모·증인)에는 나오지 않는다. */
+  function authTopBtn() {
     if (Auth.isLoggedIn()) {
-      var n = Auth.myRoomCount();
-      return '<section class="auth-home on" aria-label="내 계정">' +
-        '<div class="ah-t"><b>' + ic('lock', 14) + ' ' + esc(Auth.label()) + '</b><span>' + esc(Auth.providerLabel()) + (App.myRooms ? ' · 내 계약 ' + n + '개' : '') + '</span></div>' +
-        '<button class="gbtn sm ah-acct" data-act="auth-account">내 계정</button>' +
-      '</section>';
+      return '<button class="top-auth on" type="button" data-act="auth-account" aria-label="내 계정">계정</button>';
     }
-    return '<section class="auth-home" aria-label="계정 로그인">' +
-      '<div class="ah-t"><b>계정 로그인</b><span>폰을 바꿔도 내 계약을 다시 열 수 있어요</span></div>' +
-      '<div class="ah-btns">' +
-        '<button class="cta ah-k" data-act="auth-open" data-method="kakao">카카오로 로그인</button>' +
-        '<button class="ghost ah-e" data-act="auth-open" data-method="email">이메일로 로그인</button>' +
-      '</div>' +
-    '</section>';
+    return '<button class="top-auth" type="button" data-act="auth-open" data-method="kakao" aria-label="로그인">로그인</button>';
   }
   /* 홈 '진행 중인 약속' 칸 — 로그인한 계정에 연결된 계약(서버 목록) */
   function authRoomsBlock() {
@@ -11995,7 +11986,7 @@
           newerCache();
         });
         setTimeout(newerCache, 1500);
-        navigator.serviceWorker.register('sw.js?v=75').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=76').then(function (reg) {
           function watch(nw) {
             if (!nw) return;
             nw.addEventListener('statechange', function () {

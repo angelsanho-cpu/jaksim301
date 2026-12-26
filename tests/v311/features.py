@@ -258,18 +258,23 @@ def main():
         ctx, pg = new_ctx(b, m)
         pg.goto(BASE, wait_until="load")
         pg.wait_for_timeout(1000)
-        check("첫 화면에 로그인 칸이 보인다", pg.is_visible(".auth-home"), pg.inner_text(".auth-home")[:60] if pg.query_selector(".auth-home") else "")
-        btns = pg.evaluate("() => [...document.querySelectorAll('.auth-home .ah-btns button')].map(b => b.innerText.trim())")
-        check("카카오 기본 · 이메일 보조 버튼", btns == ["카카오로 로그인", "이메일로 로그인"], btns)
-        st = pg.evaluate("""() => { const h = document.querySelector('.auth-home');
-          const small = [...h.querySelectorAll('*')].filter(e => e.childNodes.length === 1 && e.firstChild.nodeType === 3 && e.textContent.trim()).map(e => parseFloat(getComputedStyle(e).fontSize)).filter(x => x < 14);
-          return { ow: document.documentElement.scrollWidth - innerWidth, small, h: document.documentElement.scrollHeight }; }""")
-        check("로그인 칸 글씨 14px 이상 · 가로 넘침 0", not st["small"] and st["ow"] <= 0, st)
+        check("첫 화면 헤더에 「로그인」 버튼이 보인다", pg.is_visible(".topbar .top-auth") and pg.inner_text(".topbar .top-auth").strip() == "로그인", pg.inner_text(".topbar")[:60] if pg.query_selector(".topbar") else "")
+        st = pg.evaluate("""() => { const a = document.querySelector('.topbar .top-auth'); const h = document.querySelector('.topbar');
+          const r = a ? a.getBoundingClientRect() : null;
+          const small = [...h.querySelectorAll('*')].filter(e => e.childNodes.length === 1 && e.firstChild.nodeType === 3 && e.textContent.trim() && e.offsetParent).map(e => parseFloat(getComputedStyle(e).fontSize)).filter(x => x < 14);
+          return { ow: document.documentElement.scrollWidth - innerWidth, small, h: document.documentElement.scrollHeight,
+            top: r ? Math.round(r.top) : -1, bottom: r ? Math.round(r.bottom) : -1, bw: r ? Math.round(r.width) : 0, bh: r ? Math.round(r.height) : 0,
+            fs: a ? parseFloat(getComputedStyle(a).fontSize) : 0,
+            loginBtns: [...document.querySelectorAll('button,a')].filter(e => e.offsetParent && /^(로그인|계정)$/.test((e.innerText || '').trim())).length,
+            oldCard: !!document.querySelector('.auth-home') }; }""")
+        check("헤더 로그인 버튼 : 44px · 14px · 첫 화면 안 · 가로 넘침 0", st["bh"] >= 44 and st["bw"] >= 44 and st["bw"] <= 90 and st["fs"] >= 14 and 0 <= st["top"] and st["bottom"] <= 120 and st["small"] == [] and st["ow"] <= 0, st)
+        check("첫 화면 로그인 진입 버튼은 헤더 1개뿐 (큰 계정 로그인 카드 제거)", st["loginBtns"] == 1 and not st["oldCard"], st)
         check("첫 화면 길이 ≤ 2,290px", st["h"] <= 2290, st["h"])
-        pg.click('.auth-home [data-act="auth-open"][data-method="kakao"]')
+        pg.click('.topbar .top-auth')
         pg.wait_for_timeout(300)
         sh = pg.inner_text("#sheet")
         check("로그인 시트가 열린다 (계정 로그인)", "계정 로그인" in sh, sh[:60])
+        check("시트 : 카카오 기본 · 이메일 보조 버튼", pg.query_selector('#sheet [data-act="auth-kakao"]') is not None and pg.query_selector('#sheet [data-act="auth-email-tab"]') is not None)
         check("필수 동의 체크가 따로 있다", pg.query_selector('#sheet [data-act="auth-consent"][role="checkbox"]') is not None and "계정 정보 수집" in sh)
         check("동의 전에는 카카오 버튼 잠김", pg.get_attribute('#sheet [data-act="auth-kakao"]', "disabled") is not None)
         pg.click('#sheet [data-act="auth-consent"]')
@@ -300,7 +305,7 @@ def main():
         if pg.query_selector('[data-act="kakao-stay"]'):
             pg.click('[data-act="kakao-stay"]')
             pg.wait_for_timeout(300)
-        pg.click('.auth-home [data-act="auth-open"][data-method="kakao"]')
+        pg.click('.topbar .top-auth')
         pg.wait_for_timeout(300)
         sh = pg.inner_text("#sheet")
         check("인앱 : 카카오톡 안에서는 로그인이 안 된다는 안내", "카카오톡 안에서는 로그인" in sh, sh[:80])
@@ -318,8 +323,8 @@ def main():
         ctx, pg = new_ctx(b, m, sess=session())
         pg.goto(BASE, wait_until="load")
         pg.wait_for_timeout(1200)
-        check("로그인 상태 표시(이메일) · 내 계정 버튼", "parent@example.com" in pg.inner_text(".auth-home") and pg.query_selector('.auth-home [data-act="auth-account"]') is not None,
-              pg.inner_text(".auth-home")[:80])
+        check("로그인 상태 표시 · 헤더 버튼이 「계정」(내 계정)", pg.inner_text(".topbar .top-auth").strip() == "계정" and pg.query_selector('.topbar [data-act="auth-account"]') is not None,
+              pg.inner_text(".topbar")[:80])
         calls = m.called("jaksim_my_rooms")
         check("jaksim_my_rooms 를 부른다", len(calls) >= 1)
         check("로그인 세션은 Authorization: Bearer <사용자 JWT>", bool(calls) and calls[0][2] == "Bearer " + JWT1, calls[0][2] if calls else "")
@@ -471,7 +476,7 @@ def main():
         ctx, pg = new_ctx(b, m7, sess=session())
         pg.goto(BASE, wait_until="load")
         pg.wait_for_timeout(1000)
-        pg.click('.auth-home [data-act="auth-account"]')
+        pg.click('.topbar .top-auth')
         pg.wait_for_timeout(300)
         sh = pg.inner_text("#sheet")
         check("내 계정 시트 : 로그인·방식·목록", "parent@example.com" in sh and "카카오 로그인" in sh and "내 계정에 연결된 약속" in sh, sh[:90])
@@ -503,12 +508,12 @@ def main():
         ctx, pg = new_ctx(b, m8, sess=session())
         pg.goto(BASE, wait_until="load")
         pg.wait_for_timeout(1000)
-        pg.click('.auth-home [data-act="auth-account"]')
+        pg.click('.topbar .top-auth')
         pg.wait_for_timeout(250)
         pg.click('#sheet [data-act="auth-logout"]')
         pg.wait_for_timeout(600)
         check("로그아웃 : /auth/v1/logout 호출 · 세션 삭제", len(m8.called("auth:logout")) == 1 and pg.evaluate("() => localStorage.getItem('jaksim301:auth')") is None)
-        check("로그아웃 뒤 첫 화면은 로그인 버튼 그대로", pg.is_visible(".auth-home .ah-k"))
+        check("로그아웃 뒤 첫 화면은 로그인 버튼 그대로", pg.is_visible(".topbar .top-auth") and pg.inner_text(".topbar .top-auth").strip() == "로그인", pg.inner_text(".topbar")[:60])
         ctx.close()
 
         # ---------------- ⑦ auth/callback.html ----------------
@@ -564,10 +569,12 @@ def main():
         ctx, pg = new_ctx(b, mz2)
         pg.goto(BASE + "?tab=make", wait_until="load")
         pg.wait_for_timeout(900)
-        pg.click('.auth-home [data-act="auth-open"][data-method="email"]')
+        pg.click('.topbar .top-auth')
         pg.wait_for_timeout(300)
         pg.click('#sheet [data-act="auth-consent"]')
         pg.wait_for_timeout(200)
+        pg.click('#sheet [data-act="auth-email-tab"]')
+        pg.wait_for_timeout(250)
         st = pg.evaluate("""() => {
           const panel = document.querySelector('#sheet .sheet-panel');
           const small = [...panel.querySelectorAll('*')].filter(e => e.childNodes.length === 1 && e.firstChild.nodeType === 3 && e.textContent.trim()).map(e => parseFloat(getComputedStyle(e).fontSize)).filter(x => x < 14);
