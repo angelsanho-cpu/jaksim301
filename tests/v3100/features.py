@@ -69,7 +69,7 @@ def static_checks():
 
     print("[정적 · 버전]")
     version_checks(check, "3.10.0", 68, 56)
-    check("README v3.10.0 (이번 절 + 지난 절)", readme.startswith("# 작심삼공일 (jaksim301) — v3.10.")
+    check("README v3.10.0 (이번 절 + 지난 절)", readme.startswith("# 작심삼공일 (jaksim301) — v3.")
           and "## v3.10.0 — 데모 시드 정합" in readme and "## v3.9.9 — 보상 규칙 한 문장" in readme)
     check("구현 기록 docs/V3100_CHANGES.md", os.path.getsize(os.path.join(REPO, "docs", "V3100_CHANGES.md")) > 1000)
 

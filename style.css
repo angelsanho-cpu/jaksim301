@@ -3777,3 +3777,66 @@ html[data-theme="receipt"] .home-tabs .ht { font-family: var(--mono); }
 
 /* v3.10.6 : 사진 아래에 새긴 날짜 도장(stampCanvas)이 보이게 — 세로 사진을 4:3 칸에 넣으면 아래가 잘려 도장이 안 보였다.
    사진은 아래쪽 기준으로 맞추고, 「오늘의 사진」 이름표는 위로 옮겨 도장을 덮지 않게 한다 (폴드7 실기기 점검) */
+
+/* =========================================================================
+   v3.11 : 보호자 계정 로그인 (카카오 기본 · 이메일 보조) · 내 계정 · 연결 배너
+   ========================================================================= */
+.auth-home { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 6px; padding: 10px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.auth-home .ah-t { flex: 1 1 150px; min-width: 0; }
+.auth-home .ah-t b { display: flex; align-items: center; gap: 5px; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+.auth-home .ah-t span { display: block; margin-top: 2px; font-size: 14px; color: var(--ink-3); line-height: 1.4; word-break: keep-all; }
+.auth-home .ah-btns { display: flex; gap: 6px; flex: 1 1 100%; }
+.auth-home .ah-btns .cta, .auth-home .ah-btns .ghost { flex: 1 1 0; width: auto; height: 46px; min-height: 44px; margin-top: 0; padding: 0 8px; font-size: 14px; white-space: nowrap; }
+.auth-home .ah-acct { flex: 0 0 auto; width: auto; height: 44px; min-height: 44px; margin: 0; padding: 0 16px; display: inline-flex; font-size: 14px; }
+html[data-theme="receipt"] .auth-home { border-radius: 3px; border-style: dashed; background: transparent; }
+
+.auth-rooms { margin: 10px 0 14px; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.auth-rooms .ar-h { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); }
+.auth-rooms .ar-h b { color: var(--ink); }
+.auth-rooms .ar-h span { margin-left: auto; color: var(--ink-3); }
+.auth-rooms .ar-empty { margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: var(--ink-3); word-break: keep-all; }
+.auth-rooms .ar-open { width: 100%; min-height: 52px; margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: var(--chip); border: 1px solid var(--line); text-align: left; display: block; }
+.auth-rooms .ar-open b { display: block; font-size: 15px; font-weight: 700; color: var(--ink); }
+.auth-rooms .ar-open span { display: block; margin-top: 2px; font-size: 14px; color: var(--ink-3); }
+html[data-theme="receipt"] .auth-rooms, html[data-theme="receipt"] .auth-rooms .ar-open { border-radius: 2px; border-style: dashed; }
+
+.auth-band { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 10px; padding: 10px 12px; border-radius: 12px; background: rgba(49,130,246,0.14); border: 1px solid rgba(49,130,246,0.32); font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.45; }
+.auth-band span { display: inline-flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; }
+.auth-band .ic { flex: 0 0 auto; }
+.auth-band .ab-b { flex: 0 0 auto; min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 700; white-space: nowrap; }
+html[data-theme="receipt"] .auth-band { border-radius: 2px; border-style: dashed; background: transparent; color: var(--ink); }
+html[data-theme="receipt"] .auth-band .ab-b { border-radius: 2px; }
+
+.auth-note { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; padding: 9px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line-2); font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.auth-note > .ic { flex: 0 0 auto; }
+.auth-note > div { flex: 1 1 140px; min-width: 0; }
+.auth-note b { display: block; font-size: 14px; color: var(--ink); }
+.auth-note span { display: block; margin-top: 2px; font-size: 14px; color: var(--ink-3); word-break: keep-all; }
+.auth-note .gbtn.sm { flex: 0 0 auto; width: auto; height: 44px; min-height: 44px; margin: 0; padding: 0 12px; display: inline-flex; font-size: 14px; white-space: nowrap; }
+html[data-theme="receipt"] .auth-note { border-radius: 2px; border-style: dashed; background: transparent; }
+
+.sheet .auth-consent { margin-top: 6px; }
+.sheet .auth-consent a { color: var(--ink); text-decoration: underline; }
+.auth-inapp { padding: 12px 14px; margin: 6px 0 8px; border-radius: 14px; background: var(--card); border: 1px solid var(--line-2); font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.auth-inapp b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+.auth-inapp span { display: block; }
+.auth-inapp .cta { margin-top: 10px; }
+.auth-inapp .gbtn { margin-top: 8px; }
+.sheet .auth-email { margin-top: 4px; }
+.sheet .auth-email .field { margin-top: 14px; }
+.auth-msg { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--chip); border: 1px solid var(--line-2); font-size: 14px; line-height: 1.5; color: var(--ink); }
+html[data-theme="photo"] .auth-msg[role="alert"] { border-color: rgba(255,122,89,0.45); }
+
+.acct-kv { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 0; font-size: 14px; }
+.acct-kv + .acct-kv { border-top: 1px solid var(--line); }
+.acct-kv span { color: var(--ink-3); flex: 0 0 auto; }
+.acct-kv b { color: var(--ink); font-weight: 700; text-align: right; word-break: break-all; }
+.acct-h { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 6px; }
+.acct-h h3 { font-size: 15px; font-weight: 700; }
+.acct-h span { font-size: 14px; color: var(--ink-3); }
+.acct-room { width: 100%; min-height: 56px; margin-top: 8px; padding: 9px 12px; border-radius: 12px; background: var(--chip); border: 1px solid var(--line); text-align: left; display: block; }
+.acct-room b { display: block; font-size: 15px; font-weight: 700; color: var(--ink); }
+.acct-room span { display: block; margin-top: 2px; font-size: 14px; color: var(--ink-3); }
+.acct-btns { display: flex; gap: 8px; margin-top: 8px; }
+.acct-btns .gbtn { flex: 1 1 0; width: auto; margin-top: 0; }
+html[data-theme="receipt"] .acct-room { border-radius: 2px; border-style: dashed; }

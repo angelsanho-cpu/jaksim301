@@ -189,14 +189,14 @@
       "area": "보안",
       "title": "열쇠 없이 서버 읽기 금지",
       "file": "app.js",
-      "probe": "if (!token) { var et = new Error('token'); et.code = 'token'; throw et; }"
+      "probe": "if (!token && !Auth.isLoggedIn()) { var et = new Error('token'); et.code = 'token'; throw et; }"
     },
     {
       "id": "V33-028",
       "area": "보안",
       "title": "열쇠 없이 서버 쓰기 금지",
       "file": "app.js",
-      "probe": "      if (!token) return false;"
+      "probe": "      if (!token && !Auth.isLoggedIn()) return false;"
     },
     {
       "id": "V33-029",
@@ -437,7 +437,7 @@
       "probe": "개정 v3.3",
       "next": {
         "file": "privacy.html",
-        "probe": "개정 v3.7",
+        "probe": "개정 v3.11",
         "why": "버전은 v3.7 에서 올라감"
       }
     },
@@ -477,7 +477,7 @@
       "probe": "개정 v3.3",
       "next": {
         "file": "terms.html",
-        "probe": "개정 v3.7",
+        "probe": "개정 v3.11",
         "why": "버전은 v3.7 에서 올라감"
       }
     },

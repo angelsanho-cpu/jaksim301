@@ -1,4 +1,4 @@
-# 작심삼공일 (jaksim301) — v3.10.6
+# 작심삼공일 (jaksim301) — v3.11.0
 
 > 둘이 30일 동안 지키는 **보상 계약서** (부모·자녀부터 자녀→부모 역방향·성인 계약까지).
 > 도전자는 하루 5초 인증 → 30칸 보드가 채워지고, 30일 뒤 응원자가 보상을 건넵니다.
@@ -22,6 +22,22 @@
 - **올리기 전에** `python3 tests/run_all.py` — 32개 묶음(맞춤도 `chores/` 포함)이 모두 통과할 때만 main에 올려요(`--quick` 정적만 · `MOBILE=1` 모바일 1회전 포함).
 - main에 올라가면 GitHub Actions `test-all`이 같은 명령을 다시 돌려요. 라이브는 `live-daily`가 매일 10:17(KST)에 봐요(맞춤도 포함 16단계). 설치 패키지는 `tests/requirements.txt`.
 - 시간대는 서울로 고정, 새벽 실행용 시계는 `tests/kst_clock.py`.
+
+## v3.11.0 — 보호자 로그인(카카오 PKCE·이메일 보조) · 방 소유자 계정 연결·복구 (2026-12-26)
+
+> 산호 님 지시 「트레블콘솔 작심핑도 카카오로 로그인 넣자」 → 보호자(계약 만든 사람)만 로그인, **초대 링크로 쓰는 아이·부모·가족 증인은 가입 없음 그대로**.
+
+- **로그인** : 첫 화면 계정 로그인 칸(카카오 기본 · 이메일 보조) · 로그인 시트(필수 동의 체크 분리) · `auth/callback.html`(PKCE `?code=` 교환 · 같은 사이트 `/jaksim301/` 안 주소만 복귀) · `localStorage 'jaksim301:auth'` 세션 자동 갱신 · 로그아웃 · 카톡 인앱은 「브라우저로 열기」 안내.
+- **요청 헤더** : 로그인 세션이 있으면 모든 RPC 의 `Authorization: Bearer <사용자 JWT>` · 없으면 예전처럼 공개키 · 401 이면 refresh_token 으로 한 번 갱신해 재시도. `sw.js` 는 `/auth/` 캐시 우회.
+- **새 계약 = 로그인한 사람만 서버 등록** : `jaksim_create_room_owned(p_room, p_c, p_s, p_w, p_own, p_ops)` — 방 생성 + 소유자(멤버) 등록을 한 트랜잭션으로, `p_own`(만든 사람의 역할)을 `stored_role` 로 저장. 실패해도 익명 생성(`jaksim_create_room_v32`)으로 **폴백 없음**. 로그인 전 `?new=1` 초안은 이 기기에만 저장되고 「로그인하고 서버에 올리기」로 올린다.
+- **기존 계약 연결(claim)** : 방 화면(오늘 탭) 「이 방을 내 계정에 연결」 배너 → `jaksim_claim_room(p_room, p_token)` — 계약에 준 역할 토큰(도전자·응원자) 보유를 서버가 확인해 내 계정에 연결. 다른 계정이 연결한 계약이면 `already_owned` 안내. 해제는 `jaksim_leave_room`.
+- **로그인만으로 복구** : `jaksim_my_rooms()` → 홈 「진행 중인 약속」 칸의 계정 목록 · `?room=…` 만 열어도 서버 목록에서 열쇠를 채택해 연다. 새 기기에서도 로그인만으로 이어 보기.
+- **서버 역할 판정 확장** : `jaksim__role(p_base, p_token)` 시그니처 그대로 — ① 유효한 토큰이면 토큰 역할(현행 동일) ② 없거나 틀리면 로그인 사용자(`auth.uid()`)의 활성 멤버십 역할 ③ 없으면 null. 기존 RPC 본문은 바꾸지 않아도 소유자를 인식한다. anon 요청은 지금과 동일.
+- **DB (`supabase/jaksim301_v311_auth.sql`)** : `jaksim_room_members`(한 방에 활성 소유자 1명 유니크) · `jaksim__member_role` · 위 RPC 4개 · 소유자에게만 `jaksim_room` SELECT RLS(쓰기 정책 없음 · force RLS 금지 · anon 권한 그대로 차단) · `notify pgrst, 'reload schema'`. 백업/스모크/되돌리기 SQL 은 파일 맨 위 주석.
+- **회원탈퇴** : Edge Function `supabase/functions/jaksim-account-delete`(사용자 JWT 검증 → 내가 연결한 계약 삭제 또는 연결만 해제 → 카카오 unlink(시크릿 `KAKAO_ADMIN_KEY`) → `auth.users` 삭제) + 앱 2단 확인(계약 처리 선택 · 「탈퇴」 입력).
+- **약관·처리방침 v3.11** : 계정 정보(로그인 수단·이메일/카카오 회원번호·닉네임·프로필 사진·가입·로그인 시각·방 소유·연결 정보), 수탁자 Supabase Auth·Kakao Corp., 회원탈퇴 시 즉시 파기·계약 데이터 선택, 만 14세 미만 계정 불가, 초대 링크 사용자는 가입 없음 유지.
+- **적용 순서** : ① `supabase/jaksim301_v311_auth.sql` 실행 ② `supabase functions deploy jaksim-account-delete --no-verify-jwt --project-ref dvguhjohruxjlynysams` (시크릿 `KAKAO_ADMIN_KEY`) ③ main 머지·배포 ④ 라이브 확인.
+- **캐시** : `?v=75` · `jaksim301-v3110-75` · `VERSION: '3.11.0'` · `sw.js?v=75`.
 
 ## v3.10.6 — 알림 시각 칩 강조 (2026-12-23)
 
