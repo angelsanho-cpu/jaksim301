@@ -681,9 +681,9 @@
   {
    "id": "V32-094",
    "area": "동기화",
-   "title": "v3.2 방 생성 실패 시 기존 생성으로 폴백",
+   "title": "방 생성 실패 시 익명 생성으로 폴백하지 않는다(v3.11 부터 로그인 생성만)",
    "file": "app.js",
-   "probe": "res = await Cloud.create(id, tokens, ops);"
+   "probe": "var res = await Cloud.createOwned(id, tokens, creator, ops);"
   },
   {
    "id": "V32-095",
@@ -1141,14 +1141,14 @@
    "area": "문서",
    "title": "개인정보처리방침 v3.2(증인·확인·편지·IP 해시)",
    "file": "privacy.html",
-   "probe": "시행일 2026년 12월 5일 · 개정 v3."
+   "probe": "시행일 2026년 12월 26일 · 개정 v3."
   },
   {
    "id": "V32-159",
    "area": "문서",
    "title": "이용약관 v3.2(증인·확인 도장·편지)",
    "file": "terms.html",
-   "probe": "시행일 2026년 12월 5일 · 개정 v3."
+   "probe": "시행일 2026년 12월 26일 · 개정 v3."
   },
   {
    "id": "V32-160",

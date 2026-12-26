@@ -76,7 +76,11 @@ def static_scan():
     sql33 = read_opt("supabase/jaksim301_v33_update.sql")
     sql34 = read_opt("supabase/jaksim301_v34_update.sql")
     sql35 = read_opt("supabase/jaksim301_v35_update.sql")
+    sql311 = read_opt("supabase/jaksim301_v311_auth.sql")
     fnpush = read_opt("supabase/functions/jaksim-push/index.ts")
+    fnacct = read_opt("supabase/functions/jaksim-account-delete/index.ts")
+    cbhtml = read_opt("auth/callback.html")
+    cbjs = read_opt("auth/callback.js")
 
     # 0. 문법 — 깨진 파일이 배포되지 않게
     try:
@@ -94,7 +98,8 @@ def static_scan():
         import pglast
         for name in ["jaksim301_v24_secure.sql", "jaksim301_v30_update.sql",
                      "jaksim301_v31_update.sql", "jaksim301_v32_update.sql",
-                     "jaksim301_v33_update.sql", "jaksim301_v34_update.sql", "jaksim301_v35_update.sql"]:
+                     "jaksim301_v33_update.sql", "jaksim301_v34_update.sql", "jaksim301_v35_update.sql",
+                     "jaksim301_v311_auth.sql"]:
             src = read_opt("supabase/" + name)
             if not src:
                 continue
@@ -225,6 +230,42 @@ def static_scan():
     check("v3.5: 인쇄물은 흰 바탕 검정 글자", "#printArea .cert-sheet" in css and "body.printing #printArea" in css, file="style.css")
     check("v3.5: 낮 테마 날짜 배지 대비 보정", '[data-day="1"] .mcell.skip' in css and '[data-day="1"] .mcell .num' in css, file="style.css")
     check("v3.5+: 개인정보처리방침·약관 개정 표시", bool(re.search(r"개정 v3\.(?:[5-9]|1\d)", privacy)) and bool(re.search(r"개정 v3\.(?:[5-9]|1\d)", terms)), file="privacy.html")
+
+    # 7-d. v3.11 (보호자 로그인 · 소유자 RLS)
+    check("v3.11 SQL: 회원 연결 표는 RLS 켜고 anon·authenticated 권한 회수",
+          "jaksim_room_members enable row level security" in sql311 and
+          "revoke all on public.jaksim_room_members from public, anon, authenticated" in sql311, file="jaksim301_v311_auth.sql")
+    check("v3.11 SQL: 멤버십 함수는 authenticated 에게만",
+          "revoke all on function public.jaksim__member_role(text) from public, anon" in sql311 and
+          "grant execute on function public.jaksim__member_role(text) to authenticated" in sql311, file="jaksim301_v311_auth.sql")
+    check("v3.11 SQL: 새 RPC 는 anon 에게 열지 않는다",
+          all(("revoke all on function public.%s" % f) in sql311 for f in
+              ("jaksim_create_room_owned(text, text, text, text, text, jsonb)", "jaksim_claim_room(text, text)",
+               "jaksim_my_rooms()", "jaksim_leave_room(text)")) and
+          sql311.count("to authenticated;") >= 4, file="jaksim301_v311_auth.sql")
+    check("v3.11 SQL: force row level security 를 쓰지 않는다", "force row level security" not in sql311.lower().split("■")[0], file="jaksim301_v311_auth.sql")
+    check("v3.11 SQL: 소유자에게만 SELECT 정책 · anon 은 그대로 차단",
+          "create policy jaksim_room_owner_read on public.jaksim_room" in sql311 and
+          "grant select on public.jaksim_room to authenticated" in sql311 and
+          "revoke all on table public.jaksim_room from anon, authenticated" in sql, file="jaksim301_v311_auth.sql")
+    check("v3.11 SQL: 토큰이 먼저, 없거나 틀리면 로그인 멤버십",
+          "public.jaksim__member_role(p_base)" in sql311 and "if v_m is not null then" in sql311, file="jaksim301_v311_auth.sql")
+    check("v3.11 SQL: 새 함수 권한 확인 · 스키마 다시 읽기", "notify pgrst, 'reload schema'" in sql311 and
+          "jaksim_witness" in sql311, file="jaksim301_v311_auth.sql")
+    check("v3.11: 로그인 콜백은 인라인 스크립트 없이 callback.js 만",
+          bool(cbhtml) and "script-src 'self'" in cbhtml and "callback.js" in cbhtml and
+          not re.findall(r"<script(?![^>]*\bsrc=)[^>]*>", cbhtml), file="auth/callback.html")
+    check("v3.11: 콜백은 PKCE 교환 · 같은 사이트(/jaksim301/) 안 주소로만 복귀",
+          "grant_type=pkce" in cbjs and "auth_code" in cbjs and "code_verifier" in cbjs and
+          "indexOf(BASE) !== 0" in cbjs and "indexOf('//') === 0" in cbjs, file="auth/callback.js")
+    check("v3.11: 앱은 로그인 세션을 사용자 JWT 로만 싣는다(공개키와 분리)",
+          "jaksim301:auth" in js and "function authBearer()" in js and "Auth.token()" in js and "Auth.isLoggedIn()" in js, file="app.js")
+    check("v3.11: 회원탈퇴 함수는 사용자 JWT 를 먼저 검증한다",
+          "/auth/v1/user" in fnacct and "invalid_token" in fnacct and "admin/users/" in fnacct, file="jaksim-account-delete/index.ts")
+    check("v3.11: 카카오 Admin 키는 함수 시크릿으로만", "KAKAO_ADMIN_KEY" not in js + cbjs + cbhtml + html and "KAKAO_ADMIN_KEY" in fnacct, file="jaksim-account-delete/index.ts")
+    check("v3.11: 처리방침에 계정 정보·카카오·회원탈퇴",
+          "v3.11" in privacy and "카카오" in privacy and "회원탈퇴" in privacy and "Supabase Auth" in privacy, file="privacy.html")
+    check("v3.11: 약관에 계정 로그인·회원탈퇴 조항", "v3.11" in terms and "계정 로그인" in terms and "회원탈퇴" in terms and "만 14세" in terms, file="terms.html")
 
     # 8. 문서
     check("개인정보처리방침 v3.2+·서울 리전·IP 해시·증인", bool(re.search(r"개정 v3\.(?:[2-9]|1\d)", privacy)) and "ap-northeast-2" in privacy and "해시" in privacy and "가족 증인" in privacy, file="privacy.html")

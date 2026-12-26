@@ -81,7 +81,7 @@
    "probe": "개정 v3.5",
    "next": {
     "file": "privacy.html",
-    "probe": "개정 v3.7",
+    "probe": "개정 v3.11",
     "why": "버전은 v3.7 에서 올라감"
    }
   },
@@ -92,7 +92,7 @@
    "probe": "개정 v3.5",
    "next": {
     "file": "terms.html",
-    "probe": "개정 v3.7",
+    "probe": "개정 v3.11",
     "why": "버전은 v3.7 에서 올라감"
    }
   },

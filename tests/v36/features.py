@@ -131,7 +131,7 @@ def main():
           and "자주 묻는 질문" in jsrc)
     check("CSS: 보드 확대 · FAQ · 해금 카드", "v3.6" in css and ".board-card {" in css
           and ".uc-cells" in css and ".faq > details.faq-acc" in css)
-    check("개인정보처리방침: 보상 티켓 이름 (돈 아님)", "보상 티켓 이름" in priv and re.search(r"개정 v3\.[6-9]", priv)
+    check("개인정보처리방침: 보상 티켓 이름 (돈 아님)", "보상 티켓 이름" in priv and re.search(r"개정 v3\.(?:[6-9]|1\d)", priv)
 
           and "카드·결제 정보는 받지 않습니다" in priv)
     check("alert/confirm/prompt 창 0", not re.search(r"(^|[^.\w])(confirm|alert|prompt)\(", jsrc),
