@@ -2,11 +2,12 @@
 
 라이브 사이트(GitHub Pages) + 실서버(Supabase)를 사람 순서 그대로 한 바퀴 돈다.
   1) 첫 화면 · 데모 방 : 스크립트 오류 0, 가로 넘침 0, 파일 번호(app.js?v=)와 캐시 이름 짝
-  2) 부모 폰이 계약서 생성 → 아이 링크
-  3) 아이 폰이 링크로 입장 → 서명 → 사진 인증
-  4) 부모 화면에 인증 반영 → 서명 → 확인 도장
-  5) 아이 폰에 확인 도장 표시
-  6) 시험 방 삭제 (실패·중단돼도 마지막에 반드시 삭제 시도) → 삭제 뒤 다시 열 수 없음 확인
+  2) 우리 집안일 맞춤도
+  3) 새 계약서 로그인 게이트 (v3.11.0 부터 서버 방 생성은 로그인한 사람만):
+     「로그인하고 서버에 올려요」 화면 · 링크 안 나옴 · 서버 방 생성 요청 없음 · 로그인 시트(카카오·이메일)
+  4) 실서버 응답 : 없는 방·가짜 열쇠 읽기를 서버가 거절하는지 (서버에 아무것도 쓰지 않음)
+  로그인 뒤 전체 루프(계약서 → 아이 서명·사진 → 확인 도장 → 시험 방 삭제)는 테스트 계정·CI 시크릿이
+  준비되면 별도 점검으로 분리한다 (v3.11 이전 루프는 로그인 없이 방을 만들어 .link-box 타임아웃으로 실패했음).
 결과는 한국어로 출력하고, 하나라도 실패하면 종료 코드 1 (GitHub 가 실패 메일을 보낸다).
 키는 코드에 없다 — 앱이 원래 쓰는 공개 anon 키를 앱이 직접 쓴다.
 
@@ -64,9 +65,8 @@ def main():
     check("index.html 의 app.js 번호 2곳이 같음", len(v) >= 2 and len(set(v)) == 1, v)
     check("sw.js 캐시 번호 = app.js 번호", bool(v and cache) and cache.group(1) == v[0], (v[:1], cache and cache.group(0)))
 
-    room, tok = "", {}
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        b = p.chromium.launch(**({"executable_path": os.environ["PW_CHROMIUM"]} if os.environ.get("PW_CHROMIUM") else {}))
 
         def phone(w=390, h=844):
             c = b.new_context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True,
@@ -97,69 +97,38 @@ def main():
                   (ch_ok, ch.evaluate(LAYOUT_JS), ch.errs[:2]))
             ch.context.close()
 
-            print("[3] 부모 폰 : 계약서 생성")
+            print("[3] 새 계약서 : 로그인 게이트 (v3.11 부터 서버 방 생성은 로그인한 사람만)")
             mom = phone()
+            mom.reqs = []
+            mom.on("request", lambda r: mom.reqs.append(r.url) if "supabase.co" in r.url else None)
             mom.goto(LIVE + "?new=1&theme=photo", wait_until="networkidle")
             mom.click('button[data-act="startday"][data-start="0"]', timeout=5000)
             mom.click('button[data-act="consent-toggle"]')
             mom.fill("#nameChallenger", "점검아이"); mom.fill("#nameSponsor", "점검부모")
-            mom.click('button[data-act="create-nosig"]')
-            mom.wait_for_selector(".link-box", timeout=30000)
-            link = mom.inner_text(".link-box").strip()
-            m = re.search(r"room=([\w-]+)", link)
-            room = m.group(1) if m else ""
-            check("실서버에 방 생성 · 아이 링크 받음", bool(room) and "#k=" in link, link[:60])
-            tok = mom.evaluate("(r) => JSON.parse(localStorage.getItem('jaksim301:tk:' + r) || '{}')", room) if room else {}
-            mom.click('button[data-act="enter-room"]'); mom.wait_for_timeout(1500)
+            mom.click('button[data-act="create-nosig"]'); mom.wait_for_timeout(2500)
+            t = txt(mom)
+            check("로그인 전 : 「로그인하고 서버에 올려요」 화면", "로그인하고 서버에 올려요" in t, t[:120])
+            check("로그인 전 : 링크(.link-box) 안 나옴", mom.query_selector(".link-box") is None)
+            created = [u for u in mom.reqs if "/rpc/jaksim_create" in u]
+            check("로그인 전 : 서버에 방 생성 요청 없음", not created, created[:2])
+            mom.click('button[data-act="auth-open"]', timeout=5000); mom.wait_for_timeout(1200)
+            sheet = mom.evaluate("() => { const s = document.querySelector('#sheet:not([hidden])'); return s ? s.innerText : ''; }")
+            check("로그인 시트 : 카카오 · 이메일 버튼", "카카오로 로그인" in sheet and "이메일로 로그인" in sheet, sheet[:120])
+            mom.screenshot(path=os.path.join(OUT, "login-gate.png"))
+            mom.evaluate(CLOSE_JS)
+            check("새 계약서 · 로그인 시트 : 스크립트 오류 0", not mom.errs, mom.errs[:2])
 
-            print("[4] 아이 폰 : 입장 → 서명 → 사진 인증")
-            kid = phone()
-            kid.goto(link, wait_until="networkidle"); kid.wait_for_timeout(1500)
-            check("아이 화면으로 입장 · 주소창 열쇠 지움", "점검아이의 화면" in txt(kid) and "#k=" not in kid.url, kid.url[-40:])
-            kid.click('button[data-act="check"]'); kid.wait_for_timeout(500)
-            kid.set_input_files("#photoInput", IMG); kid.wait_for_timeout(1200)
-            kid.click("#submitCheck"); kid.wait_for_timeout(1500)
-            if kid.evaluate(SIGN_JS): kid.wait_for_timeout(2500)
-            kid.evaluate(CLOSE_JS); kid.wait_for_timeout(300)
-            check("아이 : 오늘 인증 완료", "오늘 인증 완료" in txt(kid), txt(kid)[:120])
-            kid.screenshot(path=os.path.join(OUT, "kid.png"))
-
-            print("[5] 부모 폰 : 인증 반영 → 확인 도장")
-            ok = False
-            for _ in range(10):
-                mom.reload(wait_until="networkidle"); mom.wait_for_timeout(1500)
-                if "오늘 인증 완료" in txt(mom): ok = True; break
-            check("부모 화면에 아이 인증 반영", ok, txt(mom)[:120])
-            ap = mom.query_selector('button[data-act="approve"]')
-            if ap:
-                ap.click(); mom.wait_for_timeout(1200)
-                if mom.evaluate(SIGN_JS): mom.wait_for_timeout(2500)
-            mom.wait_for_timeout(1500)
-            check("부모 : 확인 도장 찍힘", bool(ap) and "확인했어요" in txt(mom), txt(mom)[:120])
-            mom.screenshot(path=os.path.join(OUT, "mom.png"))
-
-            print("[6] 아이 폰 : 확인 도장 표시")
-            seen = False
-            for _ in range(10):
-                kid.reload(wait_until="networkidle"); kid.wait_for_timeout(1500)
-                kid.evaluate(CLOSE_JS)
-                if kid.query_selector(".confirm-badge"): seen = True; break
-            check("아이 폰에 확인 도장 보임", seen)
-            check("부모 · 아이 : 스크립트 오류 0", not mom.errs and not kid.errs, (mom.errs + kid.errs)[:2])
-        except Exception as e:  # 중간에 막혀도 아래에서 방은 지운다
+            print("[4] 실서버 응답 (쓰기 없음)")
+            # 없는 방·가짜 열쇠로 읽기 → 서버가 거절(token/denied/not_found)하면 서버·RPC 가 살아 있는 것
+            sv = phone()
+            sv.goto(LIVE + "?room=demo301", wait_until="networkidle")
+            res = sv.evaluate("async () => { try { const v = await window.__jaksim.Cloud.pull('zzzzzzzzzzzzz', 'x'.repeat(24)); return 'OK ' + JSON.stringify(v).slice(0, 80); } catch (e) { return 'ERR ' + (e.code || '') + ' ' + (e.message || ''); } }")
+            check("실서버 : 가짜 열쇠는 거절 (서버 응답 정상)", bool(re.match(r"ERR (token|denied|not_found)", res)), res)
+            check("실서버 확인 : 스크립트 오류 0", not sv.errs, sv.errs[:2])
+            # 로그인 뒤 전체 루프(계약서 → 아이 서명·사진 → 확인 도장 → 방 삭제)는 테스트 계정·CI 시크릿이 생기면 별도 점검으로 분리한다
+        except Exception as e:
             check("흐름 중단 없음", False, repr(e)[:200])
         finally:
-            print("[7] 시험 방 삭제")
-            if room and tok.get("sponsor"):
-                x = phone()
-                x.goto(LIVE + "privacy.html", wait_until="load")  # 같은 출처에서 앱 함수를 쓰려면 앱을 연다
-                x.goto(LIVE + "?room=demo301", wait_until="networkidle")
-                res = x.evaluate("async ([r, t]) => await window.__jaksim.Cloud.deleteRoom(r, t)", [room, tok["sponsor"]])
-                check("시험 방 삭제", bool(res and res.get("ok")), res)
-                gone = x.evaluate("async ([r, t]) => { try { const v = await window.__jaksim.Cloud.pull(r, t); return JSON.stringify(v).slice(0, 120); } catch (e) { return 'ERR ' + (e.code || e.message); } }", [room, tok["challenger"]])
-                check("삭제 뒤 아이 열쇠로 다시 열리지 않음", "ops" not in gone or "ERR" in gone or '"ops":[]' in gone or "not_found" in gone, gone)
-            elif room:
-                check("시험 방 삭제", False, "부모 열쇠를 못 찾음 — 방 " + room + " 을 손으로 지워 주세요")
             b.close()
 
     bad = [r for r in R if not r[1]]
