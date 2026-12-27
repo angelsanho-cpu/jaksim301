@@ -95,7 +95,10 @@ def main():
         import datetime as _dt
         _k = _dt.datetime.utcnow() + _dt.timedelta(hours=9)
         _sun = (_k - _dt.timedelta(days=(_k.weekday() + 1) % 7)).replace(hour=12, minute=0, second=0, microsecond=0) - _dt.timedelta(hours=9)
-        wpg = ctx.new_page()
+        # 2026-12-27 : Playwright 시계는 컨텍스트 단위라 같은 ctx 에서 wpg 시계를 바꾸면 pg 의 고정 시계(12/6)까지 덮어썼다
+        # → 일요일이 지날수록 데모 방(11/24 시작)이 30일을 넘겨 over 가 되고 배지 안내·나무 목표·guide 가 사라졌다. 별도 컨텍스트에서 연다.
+        wctx = b.new_context(viewport={"width": 360, "height": 800})
+        wpg = wctx.new_page()
         wpg.route("**/dvguhjohruxjlynysams.supabase.co/**", lambda r: r.abort())
         wpg.clock.set_system_time(_sun.strftime("%Y-%m-%dT%H:%M:%SZ"))
         wpg.goto(BASE + "?room=demo301&role=challenger", wait_until="load")
@@ -106,7 +109,7 @@ def main():
           return {w: Math.round(r.width), h: Math.round(r.height), ws: getComputedStyle(s).whiteSpace, txt: s.textContent};
         }""")
         check("이번 주 금액이 한 줄 (50,000원)", nw and nw["ws"] == "nowrap" and nw["h"] <= 20, nw)
-        wpg.close()
+        wctx.close()
         tip = pg.inner_text(".ms-tip") if pg.query_selector(".ms-tip") else ""
         check("배지 안내 '15일 인증 배지까지'", "인증 배지까지" in tip, tip)
         goal = pg.inner_text(".grow-goals") if pg.query_selector(".grow-goals") else ""
