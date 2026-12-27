@@ -26,7 +26,7 @@
    PICTURE: 시작은 기울어진 '결과 예시' 메모, 질문은 한 장씩 넘기는 카드, 결과는 커플 유형 메모
    COLOUR: 흰 타일, A 코발트 · B 코랄, 레몬 자석 하나. 밤에는 짙은 남색 타일
    TYPE: Jua 제목(손글씨 메모 느낌) + Gothic A1 본문. LAYOUT: 한 열 560px, 화면마다 한 가지 일 */
-/* v3.1 실기기 수정: iOS 17.3 이하 사파리는 light-dark()를 읽지 못해 색 변수가 통째로 비었다.
+/* v3.1 실기기 수정: iOS 17.3 이하 사파리는 최신 CSS 색 함수를 읽지 못해 색 변수가 통째로 비었다.
    같은 값을 명시적 변수 + prefers-color-scheme으로 적는다(data-theme가 있으면 그쪽이 우선). */
 :root{color-scheme:light dark;--bg:#f7f7f3;--tile:#e6e7e1;--ink:#17181c;--mut:#4a4f59;--line:#dfe1e6;--card:#ffffff;--a:#2346c8;--b:#d9472f;--aS:#e8edfc;--bS:#fde9e5;--lem:#ffd60a;--lemInk:#1b1a12;--onAB:#ffffff}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11141d;--tile:#1c2130;--ink:#eef0f6;--mut:#bcc1cc;--line:#2c3243;--card:#1a1f2c;--a:#8aa3ff;--b:#ff8f7c;--aS:#222b4b;--bS:#40241f;--onAB:#10131b}}
@@ -115,6 +115,41 @@ label.pick input{width:22px;height:22px;flex:none;accent-color:var(--a)}
 .teaser{display:flex;width:100%;align-items:center;gap:10px;min-height:52px;margin:-8px 0 8px;padding:10px 14px;border-radius:14px;border:2px dashed var(--lem);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer;line-height:1.45}
 .teaser i{margin-left:auto;font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--lem);color:var(--lemInk)}
 .txtbtn{display:block;margin:10px auto 0;min-height:44px;padding:0 12px;border:0;background:none;color:var(--a);font:inherit;font-size:15px;font-weight:700;text-decoration:underline;cursor:pointer}
+/* v4: 케미 별명 · MBTI 성향 참고 · 보이지 않는 일 격차 · 평화 협정 카드 · 1초 재대결 */
+.chemiEmoji{font-size:32px;line-height:1;display:block;margin:8px 0 2px}
+.chemiName{font-family:Jua,sans-serif;font-size:clamp(27px,7.8vw,36px);line-height:1.15;margin:2px 0 8px;text-wrap:balance}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.chips span{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--bg);color:var(--mut)}
+.chips span b{color:var(--ink)}
+.mgrid{display:grid;gap:8px;margin-top:10px}
+.mgroup{background:var(--bg);border-radius:12px;padding:10px 12px}
+.mgroup>b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:19px;margin-bottom:4px}
+.mrow{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;align-items:center;margin:6px 0}
+.mlab{font-size:13px;font-weight:700;color:var(--mut);line-height:1.3}
+.mtog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.mtog button{min-height:48px;padding:4px 6px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;line-height:1.2;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.mtog button b{font-size:17px}
+.mtog button[aria-pressed=true]{border-color:var(--a);background:var(--aS);color:var(--a)}
+.mbtiPair{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:8px 0 4px;font-family:Jua,sans-serif;font-size:clamp(22px,6.5vw,28px)}
+.mbtiPair b{font-weight:400}
+.mbtiList{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px;font-size:15px;line-height:1.55}
+.mbtiList li{background:var(--bg);border-radius:12px;padding:10px 12px}
+.mbtiList li b{display:block;font-size:13px;color:var(--a);letter-spacing:.02em}
+.mbtiList li span{display:block;color:var(--mut)}
+.mcross{margin:8px 0 0;font-weight:700;line-height:1.55}
+.linky{display:inline;min-height:0;padding:0 2px;border:0;background:none;color:var(--a);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.gapbox{background:var(--bg);border-radius:12px;padding:10px 4px 8px;margin:10px 0 2px}
+.gapbox b{font-size:clamp(20px,5.6vw,26px)}
+.gapbox small{font-size:11px;font-weight:400;color:var(--mut)}
+.gapwitty{font-family:Jua,sans-serif;font-size:clamp(20px,5.8vw,25px);line-height:1.25;margin:6px 0 0;text-align:center;color:var(--ink)}
+.gbasis{margin:12px 0 0;font-size:13.5px;line-height:1.6;color:var(--mut)}
+.gbasis summary{cursor:pointer;font-weight:700;color:var(--mut);min-height:32px}
+.gbasis p{margin:6px 0 0}
+.peaceCv{display:block;width:100%;height:auto;border-radius:12px;margin:10px 0 12px;background:#f2f3ee}
+.cmpTxt{font-weight:900;font-size:17px;line-height:1.5;margin:8px 0 4px}
+.btn[disabled],a.btn[disabled]{opacity:.45;pointer-events:none}
+.miniNote{font-size:13px;color:var(--mut);margin:8px 0 0;text-align:center}
+@media (max-width:360px){.mrow{grid-template-columns:52px minmax(0,1fr)}.mtog button{font-size:13px;gap:3px}.mtog button b{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.slide{animation:none}.prog i,.toast{transition:none}.tilt,.tilt2{transform:none}}
 </style></head><body>
 <main id="app"><h1>우리 집안일 맞춤도</h1><p class="mut">불러오는 중…</p></main>
@@ -140,9 +175,16 @@ const JAK = 'https://angelsanho-cpu.github.io/jaksim301/';
 const jakUrl = (ref, goal) => JAK + '?new=1&adult=1&ref=' + ref + (goal ? '&goal=' + encodeURIComponent(String(goal).slice(0, 20)) : '');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ls = { get(k) { try { return localStorage.getItem('chores.v3.' + k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem('chores.v3.' + k, v) } catch (e) {} } };
+/* v4: 재대결 비교 기록은 v3 초안 키와 분리된 별도 키에 둔다 */
+const ls4 = { get(k) { try { return localStorage.getItem('chores.v4.' + k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem('chores.v4.' + k, v) } catch (e) {} } };
 const valid = c => typeof c === 'string' && c.length === N && /^[0-4]+$/.test(c);
+const MBTI_ROWS = [['에너지', 'E', '외향', 'I', '내향'], ['인식', 'S', '현실', 'N', '아이디어'], ['판단', 'T', '해결', 'F', '마음'], ['생활', 'J', '계획', 'P', '즉흥']];
+const mbtiOk = s => typeof s === 'string' && /^[EI][SN][TF][JP]$/.test(s);
+const answerHash = (code, mbti) => 't3-' + code + (mbti ? '~' + mbti : '');
+const resultHash = (a, b, ma, mb) => 'r3-' + a + '-' + b + ((ma || mb) ? '~' + (ma || '0') + '.' + (mb || '0') : '');
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-let ans = [], cur = 0, flow = null, busy = false;
+let ans = [], cur = 0, flow = null, busy = false, mbtiCtx = null; 
+let mbtiPick = [null, null, null, null];
 
 function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 1800); }
 function copy(text, input) {
@@ -151,8 +193,9 @@ function copy(text, input) {
 }
 function parse() {
   const h = location.hash.slice(1); let m;
-  if ((m = h.match(/^t3-([0-4]+)$/)) && valid(m[1])) return { mode: 'answer', a: m[1] };
-  if ((m = h.match(/^r3-([0-4]+)-([0-4]+)$/)) && valid(m[1]) && valid(m[2])) return { mode: 'result', a: m[1], b: m[2] };
+  /* v4: 해시 끝에 선택 MBTI를 ~ESTJ(답 링크) · ~ESTJ.ISTP(결과 링크, 없는 쪽은 0)로 붙인다. 구버전 해시는 그대로 읽는다 */
+  if ((m = h.match(/^t3-([0-4]+)(?:~([EI][SN][TF][JP]))?$/)) && valid(m[1])) return { mode: 'answer', a: m[1], mbti: m[2] || '' };
+  if ((m = h.match(/^r3-([0-4]+)-([0-4]+)(?:~([EI][SN][TF][JP]|0)\.([EI][SN][TF][JP]|0))?$/)) && valid(m[1]) && valid(m[2])) return { mode: 'result', a: m[1], b: m[2], ma: m[3] && m[3] !== '0' ? m[3] : '', mb: m[4] && m[4] !== '0' ? m[4] : '' };
   /* v3 : 문항이 25 → 16개로 줄었다. 예전 t2-/r2- 링크는 숫자만 보고 결과를 지어내지 않고 안내로 받는다 */
   if (/^t2-[0-4]{25}$/.test(h)) return { mode: 'legacy', old: 'answer' };
   if (/^r2-[0-4]{25}-[0-4]{25}$/.test(h)) return { mode: 'legacy', old: 'result' };
@@ -265,6 +308,223 @@ function calc(a, b) {
   r.pb = persona(r.ownB, inv(r.invB), inv(vB), r.nb ? r.hb / r.nb : 0, inv(r.aSaysA));
   return r;
 }
+
+/* ---------- v4: 보이지 않는 일 체감 격차 ---------- */
+/* 참고 추정치: 하루·주 어림을 한 달(30일·4.3주) 기준 분으로 환산한 값 */
+const INV_MIN = { '오늘 뭐 먹을지 정하기': 360, '생필품 떨어지기 전에 알아차리기': 130, '양가 경조사·선물 챙기기': 60, '"그거 했어?" 확인하기': 120 };
+const INV_BASIS = '오늘 뭐 먹을지 정하기 하루 12분(월 360분) · 생필품 떨어지기 전에 알아차리기 주 30분(월 130분) · 양가 경조사·선물 챙기기 월 60분 · "그거 했어?" 확인하기 하루 4분(월 120분) — 합치면 월 670분(약 11.2시간). 집집마다 다를 수 있는 어림값이에요.';
+function invisGap(a, b) {
+  let gapMin = 0, comparable = 0, aOnly = 0, bOnly = 0; const items = [];
+  for (let i = 0; i < N; i++) {
+    if (ITEMS[i].g !== '보이지 않는 일') continue;
+    const da = +a[i], db = +b[i], xa = OWN_A[da], xb = OWN_B[db];
+    if (da === 0 && db !== 2) aOnly++;
+    if (db === 0 && da !== 2) bOnly++;
+    if ((xa in VAL) && (xb in VAL)) {
+      const aView = VAL[xa], bViewA = VAL[xb];
+      const share = Math.abs(aView - bViewA);
+      const m = INV_MIN[ITEMS[i].t] || 0, mins = Math.round(share * m);
+      comparable++; gapMin += mins;
+      if (mins) items.push({ i, t: ITEMS[i].t, share, mins });
+    }
+  }
+  return { gapMin: Math.round(gapMin), hours: gapMin / 60, comparable, aOnly, bOnly, items };
+}
+function gapHText(h) {
+  if (h < 1) return Math.round(h * 60) + '분';
+  if (h < 3) return (Math.round(h * 10) / 10).toString().replace(/\.0$/, '') + '시간';
+  return Math.round(h) + '시간';
+}
+function gapWitty(h) {
+  const t = gapHText(h);
+  if (h < 0.5) return '보이지 않는 일 체감 차이는 거의 없어요. 머릿속까지 반반인 집!';
+  if (h < 2) return `한 달에 약 ${t} 차이 → 커피 한 잔 값도 안 돼요`;
+  if (h < 5) return `한 달에 약 ${t} 차이 → 커피 2잔이면 퉁 칠 수 있어요`;
+  if (h < 8) return `한 달에 약 ${t} 차이 → 커피 4잔으론 안 끝나요`;
+  return `한 달에 약 ${t} 차이 → 커피 2잔으론 안 끝나요`;
+}
+function invSkew(a, b) {
+  let s = 0, n = 0;
+  for (let i = 0; i < N; i++) {
+    if (ITEMS[i].g !== '보이지 않는 일') continue;
+    const xa = OWN_A[+a[i]], xb = OWN_B[+b[i]];
+    if ((xa in VAL) && (xb in VAL)) { s += (VAL[xa] + VAL[xb]) / 2; n++; }
+  }
+  return n ? Math.round(Math.abs(s / n - .5) * 200) : 0;
+}
+
+/* ---------- v4: 케미 유형 별명 4종 (일치율 × 편중도) ---------- */
+const CHEMI = {
+  team: { emoji: '🧲', name: '찰떡 동업자형', desc: '잘 나뉘어 있어요. 둘이 같은 지도를 보고, 맡은 일도 머릿속 챙김도 고르게 나뉜 집이에요.', pact: '이번 주에도 고마운 일 한 가지씩 말로 하기' },
+  swallow: { emoji: '🧺', name: '한쪽이 조용히 삼키는 중', desc: '둘 다 "보이지 않는 일은 한쪽이 더 한다"고 봐요. 보이고 있는데 말이 안 나와서 그대로 쌓이는 중이에요.', pact: '머리로 챙기는 일 목록, 이번 주에 같이 적어 보기' },
+  belief: { emoji: '⚖️', name: '서로 내가 더 한다고 믿는형', desc: '둘 다 자기 몫을 크게 기억해요. 누가 맞다기보다 서로의 기억이 다르다는 걸 보여 주는 결과예요.', pact: '이번 주에 한 일 세 가지만 서로 말해 보기' },
+  nunchi: { emoji: '👀', name: '말없이 눈치게임형', desc: '"그건 상대가 하지" 하고 넘긴 일이 있어요. 알아채고도 먼저 말하는 사람이 지는 게임이 되기 쉬워요.', pact: '애매한 일 하나만 골라 주인 정하기' }
+};
+function chemiOf(r, a, b) {
+  const agree = r.matchPct, skew = invSkew(a, b), ghost = r.bothYou.length, bm = r.bothMe.length, sum = r.sum;
+  let id;
+  if (ghost >= 2) id = 'nunchi';
+  else if (skew >= 50) id = agree >= 70 ? 'swallow' : 'belief';
+  else if (agree >= 70) id = 'team';
+  else if ((sum != null && sum >= 115) || bm >= 2) id = 'belief';
+  else id = 'nunchi';
+  return { id, emoji: CHEMI[id].emoji, name: CHEMI[id].name, desc: CHEMI[id].desc, pact: CHEMI[id].pact, agree, skew, ghost, sum };
+}
+
+/* ---------- v4: MBTI 성향 참고 분석 (실제 응답 × 성향) ---------- */
+const MBTI_TXT = {
+  EI: { label: 'E · I — 갈등 풀 때',
+    diff: 'E는 바로 말로 풀고 싶고, I는 혼자 정리한 뒤에 말하고 싶어 해요. → "지금 얘기할까, 30분 뒤에 얘기할까?" 시간만 정해 두면 덜 상해요.',
+    E: '둘 다 바로 말로 푸는 E — 답답함이 안 쌓여요. 대신 목소리가 커지지 않게 "결론 한 줄"만 남기기.',
+    I: '둘 다 혼자 정리하는 I — 차분해요. 대신 서운함이 마른 채 굳지 않게 "이따 3분만 얘기하자" 약속하기.' },
+  SN: { label: 'S · N — 보는 기준',
+    diff: 'S는 눈앞의 머리카락·싱크대 물기 같은 디테일을, N은 "이번 주 집이 어떤 상태인가"라는 큰 흐름을 먼저 봐요. 서로 "그건 별일 아니야"가 나오는 지점이에요.',
+    S: '둘 다 디테일을 잡는 S — 머리카락·싱크대는 잘 보여요. 대신 예약·경조사 같은 큰 흐름은 달력에 함께 적어 두기.',
+    N: '둘 다 큰 흐름을 보는 N — 계획은 좋아요. 대신 머리카락·싱크대 물기 같은 마무리는 빠질 수 있어요.' },
+  TF: { label: 'T · F — 서운할 때',
+    diff: '서운할 때 T는 "누가 뭘 몇 번 했나" 분배 해결을 먼저 말하고, F는 "내 고생을 알아줬나" 인정을 먼저 듣고 싶어 해요. → 고생 인정 한마디를 먼저, 분배 얘기는 그다음.',
+    T: '둘 다 해결부터 말하는 T — 감정이 상해도 말이 길어지진 않아요. 대신 "고생했어" 한마디를 꼭 얹기.',
+    F: '둘 다 마음부터 보는 F — 서로의 서운함을 잘 알아봐요. 대신 분배 기준을 말로 정하지 않으면 둘 다 참는 쪽으로 가요.' },
+  JP: { label: 'J · P — 치우는 타이밍',
+    diff: 'J는 미리 치워 두고 싶고, P는 한꺼번에 몰아서 끝내고 싶어 해요. 설거지·빨래를 "언제" 할지에서 먼저 부딪히기 쉬워요. → "오늘 안에"만 정하고 시각은 자유롭게.',
+    J: '둘 다 미리 치우는 J — 계획이 잘 맞아요. 대신 쉬는 날까지 "미리"를 강요하지 않기.',
+    P: '둘 다 몰아서 하는 P — 타이밍은 잘 맞아요. 대신 "나중에"가 겹쳐 산이 쌓이지 않게 마감 하나만 정해 두기.' }
+};
+const MBTI_IDX = { EI: 0, SN: 1, TF: 2, JP: 3 };
+function mbtiAxis(axis, ma, mb) {
+  const t = MBTI_TXT[axis], i = MBTI_IDX[axis], diff = ma[i] !== mb[i];
+  return { axis, label: t.label, diff, txt: diff ? t.diff : t[ma[i]] };
+}
+function mbtiCross(r, g, ma, mb, c) {
+  const d = { EI: ma[0] !== mb[0], SN: ma[1] !== mb[1], TF: ma[2] !== mb[2], JP: ma[3] !== mb[3] };
+  const nd = Object.values(d).filter(Boolean).length;
+  const ghost = r.bothYou.length, bm = r.bothMe.length, h = gapHText(g.hours), agree = r.matchPct;
+  if (nd === 0) {
+    if (ghost >= 1) return `MBTI가 같은 편인데 실제 응답엔 "서로 상대가 한다"가 ${ghost}개 — 같은 방식으로 "나중에"를 골랐을 수 있어요.`;
+    if (agree >= 70) return `성향도 비슷하고 실제 답 일치율도 ${agree}% — 잘 굴러가는 팀이에요. 편해서 "고마워"가 줄지 않게만 해요.`;
+    return `성향은 비슷한데 실제 답 일치율은 ${agree}% — 그날그날 기억 차이일 수 있어요. 큰 일 아니면 웃고 넘어가요.`;
+  }
+  if (d.JP && ghost >= 2)
+    return `J·P가 다르고 실제 응답에서도 "서로 상대가 한다"는 일이 ${ghost}개예요. 미리 하는 쪽과 몰아서 하는 쪽이 만나면 "나중에"가 서로 미뤄지기 쉬워요 — "오늘 안에 끝내기" 규칙 하나만 정해 보세요.`;
+  if (d.JP && agree >= 70)
+    return `J·P는 달라도 실제 답은 ${agree}%로 잘 맞아요. "언제 할지"만 서로 여유를 주면 충돌 없이 굴러가는 팀이에요.`;
+  if (d.SN && (g.gapMin >= 120 || g.aOnly + g.bOnly >= 1))
+    return `S·N 시선 차이에 보이지 않는 일 격차가 한 달 약 ${h} — 눈앞의 머리카락은 서로 보여도 머릿속 목록은 한쪽만 들고 있을 수 있어요. 챙기는 일을 같이 적어 보면 금방 보여요.`;
+  if (d.TF && (bm >= 2 || agree < 60))
+    return `T·F가 다르고 실제 응답에서 "둘 다 내가 한다"가 ${bm}개예요. 분배를 따지기 전에 "고생했어" 한마디면 같은 말도 세 배 부드러워져요.`;
+  if (d.EI && ghost >= 1)
+    return `E·I가 다르고 실제 응답에서 "서로 상대가 한다"는 일이 ${ghost}개예요. 바로 말하는 쪽과 혼자 정리하는 쪽 사이에서 그 일이 말이 안 나온 채 남기 쉬워요 — "30분 뒤에 얘기하자" 한 줄이면 돼요.`;
+  if (ghost >= 2)
+    return `성향과 별개로 실제 응답엔 "서로 상대가 한다"는 일이 ${ghost}개 — 눈치게임 중인 일이 있네요. 하나만 골라 주인을 정해요.`;
+  if (agree >= 75)
+    return `MBTI 성향은 ${nd}개 축에서 다르지만 실제 답은 ${agree}%로 잘 맞아요. 다르다는 걸 알고 있는 게 이미 무기예요.`;
+  if (g.gapMin >= 120)
+    return `성향 차이(${nd}개 축)에 보이지 않는 일 격차 한 달 약 ${h} — 큰 틀보다 "누가 챙기나"를 한 번 정리해 보면 좋아요.`;
+  return `성향 차이가 ${nd}개 축이지만 실제 응답 일치율은 ${agree}% — 한쪽 성향만 탓할 결과는 아니에요. 오늘은 이 한 장으로 가볍게 얘기해 봐요.`;
+}
+function mbtiEditorHtml(ed, LA, LB) {
+  const grp = (who, lab) => `<div class="mgroup"><b>${esc(lab)}</b>${MBTI_ROWS.map((r, k) => `<div class="mrow"><span class="mlab">${esc(r[0])}</span><div class="mtog">${[1, 3].map(j => `<button type="button" data-who="${who}" data-ax="${k}" data-v="${r[j]}" aria-pressed="${ed[who][k] === r[j]}"><b>${r[j]}</b>${esc(r[j + 1])}</button>`).join('')}</div></div>`).join('')}</div>`;
+  return `<div class="mgrid" id="mbtiEditGrid">${grp('A', LA)}${grp('B', LB)}</div>
+    <p class="mut" style="margin:10px 0 8px">두 사람 MBTI를 모두 고르면 성향 참고 분석이 열려요. 안 골라도 결과는 그대로예요.</p>
+    <div class="mgrid"><button class="btn wide" id="mbtiApply" type="button">성향 참고 분석 열기</button><button class="btn sec wide" id="mbtiSkip" type="button">건너뛰기</button></div>`;
+}
+
+/* ---------- v4: 오늘의 평화 협정 카드 (Canvas PNG) ---------- */
+function rrPath(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function wrapTxt(c, text, maxW) {
+  const out = []; let line = '';
+  for (const ch of String(text)) {
+    if (ch === '\n') { out.push(line); line = ''; continue; }
+    const t = line + ch;
+    if (line && c.measureText(t).width > maxW) { out.push(line); line = ch; } else line = t;
+  }
+  if (line) out.push(line);
+  return out;
+}
+function fitFont(c, text, weight, size, family, maxW, minSize) {
+  let s = size;
+  while (s > (minSize || 24)) { c.font = `${weight} ${s}px ${family}`; if (c.measureText(text).width <= maxW) break; s -= 2; }
+  c.font = `${weight} ${s}px ${family}`;
+  return s;
+}
+function dataUrlToBlob(u) {
+  const p = String(u).split(','); const m = p[0].match(/:(.*?);/); const bin = atob(p[1] || ''); const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: m ? m[1] : 'image/png' });
+}
+function drawPeace(cv, d) {
+  const W = 1080, H = 1350, c = cv.getContext && cv.getContext('2d'); if (!c) return '';
+  cv.width = W; cv.height = H;
+  const SANS = '"Gothic A1", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  const HAND = 'Jua, "Gothic A1", sans-serif';
+  c.fillStyle = '#f2f3ee'; c.fillRect(0, 0, W, H);
+  c.strokeStyle = '#e3e5df'; c.lineWidth = 4;
+  for (let i = 0; i <= W; i += 72) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, H); c.stroke(); }
+  for (let j = 0; j <= H; j += 72) { c.beginPath(); c.moveTo(0, j); c.lineTo(W, j); c.stroke(); }
+  const cx = 70, cy = 150, cw = 940, ch = 1120, L = cx + 70, R = cx + cw - 70, CW = R - L;
+  c.save(); c.shadowColor = 'rgba(23,24,28,.22)'; c.shadowBlur = 48; c.shadowOffsetY = 20;
+  rrPath(c, cx, cy, cw, ch, 30); c.fillStyle = '#ffffff'; c.fill(); c.restore();
+  c.beginPath(); c.arc(W / 2, cy - 26, 40, 0, Math.PI * 2); c.fillStyle = '#ffd60a'; c.fill();
+  c.save(); c.beginPath(); c.arc(W / 2, cy - 26, 40, 0, Math.PI * 2); c.clip();
+  c.fillStyle = 'rgba(0,0,0,.10)'; c.beginPath(); c.arc(W / 2 + 14, cy - 12, 40, 0, Math.PI * 2); c.fill(); c.restore();
+  let y = cy + 64;
+  c.font = `900 28px ${SANS}`; const tag = '오늘의 평화 협정'; const tw = c.measureText(tag).width + 48;
+  rrPath(c, L, y, tw, 54, 27); c.fillStyle = '#ffd60a'; c.fill();
+  c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = '#1b1a12'; c.fillText(tag, L + 24, y + 28);
+  c.font = `700 26px ${SANS}`; c.fillStyle = '#4a4f59'; c.textAlign = 'right'; c.fillText('우리 집안일 맞춤도', R, y + 28);
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  y += 54 + 18;
+  const title = `「${d.name}」`;
+  fitFont(c, title, 400, 58, HAND, CW, 38); c.fillStyle = '#17181c'; c.fillText(title, L, y + 52);
+  y += 58 + 16;
+  c.save(); c.setLineDash([12, 12]); c.strokeStyle = '#dfe1e6'; c.lineWidth = 3; c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); c.restore();
+  y += 24;
+  const midX = L + 392;
+  c.font = `700 26px ${SANS}`; c.fillStyle = '#4a4f59'; c.fillText('두 사람 답 일치율', L, y + 26);
+  c.font = `400 128px ${HAND}`; c.fillStyle = '#2346c8'; c.fillText(d.matchPct + '%', L - 4, y + 150);
+  c.font = `700 26px ${SANS}`; c.fillStyle = '#4a4f59'; c.fillText('보이지 않는 일 체감 격차 (참고 추정치)', midX, y + 26);
+  const l1 = `${d.myLab}만 안다고 믿는 집안일 ${d.myOnlyN}개`;
+  fitFont(c, l1, 400, 42, HAND, R - midX, 28); c.fillStyle = '#17181c'; c.fillText(l1, midX, y + 90);
+  const l2 = `한 달 약 ${d.gapH} 차이`;
+  fitFont(c, l2, 400, 48, HAND, R - midX, 30); c.fillStyle = '#d9472f'; c.fillText(l2, midX, y + 150);
+  y += 160;
+  c.font = `400 28px ${SANS}`; c.fillStyle = '#4a4f59';
+  const wl = wrapTxt(c, d.gapWitty, CW).slice(0, 2);
+  for (let i = 0; i < wl.length; i++) c.fillText(wl[i], L, y + 28 + i * 38);
+  y += 28 + Math.max(1, wl.length) * 38 + 4;
+  c.save(); c.setLineDash([12, 12]); c.strokeStyle = '#dfe1e6'; c.lineWidth = 3; c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); c.restore();
+  y += 26;
+  if (d.ma && d.mb) {
+    c.font = `400 28px ${SANS}`;
+    const cl = wrapTxt(c, d.cross, CW - 56).slice(0, 4);
+    const bh = 24 + 26 + 12 + 40 + 8 + cl.length * 34 + 22;
+    rrPath(c, L, y, CW, bh, 20); c.fillStyle = '#e8edfc'; c.fill();
+    c.font = `900 25px ${SANS}`; c.fillStyle = '#2346c8'; c.fillText('MBTI 성향 참고 (실제 응답 × 성향)', L + 28, y + 46);
+    c.font = `400 40px ${HAND}`; c.fillStyle = '#17181c'; c.fillText(`${d.ma} × ${d.mb}`, L + 28, y + 46 + 12 + 36);
+    c.font = `400 28px ${SANS}`; c.fillStyle = '#2a3350';
+    for (let i = 0; i < cl.length; i++) c.fillText(cl[i], L + 28, y + 46 + 12 + 40 + 8 + 26 + i * 34);
+    y += bh + 22;
+  } else {
+    c.font = `400 27px ${SANS}`; c.fillStyle = '#4a4f59';
+    const dl = wrapTxt(c, d.desc || '', CW).slice(0, 3);
+    for (let i = 0; i < dl.length; i++) c.fillText(dl[i], L, y + 30 + i * 38);
+    y += 30 + Math.max(1, dl.length) * 38 + 20;
+  }
+  c.font = `400 38px ${HAND}`;
+  const pl = wrapTxt(c, d.pact, CW - 56).slice(0, 2);
+  const ph = 20 + 24 + 8 + pl.length * 46 + 20;
+  rrPath(c, L, y, CW, ph, 20); c.fillStyle = '#fff6cc'; c.fill();
+  c.font = `900 24px ${SANS}`; c.fillStyle = '#6b5a00'; c.fillText('오늘의 평화 협정 한 줄', L + 28, y + 20 + 24);
+  c.font = `400 38px ${HAND}`; c.fillStyle = '#1b1a12';
+  for (let i = 0; i < pl.length; i++) c.fillText(pl[i], L + 28, y + 20 + 24 + 8 + 34 + i * 46);
+  y += ph;
+  const fy = cy + ch - 64;
+  c.font = `900 30px ${SANS}`; c.fillStyle = '#17181c'; c.fillText('밍기적약사', L, fy);
+  c.font = `400 26px ${SANS}`; c.fillStyle = '#4a4f59'; c.textAlign = 'right'; c.fillText(d.date, R, fy);
+  c.textAlign = 'left'; c.font = `400 22px ${SANS}`; c.fillStyle = '#8a8f99';
+  c.fillText('angelsanho-cpu.github.io/jaksim301/chores', L, fy + 34);
+  return cv.toDataURL('image/png');
+}
 function footer() {
   return `<div class="foot">
     <p>근거: 2024 생활시간조사에서 맞벌이 부부의 하루 가사·돌봄 시간은 아내 181분, 남편 78분이었어요(2026 생활시간조사 학술대회 발표, 뉴시스 2026.5.15 보도).</p>
@@ -290,6 +550,7 @@ function renderStart() {
   </div>
   <p class="mut">결과에서는 커플 유형과 함께 <b>각자의 4글자 집안일 유형</b>(예: LMSP 집안의 사령관)과 별점 궁합도 나와요.</p>
   <p class="mut">내 유형은 내가 답을 마치자마자 먼저 볼 수 있어요.</p>
+  <p class="mut">결과에서는 <b>케미 별명 4종</b> · <b>보이지 않는 일 체감 격차</b> · <b>오늘의 평화 협정 카드</b> · <b>1초 재대결 비교</b>가 나오고, MBTI는 선택으로 넣어 성향 참고 분석을 열 수 있어요.</p>
   <div class="typelist"><b>나올 수 있는 커플 유형</b><ul>${Object.values(TYPES).map(t => `<li>${esc(t[0])}</li>`).join('')}</ul></div>
   <div class="steps"><div><b>1</b>내가 16개 답하기 (2분)</div><div><b>2</b>링크를 상대에게</div><div><b>3</b>상대도 답하면 결과 열림</div></div>
   <p>상대는 내 답을 미리 볼 수 없어요.</p>
@@ -318,26 +579,30 @@ function renderLegacy(old) {
 }
 
 /* ---------- 한 장씩 질문 ---------- */
-function startQuiz(role, a) {
+function startQuiz(role, a, o) {
+  o = o || {};
   const key = role === 'A' ? 'draftA' : 'draftB';
   ans = Array(N).fill(-1);
-  const d = ls.get(key); if (d) { const p = d.split(',').map(Number); if (p.length === N && p.every(x => x >= -1 && x <= 4)) ans = p; }
-  flow = { role, a, key, focus: false };
-  cur = ans.indexOf(-1) < 0 ? N - 1 : ans.indexOf(-1);
+  if (o.prefill && valid(o.prefill)) ans = [...o.prefill].map(Number);
+  else { const d = ls.get(key); if (d) { const p = d.split(',').map(Number); if (p.length === N && p.every(x => x >= -1 && x <= 4)) ans = p; } }
+  flow = { role, a, key, focus: false, aMbti: o.aMbti || '', mbti: o.mbti || '', reBattle: o.reBattle || null };
+  cur = o.reBattle ? 0 : (ans.indexOf(-1) < 0 ? N - 1 : ans.indexOf(-1));
   renderQ();
 }
 function renderQ() {
   busy = false;
   const it = ITEMS[cur], n = ans.filter(x => x >= 0).length;
   const inv = it.g === '보이지 않는 일';
-  const banner = flow.role === 'B' && n === 0 ? `<div class="note tilt2" style="--pin:var(--a)"><h2>상대가 먼저 답했어요</h2><p class="mut" style="margin:0">내 답을 마치면 결과가 열려요. 상대 답은 아직 안 보여요. "나"는 지금 이 화면을 보는 나예요.</p></div>` : '';
+  const rb = flow.reBattle;
+  const banner = rb ? `<div class="note tilt2" style="--pin:var(--lem)"><span class="tag">1초 재대결</span><h2 style="margin-top:8px">바꿀 것만 고르고</h2><p class="mut" style="margin:0">고르는 대로 다음 질문으로 넘어가요. 아래 「이대로 다시 대결」을 누르면 결과가 바로 열려요.</p></div>`
+    : flow.role === 'B' && n === 0 ? `<div class="note tilt2" style="--pin:var(--a)"><h2>상대가 먼저 답했어요</h2><p class="mut" style="margin:0">내 답을 마치면 결과가 열려요. 상대 답은 아직 안 보여요. "나"는 지금 이 화면을 보는 나예요.</p></div>` : '';
   app.innerHTML = `${banner}<div class="top"><button class="back" id="back" type="button" aria-label="이전 질문"${cur === 0 ? ' disabled' : ''}>‹</button>
     <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${n}" aria-label="답한 개수"><i style="width:${n / N * 100}%"></i></div><span class="cnt">${cur + 1} / ${N}</span></div>
   <div class="note qcard slide" style="--pin:${inv ? 'var(--b)' : 'var(--lem)'}">
     <span class="chip">${esc(it.g)}</span><div class="qtext" id="qt">${esc(it.t)}</div>
     <div class="qhint">${inv ? '머릿속으로 챙기는 일이에요. 시간표에는 잘 안 잡혀요.' : '요즘 평소 기준으로 골라 주세요.'}</div></div>
   <div class="opts" role="group" aria-labelledby="qt">${OPT.map((o, k) => `<button type="button" data-k="${k}" aria-pressed="${ans[cur] === k}"><i style="${o[2]}"></i>${o[0]}<small>${o[1]}</small></button>`).join('')}</div>
-  ${n === N ? '<p style="margin-top:12px"><button class="btn wide" id="fin" type="button">다 했어요</button></p>' : ''}`;
+  ${n === N ? `<p style="margin-top:12px"><button class="btn wide" id="fin" type="button">${rb ? '이대로 다시 대결' : '다 했어요'}</button></p>` : ''}`;
   app.querySelectorAll('.opts button').forEach(b => b.addEventListener('click', () => choose(+b.dataset.k)));
   document.getElementById('back').addEventListener('click', () => { if (cur > 0) { cur--; renderQ(); } });
   const f = document.getElementById('fin'); if (f) f.addEventListener('click', finish);
@@ -348,17 +613,76 @@ function renderQ() {
 function choose(k) {
   if (busy) return; busy = true;
   ans[cur] = k; ls.set(flow.key, ans.join(','));
+  if (flow.reBattle) {
+    busy = false;
+    if (cur + 1 < N) { cur++; renderQ(); } else finish();
+    return;
+  }
   const next = ans.indexOf(-1);
   if (next < 0) { busy = false; finish(); return; }
   cur = cur + 1 < N && ans[cur + 1] < 0 ? cur + 1 : next;
   setTimeout(renderQ, reduce() ? 0 : 120);
 }
+function goResult(A, B, ma, mb) {
+  const h = resultHash(A, B, ma, mb);
+  if (location.hash.slice(1) === h) { renderResult(A, B, ma, mb); return false; }
+  location.hash = h; return true;
+}
 function finish() {
   if (ans.indexOf(-1) >= 0) { cur = ans.indexOf(-1); renderQ(); return; }
   const code = ans.join('');
   ls.set('mine', code); ls.set(flow.key, '');
-  if (flow.role === 'A') renderSent(code);
-  else location.hash = 'r3-' + flow.a + '-' + code;
+  if (flow.reBattle) {
+    const rb = flow.reBattle;
+    const A = flow.role === 'A' ? code : rb.a, B = flow.role === 'A' ? rb.b : code;
+    const ma = flow.role === 'A' ? (flow.mbti || '') : (rb.ma || '');
+    const mb = flow.role === 'A' ? (rb.mb || '') : (flow.mbti || '');
+    flow = null;
+    if (!goResult(A, B, ma, mb)) toast('바뀐 답이 없어서 결과가 그대로예요');
+    return;
+  }
+  mbtiCtx = { role: flow.role, code, a: flow.a, aMbti: flow.aMbti || '', initial: '' };
+  flow = null;
+  renderMbtiStep();
+}
+/* ---------- v4: 선택 입력 — 2초 컷 MBTI 4축 토글 ---------- */
+function renderMbtiStep() {
+  const c = mbtiCtx; if (!c) return;
+  mbtiPick = mbtiOk(c.initial) ? c.initial.split('') : [null, null, null, null];
+  app.innerHTML = `<div class="note tilt2" style="--pin:var(--a)" id="mbtiStep">
+    <span class="tag">2초 컷 · 선택</span>
+    <h2 style="margin-top:8px">나의 MBTI, 눌러서 골라요</h2>
+    <p class="mut" style="margin:0 0 6px">4개 축만 고르면 결과에 성향 참고 분석이 함께 열려요. 안 골라도 괜찮아요.</p>
+    <div class="mgrid" role="group" aria-label="MBTI 4개 축 선택">
+      ${MBTI_ROWS.map((r, k) => `<div class="mrow"><span class="mlab">${esc(r[0])}</span><div class="mtog">
+        <button type="button" data-ax="${k}" data-v="${r[1]}" aria-pressed="${mbtiPick[k] === r[1]}"><b>${r[1]}</b>${esc(r[2])}</button>
+        <button type="button" data-ax="${k}" data-v="${r[3]}" aria-pressed="${mbtiPick[k] === r[3]}"><b>${r[3]}</b>${esc(r[4])}</button>
+      </div></div>`).join('')}
+    </div>
+    <div class="mgrid" style="margin-top:14px">
+      <button class="btn wide" id="mDone" type="button" disabled>이 성향으로 계속</button>
+      <button class="btn sec wide" id="fin" type="button">${c.initial ? 'MBTI 빼고 계속' : 'MBTI 없이 계속'}</button>
+    </div>
+    <p class="miniNote">MBTI는 재미로 보는 성향 참고예요. 실제 집안일 답과 함께 가볍게 읽어요.</p>
+  </div>`;
+  const sync = () => {
+    app.querySelectorAll('#mbtiStep .mtog button').forEach(b => b.setAttribute('aria-pressed', String(mbtiPick[+b.dataset.ax] === b.dataset.v)));
+    const dn = document.getElementById('mDone'); if (dn) dn.disabled = mbtiPick.some(x => !x);
+  };
+  app.querySelectorAll('#mbtiStep .mtog button').forEach(b => b.addEventListener('click', () => {
+    const k = +b.dataset.ax, v = b.dataset.v;
+    mbtiPick[k] = mbtiPick[k] === v ? null : v;
+    sync();
+  }));
+  document.getElementById('mDone').addEventListener('click', () => { if (mbtiPick.some(x => !x)) return; mbtiGo(mbtiPick.join('')); });
+  document.getElementById('fin').addEventListener('click', () => mbtiGo(''));
+  sync();
+  scrollTo(0, 0);
+}
+function mbtiGo(m) {
+  const c = mbtiCtx; if (!c) return;
+  if (c.role === 'A') { renderSent(c.code, m); return; }
+  goResult(c.a, c.code, c.aMbti || '', m);
 }
 function soloPersona(code) {
   const v = [...code].map(d => OWN_A[+d]);
@@ -376,14 +700,18 @@ function soloCard(code) {
     <div><span class="stars" aria-label="별 5개 중 ${COMPAT[pkey(p.code.slice(0, 2), bw.worst[0])][0]}개">${starStr(COMPAT[pkey(p.code.slice(0, 2), bw.worst[0])][0])}</span><b>티격태격: ${bw.worst.map(nm).join(', ')}</b>${esc(COMPAT[pkey(p.code.slice(0, 2), bw.worst[0])][1])}</div>
   </div><p class="mut" style="margin:12px 0 0">상대가 어떤 유형인지는 상대가 답해야 알 수 있어요. 재미로 보는 유형이에요.</p></div>`;
 }
-function renderSent(code) {
+function renderSent(code, mbti) {
   flow = null;
-  const url = BASE + '#t3-' + code;
-  const msg = `우리 집안일 맞춤도 해 볼래? 16개에 누가 하는지만 고르면 돼(2분). 둘 다 답해야 결과가 열려. 내 답은 아직 안 보여!\n${url}`;
+  mbti = mbtiOk(mbti) ? mbti : '';
+  const want = answerHash(code, mbti);
+  if (location.hash.slice(1) !== want) { try { history.replaceState(null, '', BASE + '#' + want); } catch (e) {} }
+  const url = BASE + '#' + want;
+  const msg = `우리 집안일 맞춤도 해 볼래? 16개에 누가 하는지만 고르면 돼(2분). 둘 다 답해야 결과가 열려. 내 답은 아직 안 보여!${mbti ? ` (내 MBTI는 ${mbti})` : ''}\n${url}`;
   app.innerHTML = `<h1>이제 상대 차례예요</h1>
   <div class="note tilt2"><h2>이 링크를 보내 주세요</h2><input class="link" id="lk" readonly value="${esc(url)}" aria-label="상대에게 보낼 링크">
   <div class="row"><button class="btn" id="c1" type="button">메시지와 함께 복사</button><button class="btn sec" id="c2" type="button">링크만 복사</button></div>
-  <p class="mut" style="margin:12px 0 0">상대가 답을 마치면 결과 링크가 나와요. 그 링크를 돌려받아 열면 같은 결과를 볼 수 있어요.</p></div>
+  <p class="mut" style="margin:12px 0 0">${mbti ? `성향 <b>${esc(mbti)}</b>도 링크에 담았어요. 상대가 열면 같이 전달돼요. <button class="linky" id="mbtiEdit" type="button">바꾸기</button>` : `MBTI를 넣으면 상대가 결과를 볼 때 성향 참고 분석도 함께 열려요. <button class="linky" id="mbtiEdit" type="button">MBTI 넣기 (2초)</button>`}</p>
+  <p class="mut" style="margin:0">상대가 답을 마치면 결과 링크가 나와요. 그 링크를 돌려받아 열면 같은 결과를 볼 수 있어요.</p></div>
   ${soloCard(code)}
   <div class="note" style="--pin:var(--lem)"><span class="tag">기다리는 동안</span>
     <h2 style="margin-top:8px">우리 집 약속 하나 미리 걸어 둘까?</h2>
@@ -393,6 +721,7 @@ function renderSent(code) {
   const inp = document.getElementById('lk');
   document.getElementById('c1').addEventListener('click', () => copy(msg, inp));
   document.getElementById('c2').addEventListener('click', () => copy(url, inp));
+  document.getElementById('mbtiEdit').addEventListener('click', () => { mbtiCtx = { role: 'A', code, initial: mbti }; renderMbtiStep(); });
   document.getElementById('again').addEventListener('click', () => { ls.set('draftA', code.split('').join(',')); startQuiz('A'); });
   scrollTo(0, 0);
 }
@@ -404,15 +733,64 @@ function split(aShare, la, lb) {
   return `<div class="split" role="img" aria-label="${esc(la)} ${aShare}%, ${esc(lb)} ${b}%"><span class="sa" style="width:${aShare}%">${aShare >= 20 ? esc(la) + ' ' + aShare + '%' : ''}</span><span class="sb" style="width:${b}%">${b >= 20 ? esc(lb) + ' ' + b + '%' : ''}</span></div>`;
 }
 const li = arr => arr.map(i => `<li>${esc(ITEMS[i].t)}</li>`).join('');
-function renderResult(a, b) {
+function renderResult(a, b, ma, mb) {
   flow = null;
+  ma = mbtiOk(ma) ? ma : ''; mb = mbtiOk(mb) ? mb : '';
   const r = calc(a, b), mine = ls.get('mine');
   const me = mine === a ? 'A' : mine === b ? 'B' : null;
   const LA = me === 'A' ? '나' : me === 'B' ? '상대' : 'A', LB = me === 'B' ? '나' : me === 'A' ? '상대' : 'B';
   const T = TYPES[r.type];
+  const g = invisGap(a, b), CH = chemiOf(r, a, b);
+  const hasMbti = mbtiOk(ma) && mbtiOk(mb);
+  const mbtiAxes = hasMbti ? ['JP', 'SN', 'TF', 'EI'].map(ax => mbtiAxis(ax, ma, mb)) : null;
+  const cross = hasMbti ? mbtiCross(r, g, ma, mb, CH) : '';
+  const myIsB = me === 'B';
+  const myLab = me === 'A' || me === 'B' ? '나' : 'A', otLab = me === 'A' || me === 'B' ? '상대' : 'B';
+  const myOnlyN = myIsB ? g.bOnly : g.aOnly, otOnlyN = myIsB ? g.aOnly : g.bOnly;
+  const gapH = gapHText(g.hours), gapW = gapWitty(g.hours);
+  const dateStr = (() => { const d = new Date(); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`; })();
+
+  /* v4: 직전 완료 결과 요약을 별도 키(chores.v4.lastResult)에 저장하고, 재대결이면 달라진 점을 계산 */
+  const now = { key: a + '|' + b, a, b, ma, mb, date: new Date().toISOString(), matchPct: r.matchPct, chemi: CH.id, chemiName: CH.name, ghost: r.bothYou.length, bothMe: r.bothMe.length, gapMin: g.gapMin, onlyA: g.aOnly, onlyB: g.bOnly };
+  let prev = null; try { prev = JSON.parse(ls4.get('lastResult') || 'null'); } catch (e) { prev = null; }
+  let cmp = null;
+  if (prev && prev.key === now.key) {
+    if (prev.compare) cmp = prev.compare;
+    ls4.set('lastResult', JSON.stringify(Object.assign({}, now, { date: prev.date || now.date }, cmp ? { compare: cmp } : {})));
+  } else if (prev && prev.key) {
+    cmp = { date: prev.date, matchPct: prev.matchPct, chemiName: prev.chemiName, ghost: prev.ghost, gapMin: prev.gapMin };
+    ls4.set('lastResult', JSON.stringify(Object.assign({}, now, { compare: cmp })));
+  } else {
+    ls4.set('lastResult', JSON.stringify(now));
+  }
+  let cmpText = '', cmpDate = '';
+  if (cmp) {
+    const parts = [], dm = r.matchPct - (cmp.matchPct || 0);
+    parts.push(dm === 0 ? `일치율 ${r.matchPct}% 그대로` : `일치율 ${dm > 0 ? '+' : ''}${dm}% (${cmp.matchPct}%→${r.matchPct}%)`);
+    parts.push(r.bothYou.length === cmp.ghost ? `눈치게임 ${cmp.ghost}개 그대로` : `눈치게임 ${cmp.ghost}→${r.bothYou.length}개`);
+    if (Math.abs(g.gapMin - (cmp.gapMin || 0)) >= 10) parts.push(`보이지 않는 일 격차 ${gapHText((cmp.gapMin || 0) / 60)}→${gapH}`);
+    if (cmp.chemiName && cmp.chemiName !== CH.name) parts.push(`별명 「${cmp.chemiName}」→「${CH.name}」`);
+    cmpText = parts.join(' · ');
+    if (cmp.date) { const d = new Date(cmp.date); cmpDate = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`; }
+  }
+
+  const ed = { A: mbtiOk(ma) ? ma.split('') : [null, null, null, null], B: mbtiOk(mb) ? mb.split('') : [null, null, null, null] };
+  const mbtiSection = hasMbti
+    ? `<div class="note tilt2" id="mbtiCard" style="--pin:var(--a)"><span class="tag">실제 집안일 응답 + MBTI 성향 참고 분석</span>
+        <div class="mbtiPair"><b>${esc(LA)} ${esc(ma)}</b> × <b>${esc(LB)} ${esc(mb)}</b></div>
+        <p class="mcross">${esc(cross)}</p>
+        <ul class="mbtiList">${mbtiAxes.map(x => `<li><b>${esc(x.label)} · ${x.diff ? '서로 다름' : '같은 편'}</b><span>${esc(x.txt)}</span></li>`).join('')}</ul>
+        <p class="mut" style="margin:12px 0 0">MBTI는 재미로 보는 성향 참고예요. 과학적으로 검증된 예측이나 사람을 네 글자로 단정하는 도구가 아니에요. 이 카드는 실제 집안일 응답과 함께 가볍게 읽는 힌트예요.</p>
+        <p style="margin:10px 0 0"><button class="linky" id="mbtiEditAgain" type="button">MBTI 다시 고르기</button></p>
+        <div id="mbtiEdWrap" hidden></div></div>`
+    : `<div class="note tilt2" id="mbtiCard" style="--pin:var(--a)"><span class="tag">선택 · 2초 컷</span>
+        <h2 style="margin-top:8px">MBTI를 넣으면 성향 참고 분석이 열려요</h2>
+        <div id="mbtiEditBox">${mbtiEditorHtml(ed, LA, LB)}</div>
+        <p id="mbtiReopen" hidden style="margin:10px 0 0"><button class="linky" id="mbtiOpen" type="button">MBTI 넣어서 성향 참고 분석 보기</button></p></div>`;
+
   const scene = r.bothMe.length ? `명장면: '${ITEMS[r.bothMe[0]].t}'는 둘 다 자기가 한대요.` : r.bothYou.length ? `명장면: '${ITEMS[r.bothYou[0]].t}'는 서로 상대가 한대요.` : '명장면: 크게 엇갈린 일이 없어요.';
-  const resUrl = BASE + '#r3-' + a + '-' + b;
-  const shareMsg = `우리 집안일 맞춤도 ${r.matchPct}% · "${T[0]}"${r.pa && r.pb ? `\n${LA} ${r.pa.code} ${r.pa.name} × ${LB} ${r.pb.code} ${r.pb.name}\n궁합 ${starStr(compat(r.pa.code, r.pb.code).st)} ${compat(r.pa.code, r.pb.code).title}` : ''}\n${scene}\n결과 보기: ${resUrl}`;
+  const resUrl = BASE + '#' + resultHash(a, b, ma, mb);
+  const shareMsg = `우리 집안일 맞춤도 ${r.matchPct}% · "${T[0]}" · 「${CH.name}」${r.pa && r.pb ? `\n${LA} ${r.pa.code} ${r.pa.name} × ${LB} ${r.pb.code} ${r.pb.name}\n궁합 ${starStr(compat(r.pa.code, r.pb.code).st)} ${compat(r.pa.code, r.pb.code).title}` : ''}${hasMbti ? `\n${LA} ${ma} × ${LB} ${mb} — ${cross}` : ''}\n${scene}\n결과 보기: ${resUrl}`;
   const pickList = [...r.bothMe, ...r.bothYou, ...r.gaps];
   const tq = i => `'${ITEMS[i].t}'`;
   const teaser = r.bothMe.length ? `둘 다 "내가 한다"는 ${tq(r.bothMe[0])}, 30일 약속으로 정리해 볼까?`
@@ -420,18 +798,32 @@ function renderResult(a, b) {
     : r.gaps.length ? `조금 다르게 본 ${tq(r.gaps[0])}, 30일 약속으로 맞춰 볼까?`
     : '잘 맞는 지금, 둘이 지킬 30일 약속 하나 걸어볼까?';
   const sumLine = r.sum == null ? '' : r.sum > 100 ? `둘이 생각한 내 몫을 더하면 <b>${r.sum}%</b>. 100%를 넘죠. 다르게 기억하는 게 정상이에요.` : `둘이 생각한 내 몫을 더하면 <b>${r.sum}%</b>. 서로의 몫을 넉넉하게 봐 주고 있어요.`;
+  const peaceLine = `오늘의 평화 협정 · 우리 집안일 맞춤도 ${r.matchPct}% · 「${CH.name}」 · ${myLab}만 안다고 믿는 집안일 ${myOnlyN}개 · 보이지 않는 일 격차 한 달 약 ${gapH}(참고 추정치)${hasMbti ? ` · MBTI ${ma} × ${mb}` : ''} · 약속: ${CH.pact}`;
+  const peaceData = { name: CH.name, desc: CH.desc, matchPct: r.matchPct, myLab, myOnlyN, gapH, gapWitty: gapW, pact: CH.pact, ma: hasMbti ? ma : '', mb: hasMbti ? mb : '', cross: hasMbti ? cross : '', date: dateStr };
+
   app.innerHTML = `${me ? '' : '<p class="mut">A는 먼저 답한 사람, B는 링크를 받아 답한 사람이에요.</p>'}
+  ${cmp ? `<div class="note tilt2" id="compareCard" style="--pin:var(--lem)"><span class="tag">직전 결과 대비 · 재대결</span>
+    <p class="cmpTxt">${esc(cmpText)}</p>
+    <p class="mut" style="margin:0">직전 기록: ${esc(cmpDate)}${cmp.chemiName ? ` · 「${esc(cmp.chemiName)}」` : ''}${cmp.matchPct != null ? ` · ${cmp.matchPct}%` : ''}</p></div>` : ''}
   <div class="note tilt" style="--pin:var(--b)" id="typeCard"><span class="tag">우리 커플 유형</span>
     <div class="type">${esc(T[0])}</div><p>${esc(T[1])}</p>
     <div class="pctrow"><div class="pct">${r.matchPct}%</div><span>두 사람 답이 같은 비율<br>(둘 다 답한 ${r.both}개 중 ${r.match}개)</span></div>
     <div class="big3"><div><b>${r.sum == null ? '-' : r.sum + '%'}</b>각자 생각한<br>내 몫의 합</div><div><b>${r.bothMe.length}개</b>둘 다<br>"내가 한다"</div><div><b>${r.bothYou.length}개</b>서로<br>"상대가 한다"</div></div>
     <p class="mut" style="margin:8px 0 0">${esc(scene)}</p></div>
   <button class="teaser" id="toPick" type="button">${esc(teaser)}<i aria-hidden="true">→</i></button>
+  <div class="note tilt2" id="chemiCard" style="--pin:var(--lem)"><span class="tag">우리 케미 별명</span>
+    <span class="chemiEmoji" aria-hidden="true">${CH.emoji}</span>
+    <div class="chemiName">「${esc(CH.name)}」</div>
+    <p>${esc(CH.desc)}</p>
+    <div class="chips"><span>답 일치율 <b>${r.matchPct}%</b></span><span>보이지 않는 일 쏠림 <b>${CH.skew}%</b></span><span>눈치게임 <b>${r.bothYou.length}개</b></span></div>
+    <p class="mut" style="margin:10px 0 0">평화 협정 한 줄: ${esc(CH.pact)}</p></div>
+  <button class="btn sec wide" id="again1" type="button" style="margin:0 0 16px">다시 붙기 · 1초 재대결</button>
+  ${mbtiSection}
   <h2 class="sec">우리 각자는 어떤 사람?</h2>
   ${me === 'B' ? pcard(r.pb, LB, 'var(--b)') + pcard(r.pa, LA, 'var(--a)') : pcard(r.pa, LA, 'var(--a)') + pcard(r.pb, LB, 'var(--b)')}
-  ${r.pa && r.pb ? (() => { const C = compat(r.pa.code, r.pb.code); return `<div class="note tilt2"><span class="tag">${esc(r.pa.code)} × ${esc(r.pb.code)} 궁합</span>
-    <div class="stars" style="margin-top:10px" aria-label="별 5개 중 ${C.st}개">${starStr(C.st)}</div><div class="type">${esc(C.title)}</div><p>${esc(C.line)}</p>
-    ${C.extra.map(x => `<p>${esc(x)}</p>`).join('')}<p style="margin:0">${esc(chem(r.pa, r.pb))}</p>
+  ${r.pa && r.pb ? (() => { const CP = compat(r.pa.code, r.pb.code); return `<div class="note tilt2"><span class="tag">${esc(r.pa.code)} × ${esc(r.pb.code)} 궁합</span>
+    <div class="stars" style="margin-top:10px" aria-label="별 5개 중 ${CP.st}개">${starStr(CP.st)}</div><div class="type">${esc(CP.title)}</div><p>${esc(CP.line)}</p>
+    ${CP.extra.map(x => `<p>${esc(x)}</p>`).join('')}<p style="margin:0">${esc(chem(r.pa, r.pb))}</p>
     <p class="mut" style="margin:12px 0 0">재미로 보는 궁합이에요. 성격 검사가 아니라 이번 답으로만 정해져요. 30일 약속 뒤 다시 하면 바뀔 수 있어요.</p></div>`; })() : ''}
   <div class="note"><h2>누가 얼마나 한다고 봤나</h2><p>${sumLine}</p>
     <div class="who">${esc(LA)}의 생각</div>${split(r.aSaysA, LA, LB)}
@@ -441,6 +833,22 @@ function renderResult(a, b) {
   ${r.gaps.length ? `<div class="note"><h2>조금씩 다르게 본 일</h2><ul class="items">${li(r.gaps)}</ul></div>` : ''}
   <div class="note"><h2>보이지 않는 일</h2><p class="mut">기억하기, 계획하기, 챙기기처럼 시간표에 잘 안 잡히는 일이에요.</p>
     <div class="who">${esc(LA)}의 생각</div>${split(r.invA, LA, LB)}<div class="who">${esc(LB)}의 생각</div>${split(r.invB, LA, LB)}</div>
+  <div class="note" id="gapCard" style="--pin:var(--b)"><span class="tag">보이지 않는 일 체감 격차</span>
+    <h2 style="margin-top:8px">${esc(myLab)}만 안다고 믿는 집안일 ${myOnlyN}개</h2>
+    <div class="big3 gapbox"><div><b>${myOnlyN}개</b>${esc(myLab)}만 안다고<br>믿는 일</div><div><b>${esc(gapH)}</b>한 달 체감 격차<br><small>참고 추정치</small></div><div><b>${otOnlyN}개</b>${esc(otLab)}도 혼자<br>챙긴다고 느낌</div></div>
+    <p class="gapwitty">${esc(gapW)}</p>
+    <p class="mut" style="margin:8px 0 0">${esc(myLab)}의 생각과 ${esc(otLab)}의 생각을 항목별로 맞대어 본 어림이에요. 둘 다 답한 보이지 않는 일 ${g.comparable}개 기준.</p>
+    <details class="gbasis"><summary>추정 기준 보기 (참고 추정치)</summary><p>${esc(INV_BASIS)}</p><p>계산: 항목별 (내가 본 내 몫 − 상대가 본 내 몫)의 차이 × 항목별 월 추정 시간. 누가 맞다기보다 두 사람이 다르게 기억하는 시간이에요.</p></details></div>
+  <div class="note tilt" id="peaceCard" style="--pin:var(--lem)"><span class="tag">오늘의 평화 협정 · 냉장고 메모</span>
+    <h2 style="margin-top:8px">한 장 카드로 저장해 두기</h2>
+    <p class="mut">냉장고에 붙여 두고, 30일 뒤에 다시 붙어 보세요.</p>
+    <canvas class="peaceCv" id="peaceCv" width="1080" height="1350" role="img" aria-label="오늘의 평화 협정 카드 미리보기: ${esc(CH.name)}, 일치율 ${r.matchPct}%"></canvas>
+    <div class="mgrid">
+      <a class="btn wide" id="peaceSave" download="평화협정-${dateStr}.png" href="#">평화 협정 카드 저장 (PNG)</a>
+      <button class="btn sec wide" id="peaceShare" type="button">이미지로 공유하기</button>
+      <button class="btn sec wide" id="peaceCopy" type="button">한 줄 복사 (카톡·단톡방용)</button>
+    </div>
+    <p class="miniNote">이미지에는 닉네임이나 집안일 답이 아니라 결과 요약만 담겨요.</p></div>
   <div class="note tilt2" style="--pin:var(--lem)" id="pickCard"><span class="tag">이어서 해 보기</span>
     <h2 style="margin-top:8px">${pickList.length ? '하나 골라 30일 약속으로 걸어볼까?' : '잘 맞는 지금, 30일 약속 하나 걸어볼까?'}</h2>
     <p class="mut">${pickList.length ? '엇갈린 일 중 하나를 고르면 작심삼공일 약속서에 그대로 채워져요.' : '둘이 같이 지킬 일 하나를 정하면 작심삼공일 약속서로 바로 만들 수 있어요.'}</p>
@@ -451,8 +859,73 @@ function renderResult(a, b) {
     ${pickList.length ? '<button class="txtbtn" id="promise" type="button">약속 문구만 복사하기</button>' : ''}</div>
   <div class="note"><h2>결과 보내기</h2><input class="link" id="rl" readonly value="${esc(resUrl)}" aria-label="결과 링크">
     <div class="row"><button class="btn" id="s1" type="button">결과 메시지 복사</button><button class="btn sec" id="s2" type="button">링크만 복사</button></div>
-    <p class="mut" style="margin:10px 0 0">공유 메시지에는 유형, 맞춤도, 명장면만 들어가요. 누가 더 하는지는 넣지 않았어요.</p></div>
+    <p class="mut" style="margin:10px 0 0">공유 메시지에는 유형, 맞춤도, 명장면, 케미 별명이 들어가요. 누가 더 하는지는 넣지 않았어요.</p></div>
   <button class="btn sec wide" id="new" type="button">새로 시작하기</button>${footer()}`;
+
+  /* 평화 협정 카드 캔버스 그리기 + 저장 링크 */
+  const pcv = document.getElementById('peaceCv');
+  if (pcv) {
+    const aDown = document.getElementById('peaceSave');
+    const paint = () => { const u = drawPeace(pcv, peaceData); if (aDown && u) aDown.href = u; };
+    paint();
+    if (document.fonts && document.fonts.load) {
+      Promise.all([document.fonts.load('400 64px Jua'), document.fonts.load('700 30px "Gothic A1"'), document.fonts.load('400 28px "Gothic A1"')]).then(paint).catch(() => {});
+    }
+  }
+  const pShare = document.getElementById('peaceShare');
+  if (pShare) pShare.addEventListener('click', () => {
+    const aD = document.getElementById('peaceSave');
+    try {
+      const blob = dataUrlToBlob(aD ? aD.href : '');
+      const file = new File([blob], `평화협정-${dateStr}.png`, { type: 'image/png' });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: '오늘의 평화 협정', text: peaceLine }).catch(() => {});
+      } else { toast('이 브라우저는 이미지 공유가 안 돼요. 저장 버튼으로 저장해 주세요'); }
+    } catch (e) { toast('저장 버튼으로 이미지를 저장해 주세요'); }
+  });
+  document.getElementById('peaceCopy').addEventListener('click', () => copy(peaceLine, null));
+
+  /* MBTI 결과 쪽 입력(나 / 상대 각각 4축 토글) */
+  const bindEditor = (boxId) => {
+    const box = document.getElementById(boxId); if (!box) return;
+    box.querySelectorAll('.mtog button').forEach(btn => btn.addEventListener('click', () => {
+      const w = btn.dataset.who, k = +btn.dataset.ax, v = btn.dataset.v;
+      ed[w][k] = ed[w][k] === v ? null : v;
+      box.querySelectorAll(`.mtog button[data-who="${w}"][data-ax="${k}"]`).forEach(x => x.setAttribute('aria-pressed', String(ed[w][k] === x.dataset.v)));
+    }));
+    const ap = box.querySelector('#mbtiApply');
+    if (ap) ap.addEventListener('click', () => {
+      const A4 = ed.A.every(Boolean) ? ed.A.join('') : '', B4 = ed.B.every(Boolean) ? ed.B.join('') : '';
+      if (!A4 || !B4) { toast('두 사람 MBTI를 모두 고르거나 건너뛰어 주세요'); return; }
+      const y0 = scrollY;
+      try { history.replaceState(null, '', BASE + '#' + resultHash(a, b, A4, B4)); } catch (e) {}
+      renderResult(a, b, A4, B4);
+      scrollTo(0, y0);
+    });
+    const sk = box.querySelector('#mbtiSkip');
+    if (sk) sk.addEventListener('click', () => {
+      if (box.id === 'mbtiEditBox') { box.hidden = true; const ro = document.getElementById('mbtiReopen'); if (ro) ro.hidden = false; }
+      else { box.innerHTML = ''; box.hidden = true; const ag = document.getElementById('mbtiEditAgain'); if (ag) ag.hidden = false; }
+    });
+  };
+  bindEditor('mbtiEditBox');
+  const mbtiAgainBtn = document.getElementById('mbtiEditAgain');
+  if (mbtiAgainBtn) mbtiAgainBtn.addEventListener('click', () => {
+    const wrap = document.getElementById('mbtiEdWrap'); if (!wrap) return;
+    mbtiAgainBtn.hidden = true; wrap.innerHTML = mbtiEditorHtml(ed, LA, LB); wrap.hidden = false; bindEditor('mbtiEdWrap');
+    wrap.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'center' });
+  });
+  const mbtiOpenBtn = document.getElementById('mbtiOpen');
+  if (mbtiOpenBtn) mbtiOpenBtn.addEventListener('click', () => { const box = document.getElementById('mbtiEditBox'); if (box) box.hidden = false; const ro = document.getElementById('mbtiReopen'); if (ro) ro.hidden = true; });
+
+  /* 다시 붙기 · 1초 재대결: 내 답을 미리 채워 두고 바꿀 것만 고르게 */
+  document.getElementById('again1').addEventListener('click', () => {
+    const role = me === 'B' ? 'B' : 'A';
+    const rb = { a, b, ma, mb };
+    if (role === 'B') startQuiz('B', a, { prefill: b, aMbti: ma, mbti: mb, reBattle: rb });
+    else startQuiz('A', a, { prefill: a, mbti: ma, reBattle: rb });
+  });
+
   const rl = document.getElementById('rl');
   document.getElementById('s1').addEventListener('click', () => copy(shareMsg, rl));
   document.getElementById('s2').addEventListener('click', () => copy(resUrl, rl));
@@ -476,13 +949,13 @@ function renderResult(a, b) {
 
 function render() {
   const r = parse();
-  if (r.mode === 'answer') { if (ls.get('mine') === r.a) renderSent(r.a); else startQuiz('B', r.a); }
-  else if (r.mode === 'result') renderResult(r.a, r.b);
+  if (r.mode === 'answer') { if (ls.get('mine') === r.a) renderSent(r.a, r.mbti || ''); else startQuiz('B', r.a, { aMbti: r.mbti || '' }); }
+  else if (r.mode === 'result') renderResult(r.a, r.b, r.ma || '', r.mb || '');
   else if (r.mode === 'legacy') renderLegacy(r.old);
   else renderStart();
 }
 addEventListener('hashchange', render);
-window.CHORES = Object.freeze({ persona, soloPersona, compat, COMPAT, calc, N, ITEMS, TYPES });
+window.CHORES = Object.freeze({ persona, soloPersona, compat, COMPAT, calc, N, ITEMS, TYPES, invisGap, chemiOf, mbtiAxis, mbtiCross, gapHText, gapWitty });
 render();
 }
 </script>
