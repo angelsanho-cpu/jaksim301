@@ -776,14 +776,14 @@ function renderResult(a, b, ma, mb) {
 
   const ed = { A: mbtiOk(ma) ? ma.split('') : [null, null, null, null], B: mbtiOk(mb) ? mb.split('') : [null, null, null, null] };
   const mbtiSection = hasMbti
-    ? `<div class="note tilt2" id="mbtiCard" style="--pin:var(--a)"><span class="tag">실제 집안일 응답 + MBTI 성향 참고 분석</span>
+    ? `<div class="note" id="mbtiCard" style="--pin:var(--a)"><span class="tag">실제 집안일 응답 + MBTI 성향 참고 분석</span>
         <div class="mbtiPair"><b>${esc(LA)} ${esc(ma)}</b> × <b>${esc(LB)} ${esc(mb)}</b></div>
         <p class="mcross">${esc(cross)}</p>
         <ul class="mbtiList">${mbtiAxes.map(x => `<li><b>${esc(x.label)} · ${x.diff ? '서로 다름' : '같은 편'}</b><span>${esc(x.txt)}</span></li>`).join('')}</ul>
         <p class="mut" style="margin:12px 0 0">MBTI는 재미로 보는 성향 참고예요. 과학적으로 검증된 예측이나 사람을 네 글자로 단정하는 도구가 아니에요. 이 카드는 실제 집안일 응답과 함께 가볍게 읽는 힌트예요.</p>
         <p style="margin:10px 0 0"><button class="linky" id="mbtiEditAgain" type="button">MBTI 다시 고르기</button></p>
         <div id="mbtiEdWrap" hidden></div></div>`
-    : `<div class="note tilt2" id="mbtiCard" style="--pin:var(--a)"><span class="tag">선택 · 2초 컷</span>
+    : `<div class="note" id="mbtiCard" style="--pin:var(--a)"><span class="tag">선택 · 2초 컷</span>
         <h2 style="margin-top:8px">MBTI를 넣으면 성향 참고 분석이 열려요</h2>
         <div id="mbtiEditBox">${mbtiEditorHtml(ed, LA, LB)}</div>
         <p id="mbtiReopen" hidden style="margin:10px 0 0"><button class="linky" id="mbtiOpen" type="button">MBTI 넣어서 성향 참고 분석 보기</button></p></div>`;
