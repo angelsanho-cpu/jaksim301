@@ -11986,7 +11986,7 @@
           newerCache();
         });
         setTimeout(newerCache, 1500);
-        navigator.serviceWorker.register('sw.js?v=76').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=77').then(function (reg) {
           function watch(nw) {
             if (!nw) return;
             nw.addEventListener('statechange', function () {

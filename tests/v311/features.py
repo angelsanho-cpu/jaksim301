@@ -481,6 +481,28 @@ def main():
         sh = pg.inner_text("#sheet")
         check("내 계정 시트 : 로그인·방식·목록", "parent@example.com" in sh and "카카오 로그인" in sh and "내 계정에 연결된 약속" in sh, sh[:90])
         check("회원탈퇴·로그아웃 버튼", pg.query_selector('#sheet [data-act="acct-delete-open"]') is not None and pg.query_selector('#sheet [data-act="auth-logout"]') is not None)
+        lay = pg.evaluate("""() => {
+          const row = document.querySelector('#sheet .acct-btns');
+          const [a, b] = row ? [...row.querySelectorAll('.gbtn')] : [];
+          const info = el => { const r = el.getBoundingClientRect(), c = getComputedStyle(el), rng = document.createRange();
+            rng.selectNodeContents(el); const tr = rng.getBoundingClientRect();
+            return { x: r.x, w: r.width, h: r.height, left: r.left, right: r.right, display: c.display, align: c.textAlign,
+              lg: tr.left - r.left, rg: r.right - tr.right, color: c.color }; };
+          const panel = document.querySelector('#sheet .sheet-panel').getBoundingClientRect();
+          const ref = document.querySelector('#sheet [data-act="auth-myrooms-refresh"]');
+          return row && a && b ? { a: info(a), b: info(b), row: info(row), ref: ref ? info(ref) : null,
+            gapL: row.getBoundingClientRect().left, gapR: innerWidth - row.getBoundingClientRect().right,
+            panelL: panel.left, panelR: innerWidth - panel.right } : null; }""")
+        check("내 계정 버튼 : 로그아웃·회원탈퇴 같은 폭·높이 · 가운데 정렬 · 좌우 여백 같음",
+              bool(lay) and abs(lay["a"]["w"] - lay["b"]["w"]) <= 1 and abs(lay["a"]["h"] - lay["b"]["h"]) <= 1
+              and lay["a"]["display"] == "flex" and lay["b"]["display"] == "flex"
+              and lay["a"]["align"] == "center" and lay["b"]["align"] == "center"
+              and abs(lay["a"]["lg"] - lay["a"]["rg"]) <= 1 and abs(lay["b"]["lg"] - lay["b"]["rg"]) <= 1, lay)
+        check("내 계정 시트 좌우 여백 : 버튼 줄 = 목록 새로고침 폭 · 시트 패널 좌우 대칭 · 회원탈퇴 위험 색",
+              bool(lay) and lay["ref"] is not None and abs(lay["row"]["left"] - lay["ref"]["left"]) <= 1
+              and abs(lay["row"]["right"] - lay["ref"]["right"]) <= 1 and abs(lay["gapL"] - lay["gapR"]) <= 1
+              and abs(lay["panelL"] - lay["panelR"]) <= 1
+              and lay["b"]["color"] != lay["a"]["color"] and lay["b"]["color"] in ("rgb(255, 122, 89)", "rgb(181, 52, 42)"), lay)
         pg.click('#sheet [data-act="acct-delete-open"]')
         pg.wait_for_timeout(250)
         sh = pg.inner_text("#sheet")

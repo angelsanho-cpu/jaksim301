@@ -3850,5 +3850,12 @@ html[data-theme="photo"] .auth-msg[role="alert"] { border-color: rgba(255,122,89
 .acct-room b { display: block; font-size: 15px; font-weight: 700; color: var(--ink); }
 .acct-room span { display: block; margin-top: 2px; font-size: 14px; color: var(--ink-3); }
 .acct-btns { display: flex; gap: 8px; margin-top: 8px; }
-.acct-btns .gbtn { flex: 1 1 0; width: auto; margin-top: 0; }
+.acct-btns .gbtn { flex: 1 1 0; width: auto; margin-top: 0; padding: 0 10px; }
+/* 내 계정 시트의 회원탈퇴 한 줄 버튼 — 여러 줄 .gbtn.danger(text-align:left) 규칙을 덮어 두 버튼 모두 가운데 정렬·같은 여백 */
+.acct-btns .gbtn.danger {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  width: auto; margin-top: 0; height: 46px;
+}
+html[data-theme="photo"] .acct-btns .gbtn.danger { color: var(--warn); }
+html[data-theme="receipt"] .acct-btns .gbtn.danger { color: var(--red); }
 html[data-theme="receipt"] .acct-room { border-radius: 2px; border-style: dashed; }
