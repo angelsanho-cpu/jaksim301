@@ -8,3 +8,4 @@ f7e0b1cf9aab0fe0f6f7e6b752fc005368a08bbc:tests/security_scan.py:generic-api-key:
 5c896d2bda3ebcf612f13947bc7092539c30922e:supabase/jaksim301_v24_secure.sql:generic-api-key:625
 5c896d2bda3ebcf612f13947bc7092539c30922e:supabase/jaksim301_v24_secure.sql:curl-auth-header:624
 4ea99b4a39dbbcddd69a170e3521dc4fe2901c6f:tools/clean.js:generic-api-key:4
+0f3bd3d9defee966bf239bd114a557908f59a7cd:auth/callback.js:generic-api-key:13
