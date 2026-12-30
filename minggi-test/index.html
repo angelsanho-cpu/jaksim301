@@ -101,10 +101,11 @@
         <li>부록 A — 처방약 12가지 × 영양제 상호작용 표(스타틴·아스피린 포함)</li>
         <li>부록 E·F·G — 남자 직장인·생리 전주·40대·폐경 전후의 기준</li>
       </ul>
-      <p class="vol">판매용 A4 96쪽 · 모바일용 228쪽 (PDF 2종)</p>
+      <p class="vol">판매용 A4 97쪽 · 모바일용 234쪽 (PDF 2종)</p>
       <p class="type-line" id="cta-type" hidden></p>
       <p class="price"><b id="cta-price">신년 얼리버드 9,900원</b> <span id="cta-note">· 2/28까지 50부 한정 · 이후 정가 19,900원</span></p>
       <a class="btn go" id="cta-store" href="https://litt.ly/mingmiracleyaksa/sale/2kjA59p" target="_blank" rel="noopener noreferrer">9,900원, 책 받기</a>
+      <a class="btn ghost" id="cta-landing" href="https://angelsanho-cpu.github.io/minggi-ebook/?ref=minggi_test" target="_blank" rel="noopener noreferrer">랜딩에서 구성·미리보기·가격 보기</a>
       <a class="btn ghost" id="cta-tracker" href="https://angelsanho-cpu.github.io/jaksim301/minggi-test/tracker.pdf" target="_blank" rel="noopener noreferrer">1주 챌린지 트래커 PDF 받기 (무료)</a>
       <a class="btn ghost" href="https://m.blog.naver.com/mingmiracleyaksa" target="_blank" rel="noopener noreferrer">블로그 「밍기적약사의 혼잣말」에서 밍기적 보기</a>
       <!-- v3.9b P0-4 : 돌아오는 길 — 점검 결과를 30일 약속(성인 계약)으로. 절대 URL(미니앱·웹 양쪽에서 열리게) -->
@@ -377,7 +378,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
 .vol{margin:-2px 0 10px;font-size:14.5px;line-height:1.5;color:var(--ink2);font-weight:700}
 .deliv,.author{margin:10px 0 0;font-size:13px;line-height:1.6;color:var(--ink2)}
 .deliv b,.author b{color:var(--ink)}
-.author a{color:var(--ink);font-weight:700}
+.author a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:var(--ink);font-weight:700}
+/* v1.2.6: 영수증 직후 다음 한 걸음 카드 */
+.next{border-color:var(--ink)}
+.next .ns-title{margin:2px 0 6px;font-size:19px;line-height:1.35;text-wrap:balance}
+.next .ns-line{margin:0 0 12px;font-size:14.5px;line-height:1.6;color:var(--ink2)}
+.next .ns-fine{margin:10px 0 0;font-size:13px;line-height:1.6;color:var(--ink2)}
 /* 루틴마다 '어느 문항의 루틴인지' 이름표 */
 .rx-list .ttag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--ink2);border:1px solid var(--line2);border-radius:3px;padding:1px 6px;margin-bottom:3px}
 
@@ -480,10 +486,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
   var LINKS = {
     blog: "https://m.blog.naver.com/mingmiracleyaksa",
     store: "https://litt.ly/mingmiracleyaksa/sale/2kjA59p",   /* ← 상품 URL (리틀리) */
+    landing: "https://angelsanho-cpu.github.io/minggi-ebook/?ref=minggi_test",  /* 전자책 랜딩 (v1.2.6) */
     live: "https://angelsanho-cpu.github.io/jaksim301/minggi-test/",   /* 공유 링크 기본 주소(미니앱·파일용) */
     tracker: "https://angelsanho-cpu.github.io/jaksim301/minggi-test/tracker.pdf", /* 무료 1주 시트 */
     price: "신년 얼리버드 9,900원",
-    priceNote: "2/28까지 50부 한정 · 이후 정가 19,900원"
+    priceNote: "2/28까지 총 50부 한정(판매처별 잔여는 구매 화면 확인) · 이후 정가 19,900원"
   };
   function storeHref() { return LINKS.store || LINKS.blog; }
   function storeLabel() {
@@ -589,7 +596,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
     { tag: "오후", q: "오후 3시, 손이 근질근질할 때?", hint: "졸음과 당 당김이 겹치기 쉬운 시간이에요", opts: [
       { t: "물 한 잔 + 5분 스트레칭 먼저", s: "간식 전에 몸부터", p: 2 },
       { t: "커피나 달달한 간식부터", s: "일단 당 충전", p: 0,
-        fix: { t: "3시엔 간식보다 물 한 잔 + 5분 스트레칭", s: "달달한 걸 먼저 넣으면 30분 뒤에 더 처져요." } },
+        fix: { t: "3시엔 간식보다 물 한 잔 + 5분 스트레칭", s: "오후 졸림·당김은 여러 원인이 있어요. 먼저 물 한 잔과 5분 스트레칭으로 쉬어가 보세요." } },
       { t: "물 마시며 잠깐 넘긴다", s: "커피 대신 물 한 잔", p: 1,
         fix: { t: "넘길 때 물 한 잔에 5분 스트레칭 하나", s: "물만 마시고 앉아 있으면 몸은 그대로예요. 5분만 움직이면 저녁 과식이 줄어요." } }
     ] },
@@ -605,7 +612,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
       { t: "그때그때 분위기 따라", s: "일단 나가서", p: 0,
         fix: { t: "회식 있는 날 아침에 딱 한 줄 정해두기", s: "'오늘은 단백질부터, 술은 두 잔까지.' 결심은 달력 앞에서 해요." } },
       { t: "다음 날 굶거나 두 배로 운동", s: "보상하려고", p: 0,
-        fix: { t: "다음 날은 굶지 말고 평소대로", s: "보상형 단식은 저녁 폭식으로 돌아와요. 물 2L와 10분 걷기면 충분." } }
+        fix: { t: "다음 날은 굶지 말고 평소대로", s: "보상형 단식 대신 평소대로 드세요. 물 1.5~2L(수분 제한 질환이 있으면 담당 의사 권고대로)와 10분 걷기면 충분해요." } }
     ] },
     { tag: "밤", q: "밤 11시, 배고픔이 올 때?", hint: "야식 충동 대체 — 부록 D의 +2점 항목", opts: [
       { t: "물·샤워로 5분 늦추고 단백질 조금", s: "계란 하나, 우유 한 잔", p: 2 },
@@ -1081,6 +1088,29 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
     return s;
   }
 
+  /* v1.2.6 퍼널: 영수증 바로 아래 — 가장 비어 있는 칸을 책의 해당 장·무료 트래커로 연결 */
+  var WEAK_BOOK = {
+    "아침": "4장 ‘루틴의 최소 단위’의 아침 5분 설계와 10-1장 ‘1주 밍기적 챌린지’에서 다룹니다.",
+    "점심·저녁": "4장 ‘루틴의 최소 단위’의 점심·저녁 설계에서 다룹니다.",
+    "점심 후·운동": "2장 ‘실패를 반복한 약사의 실험’의 점심 운동과 7장 워크북에서 다룹니다.",
+    "오후·위기·밤·마무리": "8장 ‘루틴이 무너질 때’와 부록 C ‘회식·야근·주말 현실 대응 매뉴얼’에서 다룹니다."
+  };
+  function nextStepSlip(r, rc) {
+    var w = rc.gap ? rc.weak : null;
+    var title = w ? ("가장 비어 있는 곳: " + w.name + " (" + w.max + "점 중 " + w.got + "점)") : "네 칸이 모두 채워졌어요";
+    var line = w ? (WEAK_BOOK[w.name] || "") : "오늘 잘 된 조건(시간·장소·전날의 잠)을 한 줄 적어 두고, 1주 뒤 같은 질문으로 다시 점검해 보세요.";
+    return '<div class="slip next" id="nextstep">' +
+      '<div class="in">' +
+        '<span class="kicker">다음 한 걸음</span>' +
+        '<h3 class="ns-title">' + esc(title) + '</h3>' +
+        '<p class="ns-line">' + esc(line) + '</p>' +
+        '<a class="btn go" id="ns-book" href="' + LINKS.landing + '#inside" target="_blank" rel="noopener noreferrer">이 항목 이어 보기 — 책 구성·미리보기 (A4 97쪽·모바일 234쪽)</a>' +
+        '<a class="btn ghost" id="ns-tracker" href="' + LINKS.tracker + '" target="_blank" rel="noopener noreferrer">무료 1주 챌린지 트래커 PDF 받기</a>' +
+        '<p class="ns-fine">점수는 나를 평가하는 성적표가 아니라 오늘 내가 어디쯤 있는지 보는 지도예요. 테스트는 무료 · 가입·설치 없음.</p>' +
+      '</div>' +
+    '</div>';
+  }
+
   function purgeShare() {
     var x = document.getElementById("share-wrap");
     if (x && x.parentNode) x.parentNode.removeChild(x);
@@ -1098,7 +1128,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
       var day = (d.getMonth() + 1) + "월 " + d.getDate() + "일";
       lastHtml =
         '<div class="banner"><b>지난 점검 · ' + day + " · " + last.score + "점 · " + esc(TYPES[last.type].name) + "</b>" +
-        '<button class="btn ghost" style="width:auto;min-height:40px;padding:6px 12px;font-size:14px;margin-left:auto" id="last">이어보기</button></div>';
+        '<button class="btn ghost" style="width:auto;min-height:44px;padding:6px 12px;font-size:14px;margin-left:auto" id="last">이어보기</button></div>';
     }
     app.innerHTML =
       '<div class="brand"><span class="rx">Rx</span><span>밍기적약사 · 무료 셀프 체크</span><span class="mono" style="margin-left:auto">1 MIN</span></div>' +
@@ -1244,6 +1274,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
           '<div class="sign"><span>《기적 말고, 밍기적으로》<br>10문항 ' + rc.max + '점을 100점으로 환산 · 책의 주간 점수는 주 98점 기준</span><em>밍기적약사</em></div>' +
         "</div>" +
       "</div>" +
+
+      /* v1.2.6: 영수증 직후 다음 한 걸음 — 약한 칸 → 책 해당 장·무료 트래커 */
+      nextStepSlip(r, rc) +
 
       /* v2: 몸 상태(BMI) · 4분면 별명 카드 자리 — paintBody(r)가 채운다 */
       '<div id="bodyslot"></div>' +
