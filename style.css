@@ -3861,3 +3861,39 @@ html[data-theme="photo"] .auth-msg[role="alert"] { border-color: rgba(255,122,89
 html[data-theme="photo"] .acct-btns .gbtn.danger { color: var(--warn); }
 html[data-theme="receipt"] .acct-btns .gbtn.danger { color: var(--red); }
 html[data-theme="receipt"] .acct-room { border-radius: 2px; border-style: dashed; }
+
+/* ============================================================
+   v3.11.4 : P2 — 테마/인증 구분 보조문구 · 펼친 화면 미리보기 2열
+   ============================================================ */
+/* 상단 테마 스위치 아래 — 화면 테마(표현)와 인증 방법(체크 기본)은 별개라는 한 줄 안내 */
+.theme-note {
+  margin: -2px 2px 8px; text-align: right;
+  font-size: 14px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em;
+  color: var(--ink-2); word-break: keep-all;
+}
+html[data-theme="receipt"] .theme-note { font-family: var(--mono); }
+/* 홈 예시 보드 아래 — 예시 화면이며 실제 인증은 체크 1번이 기본 */
+.hero-board-note {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  margin: -14px 2px 20px;
+  font-size: 14px; line-height: 1.45; font-weight: 600; color: var(--ink-2);
+  text-align: center; word-break: keep-all;
+}
+.hero-board-note .ic { color: var(--lime-dim); }
+html[data-theme="receipt"] .hero-board-note { font-family: var(--mono); }
+html[data-theme="receipt"] .hero-board-note .ic { color: var(--red); }
+html[data-theme="photo"][data-day="1"] .hero-board-note .ic { color: #4F6A00; }
+/* 새 계약서 '화면 스타일' 접이식 아래 한 줄 */
+.theme-pick-note { margin-top: 8px; }
+
+/* 펼친 화면(폴드7 펼침·태블릿·PC ≥900px) :
+   폼 순서(약속 → 보상 → 이름·서명 → 서명/동의/만들기)는 위→아래 그대로 두고,
+   미리보기 카드만 폼 옆 오른쪽에 붙여 화면을 넓게 쓴다. 모바일(390px)은 단일 열 그대로. */
+@media (min-width: 900px) {
+  .app.create { max-width: 1000px; padding-left: 28px; padding-right: 28px; }
+  .create-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); column-gap: 28px; align-items: start; }
+  .create-form { grid-column: 1; grid-row: 1; min-width: 0; }
+  .create-sign { grid-column: 1; grid-row: 2; min-width: 0; }
+  .create-side { grid-column: 2; grid-row: 1 / span 2; min-width: 0; position: sticky; top: 16px; align-self: start; }
+  .create-side .pre-sign { margin-top: 0; }
+}
