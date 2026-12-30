@@ -2732,6 +2732,10 @@
     syncUrlTheme();
     render();
   }
+  /* v3.11.4 : 상단 테마 스위치가 '인증 방식'으로 오해되지 않게 — 테마(화면 표현)와 인증(체크 기본)은 별개 */
+  function themeNote() {
+    return '<p class="theme-note" id="themeNote">화면 테마만 바뀌어요 · 인증은 체크 1번이 기본</p>';
+  }
   function themeSwitch() {
     return '<div class="theme-sw" role="group" aria-label="테마 전환">' +
       '<button class="' + (App.theme === 'photo' ? 'on' : '') + '" data-act="theme" data-theme="photo" aria-label="포토캘린더 테마" aria-pressed="' + (App.theme === 'photo') + '"><span class="em">' + ic('camera', 13) + '</span><span class="tl">포토</span></button>' +
@@ -2917,8 +2921,10 @@
       var cls = 'hb' + (n ? ' on' : '') + (i === 13 ? ' today' : '');
       cells += '<div class="' + cls + '">' + (n ? '<img src="demo/sample-' + n + '.jpg" alt="" width="720" height="720" loading="' + (i <= 10 ? 'eager' : 'lazy') + '" decoding="async">' : (i === 13 ? '<span class="hb-today">13</span>' : '')) + '</div>';
     }
+    /* v3.11.4 : 홈 예시 보드가 '사진 인증이 기본'처럼 보이지 않게 — 실제 인증은 체크 1번이 기본 */
     return '<div class="hero-board-cap"><span>' + (isR() ? '30일 도장 카드' : '30일 포토 보드') + '</span><span>예시 · 10 / 30</span></div>' +
-      '<div class="hero-board">' + cells + '</div>';
+      '<div class="hero-board">' + cells + '</div>' +
+      '<p class="hero-board-note">' + ic('check', 13) + ' 예시 화면이에요 · 실제 인증은 체크 1번이 기본</p>';
   }
 
   /* v2.5 : ?ref= 유입별 환영 배너 (약국·학원·학교 등 오프라인 제휴) */
@@ -3249,6 +3255,7 @@
         '<div class="spacer"></div>' +
         '<button class="icon-btn" data-act="help" aria-label="사용법 보기">' + ic('help', 18) + '</button>' +
         themeSwitch() + authTopBtn() + '</header>' +
+      themeNote() +
       kakaoBar() +
       classBanner() +
       challengeBlock() +
@@ -3554,6 +3561,9 @@
       '</div>' +
       classBanner() +
       authCreateNotice() +
+      /* v3.11.4 : 펼친 화면(≥900px)에서만 미리보기 카드를 폼 옆에 나란히 — 모바일은 지금 순서 그대로(단일 열) */
+      '<div class="create-grid">' +
+      '<div class="create-form">' +
 
       /* ---- 1. 약속 ---- */
       stepHead(1, '약속', sum1) +
@@ -3671,6 +3681,7 @@
           '<button class="' + (App.theme === 'receipt' ? 'on' : '') + '" data-act="pick-theme" data-theme="receipt" aria-pressed="' + (App.theme === 'receipt') + '">' +
             '<span class="sw r">' + ic('receipt', 15) + '</span><span><b>영수증</b><em>도장으로 채우는 종이</em></span></button>' +
         '</div>' +
+        '<p class="hint theme-pick-note">화면 스타일만 바뀌어요 · 인증 방법은 위에서 ‘체크 1번 / 사진 1장’으로 따로 골라요</p>' +
       '</details>' +
 
       /* V32-129 : 30일 뒤 편지 (선택) */
@@ -3684,11 +3695,16 @@
         /* v3.9.3 (킬러 테스트 P1) : 편지는 두 사람 모두 선택 — 아이 서명 화면과 같은 규칙으로 안내 */
         : '<div class="field"><p class="hint">' + ic('pen', 13) + ' <b>30일 뒤 나에게 편지</b>는 선택이에요. ' + (adult ? '도전자가' : '아이가') + ' 원하면 계약서 탭에서 ' + LETTER_MIN + '자 넘게 써서 잠가 두고, 30일이 끝나는 날 열려요.</p></div>') +
 
-      /* v3.10.1 : 미리보기는 서명 바로 위 — 약속·금액·성공 기준을 한 장으로 보고 서명한다 */
+      '</div>' +   /* /create-form */
+      /* v3.10.1 : 미리보기는 서명 바로 위 — 약속·금액·성공 기준을 한 장으로 보고 서명한다
+         v3.11.4 : 펼친 화면에서는 이 미리보기 카드만 폼 옆에 붙는다(폼 순서는 그대로 선형) */
+      '<aside class="create-side" aria-label="계약서 미리보기">' +
       '<div class="pre-sign"><p class="pre-sign-t">' + ic('check', 13) + ' 서명 전에 한 장으로 확인해요</p>' +
         ticketPreview(d, { serial: 'DRAFT' }) +
         '<details class="opt-det j-det" data-det="journey"' + detOpen('journey') + '><summary>' + ic('plus', 13) + ' 30일은 이렇게 흘러가요 <span class="counter">7 · 15 · 27일차</span></summary>' + journeyCard(d) + '</details>' +
       '</div>' +
+      '</aside>' +
+      '<div class="create-sign">' +
       '<div class="field">' +
         '<label>서명 <span class="counter">손가락으로</span></label>' +
         '<div class="sign-box" id="signBox"><canvas id="sig"></canvas><div class="ph">여기에 서명</div></div>' +
@@ -3720,6 +3736,8 @@
       '</div>' +
       '<p class="fineprint nosig-note">서명 없이 만들면 두 사람 모두 첫 인증·첫 확인 도장 때 서명해요. 그 전에는 인증·적립이 쌓이지 않아요.</p>' +
       '<p class="fineprint">앱은 돈을 보관하거나 송금하지 않아요<br>' + privacyLink() + '</p>' +
+      '</div>' +   /* /create-sign */
+      '</div>' +   /* /create-grid */
     '</div>';
   }
 
@@ -10374,7 +10392,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.11.3',
+    VERSION: '3.11.4',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -12015,7 +12033,7 @@
           newerCache();
         });
         setTimeout(newerCache, 1500);
-        navigator.serviceWorker.register('sw.js?v=79').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=80').then(function (reg) {
           function watch(nw) {
             if (!nw) return;
             nw.addEventListener('statechange', function () {
