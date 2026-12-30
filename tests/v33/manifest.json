@@ -1699,7 +1699,12 @@
       "area": "바이럴",
       "title": "시즌별 버튼 문구 지원",
       "file": "app.js",
-      "probe": "(hero.cta || (hero.season ?"
+      "probe": "(hero.cta || (hero.season ?",
+      "next": {
+        "file": "app.js",
+        "probe": "(hero.cta || '무료 계약서 만들기')",
+        "why": "v3.11.2 홈 CTA 정리 — 시즌별 hero.cta 지원은 그대로(겨울 cta: '무료 계약서 만들기', 설 cta 유지)"
+      }
     },
     {
       "id": "V33-226",
