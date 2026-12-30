@@ -3582,7 +3582,8 @@
             '<div class="consent-row tiny ' + (d.allowAlbum ? 'on' : '') + '" data-act="allow-album" role="checkbox" tabindex="0" aria-checked="' + (d.allowAlbum ? 'true' : 'false') + '">' +
               '<span class="cbox">' + (d.allowAlbum ? ic('check', 14) : '') + '</span>' +
               '<span><b>앨범에서 고르는 것도 허용</b><em>카메라로 찍으면 날짜가 사진에 새겨져요. 앨범 사진은 ‘확인 필요’로 표시돼요.</em></span>' +
-            '</div></details>'
+            '</div>' +
+            '<p class="hint">인증 사진은 마지막 기록 후 최대 400일 보관돼요. 가족 증인 링크의 60일 유효기간과는 달라요.</p></details>'
           : '') +
       '</div>' +
 
