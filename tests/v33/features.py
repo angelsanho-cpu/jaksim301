@@ -100,6 +100,9 @@ def main():
         print("[계약 만들기 : 달성률 보너스 · 매칭 20% · 부모 약속]")
         pg.goto(BASE + "?new=1&theme=photo", wait_until="load")
         pg.wait_for_timeout(500)
+        # v3.11.3 : 새 계약서 기본은 체크형 — 아래 앨범 사진 EXIF 검사는 사진 인증을 직접 고른다
+        click(pg, '[data-act="verify"][data-verify="photo"]')
+        pg.wait_for_timeout(250)
         check("'조건 더 넣기' 접힘 영역", pg.query_selector("details.more-terms") is not None)
         pg.evaluate("document.querySelector('details.more-terms').open = true")
         click(pg, '[data-act="tiers-toggle"]')
