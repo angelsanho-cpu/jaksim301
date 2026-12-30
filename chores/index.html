@@ -28,9 +28,9 @@
    TYPE: Jua 제목(손글씨 메모 느낌) + Gothic A1 본문. LAYOUT: 한 열 560px, 화면마다 한 가지 일 */
 /* v3.1 실기기 수정: iOS 17.3 이하 사파리는 최신 CSS 색 함수를 읽지 못해 색 변수가 통째로 비었다.
    같은 값을 명시적 변수 + prefers-color-scheme으로 적는다(data-theme가 있으면 그쪽이 우선). */
-:root{color-scheme:light dark;--bg:#f7f7f3;--tile:#e6e7e1;--ink:#17181c;--mut:#4a4f59;--line:#dfe1e6;--card:#ffffff;--a:#2346c8;--b:#d9472f;--aS:#e8edfc;--bS:#fde9e5;--lem:#ffd60a;--lemInk:#1b1a12;--onAB:#ffffff}
+:root{color-scheme:light dark;--bg:#f7f7f3;--tile:#e6e7e1;--ink:#17181c;--mut:#4a4f59;--line:#dfe1e6;--card:#ffffff;--a:#2346c8;--b:#c93d24;--aS:#e8edfc;--bS:#fde9e5;--lem:#ffd60a;--lemInk:#1b1a12;--onAB:#ffffff}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#11141d;--tile:#1c2130;--ink:#eef0f6;--mut:#bcc1cc;--line:#2c3243;--card:#1a1f2c;--a:#8aa3ff;--b:#ff8f7c;--aS:#222b4b;--bS:#40241f;--onAB:#10131b}}
-:root[data-theme=light]{color-scheme:light;--bg:#f7f7f3;--tile:#e6e7e1;--ink:#17181c;--mut:#4a4f59;--line:#dfe1e6;--card:#ffffff;--a:#2346c8;--b:#d9472f;--aS:#e8edfc;--bS:#fde9e5;--onAB:#ffffff}
+:root[data-theme=light]{color-scheme:light;--bg:#f7f7f3;--tile:#e6e7e1;--ink:#17181c;--mut:#4a4f59;--line:#dfe1e6;--card:#ffffff;--a:#2346c8;--b:#c93d24;--aS:#e8edfc;--bS:#fde9e5;--onAB:#ffffff}
 :root[data-theme=dark]{color-scheme:dark;--bg:#11141d;--tile:#1c2130;--ink:#eef0f6;--mut:#bcc1cc;--line:#2c3243;--card:#1a1f2c;--a:#8aa3ff;--b:#ff8f7c;--aS:#222b4b;--bS:#40241f;--onAB:#10131b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Gothic A1",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word;
@@ -137,13 +137,13 @@ label.pick input{width:22px;height:22px;flex:none;accent-color:var(--a)}
 .mbtiList li b{display:block;font-size:13px;color:var(--a);letter-spacing:.02em}
 .mbtiList li span{display:block;color:var(--mut)}
 .mcross{margin:8px 0 0;font-weight:700;line-height:1.55}
-.linky{display:inline;min-height:0;padding:0 2px;border:0;background:none;color:var(--a);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.linky{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;border:0;background:none;color:var(--a);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;vertical-align:middle}
 .gapbox{background:var(--bg);border-radius:12px;padding:10px 4px 8px;margin:10px 0 2px}
 .gapbox b{font-size:clamp(20px,5.6vw,26px)}
 .gapbox small{font-size:11px;font-weight:400;color:var(--mut)}
 .gapwitty{font-family:Jua,sans-serif;font-size:clamp(20px,5.8vw,25px);line-height:1.25;margin:6px 0 0;text-align:center;color:var(--ink)}
 .gbasis{margin:12px 0 0;font-size:13.5px;line-height:1.6;color:var(--mut)}
-.gbasis summary{cursor:pointer;font-weight:700;color:var(--mut);min-height:32px}
+.gbasis summary{cursor:pointer;font-weight:700;color:var(--mut);min-height:44px;line-height:44px}
 .gbasis p{margin:6px 0 0}
 .peaceCv{display:block;width:100%;height:auto;border-radius:12px;margin:10px 0 12px;background:#f2f3ee}
 .cmpTxt{font-weight:900;font-size:17px;line-height:1.5;margin:8px 0 4px}
@@ -486,7 +486,7 @@ function drawPeace(cv, d) {
   const l1 = `${d.myLab}만 안다고 믿는 집안일 ${d.myOnlyN}개`;
   fitFont(c, l1, 400, 42, HAND, R - midX, 28); c.fillStyle = '#17181c'; c.fillText(l1, midX, y + 90);
   const l2 = `한 달 약 ${d.gapH} 차이`;
-  fitFont(c, l2, 400, 48, HAND, R - midX, 30); c.fillStyle = '#d9472f'; c.fillText(l2, midX, y + 150);
+  fitFont(c, l2, 400, 48, HAND, R - midX, 30); c.fillStyle = '#c93d24'; c.fillText(l2, midX, y + 150);
   y += 160;
   c.font = `400 28px ${SANS}`; c.fillStyle = '#4a4f59';
   const wl = wrapTxt(c, d.gapWitty, CW).slice(0, 2);
@@ -855,7 +855,7 @@ function renderResult(a, b, ma, mb) {
     <p class="mut">한 사람이 매일 인증하고, 다른 사람이 응원하고 보상해요.</p>
     ${pickList.map((i, n) => `<label class="pick"><input type="radio" name="pick" value="${i}"${n === 0 ? ' checked' : ''}> ${esc(ITEMS[i].t)}</label>`).join('')}
     <p style="margin:14px 0 0"><a class="btn wide" id="jak" href="${esc(jakUrl('chores', pickList.length ? ITEMS[pickList[0]].t : ''))}" target="_blank" rel="noopener">${pickList.length ? '이걸로 30일 약속 만들기' : '작심삼공일에서 약속 만들기'}</a></p>
-    <p class="mut" style="margin:10px 0 0;text-align:center">둘이 30일 지키는 보상 계약 · 회원가입 없이 무료</p>
+    <p class="mut" style="margin:10px 0 0;text-align:center">둘이 30일 지키는 보상 계약 · 약속서 작성은 가입 없이 무료<br>상대와 공유·보관하려면 작심삼공일 로그인이 필요해요</p>
     ${pickList.length ? '<button class="txtbtn" id="promise" type="button">약속 문구만 복사하기</button>' : ''}</div>
   <div class="note"><h2>결과 보내기</h2><input class="link" id="rl" readonly value="${esc(resUrl)}" aria-label="결과 링크">
     <div class="row"><button class="btn" id="s1" type="button">결과 메시지 복사</button><button class="btn sec" id="s2" type="button">링크만 복사</button></div>
