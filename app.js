@@ -3265,8 +3265,10 @@
         '<span class="hero-eyebrow">' + hero.eyebrow + '</span>' +
         '<h1 class="hero-title">' + hero.title + '</h1>' +
         '<p class="hero-sub">' + hero.sub + '</p>' +
-        '<button class="cta" data-act="new">' + (hero.cta || (hero.season ? '겨울방학 30일 계약서 쓰기' : '부모·자녀 30일 계약서 쓰기')) + ' ' + ic('arrow', 17) + '</button>' +
-        '<button class="ghost" data-act="demo">예시 계약 구경하기</button>' +
+        '<button class="cta" data-act="new">' + (hero.cta || '무료 계약서 만들기') + ' ' + ic('arrow', 17) + '</button>' +
+        '<button class="ghost" data-act="demo">예시 계약 둘러보기</button>' +
+        /* v3.11.2 : 무료 범위와 로그인 조건을 역할별로 분리 — 보호자만 공유 링크를 만들 때 로그인 */
+        '<p class="fineprint hero-fine">무료로 계약서를 만들고 미리 볼 수 있어요. 보호자가 공유 링크를 만들 때는 로그인하고, 아이는 받은 링크로 시작해요.</p>' +
         homeBoard() +
         journeyStrip() +
         (hero.season ? '<button class="ghost" data-act="tpl">' + ic('receipt', 15) + ' 인쇄용 계약서 3종 보기</button>' : '') +
@@ -3283,14 +3285,14 @@
         '<div class="trust-row">' + ic('trash', 16) + '<div><b>언제든 지울 수 있어요</b><span>계약서 탭에서 기록이나 계약 전체를 지워요.</span></div></div>' +
         /* v3.1 : 앱스토어 '수집하는 정보' 표처럼 — 홈에서 바로 확인 */
         '<details class="data-table"><summary>' + ic('list', 14) + ' 저장하는 정보 · 저장하지 않는 정보</summary>' +
-          '<table><thead><tr><th scope="col">저장해요 (그 계약서 안에만)</th><th scope="col">저장하지 않아요</th></tr></thead><tbody>' +
-          '<tr><td>부르는 이름(호칭)·약속·금액</td><td>실명·전화번호·이메일·계정</td></tr>' +
-          '<tr><td>인증 날짜·사진·한 줄 메모·서명</td><td>위치·연락처·광고용 기기 식별자</td></tr>' +
-          '<tr><td>익명 숫자 통계(방문·인증 횟수)</td><td>광고 ID · 외부 광고·분석 도구</td></tr>' +
-          '<tr><td>서버 알림을 켠 기기의 알림 주소(끄면 삭제)</td><td>푸시 알림 내용 속 사진·메모·열쇠</td></tr>' +
-          '<tr><td>남용 방지용 IP 암호값(1~7일 뒤 삭제)</td><td>결제·계좌 정보</td></tr>' +
+          '<table><thead><tr><th scope="col">저장해요 (계약서·계정)</th><th scope="col">저장하지 않아요</th></tr></thead><tbody>' +
+          '<tr><td>부르는 이름(호칭)·약속·금액</td><td>실명·전화번호·주소·연락처</td></tr>' +
+          '<tr><td>인증 날짜·사진·한 줄 메모·서명</td><td>위치·광고용 기기 식별자</td></tr>' +
+          '<tr><td>보호자 로그인 계정(카카오 회원번호 또는 이메일·닉네임·프로필 사진)</td><td>광고 ID · 외부 광고·분석 도구</td></tr>' +
+          '<tr><td>익명 숫자 통계(방문·인증 횟수)</td><td>결제·계좌 정보</td></tr>' +
+          '<tr><td>서버 알림 주소(끄면 삭제) · 남용 방지 IP 암호값(1~7일 뒤 삭제)</td><td>푸시 알림 내용 속 사진·메모·열쇠</td></tr>' +
           '</tbody></table>' +
-          '<p class="fineprint">서버: Supabase 서울 리전 · 자세히는 ' + privacyLink() + '</p>' +
+          '<p class="fineprint">계약에는 실명·전화번호를 적지 않아도 돼요. 아이·가족 증인은 가입 없이 링크로 시작하고, 보호자 로그인 계정만 위처럼 처리돼요. 서버: Supabase 서울 리전 · 자세히는 ' + privacyLink() + '</p>' +
         '</details>' +
       '</section>' +
       '<section class="how">' +
@@ -3311,16 +3313,16 @@
         '<details><summary>돈은 앱이 보내 주나요?' + faqMark() + '</summary><p>아니요. 앱은 기록과 계산만 하고, 송금은 부모와 아이가 직접 해요. 앱은 돈을 보관하지 않아요.</p></details>' +
         '<details><summary>아이가 초대 링크를 잃어버리면?' + faqMark() + '</summary><p>화면 위 ‘내 링크 보관’ 버튼에서 내 화면 링크를 다시 복사해 카카오톡 ‘나에게 보내기’로 두면 돼요. 홈 화면에 추가해 두면 다음부터 한 번에 열려요.</p></details>' +
         '<details><summary>아이폰에서도 알림이 오나요?' + faqMark() + '</summary><p>홈 화면에 추가한 앱(iOS 16.4 이상)에서 와요. ‘캘린더에 알림 넣기’가 가장 확실해요.</p></details>' +
-        '<details><summary>사진은 누가 볼 수 있나요?' + faqMark() + '</summary><p>그 계약서의 초대 열쇠를 가진 두 사람만 볼 수 있어요. 기록을 취소하거나 계약서 탭에서 계약을 삭제하면 서버의 사진도 함께 지워요.</p></details>' +
+        '<details><summary>사진은 누가 볼 수 있나요?' + faqMark() + '</summary><p>그 계약서의 초대 열쇠를 가진 두 사람만 볼 수 있어요. 인증 사진은 마지막 기록 후 최대 400일 보관되고, 가족 증인 링크가 60일 뒤 닫히는 것과는 다른 기간이에요. 사진 보호·삭제 기능은 현재 점검 중이에요. 기록을 취소하거나 계약서 탭에서 계약을 삭제하면 서버의 사진 삭제를 요청해요.</p></details>' +
         '<details><summary>하루를 놓치면 처음부터 다시 하나요?' + faqMark() + '</summary><p>아니요. 성공 기준을 30일 중 27일·25일·30일에서 고를 수 있어요. 남은 건너뛰기 횟수 안에서 ‘오늘은 건너뛰기’를 쓸 수 있어요. 연속 기록은 그날 끊기지만, 지난 기록과 받은 배지는 그대로 남아요.</p></details>' +
         '<details><summary>학원에서 반 단위로 쓸 수 있나요?' + faqMark() + '</summary><p>네. 선생님이 ?class=반이름 링크를 보내면 학부모가 각자 계약해요. 선생님께는 완주 현황만 보내고, 사진·점수는 모으지 않아요.</p></details>' +
       '<details><summary>냉장고에 QR을 붙여 두고 바로 인증할 수 있나요?' + faqMark() + '</summary><p>네. 이 주소로 QR을 만들어 붙이세요: <b>' + esc(location.origin + location.pathname) + '?last=1&amp;act=check</b> — 열쇠가 없는 주소라 인쇄해도 안전해요. 계약서가 있는 휴대폰으로 찍으면 오늘 인증이 열려요.</p></details>' +
-      '<details><summary>회원가입이나 결제가 필요한가요?' + faqMark() + '</summary><p>없어요. 링크로만 시작하고, 무료이며 광고도 없어요.</p></details>' +
+      '<details><summary>회원가입이나 결제가 필요한가요?' + faqMark() + '</summary><p>계약에 실명이나 전화번호를 입력할 필요는 없어요. 무료로 계약서를 만들고 미리 볼 수 있고, 보호자가 공유 링크를 만들 때는 로그인해요. 아이는 받은 링크로 시작해요. 보호자가 로그인할 때는 로그인에 필요한 계정 정보가 처리될 수 있고, 보관 항목은 개인정보처리방침에서 확인할 수 있어요. 결제와 광고는 없어요.</p></details>' +
       '</div>' +
       '</details>' +
       '</section>' +
       rvWallHtml() +   /* v3.9.7 써보신 분의 한 줄 — 칸 맨 아래(회원가입 안내 위) 자리 그대로 */
-      '<p class="trust-line">' + ic('shield', 13) + ' 회원가입·광고·결제 없음</p>' +
+      '<p class="trust-line">' + ic('shield', 13) + ' 광고·결제 없음 · 보호자만 로그인, 아이는 링크로 시작</p>' +
       '</div>' +
       '<p class="fineprint" style="margin-top:18px">작심삼공일 v' + V30.VERSION + ' · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + ' · ' + termsLink() + '</p>' +
       installBar() +
@@ -3574,7 +3576,7 @@
           '<button class="' + (d.verify === 'photo' ? 'on' : '') + '" data-act="verify" data-verify="photo" aria-pressed="' + (d.verify === 'photo') + '">' + ic('camera', 15) + ' 사진 1장</button>' +
           '<button class="' + (d.verify === 'check' ? 'on' : '') + '" data-act="verify" data-verify="check" aria-pressed="' + (d.verify === 'check') + '">' + ic('check', 15) + ' 체크 1번</button>' +
         '</div>' +
-        '<p class="hint">' + (d.verify === 'photo' ? '사진 한 장으로 인증해요. 계약한 두 사람만 볼 수 있어요.' : '버튼 한 번으로 인증해요. 사진은 남기지 않아요.') + '</p>' +
+        '<p class="hint">' + (d.verify === 'photo' ? '사진 한 장으로 인증해요. 현재 사진 인증은 보호·삭제 기능을 점검 중이라, 사진 없이 체크하는 방식을 권해요.' : '버튼 한 번으로 인증해요. 사진은 남기지 않아요.') + '</p>' +
         (d.verify === 'photo'
           ? '<details class="opt-det" data-det="album"' + detOpen('album', d.allowAlbum) + '><summary>' + ic('plus', 13) + ' 사진 옵션 <span class="counter">' + (d.allowAlbum ? '앨범 허용' : '카메라만') + '</span></summary>' +
             '<div class="consent-row tiny ' + (d.allowAlbum ? 'on' : '') + '" data-act="allow-album" role="checkbox" tabindex="0" aria-checked="' + (d.allowAlbum ? 'true' : 'false') + '">' +
@@ -3613,8 +3615,10 @@
           ? '<input class="input" id="ticketInput" maxlength="20" value="' + esc(d.ticket || '') + '" placeholder="' + (adult ? '예: 오디션 지원권' : '예: 놀이공원 하루') + '" aria-label="보상 티켓 이름" autocomplete="off">' +
             '<div class="amount-line">매일 <b>+1칸</b> · ' + d.passDays + '일을 채우면 <b>🔓 보상 열림</b></div>'
           : '<div class="chips amt-grid">' + amounts + '</div>' +
-            (d.custom ? '<input class="input" id="customAmt" type="number" inputmode="numeric" step="1000" min="1000" max="100000" value="' + (d.perDay || '') + '" placeholder="예: 3000" aria-label="하루 금액 직접 입력" aria-describedby="errAmt" autocomplete="off">' : '') +
-            '<div class="amount-line" id="amountLine">' + maxLineHtml(d) + '</div>') +
+            (d.custom ? '<input class="input" id="customAmt" type="number" inputmode="numeric" step="1" min="1000" max="100000" value="' + (d.perDay || '') + '" placeholder="예: 3000" aria-label="하루 금액 직접 입력" aria-describedby="errAmt" autocomplete="off">' +
+              '<p class="hint">1,000원 이상 100,000원 이하, 원 단위까지 정할 수 있어요.</p>' : '') +
+            '<div class="amount-line" id="amountLine">' + maxLineHtml(d) + '</div>' +
+            '<p class="hint">하루 보상은 가족이 직접 정해요. 추천 금액은 예시예요.</p>') +
         (App.formErr && App.formErr.amt ? '<p class="field-err" id="errAmt" role="alert">' + ic('help', 12) + ' ' + esc(App.formErr.amt) + '</p>' : '') +
       '</div>' +
 
@@ -3688,11 +3692,17 @@
       '<button class="consent-row ' + (d.consent ? 'on' : '') + '" data-act="consent-toggle" role="checkbox" aria-checked="' + (d.consent ? 'true' : 'false') + '">' +
         '<span class="cbox">' + (d.consent ? ic('check', 14) : '') + '</span>' +
         '<span><b>' + (adult ? '함께 기록하는 데 동의해요' : (parentFirst ? '보호자로서 동의해요' : '보호자가 직접 체크해요')) + '</b><em>' +
-          (adult ? '서로의 이름·인증 기록·메모를 이 계약에 기록하는 데 동의합니다.'
-            : parentFirst ? '아이의 이름·인증 사진·메모를 이 계약에 기록하는 데 동의합니다. 만 14세 미만 아이는 보호자 동의가 꼭 필요해요.'
-            : '휴대폰을 보호자에게 건네 주세요. 아이의 이름·약속·편지를 저장하는 데 보호자로서 동의합니다.') + '</em></span>' +
+          (adult ? '서로의 이름·' + (d.verify === 'photo' ? '인증 사진' : '인증 기록') + '·메모를 이 계약에 기록하는 데 동의합니다.'
+            : parentFirst ? (d.verify === 'photo'
+              ? '아이의 이름·인증 사진·메모를 이 계약에 기록하는 데 동의합니다. 사진에는 얼굴·이름·학교·연락처가 찍히지 않게 해 주세요. 만 14세 미만 아이는 보호자 동의가 꼭 필요해요.'
+              : '사진 없이 버튼으로 인증해요. 아이의 이름·약속·인증 기록과 메모를 이 계약에 기록하는 데 동의합니다. 만 14세 미만 아이는 보호자 동의가 꼭 필요해요.')
+            : (d.verify === 'photo'
+              ? '휴대폰을 보호자에게 건네 주세요. 아이의 이름·약속·인증 사진·편지를 저장하는 데 보호자로서 동의합니다. 사진에는 얼굴·이름·학교·연락처가 찍히지 않게 해 주세요.'
+              : '휴대폰을 보호자에게 건네 주세요. 사진 없이 버튼으로 인증하며, 아이의 이름·약속·인증 기록·편지를 저장하는 데 보호자로서 동의합니다.')) + '</em></span>' +
       '</button>' +
-      '<ul class="consent-sum"><li>목적: 30일 약속 기록을 두 사람이 함께 보기</li><li>보관: 마지막 기록 뒤 400일, 지우면 바로 삭제</li><li>거부해도 돼요. 다만 계약은 만들 수 없어요</li></ul>' +
+      '<ul class="consent-sum"><li>목적: 30일 약속 기록을 두 사람이 함께 보기</li><li>보관: 마지막 기록 뒤 400일, 지우면 바로 삭제</li>' +
+        (d.verify === 'photo' ? '<li>사진 보관 400일 · 증인 링크 60일과 달라요</li>' : '') +
+        '<li>거부해도 돼요. 다만 계약은 만들 수 없어요</li></ul>' +
       (App.formErr && App.formErr.consent ? '<p class="field-err" id="errConsent" role="alert">' + ic('help', 12) + ' ' + esc(App.formErr.consent) + '</p>' : '') +
       (parentFirst || adult ? '' : '<p class="hint consent-wait">' + ic('shield', 14) + ' 사진 인증은 부모님이 링크를 열고 한 번 더 동의하면 열려요.</p>') +
 
@@ -3701,7 +3711,7 @@
         '<button class="ghost nosig-link" data-act="create-nosig">서명 없이 만들기</button>' +
       '</div>' +
       '<p class="fineprint nosig-note">서명 없이 만들면 두 사람 모두 첫 인증·첫 확인 도장 때 서명해요. 그 전에는 인증·적립이 쌓이지 않아요.</p>' +
-      '<p class="fineprint">작심삼공일은 돈을 보내거나 맡지 않아요<br>' + privacyLink() + '</p>' +
+      '<p class="fineprint">앱은 돈을 보관하거나 송금하지 않아요<br>' + privacyLink() + '</p>' +
     '</div>';
   }
 
@@ -5348,13 +5358,14 @@
     var m = now.getMonth() + 1, d = now.getDate();
     if (!((m === 11 && d >= 15) || m === 12 || (m === 1 && d <= 15))) return '';
     var year = m === 1 ? now.getFullYear() : now.getFullYear() + 1;
-    var start = new Date(year, 0, 1);
-    var days = Math.ceil((start - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-    var label = days > 0 ? 'D-' + days : '함께하는 중';
+    /* v3.11.2 : 1/1 선행 이벤트는 없다 — 1/3 정식 오픈에 맞춰 카운트다운 기준을 1/3으로 옮기고 날짜를 정직하게 적는다 */
+    var openAt = new Date(year, 0, 3);
+    var days = Math.ceil((openAt - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+    var label = days > 0 ? 'D-' + days : '오픈했어요';
     return '<div class="challenge-bar" role="status">' +
       '<span class="cb2-ico">' + ic('spark', 15) + '</span>' +
       '<div class="cb2-body"><span class="cb2-k">겨울방학 공식 챌린지 · ' + label + '</span>' +
-        '<span class="cb2-t">' + year + '년 1/1 시작 · 30일 함께</span></div>' +
+        '<span class="cb2-t">' + (days > 0 ? '새해 30일 약속 · 1/3 정식 오픈 예정' : '새해 30일 약속 · 30일 함께') + '</span></div>' +
       '<button class="cb2-x" data-act="challenge-close" aria-label="챌린지 안내 닫기">✕</button></div>';
   }
 
@@ -6177,7 +6188,7 @@
       '<div class="field"><label for="amGoal">약속 <span class="counter" id="amGoalCount">' + d.goal.length + '/20</span></label>' +
         '<input class="input" id="amGoal" maxlength="20" value="' + esc(d.goal) + '" placeholder="예: 매일 책 20분 읽기"></div>' +
 (isTicket(rs) ? '' :       '<div class="field"><label>하루 보상 금액</label><div class="chips">' + amtChips + '</div>' +
-        '<input class="input" id="amAmt" type="number" inputmode="numeric" step="1000" min="1000" max="100000" value="' + (d.perDay || '') + '" aria-label="하루 금액 직접 입력" style="margin-top:8px">' +
+        '<input class="input" id="amAmt" type="number" inputmode="numeric" step="1" min="1000" max="100000" value="' + (d.perDay || '') + '" aria-label="하루 금액 직접 입력" style="margin-top:8px">' +
         '<div class="amount-line" id="amAmountLine">하루 <b>' + won(d.perDay) + '원</b> × 30일 = <b>' + won((d.perDay || 0) * 30) + '원</b></div></div>') +
       '<div class="field"><label>성공 기준</label><div class="chips">' + passChips + '</div>' +
         '<p class="hint" id="amPassHint">30일 중 ' + d.passDays + '일을 채우면 성공이에요.' + (d.passDays < 30 ? ' ' + (30 - d.passDays) + '번은 건너뛰어도 돼요.' : '') + '</p></div>' +
@@ -6319,7 +6330,10 @@
       return '<section class="card consent-card fade-up">' +
         '<p class="cc-k">' + ic('shield', 15) + ' 보호자 동의</p>' +
         '<p class="cc-t">' + esc(nameOf('challenger')) + '의 ' + (photoMode ? '인증 사진' : '인증 기록') + '을 저장해도 될까요?</p>' +
-        '<p class="cc-d">이름·' + (photoMode ? '인증 사진' : '인증 기록') + '·메모가 이 계약에만 저장되고, 두 사람만 볼 수 있어요. 언제든 계약서 탭에서 지울 수 있어요.</p>' +
+        '<p class="cc-d">이름·' + (photoMode ? '인증 사진' : '인증 기록') + '·메모가 이 계약에만 저장되고, 두 사람만 볼 수 있어요.' +
+          (photoMode ? ' 사진은 마지막 기록 후 최대 400일 보관돼요. 가족 증인 링크의 60일 유효기간과는 달라요. 얼굴·이름·학교·연락처는 찍지 않게 해 주세요.' : '') +
+          ' 언제든 계약서 탭에서 지울 수 있어요.</p>' +
+        (photoMode ? '<p class="warn-note">' + ic('shield', 14) + ' 현재 사진 인증은 보호·삭제 기능을 점검 중이에요. 사진 없이 체크하는 방식으로 이용해 주세요.</p>' : '') +
         '<button class="cta" data-act="consent">동의하고 시작하기</button>' +
       '</section>';
     }
@@ -10346,7 +10360,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.11.1',
+    VERSION: '3.11.2',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -10477,7 +10491,8 @@
         season: true,
         eyebrow: '겨울방학 · 30일 숙제 계약',
         title: T ? '방학 30일,<br><em>영수증</em> 한 장으로' : '겨울방학 30일,<br><em>계약서</em>로 남기세요',
-        sub: '매일 5초 인증,<br>방학 끝에 증명서가 남아요.'
+        sub: '매일 5초 인증,<br>방학 끝에 증명서가 남아요.',
+        cta: '무료 계약서 만들기'
       };
     }
     if (season === 'lunar') {
@@ -11418,8 +11433,8 @@
     if (Auth.isLoggedIn()) return '';
     if (App.kakao) return '';   /* 카톡 인앱은 위에서 브라우저로 열기를 크게 안내한다 */
     return '<div class="auth-note" role="note">' + ic('lock', 15) +
-      '<div><b>서버에 올리고 링크를 받으려면 로그인이 필요해요</b>' +
-      '<span>지금 쓴 내용은 이 기기에만 저장돼요.</span></div>' +
+      '<div><b>공유 링크를 만들려면 로그인이 필요해요</b>' +
+      '<span>무료로 쓰고 미리 봐요 · 지금 쓴 내용은 이 기기에만 저장돼요</span></div>' +
       '<button class="gbtn sm" data-act="auth-open" data-method="kakao">카카오 로그인</button></div>';
   }
 
@@ -11986,7 +12001,7 @@
           newerCache();
         });
         setTimeout(newerCache, 1500);
-        navigator.serviceWorker.register('sw.js?v=77').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=78').then(function (reg) {
           function watch(nw) {
             if (!nw) return;
             nw.addEventListener('statechange', function () {

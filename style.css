@@ -275,6 +275,8 @@ html[data-theme="receipt"] .hero-title { font-family: var(--mono); font-size: 30
   letter-spacing: -0.01em; word-break: keep-all;
 }
 html[data-theme="receipt"] .hero-sub { font-family: var(--mono); font-size: 14px; line-height: 1.75; }
+/* v3.11.2 : 홈 CTA 아래 무료 범위·로그인 조건 한 줄 */
+.hero-fine { margin-top: 10px; }
 
 .hero-board {
   margin: 22px 0 22px;

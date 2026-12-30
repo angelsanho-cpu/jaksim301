@@ -3,7 +3,7 @@
 
   python3 tests/v3105/features.py
 
-① 겨울방학 배너: 「1/1 시작 · 30일 함께」 (날짜를 앞에).
+① 겨울방학 배너: 「새해 30일 약속 · 1/3 정식 오픈 예정」 (v3.11.2 — 1/1 선행 이벤트 없음에 맞춰 1/3 기준 D-day).
 ② 점수 테스트 결과: 직장 유형 4개마다 책 안내 칸 가격 바로 위에 유형별 한 줄이 보임.
    효과 약속 표현(빠져요 · 보장) 없음. 시작·문항 화면에서는 숨김.
 ③ 점수 테스트 제목의 접근성 이름이 「밍기적 다이어트 점수」로 띄어 읽힘.
@@ -34,7 +34,7 @@ def main():
     js = open(os.path.join(REPO, "app.js"), encoding="utf-8").read()
     mt = open(os.path.join(REPO, "minggi-test", "index.html"), encoding="utf-8").read()
     print("[정적]")
-    check("배너 「1/1 시작 · 30일 함께」", "1/1 시작 · 30일 함께" in js and "같이 30일 시작" not in js)
+    check("배너 「1/3 정식 오픈 예정」", "새해 30일 약속 · 1/3 정식 오픈 예정" in js and "1/1 시작 · 30일 함께" not in js)
     check("유형별 한 줄 4개 정의", mt.count("《기적 말고, 밍기적으로》") >= 4 and "TYPE_LINES" in mt)
     seg = mt[mt.find("var TYPE_LINES"):mt.find("var TYPES")]
     check("유형별 한 줄에 효과 약속 표현 없음", not any(w in seg for w in ("빠져", "보장", "확실히", "무조건")))
@@ -79,7 +79,7 @@ def main():
         pg2.goto("http://127.0.0.1:%d/index.html?tab=make" % PORT)
         pg2.wait_for_timeout(1200)
         t = pg2.evaluate("() => (document.querySelector('.challenge-bar .cb2-t') || {}).textContent || ''")
-        check("배너 문구 「2027년 1/1 시작 · 30일 함께」", t == "2027년 1/1 시작 · 30일 함께", t)
+        check("배너 문구 「새해 30일 약속 · 1/3 정식 오픈 예정」", t == "새해 30일 약속 · 1/3 정식 오픈 예정", t)
         check("자바스크립트 오류 0", not errs, errs[:3])
         b.close()
     srv.shutdown()
