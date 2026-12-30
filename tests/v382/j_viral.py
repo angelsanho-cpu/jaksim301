@@ -8,7 +8,7 @@
 어느 유입 꼬리표(`?ref=`)를 달고 퍼지는지 본다.
 
   J1  증명서(cert) · 영수증(receipt) · 자랑 카드(brag) · 계약서 카드(contract) QR 분리
-  J2  증명서 꼬리말 한 줄 "우리 아이도 30일 계약 (무료 · 가입 없음)"
+  J2  증명서 꼬리말 한 줄 "무료 계약서 만들기 · 공유는 보호자 로그인"(v3.11.3 — '가입 없음' 제거)
   J3  가족 증인(조부모) 화면 → 다른 손주에게 선물하기 (ref=share-witness)
   J4  7일 연속을 채운 부모에게 한 번 → 같은 반 친구 부모에게 (ref=share-parent)
 
@@ -134,8 +134,8 @@ def main():
           jsrc.count("ref: 'contract'") == 2)
     check("J1 자랑 카드/영수증 → ref=brag·receipt",
           "ref === 'receipt' ? 'receipt' : 'brag'" in jsrc and 'data-ref="receipt"' in jsrc)
-    check("J2 증명서 꼬리말 '우리 아이도 30일 계약 (무료 · 가입 없음)'",
-          "우리 아이도 30일 계약 (무료 · 가입 없음)" in jsrc)
+    check("J2 증명서 꼬리말 '무료 계약서 만들기 · 공유는 보호자 로그인'",
+          "무료 계약서 만들기 · 공유는 보호자 로그인" in jsrc and "무료 · 가입 없음" not in jsrc)
     check("인쇄용 증명서·영수증에도 QR + 꼬리말 (data URL)",
           jsrc.count('class="pc-qr"') == 2 and "function qrDataUrl" in jsrc
           and "esc(certQr || 'qr-cert.png')" in jsrc and "esc(missQr || 'qr-receipt.png')" in jsrc)
@@ -213,7 +213,7 @@ def main():
             check("영수증 저장 이미지 QR → ?ref=receipt", val.endswith("?ref=receipt"), val)
 
         # J2 — 증명서 아래 한 줄이 이미지 안에 실제로 그려지는지(문구 상수 + 캡션 자리)
-        check("증명서 꼬리말 문구가 drawProofFooter 기본 note로 전달", jsrc.count("우리 아이도 30일 계약 (무료 · 가입 없음)") >= 2)
+        check("증명서 꼬리말 문구가 drawProofFooter 기본 note로 전달", jsrc.count("PROOF_NOTE") >= 4 and "'우리 아이도 30일 계약 · ' + PROOF_NOTE" in jsrc)
 
         # ---------- J3 : 증인 → 다른 손주 ----------
         print("[J3 — 가족 증인 화면]")

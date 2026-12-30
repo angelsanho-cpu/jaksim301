@@ -66,6 +66,9 @@ def main():
         # ---------- 동의 미체크 → 안내 (v3.0 회귀 수정) ----------
         pg.goto(BASE + "?new=1&theme=photo", wait_until="load")
         pg.wait_for_timeout(500)
+        # v3.11.3 : 새 계약서 기본은 체크형 — 아래 사진 줄이기 검사는 사진 인증을 직접 고른다
+        pg.click('button[data-act="verify"][data-verify="photo"]')
+        pg.wait_for_timeout(250)
         pg.click('button[data-act="startday"][data-start="0"]')
         pg.fill("#nameChallenger", "지우")
         pg.fill("#nameSponsor", "엄마")

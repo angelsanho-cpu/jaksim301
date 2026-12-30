@@ -490,7 +490,7 @@
     /* v3.8.2 J1~J4 : 카드 종류·부모·증인 공유를 따로 센다 */
     brag: { t: '자랑 카드를 보고 오셨네요', d: '우리 아이도 30일 계약서를 무료로 시작할 수 있어요.' },
     receipt: { t: '30일 영수증을 보고 오셨네요', d: '기록은 남습니다 · 다음 30일을 새로 시작해 보세요.' },
-    'share-parent': { t: '친구 부모님이 보낸 링크예요', d: '회원가입 없이 30일 계약서를 써 볼 수 있어요.' },
+    'share-parent': { t: '친구 부모님이 보낸 링크예요', d: '무료로 30일 계약서를 만들고 미리 볼 수 있어요 · 공유는 보호자 로그인' },
     'share-witness': { t: '지켜보던 분이 보낸 링크예요', d: '30일 약속 계약서를 써 볼 수 있어요 · 무료예요.' },
     share: { t: '공유 링크로 오셨네요', d: '초대받은 화면에서 바로 시작할 수 있어요.' },
     fridge: { t: '냉장고 QR이에요', d: '이 기기에 계약서가 있으면 바로 오늘 인증으로 열려요.' }
@@ -2598,7 +2598,9 @@
   }
   function vocab(cfg) { return VOCAB[kindOf(cfg)] || null; }
   function vTitle(cfg) { var v = vocab(cfg); return v ? v.title : '부모와 아이 30일 보상 계약'; }
-  function vProof(cfg) { var v = vocab(cfg); return v ? v.proof + ' (무료 · 가입 없음)' : '우리 아이도 30일 계약 (무료 · 가입 없음)'; }
+  /* v3.11.3 : 공유 이미지 꼬리말 — '가입 없음' 대신 실제 동작(무료로 계약서 만들고, 공유 링크는 보호자 로그인) */
+  var PROOF_NOTE = '무료 계약서 만들기 · 공유는 보호자 로그인';
+  function vProof(cfg) { var v = vocab(cfg); return v ? v.proof + ' · ' + PROOF_NOTE : '우리 아이도 30일 계약 · ' + PROOF_NOTE; }
   var VW_RE = /부모와 아이 30일 보상 계약|우리 아이도 30일 계약|형제·자매|부모님|부모|보호자|자녀|아이(?!콘|폰|디|템|패드|클라우드)/g;
   function vUserStrings() {
     var out = [], seen = {};
@@ -3282,7 +3284,7 @@
         '<h3>부모가 먼저 확인하는 3가지</h3>' +
         '<div class="trust-row">' + ic('shield', 16) + '<div><b>돈은 앱이 만지지 않아요</b><span>송금은 부모와 아이가 직접 해요.</span></div></div>' +
         '<div class="trust-row">' + ic('key', 16) + '<div><b>초대받은 두 사람만</b><span>링크를 받은 사람만 사진과 기록을 봐요.</span></div></div>' +
-        '<div class="trust-row">' + ic('trash', 16) + '<div><b>언제든 지울 수 있어요</b><span>계약서 탭에서 기록이나 계약 전체를 지워요.</span></div></div>' +
+        '<div class="trust-row">' + ic('trash', 16) + '<div><b>기록 삭제는 보호자 화면에서</b><span>계약서 탭에서 기록이나 계약 전체를 지우면 서버 삭제도 요청해요.</span></div></div>' +
         /* v3.1 : 앱스토어 '수집하는 정보' 표처럼 — 홈에서 바로 확인 */
         '<details class="data-table"><summary>' + ic('list', 14) + ' 저장하는 정보 · 저장하지 않는 정보</summary>' +
           '<table><thead><tr><th scope="col">저장해요 (계약서·계정)</th><th scope="col">저장하지 않아요</th></tr></thead><tbody>' +
@@ -3313,7 +3315,7 @@
         '<details><summary>돈은 앱이 보내 주나요?' + faqMark() + '</summary><p>아니요. 앱은 기록과 계산만 하고, 송금은 부모와 아이가 직접 해요. 앱은 돈을 보관하지 않아요.</p></details>' +
         '<details><summary>아이가 초대 링크를 잃어버리면?' + faqMark() + '</summary><p>화면 위 ‘내 링크 보관’ 버튼에서 내 화면 링크를 다시 복사해 카카오톡 ‘나에게 보내기’로 두면 돼요. 홈 화면에 추가해 두면 다음부터 한 번에 열려요.</p></details>' +
         '<details><summary>아이폰에서도 알림이 오나요?' + faqMark() + '</summary><p>홈 화면에 추가한 앱(iOS 16.4 이상)에서 와요. ‘캘린더에 알림 넣기’가 가장 확실해요.</p></details>' +
-        '<details><summary>사진은 누가 볼 수 있나요?' + faqMark() + '</summary><p>그 계약서의 초대 열쇠를 가진 두 사람만 볼 수 있어요. 인증 사진은 마지막 기록 후 최대 400일 보관되고, 가족 증인 링크가 60일 뒤 닫히는 것과는 다른 기간이에요. 사진 보호·삭제 기능은 현재 점검 중이에요. 기록을 취소하거나 계약서 탭에서 계약을 삭제하면 서버의 사진 삭제를 요청해요.</p></details>' +
+        '<details><summary>사진은 누가 볼 수 있나요?' + faqMark() + '</summary><p>그 계약서의 초대 열쇠를 가진 두 사람만 볼 수 있어요. 인증 사진은 마지막 기록 후 최대 400일 보관되고, 가족 증인 링크가 60일 뒤 닫히는 것과는 다른 기간이에요. 사진 보호·삭제 기능은 현재 점검 중이라 점검 전에는 사진 없이 체크하는 방식을 권해요. 기록을 취소하거나 계약서 탭에서 계약을 삭제하면 서버의 사진 삭제를 요청해요.</p></details>' +
         '<details><summary>하루를 놓치면 처음부터 다시 하나요?' + faqMark() + '</summary><p>아니요. 성공 기준을 30일 중 27일·25일·30일에서 고를 수 있어요. 남은 건너뛰기 횟수 안에서 ‘오늘은 건너뛰기’를 쓸 수 있어요. 연속 기록은 그날 끊기지만, 지난 기록과 받은 배지는 그대로 남아요.</p></details>' +
         '<details><summary>학원에서 반 단위로 쓸 수 있나요?' + faqMark() + '</summary><p>네. 선생님이 ?class=반이름 링크를 보내면 학부모가 각자 계약해요. 선생님께는 완주 현황만 보내고, 사진·점수는 모으지 않아요.</p></details>' +
       '<details><summary>냉장고에 QR을 붙여 두고 바로 인증할 수 있나요?' + faqMark() + '</summary><p>네. 이 주소로 QR을 만들어 붙이세요: <b>' + esc(location.origin + location.pathname) + '?last=1&amp;act=check</b> — 열쇠가 없는 주소라 인쇄해도 안전해요. 계약서가 있는 휴대폰으로 찍으면 오늘 인증이 열려요.</p></details>' +
@@ -3421,7 +3423,8 @@
     var p = PRESETS[key] || PRESETS.parent;
     var hour = kstHour();
     return {
-      preset: key, goal: p.examples[0], perDay: 5000, verify: 'photo', passDays: 27,
+      /* v3.11.3 : 사진 인증 보호·삭제 기능 점검 중 — 새 계약서 기본은 체크형. 사진은 사용자가 주의 안내를 보고 직접 고를 때만 쓴다 */
+      preset: key, goal: p.examples[0], perDay: 5000, verify: 'check', passDays: 27,
       custom: false, theme: theme || App.theme, bonus: '',
       tiers: false, match: 0, pledge: '',
       creator: 'sponsor', consent: false,
@@ -3577,6 +3580,10 @@
           '<button class="' + (d.verify === 'check' ? 'on' : '') + '" data-act="verify" data-verify="check" aria-pressed="' + (d.verify === 'check') + '">' + ic('check', 15) + ' 체크 1번</button>' +
         '</div>' +
         '<p class="hint">' + (d.verify === 'photo' ? '사진 한 장으로 인증해요. 현재 사진 인증은 보호·삭제 기능을 점검 중이라, 사진 없이 체크하는 방식을 권해요.' : '버튼 한 번으로 인증해요. 사진은 남기지 않아요.') + '</p>' +
+        /* v3.11.3 : 사진을 골랐을 때는 주의를 한눈에 보이게 — 점검 중 · 사진 없이 체크 방식 권장 */
+        (d.verify === 'photo'
+          ? '<p class="warn-note">' + ic('shield', 14) + ' 점검 중 · 사진 없이 체크 방식을 권장해요. 사진 인증은 보호·삭제 기능을 확인하는 중이에요. 사진은 마지막 기록 뒤 최대 400일 보관되고, 기록 취소·방 삭제 때 서버 사진 삭제를 요청해요.</p>'
+          : '') +
         (d.verify === 'photo'
           ? '<details class="opt-det" data-det="album"' + detOpen('album', d.allowAlbum) + '><summary>' + ic('plus', 13) + ' 사진 옵션 <span class="counter">' + (d.allowAlbum ? '앨범 허용' : '카메라만') + '</span></summary>' +
             '<div class="consent-row tiny ' + (d.allowAlbum ? 'on' : '') + '" data-act="allow-album" role="checkbox" tabindex="0" aria-checked="' + (d.allowAlbum ? 'true' : 'false') + '">' +
@@ -3701,11 +3708,11 @@
               ? '휴대폰을 보호자에게 건네 주세요. 아이의 이름·약속·인증 사진·편지를 저장하는 데 보호자로서 동의합니다. 사진에는 얼굴·이름·학교·연락처가 찍히지 않게 해 주세요.'
               : '휴대폰을 보호자에게 건네 주세요. 사진 없이 버튼으로 인증하며, 아이의 이름·약속·인증 기록·편지를 저장하는 데 보호자로서 동의합니다.')) + '</em></span>' +
       '</button>' +
-      '<ul class="consent-sum"><li>목적: 30일 약속 기록을 두 사람이 함께 보기</li><li>보관: 마지막 기록 뒤 400일, 지우면 바로 삭제</li>' +
-        (d.verify === 'photo' ? '<li>사진 보관 400일 · 증인 링크 60일과 달라요</li>' : '') +
+      '<ul class="consent-sum"><li>목적: 30일 약속 기록을 두 사람이 함께 보기</li><li>보관: 마지막 기록 뒤 최대 400일 · 기록 취소·방 삭제 때 서버 삭제를 요청해요</li>' +
+        (d.verify === 'photo' ? '<li>사진 보관: 마지막 기록 뒤 최대 400일 (가족 증인 링크 60일과 달라요) · 사진 인증은 보호·삭제 기능을 점검 중이에요</li>' : '') +
         '<li>거부해도 돼요. 다만 계약은 만들 수 없어요</li></ul>' +
       (App.formErr && App.formErr.consent ? '<p class="field-err" id="errConsent" role="alert">' + ic('help', 12) + ' ' + esc(App.formErr.consent) + '</p>' : '') +
-      (parentFirst || adult ? '' : '<p class="hint consent-wait">' + ic('shield', 14) + ' 사진 인증은 부모님이 링크를 열고 한 번 더 동의하면 열려요.</p>') +
+      ((parentFirst || adult || d.verify !== 'photo') ? '' : '<p class="hint consent-wait">' + ic('shield', 14) + ' 사진 인증은 부모님이 링크를 열고 한 번 더 동의하면 열려요.</p>') +
 
       '<div class="create-actions">' +
         '<button class="cta" data-act="create">' + (App.creating ? '계약서 저장 중…' : '서명하고 계약서 만들기') + '</button>' +
@@ -6030,7 +6037,7 @@
           (cfg.tiers ? '<div><em>+</em><span><b>달성률 보너스</b> 27일 이상 모은 돈의 10% · 30일이면 20% (둘 중 하나)</span></div>' : '') +
           (cfg.match ? '<div><em>+</em><span><b>저축 매칭</b> 모은 돈의 ' + cfg.match + '%를 ' + esc(josa(nameOf('sponsor'), '이', '가')) + ' 더해요</span></div>' : '') +
           (cfg.pledge ? '<div><em>♡</em><span><b>' + esc(nameOf('sponsor')) + '의 약속</b> ' + esc(cfg.pledge) + '</span></div>' : '') +
-          '<div><em>' + (cfg.bonus ? 6 : 5) + '</em><span><b>' + (rs.verifyEff === 'photo' ? '기록·사진' : '기록') + '</b> 우리 둘만 봐요 · 계약서 탭에서 언제든 지울 수 있어요</span></div>' +
+          '<div><em>' + (cfg.bonus ? 6 : 5) + '</em><span><b>' + (rs.verifyEff === 'photo' ? '기록·사진' : '기록') + '</b> 우리 둘만 봐요 · 삭제는 계약서 탭에서 보호자가 해요' + (rs.verifyEff === 'photo' ? ' · 사진 인증은 보호·삭제 기능 점검 중' : '') + '</span></div>' +
           (rs.cfg.className ? '<div><em>' + (cfg.bonus ? 7 : 6) + '</em><span><b>학원 반</b> ' + esc(rs.cfg.className) + (rs.cfg.classTeacher ? ' · ' + esc(rs.cfg.classTeacher) + ' 선생님' : '') + ' 링크로 시작 · 반 전체 기록은 모으지 않음</span></div>' : '') +
         '</div>' +
         '<div class="cc-note">' + (isTicket(rs) ? '이 계약의 보상은 두 사람이 직접 주고받습니다. 작심삼공일은 보상을 보관하지 않고 기록만 남깁니다.' : '이 계약의 금액은 두 사람이 직접 주고받습니다. 작심삼공일은 금액을 보관하지 않고 기록과 계산만 합니다.') + '</div>' +
@@ -6332,8 +6339,8 @@
         '<p class="cc-k">' + ic('shield', 15) + ' 보호자 동의</p>' +
         '<p class="cc-t">' + esc(nameOf('challenger')) + '의 ' + (photoMode ? '인증 사진' : '인증 기록') + '을 저장해도 될까요?</p>' +
         '<p class="cc-d">이름·' + (photoMode ? '인증 사진' : '인증 기록') + '·메모가 이 계약에만 저장되고, 두 사람만 볼 수 있어요.' +
-          (photoMode ? ' 사진은 마지막 기록 후 최대 400일 보관돼요. 가족 증인 링크의 60일 유효기간과는 달라요. 얼굴·이름·학교·연락처는 찍지 않게 해 주세요.' : '') +
-          ' 언제든 계약서 탭에서 지울 수 있어요.</p>' +
+          (photoMode ? ' 사진은 마지막 기록 후 최대 400일 보관돼요. 가족 증인 링크의 60일 유효기간과는 달라요. 얼굴·이름·학교·연락처는 찍지 않게 해 주세요. 기록 취소·방 삭제 때 서버 사진 삭제를 요청해요.' : '') +
+          ' 기록 삭제·방 삭제는 계약서 탭에서 보호자가 할 수 있어요.</p>' +
         (photoMode ? '<p class="warn-note">' + ic('shield', 14) + ' 현재 사진 인증은 보호·삭제 기능을 점검 중이에요. 사진 없이 체크하는 방식으로 이용해 주세요.</p>' : '') +
         '<button class="cta" data-act="consent">동의하고 시작하기</button>' +
       '</section>';
@@ -6935,7 +6942,13 @@
     s.onclick = function (e) { if (e.target === s) closeSheet(); };
     s.scrollTop = 0;
     var panel0 = s.querySelector('.sheet-panel');
-    if (panel0) panel0.scrollTop = 0;
+    if (panel0) {
+      panel0.scrollTop = 0;
+      /* v3.11.3 : 이미 열린 시트의 내용만 다시 그릴 때(동의 체크·탭 전환 등)는 올라오기 애니메이션을 다시 트지 않는다.
+         매번 다시 재생하면 시트가 튀어 오르고, 그 순간 44px 닫기 버튼의 rect 높이가 부동소수 오차로 43.999…px 로 잡혀
+         v311/features ⑨ 터치 크기 검사가 CI 에서 간헐 실패했다. */
+      if (!wasHidden) panel0.style.animation = 'none';
+    }
     /* v2.8 : 고정하기 전에 스크롤 위치를 먼저 기억. 이미 열린 시트를 다시 그릴 때는 건드리지 않는다. */
     if (wasHidden) {
       var sheetY = window.scrollY || 0;
@@ -7017,7 +7030,7 @@
       '<input class="memo-input" id="memoInput" maxlength="40" autocomplete="off" placeholder="오늘 한 줄 (안 써도 돼요)">' +
       memoEmojiRow() +
       '<button class="cta" id="submitCheck" data-act="submit-check">' + (isTicket(rs) ? '인증하기 · 보상 +1칸' : '인증하기 · +' + won(cfg.perDay) + '원') + '</button>' +
-      '<p class="fineprint">' + (photoMode ? '사진은 우리 둘만 볼 수 있어요' : '인증 기록은 두 사람만 볼 수 있어요') + '</p>'
+      '<p class="fineprint">' + (photoMode ? '사진은 우리 둘만 볼 수 있어요 · 사진 보호·삭제 기능은 점검 중이에요' : '인증 기록은 두 사람만 볼 수 있어요') + '</p>'
     );
     App.pendingPhoto = null;
     App.pendingSrc = '';
@@ -8236,7 +8249,7 @@
       x.fillStyle = sub; x.font = '700 30px ' + FONT;
       x.fillText(clipText(x, summaryLine(rs), 860), W / 2, py + ph / 2);
     }
-    drawProofFooter(x, { W: W, y: H - 186, qr: 120, dark: !R, ref: 'week', note: '우리 집도 30일 계약서 (무료 · 가입 없음)' });
+    drawProofFooter(x, { W: W, y: H - 186, qr: 120, dark: !R, ref: 'week', note: '우리 집도 30일 계약서 · ' + PROOF_NOTE });
     var fname = '작심삼공일_이번주_' + fileNameSafe(cfg.goal) + '_' + App.todayKey + '.png';
     track('week_card');
     if (share) shareCanvas(c, fname);
@@ -9105,7 +9118,7 @@
       x.strokeStyle = '#B6AD9C'; x.lineWidth = 2;
       x.beginPath(); x.moveTo(120, sy + 90); x.lineTo(430, sy + 90); x.stroke();
       x.beginPath(); x.moveTo(580, sy + 90); x.lineTo(890, sy + 90); x.stroke();
-      drawProofFooter(x, { W: W, y: H - 246, qr: 132, dark: false, ref: 'contract', note: '우리 아이도 30일 계약 (무료 · 가입 없음)' });
+      drawProofFooter(x, { W: W, y: H - 246, qr: 132, dark: false, ref: 'contract', note: '우리 아이도 30일 계약 · ' + PROOF_NOTE });
     } else {
       x.fillStyle = '#07080B'; x.fillRect(0, 0, W, H);
       var g = x.createRadialGradient(940, 80, 10, 940, 80, 700);
@@ -9171,7 +9184,7 @@
       x.strokeStyle = 'rgba(255,255,255,0.18)'; x.lineWidth = 1.5;
       x.beginPath(); x.moveTo(90, sy3 + 86); x.lineTo(430, sy3 + 86); x.stroke();
       x.beginPath(); x.moveTo(560, sy3 + 86); x.lineTo(900, sy3 + 86); x.stroke();
-      drawProofFooter(x, { W: W, y: H - 246, qr: 132, dark: true, ref: 'contract', note: '우리 아이도 30일 계약 (무료 · 가입 없음)' });
+      drawProofFooter(x, { W: W, y: H - 246, qr: 132, dark: true, ref: 'contract', note: '우리 아이도 30일 계약 · ' + PROOF_NOTE });
 
       /* v3.7.3 : 서명 전이면 'SEALED' 대신 '서명 대기' · 도장이 QR과 겹치지 않게 서명 줄 위로 */
       var rsC = App.route === 'new' ? null : roomState();
@@ -10361,7 +10374,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.11.2',
+    VERSION: '3.11.3',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -10725,7 +10738,7 @@
       }).join('') + '</div>' +
         '<input class="memo-input" id="repReason" maxlength="80" placeholder="이유를 적어 주세요 (80자)"></div>' +
       '<button class="cta danger" data-act="rep-send">요청 남기기</button>' +
-      '<p class="fineprint">사진만 지우려면 ' + esc(nameOf('sponsor')) + ' 화면에서 그날 기록을 취소하면 사진도 함께 지워져요.</p>'
+      '<p class="fineprint">사진만 지우려면 ' + esc(nameOf('sponsor')) + ' 화면에서 그날 기록을 취소해 주세요. 이 기기의 사진은 바로 지워지고, 서버 사진도 삭제를 요청해요(서버 응답이 실패하면 남아 있을 수 있어요).</p>'
     );
   }
 
@@ -11150,7 +11163,7 @@
       }).join('') + '</table>' +
       '<p class="cert-msg">' + certMsg + '</p>' +
       '<div class="pc-sign"><div>' + esc(par) + ' (응원자)<span></span></div><div>' + esc(kid) + ' (도전자)<span></span></div></div>' +
-      '<div class="pc-qr"><img src="' + esc(certQr || 'qr-cert.png') + '" alt="작심삼공일 QR"><p>찍으면 무료 계약서<br>우리 아이도 30일 계약 (무료 · 가입 없음)</p></div>' +
+      '<div class="pc-qr"><img src="' + esc(certQr || 'qr-cert.png') + '" alt="작심삼공일 QR"><p>찍으면 무료 계약서<br>공유는 보호자 로그인 · 아이는 링크로 시작</p></div>' +
       '<p class="pc-foot">작심삼공일은 돈을 보관하지 않아요. 이 증명서는 두 사람이 함께 확인한 기록입니다. · ' + fmtDot(rs.today) + ' 출력</p>' +
       '</div>', 'print-cert');
     track('cert_print');
@@ -11173,7 +11186,7 @@
       certCells(rs, 'receipt-30') +
       '<p class="cert-msg">성공 기준에는 닿지 못했지만, ' + rs.done + '일을 채운 기록은 남습니다. 이 영수증을 보며 다음 30일에 무엇을 바꿀지 한 가지만 정해 보세요.</p>' +
       '<div class="pc-sign"><div>' + esc(par) + ' (응원자)<span></span></div><div>' + esc(kid) + ' (도전자)<span></span></div></div>' +
-      '<div class="pc-qr"><img src="' + esc(missQr || 'qr-receipt.png') + '" alt="작심삼공일 QR"><p>찍으면 무료 계약서<br>우리 아이도 30일 계약 (무료 · 가입 없음)</p></div>' +
+      '<div class="pc-qr"><img src="' + esc(missQr || 'qr-receipt.png') + '" alt="작심삼공일 QR"><p>찍으면 무료 계약서<br>공유는 보호자 로그인 · 아이는 링크로 시작</p></div>' +
       '<p class="pc-foot">작심삼공일 · 이 영수증은 보여 주는 용도이고, 돈을 보내는 일은 두 사람이 직접 해요.</p>' +
       '</div>', 'print-miss');
     track('miss_print');
@@ -12002,7 +12015,7 @@
           newerCache();
         });
         setTimeout(newerCache, 1500);
-        navigator.serviceWorker.register('sw.js?v=78').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=79').then(function (reg) {
           function watch(nw) {
             if (!nw) return;
             nw.addEventListener('statechange', function () {

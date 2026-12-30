@@ -153,11 +153,14 @@ def browser_checks():
         check("1단계·약속 입력칸이 첫 화면 안", 0 <= m["step1"] < 844 and 0 <= m["goal"] < 844, m)
         check("미리보기 티켓이 서명 바로 위", 0 < m["prev"] < m["sig"] and m["sig"] - m["prev"] < 600, m)
         closed = pg.evaluate("() => [...document.querySelectorAll('details[data-det]')].filter(d => !d.open).map(d => d.dataset.det).sort()")
-        check("선택 항목 기본 접힘", closed == ["album", "bonus", "journey", "pass", "theme"], closed)
-        check("단계 요약(약속 · 사진 · 27일)", "사진 · 27일" in pg.inner_text(".step-h"), pg.inner_text(".step-h"))
+        check("새 계약서 기본은 체크형 (v3.11.3) · 사진 옵션은 사진을 고를 때만", closed == ["bonus", "journey", "pass", "theme"] and pg.locator('[data-act="verify"][data-verify="check"]').get_attribute("aria-pressed") == "true" and pg.locator('details[data-det="album"]').count() == 0, closed)
+        check("단계 요약(약속 · 체크 · 27일)", "체크 · 27일" in pg.inner_text(".step-h"), pg.inner_text(".step-h"))
         check("추천값이면 추천 상자 숨김", pg.locator(".rec-box").count() == 0)
         check("넘침 0", pg.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0)
         shot(pg, "v3101-form-top")
+        # 사진 옵션(앨범 허용) 검사는 사진 인증을 직접 고른 뒤에 한다 — 기본이 체크형이라 사진을 골라야 앨범 옵션이 생긴다
+        pg.click('[data-act="verify"][data-verify="photo"]'); pg.wait_for_timeout(300)
+        check("사진 선택 시 주의 경고 + 앨범 옵션", pg.locator('.warn-note').count() >= 1 and pg.locator('details[data-det="album"]').count() == 1)
 
         print("[접힌 칸 펼치기 · 값 넣기]")
         pg.click('details[data-det="pass"] > summary'); pg.wait_for_timeout(200)

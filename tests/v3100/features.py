@@ -107,7 +107,7 @@ def static_checks():
           and "400일이 지난 계약과 그 사진은 서버가 매일 자동으로 지웁니다" in privacy)
     check("terms : '400일' + '서버 설정 적용 후' 없음", "마지막 기록 뒤 400일이 지나면" in terms
           and "서버 설정 적용 후" not in terms)
-    check("앱 동의 요약도 400일", "마지막 기록 뒤 400일, 지우면 바로 삭제" in js)
+    check("앱 동의 요약도 400일 · '지우면 바로 삭제' 단정 없음", "마지막 기록 뒤 최대 400일" in js and "지우면 바로 삭제" not in js)
     check("1년·365일 같은 다른 기간 표기가 없다", "1년" not in privacy and "1년" not in terms and "365일" not in privacy)
 
     print("[정적 · ④ FAQ 접근성]")
