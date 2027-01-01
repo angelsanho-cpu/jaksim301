@@ -248,7 +248,7 @@ def main():
         print("[인증 수첩 · 데모]")
         for w, h in [(390, 844), (360, 800)]:
             pg.set_viewport_size({"width": w, "height": h})
-            pg.goto(BASE + "?room=demo301&role=challenger&theme=photo", wait_until="load")
+            pg.goto(BASE + "?room=demo301&demo=photo&role=challenger&theme=photo", wait_until="load")
             pg.wait_for_timeout(1000)
             btn = pg.query_selector(".board-card .nb-open")
             check(f"포토 보드 아래 [인증 수첩] ({w})", bool(btn) and "사진 10장" in btn.inner_text(), btn.inner_text() if btn else "없음")
@@ -276,7 +276,7 @@ def main():
 
         # 부모 화면에서도 같은 수첩
         pg.set_viewport_size({"width": 390, "height": 844})
-        pg.goto(BASE + "?room=demo301&role=sponsor&theme=photo", wait_until="load")
+        pg.goto(BASE + "?room=demo301&demo=photo&role=sponsor&theme=photo", wait_until="load")
         pg.wait_for_timeout(1000)
         click(pg, ".board-card .nb-open")
         pg.wait_for_timeout(1000)
@@ -285,7 +285,7 @@ def main():
         pg.wait_for_timeout(200)
 
         # 영수증 테마 : 계약서 메뉴에서 연다 (보드가 없는 테마)
-        pg.goto(BASE + "?room=demo301&role=challenger&theme=receipt&tab=contract", wait_until="load")
+        pg.goto(BASE + "?room=demo301&demo=photo&role=challenger&theme=receipt&tab=contract", wait_until="load")
         pg.wait_for_timeout(1000)
         check("영수증 테마 : 계약서 메뉴에 수첩", bool(pg.query_selector('.menu-item[data-act="notebook"]')))
         click(pg, '.menu-item[data-act="notebook"]')
@@ -297,7 +297,7 @@ def main():
 
         # ---------- 증인은 수첩을 못 본다 ----------
         print("[증인 · 읽기 전용]")
-        pg.goto(BASE + "?room=demo301&role=witness&theme=photo", wait_until="load")
+        pg.goto(BASE + "?room=demo301&demo=photo&role=witness&theme=photo", wait_until="load")
         pg.wait_for_timeout(900)
         check("증인 화면 : 수첩 버튼 없음", not pg.query_selector('[data-act="notebook"]'))
 

@@ -1,4 +1,4 @@
-# 작심삼공일 (jaksim301) — v3.11.5
+# 작심삼공일 (jaksim301) — v3.11.6
 
 > 둘이 30일 동안 지키는 **보상 계약서** (부모·자녀부터 자녀→부모 역방향·성인 계약까지).
 > 도전자는 하루 5초 인증 → 30칸 보드가 채워지고, 30일 뒤 응원자가 보상을 건넵니다.
@@ -6,7 +6,8 @@
 > **두 가지 스킨**: 📸 포토캘린더(딥블랙) · 🧾 영수증·티켓(아날로그)
 
 - 라이브: https://angelsanho-cpu.github.io/jaksim301/
-- 데모 방: https://angelsanho-cpu.github.io/jaksim301/?room=demo301
+- 데모 방(기본 · 체크형): https://angelsanho-cpu.github.io/jaksim301/?room=demo301
+- 사진형 데모(10일 샘플 사진 · 사진 인증): `?room=demo301&demo=photo` (데모 상단의 「사진형 데모 보기」 링크)
 - 영수증 스킨 데모: `?room=demo301&theme=receipt`
 - 응원자(부모) 화면: `?room=demo301&role=sponsor` (별칭 `role=supporter` · `role=b`)
 - 새 계약서: `?new=1`
@@ -19,9 +20,20 @@
 
 ## 검사 (출시 직전 동결 기간)
 
-- **올리기 전에** `python3 tests/run_all.py` — 33개 묶음(맞춤도 `chores/` 포함)이 모두 통과할 때만 main에 올려요(`--quick` 정적만 · `MOBILE=1` 모바일 1회전 포함).
+- **올리기 전에** `python3 tests/run_all.py` — 35개 묶음(맞춤도 `chores/` 포함)이 모두 통과할 때만 main에 올려요(`--quick` 정적만 · `MOBILE=1` 모바일 1회전 포함).
 - main에 올라가면 GitHub Actions `test-all`이 같은 명령을 다시 돌려요. 라이브는 `live-daily`가 매일 10:17(KST)에 봐요(맞춤도 포함 16단계). 설치 패키지는 `tests/requirements.txt`.
 - 시간대는 서울로 고정, 새벽 실행용 시계는 `tests/kst_clock.py`.
+
+## v3.11.6 — P1 3건 : 단계 요약 즉시 갱신 · 삭제·편지 문구 정합 · 체크형 데모 (2027-01-01)
+
+> 닷뚜기 500점 실동선 평가(380/500) P1 3건. DB 스키마·RLS·RPC·Edge Function·cron·`minggi-test/`·`chores/` 변경 없음.
+
+- **P1 ① 금액·호칭 요약 stale** : 단계 요약을 `stepSubs(d)` 한곳에서 계산하고 `patchPreview()`가 같은 값으로 `.step-sub[data-step-sub]`을 다시 쓴다. 하루 금액을 직접 입력하면(예: 1,000원) 「2 보상」 요약이 `하루 1,000원`으로 바로 바뀌고(미리보기 30,000원과 일치), 약속·이름/호칭·보상 티켓·완주 보너스 입력도 즉시 반영된다.
+- **P1 ② 약관·방침·FAQ 삭제 예외 정합** : 방 삭제·기록 취소·회원탈퇴의 「일괄 삭제」 단정을 「서버 삭제를 요청하며, 서버 응답이 실패하면 사진 사본이 남을 수 있음」으로 통일(terms.html 05·privacy.html 03·index.html FAQ·app.js FAQ·삭제 확인 시트·회원탈퇴 시트). 400일 자동 정리도 실패 시 남을 수 있다는 예외를 적었다.
+- **P1 ② 편지 비공개 표현** : 「그 전엔 아무도 못 읽어요」·「나도 부모님도 못 봐요」를 화면 기준으로 정확히 — 「30일이 끝나는 날 화면에서 열려요. 그 전에는 앱 화면에 보여 주지 않아요.」 (편지 내용은 다른 기록처럼 서버에 저장된다고 privacy.html·terms.html에 명시).
+- **P1 ③ 체크형 데모** : `?room=demo301` 기본 데모를 새 계약서 기본과 같은 **체크형**(오늘 인증 「체크 1번 · 2초」, 기록 10일)으로 시드. 사진형 데모(10일 샘플 사진 · 「사진 1장 · 5초」)는 `&demo=photo`로 열고, 데모 상단 `사진형 데모 보기` / `체크형 데모로 보기` 링크로 오간다. 시드 버전 `SEED_V = 'v3.11.6'`(체크/사진 종류 포함).
+- **버전·캐시** : `VERSION: '3.11.6'` · `?v=82`(app 2곳·css) · `sw.js?v=82` · 캐시 `jaksim301-v3116-82`. privacy.html·terms.html 시행일 2027-01-01 · 개정 v3.11.6.
+- **검사** : `tests/v3116/features.py` 신설 → `tests/run_all.py` 추가. 데모 사진형을 기대하던 `v30/features`·`v37/features`·`v395/features`·`v399/features`는 `&demo=photo`로 갱신, `v3100/features` 시드 버전 기대값 갱신. 매니페스트 V32-158/159·V35-053 `next` 갱신. `docs/V3116_CHANGES.md`.
 
 ## v3.11.5 — 첫 화면 제목 아래 성인·가족 결심 브릿지 한 줄 (2027-01-01)
 

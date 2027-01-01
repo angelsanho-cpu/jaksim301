@@ -89,7 +89,7 @@ def main():
         pg.route("**/dvguhjohruxjlynysams.supabase.co/**", lambda r: r.abort())
 
         print("[오늘 · 이번 주 카드]")
-        pg.goto(BASE + "?room=demo301&role=challenger", wait_until="load")
+        pg.goto(BASE + "?room=demo301&demo=photo&role=challenger", wait_until="load")
         pg.wait_for_timeout(800)
         # v3.7.4 : 이번 주 카드는 일요일(KST)에만 보임 — 요일과 상관없이 검사하도록 가장 최근 일요일 정오(KST)로 시계를 맞춘 별도 탭에서 확인
         import datetime as _dt
@@ -101,7 +101,7 @@ def main():
         wpg = wctx.new_page()
         wpg.route("**/dvguhjohruxjlynysams.supabase.co/**", lambda r: r.abort())
         wpg.clock.set_system_time(_sun.strftime("%Y-%m-%dT%H:%M:%SZ"))
-        wpg.goto(BASE + "?room=demo301&role=challenger", wait_until="load")
+        wpg.goto(BASE + "?room=demo301&demo=photo&role=challenger", wait_until="load")
         wpg.wait_for_timeout(800)
         nw = wpg.evaluate("""() => {
           const s = document.querySelector('.wc-d .nw'); if (!s) return null;
@@ -136,7 +136,7 @@ def main():
         pg.wait_for_timeout(300)
 
         print("[계약서 · 문의 안내]")
-        pg.goto(BASE + "?room=demo301&role=challenger&tab=contract", wait_until="load")
+        pg.goto(BASE + "?room=demo301&demo=photo&role=challenger&tab=contract", wait_until="load")
         pg.wait_for_timeout(700)
         line = pg.evaluate("() => [...document.querySelectorAll('.fineprint')].map(e => e.innerText).filter(t => t.includes('문의처'))[0]")
         check("'문의처로' (조사가 붙어 있음)", bool(line) and "문의처로" in line, line)

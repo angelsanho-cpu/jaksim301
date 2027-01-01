@@ -187,7 +187,7 @@ def main():
         # ---------- 데모 방 : 서명 완료 · 아이 목표 ----------
         print("[데모 방 · 390]")
         pg = new_page(b, 390, kst_ms(2026, 12, 15, 9, 0))
-        pg.goto(BASE + "?room=demo301&theme=photo", wait_until="load")
+        pg.goto(BASE + "?room=demo301&demo=photo&theme=photo", wait_until="load")
         pg.wait_for_timeout(1800)
         body = pg.evaluate("() => document.body.innerText")
         check("상단에 '아직 서명 전이에요'가 없다", "아직 서명 전" not in body)
@@ -213,7 +213,7 @@ def main():
         # ---------- 응원자(엄마) 화면 : 같은 규칙 문장 ----------
         print("[데모 방 · 응원자]")
         pg2 = new_page(b, 390, kst_ms(2026, 12, 15, 9, 0))
-        pg2.goto(BASE + "?room=demo301&role=sponsor&theme=photo", wait_until="load")
+        pg2.goto(BASE + "?room=demo301&demo=photo&role=sponsor&theme=photo", wait_until="load")
         pg2.wait_for_timeout(1600)
         if pg2.query_selector('[data-act="takeover"]'):
             click(pg2, '[data-act="takeover"]')
@@ -229,7 +229,7 @@ def main():
         # ---------- 데모 사진이 아이 책 읽기 세트로 바뀌었다 ----------
         print("[데모 사진]")
         pg3 = new_page(b, 390, kst_ms(2026, 12, 15, 9, 0))
-        pg3.goto(BASE + "?room=demo301&theme=photo", wait_until="load")
+        pg3.goto(BASE + "?room=demo301&demo=photo&theme=photo", wait_until="load")
         pg3.wait_for_timeout(1800)
         imgs = pg3.evaluate("() => [...document.querySelectorAll('.mosaic img')].map(i => [i.getAttribute('src'), i.naturalWidth])")
         check("보드 사진 10장이 모두 로드된다", len(imgs) >= 10 and all(w and w > 0 for _, w in imgs), imgs[:3])
@@ -241,7 +241,7 @@ def main():
         # ---------- 360px ----------
         print("[360px]")
         pg4 = new_page(b, 360, kst_ms(2026, 12, 15, 9, 0))
-        pg4.goto(BASE + "?room=demo301&theme=photo", wait_until="load")
+        pg4.goto(BASE + "?room=demo301&demo=photo&theme=photo", wait_until="load")
         pg4.wait_for_timeout(1700)
         open_tab(pg4, "settle")
         wide = pg4.evaluate("""() => {

@@ -1276,7 +1276,7 @@
 
   /* v3.10.0 : 데모 시드 버전 — 시드 내용을 바꾸면 이 값을 올린다.
      기기에 적힌 값과 다르면 날짜가 같아도 한 번 다시 시드한다(오늘 이미 데모를 본 사람도 새 시드를 본다). */
-  var SEED_V = 'v3.10.0';
+  var SEED_V = 'v3.11.6';   /* v3.11.6 : 기본 데모를 체크형으로 바꿨다 — 시드 버전을 올려 이미 본 기기도 다시 시드한다 */
 
   /* 저장소 어댑터 — rpc(토큰 보호) 우선, SQL 미적용이면 기존 REST로 폴백 */
   var Cloud = {
@@ -1624,17 +1624,18 @@
        v3.10.0 : 시드 버전(SEED_V)을 함께 적어, 시드를 바꾼 날 오늘 이미 데모를 열었던 기기도 새 시드로 바뀐다. */
     demoLocal: function () {
       var seedDay = '', seedV = '';
+      var seedTag = SEED_V + ':' + (isPhotoDemo() ? 'photo' : 'check');
       try {
         seedDay = localStorage.getItem('jaksim301:demo:day') || '';
         seedV = localStorage.getItem('jaksim301:demo:v') || '';
       } catch (e) {}
-      if (this.ops.size === 0 || seedDay !== App.todayKey || seedV !== SEED_V) {
+      if (this.ops.size === 0 || seedDay !== App.todayKey || seedV !== seedTag) {
         var self = this;
         Array.from(this.ops.keys()).forEach(function (k) { if (/^demo-/.test(k)) self.ops.delete(k); });
         this.persist();
         try {
           localStorage.setItem('jaksim301:demo:day', App.todayKey);
-          localStorage.setItem('jaksim301:demo:v', SEED_V);
+          localStorage.setItem('jaksim301:demo:v', seedTag);
         } catch (e) {}
         this.seedDemo();
       }
@@ -1938,10 +1939,13 @@
       var today = App.todayKey;
       var start = addDays(today, -12);
       var now = Date.now();
+      /* v3.11.6 (P1 ③) : 기본 데모는 새 계약서 기본과 같은 체크형 — 오늘 인증을 바로 체크 1번으로 체험한다.
+         사진형(10일 샘플 사진 · 사진 인증) 데모는 &demo=photo 로 연다. */
+      var photoDemo = isPhotoDemo();
       var cfg = {
         preset: 'parent',
         goal: '매일 책 20분 읽기',
-        perDay: 3000, days: 30, verify: 'photo', passDays: 27,
+        perDay: 3000, days: 30, verify: photoDemo ? 'photo' : 'check', passDays: 27,
         bonus: '가족 영화 보기',
         names: { challenger: '지우', sponsor: '엄마' },
         start: start, createdAt: now - 13 * 864e5, demo: true, theme: 'photo'
@@ -1965,7 +1969,7 @@
       for (var i = 1; i <= 12; i++) {
         var date = addDays(start, i - 1);
         if (memos[i]) {
-          ops.push({ id: 'demo-chk-' + i, t: new Date(now - (13 - i) * 864e5).setHours(19, 5 + (i * 7) % 50, 0, 0), k: 'check', date: date, memo: memos[i], hasPhoto: true });
+          ops.push({ id: 'demo-chk-' + i, t: new Date(now - (13 - i) * 864e5).setHours(19, 5 + (i * 7) % 50, 0, 0), k: 'check', date: date, memo: memos[i], hasPhoto: photoDemo });
         } else if (skippedDays[i]) {
           ops.push({ id: 'demo-skip-' + i, t: new Date(now - (13 - i) * 864e5).setHours(21, 30, 0, 0), k: 'skip', date: date });
         }
@@ -2747,8 +2751,14 @@
   }
 
   /* ---------------- 사진 소스 ---------------- */
+  /* v3.11.6 (P1 ③) : 데모 인증 방식 — 기본은 새 계약서와 같은 체크형(demo301),
+     사진형 데모는 주소에 &demo=photo 를 붙여 연다(데모 방 상단의 「사진형 데모 보기」 링크). */
+  function isPhotoDemo() {
+    if (App.room !== 'demo301') return false;
+    try { return new URLSearchParams(location.search).get('demo') === 'photo'; } catch (e) { return false; }
+  }
   function demoPhotoFor(d) {
-    if (App.room !== 'demo301') return '';
+    if (App.room !== 'demo301' || !isPhotoDemo()) return '';
     var n = SAMPLE_DAY[d.i];
     return n ? 'demo/sample-' + n + '.jpg' : '';
   }
@@ -3323,7 +3333,7 @@
         '<details><summary>돈은 앱이 보내 주나요?' + faqMark() + '</summary><p>아니요. 앱은 기록과 계산만 하고, 송금은 부모와 아이가 직접 해요. 앱은 돈을 보관하지 않아요.</p></details>' +
         '<details><summary>아이가 초대 링크를 잃어버리면?' + faqMark() + '</summary><p>화면 위 ‘내 링크 보관’ 버튼에서 내 화면 링크를 다시 복사해 카카오톡 ‘나에게 보내기’로 두면 돼요. 홈 화면에 추가해 두면 다음부터 한 번에 열려요.</p></details>' +
         '<details><summary>아이폰에서도 알림이 오나요?' + faqMark() + '</summary><p>홈 화면에 추가한 앱(iOS 16.4 이상)에서 와요. ‘캘린더에 알림 넣기’가 가장 확실해요.</p></details>' +
-        '<details><summary>사진은 누가 볼 수 있나요?' + faqMark() + '</summary><p>그 계약서의 초대 열쇠를 가진 두 사람만 볼 수 있어요. 인증 사진은 마지막 기록 후 최대 400일 보관되고, 가족 증인 링크가 60일 뒤 닫히는 것과는 다른 기간이에요. 사진 보호·삭제 기능은 현재 점검 중이라 점검 전에는 사진 없이 체크하는 방식을 권해요. 기록을 취소하거나 계약서 탭에서 계약을 삭제하면 서버의 사진 삭제를 요청해요.</p></details>' +
+        '<details><summary>사진은 누가 볼 수 있나요?' + faqMark() + '</summary><p>그 계약서의 초대 열쇠를 가진 두 사람만 볼 수 있어요. 인증 사진은 마지막 기록 후 최대 400일 보관되고, 가족 증인 링크가 60일 뒤 닫히는 것과는 다른 기간이에요. 사진 보호·삭제 기능은 현재 점검 중이라 점검 전에는 사진 없이 체크하는 방식을 권해요. 기록을 취소하거나 계약서 탭에서 계약을 삭제하면 서버의 사진 삭제를 요청해요. 서버 응답이 실패하면 사진 사본이 남을 수 있어요.</p></details>' +
         '<details><summary>하루를 놓치면 처음부터 다시 하나요?' + faqMark() + '</summary><p>아니요. 성공 기준을 30일 중 27일·25일·30일에서 고를 수 있어요. 남은 건너뛰기 횟수 안에서 ‘오늘은 건너뛰기’를 쓸 수 있어요. 연속 기록은 그날 끊기지만, 지난 기록과 받은 배지는 그대로 남아요.</p></details>' +
         '<details><summary>학원에서 반 단위로 쓸 수 있나요?' + faqMark() + '</summary><p>네. 선생님이 ?class=반이름 링크를 보내면 학부모가 각자 계약해요. 선생님께는 완주 현황만 보내고, 사진·점수는 모으지 않아요.</p></details>' +
       '<details><summary>냉장고에 QR을 붙여 두고 바로 인증할 수 있나요?' + faqMark() + '</summary><p>네. 이 주소로 QR을 만들어 붙이세요: <b>' + esc(location.origin + location.pathname) + '?last=1&amp;act=check</b> — 열쇠가 없는 주소라 인쇄해도 안전해요. 계약서가 있는 휴대폰으로 찍으면 오늘 인증이 열려요.</p></details>' +
@@ -3499,6 +3509,18 @@
     '</div>';
   }
 
+  /* v3.11.6 (P1 ①) : 단계 제목 옆 요약(sum1·sum2·sum3)을 한곳에서 계산한다.
+     renderCreate(첫 그림)와 patchPreview(입력 중 즉시 갱신)가 같은 함수를 읽어, 미리보기와 요약이 어긋나지 않는다. */
+  function stepSubs(d) {
+    var ticket = !!d.ticket || Number(d.perDay) === 0;
+    var gTrim = String(d.goal || '').trim();
+    var s1 = gTrim ? esc(gTrim.length > 9 ? gTrim.slice(0, 9) + '…' : gTrim) + ' · ' + (d.verify === 'check' ? '체크' : '사진') + ' · ' + d.passDays + '일' : '무엇을, 어떻게';
+    var s2 = ticket ? (d.ticket ? esc(d.ticket) : '보상 티켓 1장') : '하루 ' + won(Number(d.perDay) || 0) + '원' + (d.bonus ? ' + 보너스' : '');
+    var nmCv = String((d.names && d.names.challenger) || '').trim(), nmSv = String((d.names && d.names.sponsor) || '').trim();
+    var s3 = nmCv && nmSv ? esc(nmCv) + ' · ' + esc(nmSv) : '실명 대신 호칭도 좋아요';
+    return [s1, s2, s3];
+  }
+
   function renderCreate() {
     var d = App.draft;
     var p = PRESETS[d.preset] || PRESETS.parent;
@@ -3538,15 +3560,13 @@
     var nmS = String(d.names.sponsor || '').trim() === '';
     var nh = nameHints(d);
     var ticket = !!d.ticket || Number(d.perDay) === 0;
-    /* v3.10.1 : 단계 제목 옆에 지금 고른 내용을 요약 — 접어 둔 항목이 있어도 한눈에 */
-    var gTrim = String(d.goal || '').trim();
-    var sum1 = gTrim ? esc(gTrim.length > 9 ? gTrim.slice(0, 9) + '…' : gTrim) + ' · ' + (d.verify === 'check' ? '체크' : '사진') + ' · ' + d.passDays + '일' : '무엇을, 어떻게';
-    var sum2 = ticket ? (d.ticket ? esc(d.ticket) : '보상 티켓 1장') : '하루 ' + won(Number(d.perDay) || 0) + '원' + (d.bonus ? ' + 보너스' : '');
-    var nmCv = String(d.names.challenger || '').trim(), nmSv = String(d.names.sponsor || '').trim();
-    var sum3 = nmCv && nmSv ? esc(nmCv) + ' · ' + esc(nmSv) : '실명 대신 호칭도 좋아요';
+    /* v3.10.1 : 단계 제목 옆에 지금 고른 내용을 요약 — 접어 둔 항목이 있어도 한눈에
+       v3.11.6 : 값은 stepSubs(d) 한곳에서만 계산하고, patchPreview 가 같은 계산으로 바로 갱신한다 */
+    var subs = stepSubs(d);
+    var sum1 = subs[0], sum2 = subs[1], sum3 = subs[2];
     var detOpen = function (k, force) { return (force || (App.det && App.det[k])) ? ' open' : ''; };
     var stepHead = function (n, t, sub) {
-      return '<div class="step-h"><span class="step-n">' + n + '</span><h3>' + t + '</h3>' + (sub ? '<span class="step-sub">' + sub + '</span>' : '') + '</div>';
+      return '<div class="step-h"><span class="step-n">' + n + '</span><h3>' + t + '</h3>' + (sub ? '<span class="step-sub" data-step-sub="' + n + '">' + sub + '</span>' : '') + '</div>';
     };
 
     return '<div class="app create fade-up">' +
@@ -3691,7 +3711,7 @@
             '<label for="letterInput">30일 뒤 나에게 편지 <span class="counter">선택 · 쓰면 ' + LETTER_MIN + '자 이상</span></label>' +
             letterField('letterInput', d.letter || '') +
             (App.formErr && App.formErr.letter ? '<p class="field-err err-msg lf-err" role="alert">' + ic('pen', 13) + ' ' + App.formErr.letter + '</p>' : '') +
-            '<p class="hint">30일이 끝나는 날 열려요. 그 전엔 아무도 못 읽어요.</p>' +
+            '<p class="hint">30일이 끝나는 날 화면에서 열려요. 그 전에는 앱 화면에 보여 주지 않아요.</p>' +
           '</div>'
         /* v3.9.3 (킬러 테스트 P1) : 편지는 두 사람 모두 선택 — 아이 서명 화면과 같은 규칙으로 안내 */
         : '<div class="field"><p class="hint">' + ic('pen', 13) + ' <b>30일 뒤 나에게 편지</b>는 선택이에요. ' + (adult ? '도전자가' : '아이가') + ' 원하면 계약서 탭에서 ' + LETTER_MIN + '자 넘게 써서 잠가 두고, 30일이 끝나는 날 열려요.</p></div>') +
@@ -3725,7 +3745,7 @@
               ? '휴대폰을 보호자에게 건네 주세요. 아이의 이름·약속·인증 사진·편지를 저장하는 데 보호자로서 동의합니다. 사진에는 얼굴·이름·학교·연락처가 찍히지 않게 해 주세요.'
               : '휴대폰을 보호자에게 건네 주세요. 사진 없이 버튼으로 인증하며, 아이의 이름·약속·인증 기록·편지를 저장하는 데 보호자로서 동의합니다.')) + '</em></span>' +
       '</button>' +
-      '<ul class="consent-sum"><li>목적: 30일 약속 기록을 두 사람이 함께 보기</li><li>보관: 마지막 기록 뒤 최대 400일 · 기록 취소·방 삭제 때 서버 삭제를 요청해요</li>' +
+      '<ul class="consent-sum"><li>목적: 30일 약속 기록을 두 사람이 함께 보기</li><li>보관: 마지막 기록 뒤 최대 400일 · 기록 취소·방 삭제 때 서버 삭제를 요청해요(서버 응답이 실패하면 남을 수 있어요)</li>' +
         (d.verify === 'photo' ? '<li>사진 보관: 마지막 기록 뒤 최대 400일 (가족 증인 링크 60일과 달라요) · 사진 인증은 보호·삭제 기능을 점검 중이에요</li>' : '') +
         '<li>거부해도 돼요. 다만 계약은 만들 수 없어요</li></ul>' +
       (App.formErr && App.formErr.consent ? '<p class="field-err" id="errConsent" role="alert">' + ic('help', 12) + ' ' + esc(App.formErr.consent) + '</p>' : '') +
@@ -5364,12 +5384,12 @@
       openSheet('<div class="sheet-head"><h3>' + ic('lock', 17) + ' 잠긴 편지</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
         '<div class="envelope big" aria-hidden="true"><i class="flap"></i><i class="seal">' + ic('heart', 16) + '</i></div>' +
         '<p class="slead center">' + fmtMD(rs.end) + '에 열려요' + (left0 ? ' · ' + left0 + '일 남음' : '') + '</p>' +
-        '<p class="fineprint center">그날 전에는 나도 부모님도 못 봐요. 고칠 수도 없어요.</p>' +
+        '<p class="fineprint center">그날 전에는 앱 화면에서 나도 부모님도 볼 수 없어요. 고칠 수도 없어요.</p>' +
         '<button class="gbtn" data-act="close">닫기</button>');
       return;
     }
     openSheet('<div class="sheet-head"><h3>' + ic('pen', 17) + ' 30일 뒤 나에게 편지</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
-      '<p class="slead">' + LETTER_MIN + '자 넘게 써 주세요. ' + fmtMD(rs.end) + '에 열리고, 그 전엔 아무도 못 읽어요.</p>' +
+      '<p class="slead">' + LETTER_MIN + '자 넘게 써 주세요. ' + fmtMD(rs.end) + '에 화면에서 열리고, 그 전에는 앱 화면에 보여 주지 않아요.</p>' +
       letterField('letterText', App.letterDraft || letterDraftGet()) +
       '<button class="cta dim" data-act="letter-save" data-letter-gate="letterText">' + ic('lock', 16) + ' 편지 잠그기</button>' +
       '<p class="fineprint">열린 뒤에는 두 사람이 함께 볼 수 있어요. 전화번호·주소는 적지 마세요.</p>');
@@ -6308,6 +6328,9 @@
       (demo
         ? '<div class="role-row">' +
             '<span class="demo-tag">데모</span>' +
+            (isPhotoDemo()
+              ? '<a class="switch" href="' + esc(location.pathname + '?room=demo301&role=' + me + '&theme=' + App.theme) + '">체크형 데모로 보기</a>'
+              : '<a class="switch" href="' + esc(location.pathname + '?room=demo301&role=' + me + '&theme=' + App.theme + '&demo=photo') + '">사진형 데모 보기</a>') +
             '<button class="switch" data-act="switch-role" aria-label="' + esc(nameOf(otherRole(me))) + ' 화면 미리보기">' + ic('eye', 14) + ' ' + esc(nameOf(otherRole(me))) + ' 화면 미리보기</button>' +
           '</div>'
         : '') +
@@ -6358,7 +6381,7 @@
         '<p class="cc-k">' + ic('shield', 15) + ' 보호자 동의</p>' +
         '<p class="cc-t">' + esc(nameOf('challenger')) + '의 ' + (photoMode ? '인증 사진' : '인증 기록') + '을 저장해도 될까요?</p>' +
         '<p class="cc-d">이름·' + (photoMode ? '인증 사진' : '인증 기록') + '·메모가 이 계약에만 저장되고, 두 사람만 볼 수 있어요.' +
-          (photoMode ? ' 사진은 마지막 기록 후 최대 400일 보관돼요. 가족 증인 링크의 60일 유효기간과는 달라요. 얼굴·이름·학교·연락처는 찍지 않게 해 주세요. 기록 취소·방 삭제 때 서버 사진 삭제를 요청해요.' : '') +
+          (photoMode ? ' 사진은 마지막 기록 후 최대 400일 보관돼요. 가족 증인 링크의 60일 유효기간과는 달라요. 얼굴·이름·학교·연락처는 찍지 않게 해 주세요. 기록 취소·방 삭제 때 서버 사진 삭제를 요청해요(서버 응답이 실패하면 남을 수 있어요).' : '') +
           ' 기록 삭제·방 삭제는 계약서 탭에서 보호자가 할 수 있어요.</p>' +
         (photoMode ? '<p class="warn-note">' + ic('shield', 14) + ' 현재 사진 인증은 보호·삭제 기능을 점검 중이에요. 사진 없이 체크하는 방식으로 이용해 주세요.</p>' : '') +
         '<button class="cta" data-act="consent">동의하고 시작하기</button>' +
@@ -6574,6 +6597,13 @@
     if (b) {
       if (d.bonus) { b.hidden = false; b.textContent = '완주 보너스 · ' + d.bonus; }
       else { b.hidden = true; b.textContent = ''; }
+    }
+    /* v3.11.6 (P1 ①) : 미리보기와 같은 값(stepSubs)으로 단계 요약도 입력 즉시 맞춘다 —
+       금액을 직접 입력해도 「보상」 요약이 5,000원에 멈춰 있던 stale 버그, 이름·호칭 요약이 안 바뀌던 문제 */
+    var subs = stepSubs(d);
+    for (var si = 0; si < 3; si++) {
+      var se = document.querySelector('.step-sub[data-step-sub="' + (si + 1) + '"]');
+      if (se) se.innerHTML = subs[si];
     }
   }
 
@@ -7429,7 +7459,7 @@
     } else if (step === 3 && total === 4 && !rs.letter) {
       body =
         '<p class="pledge-k">30일 뒤 나에게 편지</p>' +
-        '<p class="slead">서명 전에 지금 마음을 ' + LETTER_MIN + '자 넘게 써요. ' + fmtMD(rs.end) + '에 열리고, 그 전엔 아무도 못 읽어요.</p>' +
+        '<p class="slead">서명 전에 지금 마음을 ' + LETTER_MIN + '자 넘게 써요. ' + fmtMD(rs.end) + '에 화면에서 열려요. 그 전에는 앱 화면에 보여 주지 않아요.</p>' +
         letterField('pledgeLetter', App.letterDraft || '') +
         '<button class="cta dim" data-act="pledge-next" data-letter-gate="pledgeLetter">편지 봉인하고 서명하러 가기</button>' +
         '<button class="linkbtn" data-act="pledge-back" style="margin:6px auto 0;display:block">← 이전</button>';
@@ -8514,7 +8544,7 @@
       '<div class="sheet-head"><h3>인증 기록을 지울까요?</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
       '<div class="danger-scope"><p><b>지워지는 것</b> 인증 기록 · 메모 · 사진 · 칭찬 · 보상 도장</p>' +
       '<p><b>남는 것</b> 계약 조건(약속·금액·이름·서명)과 회차</p></div>' +
-      '<p class="slead">사진은 이 기기와 서버에서 함께 지우기를 요청해요. 되돌릴 수 없어요.</p>' +
+      '<p class="slead">사진은 이 기기에서 바로 지우고, 서버 사진 삭제를 요청해요. 서버 응답이 실패하면 사본이 남을 수 있어요. 되돌릴 수 없어요.</p>' +
       '<button class="cta danger" data-act="reset-records">기록 지우기</button>' +
       '<button class="gbtn" data-act="close">취소</button>'
     );
@@ -8525,7 +8555,7 @@
       '<div class="sheet-head"><h3>방을 삭제할까요?</h3><button class="x" data-act="close" aria-label="닫기">✕</button></div>' +
       '<div class="danger-scope"><p><b>지워지는 것</b> ' + esc(rs ? rs.cfg.goal : '이 계약') + '의 계약서 · 모든 인증 기록 · 사진 · 초대 열쇠</p>' +
       '<p><b>남는 것</b> 없어요. 같은 링크로 다시 열 수 없어요.</p></div>' +
-      '<p class="slead">서버의 계약과 사진도 삭제를 요청해요. 되돌릴 수 없어요.</p>' +
+      '<p class="slead">서버의 계약과 사진도 삭제를 요청해요. 서버 응답이 실패하면 사진 사본이 남을 수 있어요. 되돌릴 수 없어요.</p>' +
       '<button class="cta danger" data-act="delete-room">방 삭제</button>' +
       '<button class="gbtn" data-act="close">취소</button>'
     );
@@ -10393,7 +10423,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.11.5',
+    VERSION: '3.11.6',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -11647,7 +11677,7 @@
       html += '<p class="slead">탈퇴하면 <b>로그인 계정과 카카오 연결</b>이 끊기고 되돌릴 수 없어요. 내 계정에 연결된 계약 ' + n + '개는 어떻게 할까요?</p>' +
         '<div class="consent-row' + (d.choice === 'delete' ? ' on' : '') + '" data-act="acct-del-choice" data-v="delete" role="checkbox" tabindex="0" aria-checked="' + (d.choice === 'delete' ? 'true' : 'false') + '">' +
           '<span class="cbox">' + (d.choice === 'delete' ? ic('check', 14) : '') + '</span>' +
-          '<span><b>계약 데이터도 모두 삭제</b><em>내가 연결한 계약 ' + n + '개의 기록·사진이 영구히 사라져요.</em></span></div>' +
+          '<span><b>계약 데이터도 모두 삭제</b><em>내가 연결한 계약 ' + n + '개의 기록·사진 삭제를 서버에 요청해요. 서버 응답이 실패하면 사본이 남을 수 있어요.</em></span></div>' +
         '<div class="consent-row' + (d.choice === 'detach' ? ' on' : '') + '" data-act="acct-del-choice" data-v="detach" role="checkbox" tabindex="0" aria-checked="' + (d.choice === 'detach' ? 'true' : 'false') + '">' +
           '<span class="cbox">' + (d.choice === 'detach' ? ic('check', 14) : '') + '</span>' +
           '<span><b>계약은 남기고 내 계정 연결만 해제</b><em>초대 링크를 가진 사람은 계속 볼 수 있어요.</em></span></div>' +
@@ -11656,7 +11686,7 @@
     } else {
       html += '<p class="slead">정말 탈퇴하시겠어요? 아래에 <b>탈퇴</b>라고 적어 주세요.</p>' +
         '<div class="auth-msg" role="note">' + (d.choice === 'delete'
-          ? '내 계정에 연결된 계약 ' + n + '개와 기록·사진이 영구히 지워지고, 카카오 연결이 끊겨요.'
+          ? '내 계정에 연결된 계약 ' + n + '개와 기록·사진의 서버 삭제를 요청하고, 카카오 연결을 끊어요.'
           : '계정과 카카오 연결은 지워지고, 계약과 기록은 초대 링크로 계속 볼 수 있어요.') + '</div>' +
         '<div class="field"><label for="acctDelWord">확인 문구</label><input class="input" id="acctDelWord" type="text" autocomplete="off" maxlength="10" placeholder="탈퇴"></div>' +
         '<button class="cta danger" data-act="acct-del-go"' + (d.busy ? ' disabled' : '') + '>' + (d.busy ? '탈퇴 처리 중…' : '정말 탈퇴합니다') + '</button>' +
@@ -12039,7 +12069,7 @@
           newerCache();
         });
         setTimeout(newerCache, 1500);
-        navigator.serviceWorker.register('sw.js?v=81').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=82').then(function (reg) {
           function watch(nw) {
             if (!nw) return;
             nw.addEventListener('statechange', function () {

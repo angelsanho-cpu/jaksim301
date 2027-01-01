@@ -83,7 +83,7 @@ def main():
         pg.evaluate("localStorage.setItem('jaksim301:ab','a')")
 
         # ---------- 데모 방: 상단 칩 접기 ----------
-        pg.goto(BASE + "?room=demo301&role=challenger", wait_until="load")
+        pg.goto(BASE + "?room=demo301&demo=photo&role=challenger", wait_until="load")
         pg.wait_for_timeout(1000)
         check("상단 칩은 기본 2개+더보기", len(pg.query_selector_all(".room-tools .pill")) <= 3)
         pg.click('[data-act="tools"]')
@@ -126,7 +126,7 @@ def main():
         pg.click('[data-act="close"]')
 
         # 앨범
-        pg.goto(BASE + "?room=demo301&role=challenger&tab=settle", wait_until="load")
+        pg.goto(BASE + "?room=demo301&demo=photo&role=challenger&tab=settle", wait_until="load")
         pg.wait_for_timeout(900)
         pg.click('[data-act="album"]')
         pg.wait_for_timeout(900)
@@ -140,7 +140,7 @@ def main():
 
         # 카드뉴스 (v3.7: 아이 화면에서는 숨김 — 부모 화면에서 확인)
         check("아이 정산 탭엔 카드뉴스 없음", pg.query_selector('[data-act="cardnews"]') is None)
-        pg.goto(BASE + "?room=demo301&role=sponsor&tab=settle", wait_until="load")
+        pg.goto(BASE + "?room=demo301&demo=photo&role=sponsor&tab=settle", wait_until="load")
         pg.wait_for_timeout(900)
         pg.click('[data-act="cardnews"]')
         pg.wait_for_timeout(2200)
@@ -151,7 +151,7 @@ def main():
         check("정산 탭 확장(앨범·카드뉴스)", pg.query_selector('[data-act="cardnews"]') is not None and pg.query_selector('[data-act="album"]') is not None)
 
         # 신고
-        pg.goto(BASE + "?room=demo301&role=challenger&tab=contract", wait_until="load")
+        pg.goto(BASE + "?room=demo301&demo=photo&role=challenger&tab=contract", wait_until="load")
         pg.wait_for_timeout(900)
         check("계약서 탭 신고 창구", pg.query_selector('[data-act="report-open"]') is not None)
         pg.click('[data-act="report-open"]')
@@ -263,7 +263,7 @@ def main():
         check("쉼표 중에는 기록 대신 안내", pg.query_selector(".pause-card.now") is not None or "쉼표" in pg.inner_text("#app"))
 
         # 인증 요청 카드
-        pg.goto(BASE + "?room=demo301&role=sponsor", wait_until="load")
+        pg.goto(BASE + "?room=demo301&demo=photo&role=sponsor", wait_until="load")
         pg.wait_for_timeout(900)
         pg.click('[data-act="ping"]')
         pg.wait_for_timeout(300)
@@ -271,7 +271,7 @@ def main():
         pg.fill("#pingNote", "오늘 인증 부탁해")
         pg.click('[data-act="ping-send"]')
         pg.wait_for_timeout(500)
-        pg.goto(BASE + "?room=demo301&role=challenger", wait_until="load")
+        pg.goto(BASE + "?room=demo301&demo=photo&role=challenger", wait_until="load")
         pg.wait_for_timeout(800)
         check("아이 화면에 인증 요청 카드", pg.query_selector(".ping-banner") is not None)
 
@@ -292,7 +292,7 @@ def main():
             pg.click('[data-act="close"]')
 
         # 내보내기 버전
-        pg.goto(BASE + "?room=demo301&role=challenger&tab=settle", wait_until="load")
+        pg.goto(BASE + "?room=demo301&demo=photo&role=challenger&tab=settle", wait_until="load")
         pg.wait_for_timeout(800)
         exp = pg.evaluate("(function(){var d=window.__jaksim && window.__jaksim.App; return null;})()")
         check("내보내기 데이터 버전 3.0", pg.evaluate("(function(){try{var rs=window.__jaksim.roomState();return true;}catch(e){return false;}})()"))
