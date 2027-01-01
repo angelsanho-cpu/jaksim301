@@ -393,6 +393,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .banner{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:var(--band);border:1px solid var(--line2);font-size:13.5px;line-height:1.45;margin:12px 0 0}
 .banner b{font-weight:800}
+.overwrite-note{margin:8px 0 0;padding:9px 12px;border:1px solid var(--line2);border-left:4px solid var(--stamp);border-radius:6px;background:var(--card);color:var(--ink);font-size:13.5px;line-height:1.55}
+.overwrite-note b{font-weight:800}
+.confirm{margin:10px 0 0;padding:12px 13px;border:1.5px solid var(--ink);border-radius:8px;background:var(--card);box-shadow:var(--shadow)}
+.confirm p{margin:0 0 10px;font-size:14.5px;line-height:1.55}
+.confirm-btns{display:grid;gap:8px}
+.confirm-btns .btn+.btn{margin-top:0}
+.confirm .btn{min-height:48px;font-size:15.5px}
 
 /* ── v2: 몸 상태(BMI) · 4분면 별명 · 1년 방향 ───────── */
 .kicker.km{background:var(--band);color:var(--ink);border:1px solid var(--line2)}
@@ -1122,13 +1129,22 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
     var ctaEl = document.getElementById("book-cta");
     if (ctaEl) ctaEl.style.display = "none";
     var last = load();
-    var lastHtml = "";
+    var lastHtml = "", lastConfirm = "";
     if (last) {
       var d = new Date(last.at || Date.now());
       var day = (d.getMonth() + 1) + "월 " + d.getDate() + "일";
       lastHtml =
         '<div class="banner"><b>지난 점검 · ' + day + " · " + last.score + "점 · " + esc(TYPES[last.type].name) + "</b>" +
-        '<button class="btn ghost" style="width:auto;min-height:44px;padding:6px 12px;font-size:14px;margin-left:auto" id="last">이어보기</button></div>';
+        '<button class="btn ghost" style="width:auto;min-height:44px;padding:6px 12px;font-size:14px;margin-left:auto" id="last">이어보기</button></div>' +
+        '<p class="overwrite-note" id="overwrite-note">다시 점검하면 새 결과가 이 기기에 저장되고, <b>지난 점검(' + day + " · " + last.score + "점) 기록은 덮어써져요.</b> 지난 결과를 남기려면 ‘이어보기’에서 공유 링크를 먼저 복사해 두세요.</p>";
+      lastConfirm =
+        '<div class="confirm" id="start-confirm" role="alertdialog" aria-labelledby="confirm-title" hidden>' +
+          '<p id="confirm-title"><b>지난 점검(' + day + " · " + last.score + "점)이 새 결과로 덮어써져요.</b><br>그래도 새로 점검할까요?</p>" +
+          '<div class="confirm-btns">' +
+            '<button class="btn go" id="start-go">계속 점검하기</button>' +
+            '<button class="btn ghost" id="start-cancel">취소 — 지난 결과 그대로 두기</button>' +
+          "</div>" +
+        "</div>";
     }
     app.innerHTML =
       '<div class="brand"><span class="rx">Rx</span><span>밍기적약사 · 무료 셀프 체크</span><span class="mono" style="margin-left:auto">1 MIN</span></div>' +
@@ -1149,10 +1165,32 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
           '<p class="mut" style="margin:2px 0 0;font-size:14px">오늘의 1분 루틴 — “점심 먹고 5분만 걷고 들어오기”</p>' +
         "</div>" +
       "</div>" +
-      '<button class="btn go" id="start">1분 점검 시작</button>' +
+      '<button class="btn go" id="start" aria-controls="start-confirm">1분 점검 시작</button>' +
+      lastConfirm +
       lastHtml +
       '<p class="fine">이 점검은 진단이 아니에요. 점수는 나를 평가하는 성적표가 아니라, 오늘 내가 어디쯤 있는지 보는 지도예요. <i>— 《기적 말고, 밍기적으로》 부록 D</i></p>';
-    document.getElementById("start").onclick = function () { clearHash(); ans = []; cur = 0; renderQ(); };
+    var startBtn = document.getElementById("start");
+    startBtn.onclick = function () {
+      var cf = document.getElementById("start-confirm");
+      /* 기존 점수가 이 기기에 저장돼 있으면, 덮어쓰기 전에 짧게 확인한다 */
+      if (last && cf) {
+        cf.hidden = false;
+        startBtn.setAttribute("aria-expanded", "true");
+        var go = document.getElementById("start-go");
+        if (go) go.focus();
+        return;
+      }
+      clearHash(); ans = []; cur = 0; renderQ();
+    };
+    var sgo = document.getElementById("start-go");
+    if (sgo) sgo.onclick = function () { clearHash(); ans = []; cur = 0; renderQ(); };
+    var scan = document.getElementById("start-cancel");
+    if (scan) scan.onclick = function () {
+      var cf = document.getElementById("start-confirm");
+      if (cf) cf.hidden = true;
+      startBtn.setAttribute("aria-expanded", "false");
+      startBtn.focus();
+    };
     var lb = document.getElementById("last");
     if (lb) lb.onclick = function () { renderResult(last, { stored: true }); };
   }
@@ -1203,7 +1241,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
         setTimeout(function () {
           lock = false;
           if (cur < QS.length - 1) { cur++; renderQ(); }
-          else { var r = judge(ans); store(r); renderResult(r, { fresh: true }); }
+          else {
+            var prev = load(); var r = judge(ans); store(r); renderResult(r, { fresh: true });
+            if (prev && prev.code !== r.code) toast("지난 점검 기록은 새 결과로 덮어썼어요");
+          }
         }, 150);
       };
     });
@@ -1324,6 +1365,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--stamp);outline-offs
           : '<button class="btn primary" id="copy">공유 링크 복사하기</button>') +
         (isShared ? '<button class="btn go" id="again">나도 점검해 보기</button>' : '<button class="btn ghost" id="again">다시 점검하기</button>') +
       "</div>" +
+      (isShared ? "" : '<p class="overwrite-note" id="again-note">다시 점검을 마치면 지금 결과(' + esc(mdDot) + " · " + r.score + "점)는 이 기기에서 새 결과로 덮어써져요. 남기려면 아래 공유 링크를 먼저 복사해 두세요.</p>") +
       '<p class="share-note">' + (hasShare
         ? "공유 시트가 바로 열립니다. 공유 링크에 내 답변 코드가 담겨 있어서, <b>공유 링크로 열면 내 점수·유형 결과 화면이 바로 열립니다</b>."
         : "공유 링크에 내 답변 코드가 담겨 있어서, <b>공유 링크로 열면 내 점수·유형 결과 화면이 바로 열립니다</b>. 아래 문구를 복사해 붙여넣어도 돼요.") + "</p>" +
