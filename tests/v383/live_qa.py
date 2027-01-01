@@ -190,7 +190,7 @@ def main():
             create: !!document.querySelector('[data-act="create"]'),
             nosig: !!document.querySelector('[data-act="create-nosig"]'),
             adult: document.body.innerText.includes('부모·자녀') })""")
-        check("1·2·3단계(약속/보상/이름·서명) 렌더", base["steps"] == ["약속", "보상", "이름 · 서명"], base)
+        check("1·2·3단계(약속 정하기/보상·기간 확인/미리보기·시작) 렌더", base["steps"] == ["약속 정하기", "보상·기간 확인", "미리보기·시작"], base)
         check("부모/아이 선택 · 금액 칩 · 동의 · 만들기 버튼",
               base["creator"] == ["sponsor", "challenger"] and base["amounts"] >= 5
               and base["consent"] and base["create"] and base["nosig"], base)

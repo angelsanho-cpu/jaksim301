@@ -2557,6 +2557,8 @@
     /* v3.2 : 중복 제출 방지 · 확인 도장 · 증인 · 형제 팀 · 편지 */
     submitting: false, confirmBusy: false, witnessBusy: false, witnessNoteBusy: false,
     teamPick: false, letterOpen: false, letterDraft: '', draftDirty: false,
+    /* v3.11.7 : 만들기 3단계(①약속 ②보상·기간 ③미리보기·시작) 현재 단계 · 초안 이어쓰기 안내 */
+    cstep: 1, draftResumed: false,
     /* v3.8 : 정산 탭 접이식 묶음 열림 상태 (기본 접힘) */
     folds: {},
     /* v3.11 : 보호자 로그인 · 내 계정 */
@@ -3565,8 +3567,23 @@
     var subs = stepSubs(d);
     var sum1 = subs[0], sum2 = subs[1], sum3 = subs[2];
     var detOpen = function (k, force) { return (force || (App.det && App.det[k])) ? ' open' : ''; };
+    /* v3.11.7 (UX 3단계 축약) : ① 약속 정하기 → ② 보상·기간 확인 → ③ 미리보기·시작.
+       '다음'을 누르면 지난 단계는 요약 한 줄(.folded)로 접히고, '바꾸기'로 다시 연다.
+       기본(App.cstep=1)은 세 단계 모두 펼쳐 둔다 — 기존 화면·검사 흐름과 같게. */
+    var curStep = clamp(Number(App.cstep) || 1, 1, 3);
+    var cStepFold = function (n) { return n < curStep; };
     var stepHead = function (n, t, sub) {
-      return '<div class="step-h"><span class="step-n">' + n + '</span><h3>' + t + '</h3>' + (sub ? '<span class="step-sub" data-step-sub="' + n + '">' + sub + '</span>' : '') + '</div>';
+      var folded = cStepFold(n);
+      return '<div class="step-h" data-step-head="' + n + '"><span class="step-n">' + n + '</span><h3>' + t + '</h3>' +
+        (sub ? '<span class="step-sub" data-step-sub="' + n + '">' + sub + '</span>' : '') +
+        (folded ? '<button type="button" class="cstep-edit" data-act="step-edit" data-step="' + n + '">바꾸기</button>' : '') + '</div>';
+    };
+    var cstepOpen = function (n, t, sub) {
+      return '<section class="cstep' + (cStepFold(n) ? ' folded' : '') + '" data-cstep="' + n + '">' + stepHead(n, t, sub) + '<div class="cstep-body">';
+    };
+    var cstepClose = function (n, nextLabel) {
+      return (n < 3 && nextLabel && !cStepFold(n) ? '<button type="button" class="gbtn cstep-next" data-act="step-next" data-step="' + (n + 1) + '"><span>' + nextLabel + '</span>' + ic('arrow', 15) + '</button>' : '') +
+        '</div></section>';
     };
 
     return '<div class="app create fade-up">' +
@@ -3581,13 +3598,13 @@
         (d.round > 1 ? '<p class="round-note">' + ic('medal', 14) + ' 지난 30일을 이어받은 <b>' + d.round + '회차</b> 계약이에요' + (d.prevRounds && d.prevRounds.length ? ' · 지난번 ' + (Number(d.prevRounds[d.prevRounds.length - 1].done) || 0) + '일 ' + (Number(d.prevRounds[d.prevRounds.length - 1].done) >= Number(d.prevRounds[d.prevRounds.length - 1].passDays || 27) ? '성공' : '미달') : '') + '</p>' : '') +
       '</div>' +
       classBanner() +
-      authCreateNotice() +
       /* v3.11.4 : 펼친 화면(≥900px)에서만 미리보기 카드를 폼 옆에 나란히 — 모바일은 지금 순서 그대로(단일 열) */
       '<div class="create-grid">' +
       '<div class="create-form">' +
+      (App.draftResumed ? '<div class="draft-note" role="status">' + ic('clock', 14) + '<span>작성하던 계약서를 이어 왔어요</span><button type="button" class="cstep-edit" data-act="draft-reset">처음부터</button></div>' : '') +
 
-      /* ---- 1. 약속 ---- */
-      stepHead(1, '약속', sum1) +
+      /* ---- 1. 약속 정하기 ---- */
+      cstepOpen(1, '약속 정하기', sum1) +
       '<div class="field">' +
         '<label>지금 누가 쓰고 있나요?</label>' +
         '<div class="seg">' +
@@ -3625,6 +3642,27 @@
           : '') +
       '</div>' +
 
+      cstepClose(1, '다음 · 보상·기간 확인') +
+
+      /* ---- 2. 보상·기간 ---- */
+      cstepOpen(2, '보상·기간 확인', sum2) +
+      '<div class="field">' +
+        '<label>' + (ticket ? '보상 티켓' : '하루 보상 금액') + '</label>' +
+        '<button class="toggle-line" data-act="ticket-toggle" aria-pressed="' + ticket + '">' +
+          '<span class="tl-box">' + (ticket ? ic('check', 13) : '') + '</span>' +
+          '<span><b>돈 대신 보상 티켓</b><em>' + (adult ? '예: 오디션 지원권' : '예: 놀이공원 하루') + ' · 성공하면 한 번에</em></span></button>' +
+        (ticket
+          ? '<input class="input" id="ticketInput" maxlength="20" value="' + esc(d.ticket || '') + '" placeholder="' + (adult ? '예: 오디션 지원권' : '예: 놀이공원 하루') + '" aria-label="보상 티켓 이름" autocomplete="off">' +
+            '<div class="amount-line">매일 <b>+1칸</b> · ' + d.passDays + '일을 채우면 <b>🔓 보상 열림</b></div>'
+          : '<div class="chips amt-grid">' + amounts + '</div>' +
+            (d.custom ? '<input class="input" id="customAmt" type="number" inputmode="numeric" step="1" min="1000" max="100000" value="' + (d.perDay || '') + '" placeholder="예: 3000" aria-label="하루 금액 직접 입력" aria-describedby="errAmt" autocomplete="off">' +
+              '<p class="hint">1,000원 이상 100,000원 이하, 원 단위까지 정할 수 있어요.</p>' : '') +
+            '<div class="amount-line" id="amountLine">' + maxLineHtml(d) + '</div>' +
+            '<p class="hint">하루 보상은 가족이 직접 정해요. 추천 금액은 예시예요.</p>') +
+        (App.formErr && App.formErr.amt ? '<p class="field-err" id="errAmt" role="alert">' + ic('help', 12) + ' ' + esc(App.formErr.amt) + '</p>' : '') +
+      '</div>' +
+
+
       '<div class="field">' +
         '<label>시작일</label>' +
         '<div class="seg">' +
@@ -3642,25 +3680,6 @@
         '<div class="chips">' + passes + '</div>' +
       '</details>' +
       recommendBox(d) +
-
-      /* ---- 2. 보상 ---- */
-      stepHead(2, '보상', sum2) +
-      '<div class="field">' +
-        '<label>' + (ticket ? '보상 티켓' : '하루 보상 금액') + '</label>' +
-        '<button class="toggle-line" data-act="ticket-toggle" aria-pressed="' + ticket + '">' +
-          '<span class="tl-box">' + (ticket ? ic('check', 13) : '') + '</span>' +
-          '<span><b>돈 대신 보상 티켓</b><em>' + (adult ? '예: 오디션 지원권' : '예: 놀이공원 하루') + ' · 성공하면 한 번에</em></span></button>' +
-        (ticket
-          ? '<input class="input" id="ticketInput" maxlength="20" value="' + esc(d.ticket || '') + '" placeholder="' + (adult ? '예: 오디션 지원권' : '예: 놀이공원 하루') + '" aria-label="보상 티켓 이름" autocomplete="off">' +
-            '<div class="amount-line">매일 <b>+1칸</b> · ' + d.passDays + '일을 채우면 <b>🔓 보상 열림</b></div>'
-          : '<div class="chips amt-grid">' + amounts + '</div>' +
-            (d.custom ? '<input class="input" id="customAmt" type="number" inputmode="numeric" step="1" min="1000" max="100000" value="' + (d.perDay || '') + '" placeholder="예: 3000" aria-label="하루 금액 직접 입력" aria-describedby="errAmt" autocomplete="off">' +
-              '<p class="hint">1,000원 이상 100,000원 이하, 원 단위까지 정할 수 있어요.</p>' : '') +
-            '<div class="amount-line" id="amountLine">' + maxLineHtml(d) + '</div>' +
-            '<p class="hint">하루 보상은 가족이 직접 정해요. 추천 금액은 예시예요.</p>') +
-        (App.formErr && App.formErr.amt ? '<p class="field-err" id="errAmt" role="alert">' + ic('help', 12) + ' ' + esc(App.formErr.amt) + '</p>' : '') +
-      '</div>' +
-
       '<details class="field opt-det" data-det="bonus"' + detOpen('bonus', d.bonus) + '>' +
         '<summary>' + ic('plus', 13) + ' 완주 보너스 <span class="counter">' + (d.bonus ? esc(d.bonus) : '선택') + '</span></summary>' +
         '<div class="chips">' + bonusChips + '</div>' +
@@ -3681,9 +3700,10 @@
         '<input class="input" id="pledgeInput" maxlength="24" value="' + esc(d.pledge || '') + '" placeholder="예: 밤 9시 이후 휴대폰 안 보기">' +
         '<p class="hint">' + (adult ? '한 사람만' : '아이만') + ' 하는 계약이 아니라는 걸 보여 줘요. 계약서와 오늘 화면에 함께 적혀요.</p>' +
       '</details>' +
+      cstepClose(2, '다음 · 미리보기·시작') +
 
-      /* ---- 3. 이름 · 서명 ---- */
-      stepHead(3, '이름 · 서명', sum3) +
+      /* ---- 3. 미리보기·시작 ---- */
+      cstepOpen(3, '미리보기·시작', sum3) +
       '<div class="field' + (App.formErr && App.formErr.names ? ' err' : '') + '" id="nameFieldWrap">' +
         '<div class="name-grid">' +
           '<div class="name-cell"><label class="name-role" for="nameChallenger">' + (adult ? '도전자' : '도전자 · 아이') + '</label>' +
@@ -3715,6 +3735,8 @@
           '</div>'
         /* v3.9.3 (킬러 테스트 P1) : 편지는 두 사람 모두 선택 — 아이 서명 화면과 같은 규칙으로 안내 */
         : '<div class="field"><p class="hint">' + ic('pen', 13) + ' <b>30일 뒤 나에게 편지</b>는 선택이에요. ' + (adult ? '도전자가' : '아이가') + ' 원하면 계약서 탭에서 ' + LETTER_MIN + '자 넘게 써서 잠가 두고, 30일이 끝나는 날 열려요.</p></div>') +
+      authCreateNotice() +
+      cstepClose(3) +
 
       '</div>' +   /* /create-form */
       /* v3.10.1 : 미리보기는 서명 바로 위 — 약속·금액·성공 기준을 한 장으로 보고 서명한다
@@ -6611,10 +6633,20 @@
   var draftTimer = null;
   function saveDraft() {
     if (App.route !== 'new' || !App.draft || App.created) return;
-    try { localStorage.setItem('jaksim301:draft', JSON.stringify({ d: App.draft, at: Date.now() })); App.draftDirty = false; } catch (e) {}
+    try { localStorage.setItem('jaksim301:draft', JSON.stringify({ d: App.draft, at: Date.now(), step: clamp(Number(App.cstep) || 1, 1, 3) })); App.draftDirty = false; } catch (e) {}
   }
   function saveDraftSoon() { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 400); }
   function clearDraft() { try { localStorage.removeItem('jaksim301:draft'); } catch (e) {} }
+  /* v3.11.7 : 단계(①약속 ②보상·기간 ③미리보기·시작)로 부드럽게 이동 */
+  function scrollToCreateStep(n, instant) {
+    var el = document.querySelector('.cstep[data-cstep="' + n + '"] .step-h');
+    if (!el) return;
+    var top = Math.max(0, Math.round(el.getBoundingClientRect().top + (window.scrollY || 0) - 58));
+    try { if (instant) window.scrollTo(0, top); else window.scrollTo({ top: top, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, top); }
+  }
+  /* v3.11.7 : 초안에 바로 저장할 동작 — 칩·토글처럼 입력 이벤트가 없는 선택도 초안에 남긴다 */
+  var DRAFT_ACTS = { creator: 1, 'consent-toggle': 1, 'ticket-toggle': 1, 'tiers-toggle': 1, match: 1, 'allow-album': 1,
+    verify: 1, pass: 1, example: 1, 'rec-fill': 1, amount: 1, startday: 1, bonus: 1, 'pick-theme': 1, 'step-next': 1, 'step-edit': 1 };
 
   function bindCreateInputs() {
     var d = App.draft; if (!d) return;
@@ -9274,6 +9306,7 @@
 
   async function act(name, el) {
     var d = el ? el.dataset : {};
+    if (App.route === 'new' && !App.created && DRAFT_ACTS[name]) { App.draftTouched = true; App.draftDirty = true; saveDraftSoon(); }
     if (App.route === 'room' && WRITE_ACTS[name]) {
       if (!canWrite()) { toast('미리보기에선 기록할 수 없어요'); return; }
       var need = WRITE_ACTS[name];
@@ -9286,6 +9319,34 @@
       case 'creator':
         if (App.draft) { App.draft.creator = d.who === 'challenger' ? 'challenger' : 'sponsor'; render(); }
         break;
+      /* v3.11.7 (UX 3단계 축약) : 다음 단계로 — 지난 단계는 요약 한 줄로 접고 다음 단계 머리로 이동 */
+      case 'step-next': {
+        App.cstep = clamp(Number(d.step) || 2, 1, 3);
+        render();
+        scrollToCreateStep(App.cstep);
+        break;
+      }
+      /* 접힌 단계의 「바꾸기」 — 그 단계를 다시 펼치고 그 자리로 */
+      case 'step-edit': {
+        App.cstep = clamp(Number(d.step) || 1, 1, 3);
+        render();
+        scrollToCreateStep(App.cstep);
+        break;
+      }
+      /* 초안을 이어 왔을 때 「처음부터」 — 입력값을 비우고 1단계로 */
+      case 'draft-reset': {
+        var keepAd = !!(App.draft && App.draft.adult), keepPr = !!(App.draft && App.draft.pair);
+        App.draft = newDraft((App.draft && App.draft.preset) || 'parent', App.theme);
+        if (keepAd) App.draft.adult = true;
+        if (keepPr) App.draft.pair = true;
+        if (App.draft.adult) vDraftNames(App.draft);
+        App.cstep = 1; App.draftResumed = false; App.draftTouched = false; App.draftDirty = false; App.sigData = null; App.sigDrawn = false;
+        clearDraft();
+        render();
+        window.scrollTo(0, 0);
+        toast('처음부터 새로 써요');
+        break;
+      }
       case 'consent-toggle':
         if (App.draft) {
           App.draft.consent = !App.draft.consent;
@@ -10423,7 +10484,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.11.6',
+    VERSION: '3.11.7',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -11896,6 +11957,7 @@
       track('create_start');
       var key = PRESETS[q.get('p')] ? q.get('p') : 'parent';
       App.draft = newDraft(key);
+      App.cstep = 1; App.draftResumed = false;
       if (q.get('next')) {
         try {
           var nx = JSON.parse(localStorage.getItem('jaksim301:next') || 'null');
@@ -11940,7 +12002,10 @@
             !q.get('next') && !q.get('goal') && !q.get('amt') && !q.get('pass') && !q.get('tk') && !q.get('adult') && !q.get('pair')) {
           App.draft = Object.assign(App.draft, savedDraft.d);
           App.draftTouched = true;
+          App.cstep = clamp(Number(savedDraft.step) || 1, 1, 3);
+          App.draftResumed = true;
           setTimeout(function () { toast('작성하던 계약서를 이어 왔어요'); }, 650);
+          setTimeout(function () { if (App.route === 'new' && !App.created && App.cstep > 1) scrollToCreateStep(App.cstep, true); }, 120);
         }
       } catch (e) {}
       App.draft.custom = !AMOUNTS.some(function (a) { return a.v === App.draft.perDay; });
@@ -12069,7 +12134,7 @@
           newerCache();
         });
         setTimeout(newerCache, 1500);
-        navigator.serviceWorker.register('sw.js?v=82').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=83').then(function (reg) {
           function watch(nw) {
             if (!nw) return;
             nw.addEventListener('statechange', function () {

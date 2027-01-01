@@ -418,7 +418,9 @@ def main():
         ctx, pg = new_ctx(b, mz)
         pg.goto(BASE + "?new=1&theme=photo", wait_until="load")
         pg.wait_for_timeout(800)
-        check("새 계약서 맨 위에 로그인 안내", pg.is_visible(".auth-note") and "로그인이 필요해요" in pg.inner_text(".auth-note"))
+        check("로그인 안내는 시작 단계(③ 미리보기·시작)에 — 첫 약속 칸보다 아래", pg.is_visible(".auth-note") and "로그인이 필요해요" in pg.inner_text(".auth-note")
+              and pg.evaluate("""() => { const a = document.querySelector('.auth-note'), g = document.querySelector('#goalInput');
+                  return !!a && !!g && a.getBoundingClientRect().top > g.getBoundingClientRect().top; }"""))
         hm = pg.evaluate("""() => { const a = document.querySelector('.app.create'), t = a.getBoundingClientRect().top + scrollY;
           const y = s => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top + scrollY - t) : -1; };
           return { total: a.scrollHeight, goal: y('#goalInput') }; }""")

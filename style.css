@@ -3910,3 +3910,25 @@ html[data-theme="photo"][data-day="1"] .hero-board-note .ic { color: #4F6A00; }
   .create-side { grid-column: 2; grid-row: 1 / span 2; min-width: 0; position: sticky; top: 16px; align-self: start; }
   .create-side .pre-sign { margin-top: 0; }
 }
+
+/* ---------- v3.11.7 : 만들기 3단계 축약 (① 약속 정하기 → ② 보상·기간 확인 → ③ 미리보기·시작) ---------- */
+.cstep { display: block; }
+.cstep.folded > .cstep-body { display: none; }
+.app.create .field { margin-top: 16px; }
+.app.create .cstep .step-h { margin: 22px 0 -6px; padding-top: 12px; }
+.app.create .create-form > .cstep:first-of-type > .step-h { margin-top: 12px; }
+.cstep.folded .step-h { flex-wrap: wrap; row-gap: 2px; }
+.cstep-edit {
+  margin-left: auto; min-height: 44px; min-width: 44px; padding: 0 12px;
+  border: 1px solid var(--line-2); border-radius: 10px; background: transparent;
+  color: var(--ink-2); font-size: 14px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.cstep-next { margin-top: 16px; }
+.draft-note {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 2px 0 2px; padding: 4px 6px 4px 12px;
+  border: 1px dashed var(--line-2); border-radius: 12px; font-size: 14px; color: var(--ink-2);
+}
+.draft-note > span { flex: 1 1 auto; min-width: 0; }
+.draft-note .cstep-edit { margin-left: 0; }
+html[data-theme="receipt"] .cstep-edit, html[data-theme="receipt"] .draft-note { border-radius: 2px; border-style: dashed; }
