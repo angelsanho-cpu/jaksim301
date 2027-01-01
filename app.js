@@ -3330,11 +3330,13 @@
         /* v3.10.0 : 열림/닫힘 표시(+ · −)를 CSS 가상 요소에서 aria-hidden 장식으로 옮겼다.
            가상 요소의 '+' 는 화면 낭독기 접근성 트리에 '＋＋＋…'로 읽혔다(장식이 이름이 됨). */
         '<details class="faq-acc">' +
-        '<summary><span class="faq-tt">' + ic('help', 14) + ' 자주 묻는 질문</span><span class="faq-n">8가지</span>' + faqMark() + '</summary>' +
+        '<summary><span class="faq-tt">' + ic('help', 14) + ' 자주 묻는 질문</span><span class="faq-n">9가지</span>' + faqMark() + '</summary>' +
         '<div class="faq-list">' +
         '<details><summary>돈은 앱이 보내 주나요?' + faqMark() + '</summary><p>아니요. 앱은 기록과 계산만 하고, 송금은 부모와 아이가 직접 해요. 앱은 돈을 보관하지 않아요.</p></details>' +
         '<details><summary>아이가 초대 링크를 잃어버리면?' + faqMark() + '</summary><p>화면 위 ‘내 링크 보관’ 버튼에서 내 화면 링크를 다시 복사해 카카오톡 ‘나에게 보내기’로 두면 돼요. 홈 화면에 추가해 두면 다음부터 한 번에 열려요.</p></details>' +
         '<details><summary>아이폰에서도 알림이 오나요?' + faqMark() + '</summary><p>홈 화면에 추가한 앱(iOS 16.4 이상)에서 와요. ‘캘린더에 알림 넣기’가 가장 확실해요.</p></details>' +
+        /* v3.11.8 (키뚜기 P2 ⑦) : 아이폰 답만 있었다 — 안드로이드 홈 화면 앱의 하루 한 번 백그라운드 확인(지원 기기만)을 실제 동작대로 안내 */
+        '<details><summary>안드로이드에서도 알림이 오나요?' + faqMark() + '</summary><p>홈 화면에 추가한 앱(크롬·삼성 인터넷 등)에서 기기 알림을 켤 수 있어요. 지원 기기에서는 하루 한 번 백그라운드로 확인해 알려 주고, 그 밖의 기기에서는 ‘캘린더에 알림 넣기’가 가장 확실해요.</p></details>' +
         '<details><summary>사진은 누가 볼 수 있나요?' + faqMark() + '</summary><p>그 계약서의 초대 열쇠를 가진 두 사람만 볼 수 있어요. 인증 사진은 마지막 기록 후 최대 400일 보관되고, 가족 증인 링크가 60일 뒤 닫히는 것과는 다른 기간이에요. 사진 보호·삭제 기능은 현재 점검 중이라 점검 전에는 사진 없이 체크하는 방식을 권해요. 기록을 취소하거나 계약서 탭에서 계약을 삭제하면 서버의 사진 삭제를 요청해요. 서버 응답이 실패하면 사진 사본이 남을 수 있어요.</p></details>' +
         '<details><summary>하루를 놓치면 처음부터 다시 하나요?' + faqMark() + '</summary><p>아니요. 성공 기준을 30일 중 27일·25일·30일에서 고를 수 있어요. 남은 건너뛰기 횟수 안에서 ‘오늘은 건너뛰기’를 쓸 수 있어요. 연속 기록은 그날 끊기지만, 지난 기록과 받은 배지는 그대로 남아요.</p></details>' +
         '<details><summary>학원에서 반 단위로 쓸 수 있나요?' + faqMark() + '</summary><p>네. 선생님이 ?class=반이름 링크를 보내면 학부모가 각자 계약해요. 선생님께는 완주 현황만 보내고, 사진·점수는 모으지 않아요.</p></details>' +
@@ -3346,7 +3348,9 @@
       rvWallHtml() +   /* v3.9.7 써보신 분의 한 줄 — 칸 맨 아래(회원가입 안내 위) 자리 그대로 */
       '<p class="trust-line">' + ic('shield', 13) + ' 광고·결제 없음 · 보호자만 로그인, 아이는 링크로 시작</p>' +
       '</div>' +
-      '<p class="fineprint" style="margin-top:18px">작심삼공일 v' + V30.VERSION + ' · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + ' · ' + termsLink() + '</p>' +
+      '<p class="fineprint" style="margin-top:18px">작심삼공일 v' + V30.VERSION + ' · 부모 ↔ 자녀 30일 보상 계약 · ' + privacyLink() + ' · ' + termsLink() +
+        /* v3.11.8 (키뚜기 P2 ⑥) : 하위 페이지(/minggi-test/, /chores/)가 30일 완주 카드에만 있었다 — 첫 화면 푸터에도 조용한 링크로 둔다(?ref= 유입 구분 유지) */
+        '<br><a class="flink foot-eco" data-eco="home-test" href="minggi-test/?ref=home">밍기적 다이어트 루틴 점검</a> · <a class="flink foot-eco" data-eco="home-chores" href="chores/?ref=home">집안일 맞춤도</a> (무료)' + '</p>' +
       installBar() +
     '</div>';
   }
@@ -3616,9 +3620,11 @@
 
       '<div class="field">' +
         '<label for="goalInput">' + (d.creator === 'challenger' ? '내가 지킬 약속' : (adult ? '도전자와 지킬 약속' : '아이와 지킬 약속')) + ' <span class="counter" id="goalCount">' + d.goal.length + '/20</span></label>' +
-        '<input class="input' + (App.formErr && App.formErr.goal ? ' bad' : '') + '" id="goalInput" maxlength="20" value="' + esc(d.goal) + '" placeholder="예: 매일 책 20분 읽기" aria-describedby="errGoal">' +
+        '<input class="input' + (App.formErr && App.formErr.goal ? ' bad' : '') + '" id="goalInput" maxlength="20" value="' + esc(d.goal) + '" placeholder="예: 매일 책 20분 읽기" aria-describedby="goalHint' + (App.formErr && App.formErr.goal ? ' errGoal' : '') + '">' +
+        /* v3.11.8 (키뚜기 P2) : 20자 제한 옆에 짧은 안내 한 줄 */
+        '<p class="hint goal-hint" id="goalHint">짧게 쓰면 카드에 크게 보여요 (20자까지)</p>' +
         (App.formErr && App.formErr.goal ? '<p class="field-err" id="errGoal" role="alert">' + ic('help', 12) + ' ' + esc(App.formErr.goal) + '</p>' : '') +
-        '<div class="chips" style="margin-top:8px">' + exChips + '</div>' +
+        '<div class="chips" style="margin-top:0">' + exChips + '</div>' +
       '</div>' +
 
       '<div class="field">' +
@@ -3750,7 +3756,7 @@
       '<div class="create-sign">' +
       '<div class="field">' +
         '<label>서명 <span class="counter">손가락으로</span></label>' +
-        '<div class="sign-box" id="signBox"><canvas id="sig"></canvas><div class="ph">여기에 서명</div></div>' +
+        '<div class="sign-box" id="signBox"><canvas id="sig" role="img" aria-label="서명란 — 손가락으로 서명해 주세요"></canvas><div class="ph">여기에 서명</div></div>' +
         '<div class="sign-tools"><span class="hint">내 서명이 계약서에 그대로 들어가요.</span>' +
           '<button class="linkbtn" data-act="sigclear">지우기</button></div>' +
       '</div>' +
@@ -5434,8 +5440,10 @@
     return '<div class="challenge-bar" role="status">' +
       '<span class="cb2-ico">' + ic('spark', 15) + '</span>' +
       '<div class="cb2-body"><span class="cb2-k">겨울방학 공식 챌린지 · ' + label + '</span>' +
-        '<span class="cb2-t">' + (days > 0 ? '새해 30일 약속 · 1/3 정식 오픈 예정' : '새해 30일 약속 · 30일 함께') + '</span></div>' +
-      '<button class="cb2-x" data-act="challenge-close" aria-label="챌린지 안내 닫기">✕</button></div>';
+        '<span class="cb2-t">' + (days > 0 ? '새해 30일 약속 · 1/3 정식 오픈 예정' : '새해 30일 약속 · 30일 함께') + '</span>' +
+        /* v3.11.8 (키뚜기 P1 ①) : 오픈 예정 문구만으로는 지금 쓸 수 있는지 애매했다 — 상태 문구를 한 줄 덧붙인다(날짜·D-day 계산은 그대로) */
+        '<span class="cb2-d">지금 바로 체험 가능 · 무료</span></div>' +
+      '<button class="cb2-x" data-act="challenge-close" aria-label="챌린지 안내 닫기" title="챌린지 안내 닫기">✕</button></div>';
   }
 
   /* V32-061 : 미달 영수증 — 성공하지 못해도 남는 기록 */
@@ -7499,7 +7507,7 @@
       body =
         '<p class="pledge-k">마지막 · 서명</p>' +
         '<p class="slead">' + (child ? (rs.beforeStart ? '서명하면 계약이 시작돼요.' : '서명으로 약속을 확인해요.') : '두 사람이 서명하면 계약이 완성돼요.') + '</p>' +
-        '<div class="sign-box" id="signBox2"><canvas id="sig2"></canvas><div class="ph">여기에 서명</div></div>' +
+        '<div class="sign-box" id="signBox2"><canvas id="sig2" role="img" aria-label="서명란 — 손가락으로 서명해 주세요"></canvas><div class="ph">여기에 서명</div></div>' +
         '<div class="sign-tools"><span class="hint">틀리면 지우고 다시 써요</span><button class="linkbtn" data-act="sigclear2">지우기</button></div>' +
         '<button class="cta" data-act="sign-save">' + (child ? '서명하고 약속 시작' : '서명하고 계약 완성') + '</button>' +
         '<button class="linkbtn" data-act="pledge-back" style="margin:6px auto 0;display:block">← 이전</button>';
@@ -7537,7 +7545,7 @@
         '<span class="cbox">' + (agree ? ic('check', 14) : '') + '</span>' +
         '<span><b>' + (sp ? '나는 30일 동안 확인하고 약속한 보상을 줄게요' : '나는 30일 동안 매일 인증할게요') + '</b><em>서명한 뒤에는 조건을 혼자 바꿀 수 없어요.</em></span>' +
       '</button>' +
-      '<div class="sign-box" id="signBox2"><canvas id="sig2"></canvas><div class="ph">여기에 서명</div></div>' +
+      '<div class="sign-box" id="signBox2"><canvas id="sig2" role="img" aria-label="서명란 — 손가락으로 서명해 주세요"></canvas><div class="ph">여기에 서명</div></div>' +
       '<div class="sign-tools"><span class="hint">틀리면 지우고 다시 써요</span><button class="linkbtn" data-act="sigclear2">지우기</button></div>' +
       (sp ? '' : '<p class="fineprint">' + ic('pen', 12) + ' 30일 뒤 나에게 편지는 선택이에요 · 계약서 탭에서 언제든 써요</p>') +
       '<button class="cta" data-act="first-sign-save">' + (sp ? '서명하고 확인 도장 찍기' : '서명하고 인증하기') + '</button>' +
@@ -10484,7 +10492,8 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.11.7',
+    VERSION: '3.11.8',
+    POLICY_REV: 'v3.11.6',   /* v3.11.8 : 방침·약관 문서의 개정 번호 — 내용이 바뀔 때만 올라간다(앱 버전과 별개) */
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -12134,7 +12143,7 @@
           newerCache();
         });
         setTimeout(newerCache, 1500);
-        navigator.serviceWorker.register('sw.js?v=83').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=84').then(function (reg) {
           function watch(nw) {
             if (!nw) return;
             nw.addEventListener('statechange', function () {
