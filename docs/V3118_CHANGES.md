@@ -53,5 +53,5 @@
 ## 검사
 
 - 신설 `tests/v3118/features.py` (정적 + 화면) → `tests/run_all.py` SUITES 에 추가.
-- `tests/v36/features.py` — FAQ 개수 기대값 8→9 (질문 1개 추가에 맞춤, 검사 약화 없음).
+- `tests/v36/features.py` — FAQ 개수 기대값 8→9 · `tests/v3100/features.py` — FAQ 접힘/펼침 장식 `aria-hidden` 개수 9→10 (질문 1개 추가에 맞춤, 검사 약화 없음).
 - v3104·v311 (첫 화면 ≤2,290px) · v3101·v3117 (폼 ≤3,300px) · v3105 (배너 `cb2-t` 문구) · v3116 (방침·약관 개정 v3.11.6) · v39b (eco 링크 `?ref=cert`/`?ref=settle`) 그대로 통과.

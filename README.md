@@ -35,7 +35,7 @@
 - **⑤ 안드로이드 알림 안내** : FAQ에 「안드로이드에서도 알림이 오나요?」 추가(9가지) — 홈 화면 앱에서 기기 알림, 지원 기기만 하루 한 번 백그라운드 확인, 그 밖에는 캘린더 알림. `index.html` FAQPage JSON-LD에 같은 항목.
 - **⑥ 접근성** : 서명 캔버스(`#sig`·`#sig2`)에 접근성 이름 · 낮 테마 `.hb-today` 빨강 대비 4.24→5.7(`#9E2A21`) · `.skipbtn em` 투명도 .75→.9 · `.mine-item.ended` .78→.9 · `.wl-row.off` .55→.8. 아이콘 단추는 전 화면 감사에서 `aria-label` 없는 것 0.
 - **버전·캐시** : `VERSION: '3.11.8'` · `?v=84` · `jaksim301-v3118-84` · `sw.js?v=84`. `style.css` v3.11.8 절 추가.
-- **검사** : `tests/v3118/features.py` 신설 → `tests/run_all.py` 추가. `tests/v36/features.py` FAQ 개수 8→9. `docs/V3118_CHANGES.md`.
+- **검사** : `tests/v3118/features.py` 신설 → `tests/run_all.py` 추가. `tests/v36/features.py` FAQ 개수 8→9 · `tests/v3100/features.py` FAQ 장식 aria-hidden 9→10. `docs/V3118_CHANGES.md`.
 
 ## v3.11.7 — UX 3단계 축약 : 약속 정하기 → 보상·기간 확인 → 미리보기·시작 (2027-01-01)
 
