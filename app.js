@@ -3273,6 +3273,7 @@
       '<section class="hero' + (mineList().length ? ' compact' : '') + (hero.season ? ' winter' : '') + '">' +
         '<span class="hero-eyebrow">' + hero.eyebrow + '</span>' +
         '<h1 class="hero-title">' + hero.title + '</h1>' +
+        (hero.bridge ? '<p class="hero-bridge">' + ic('heart', 13) + '<span>' + hero.bridge + '</span></p>' : '') +
         '<p class="hero-sub">' + hero.sub + '</p>' +
         '<button class="cta" data-act="new">' + (hero.cta || '무료 계약서 만들기') + ' ' + ic('arrow', 17) + '</button>' +
         '<button class="ghost" data-act="demo">예시 계약 둘러보기</button>' +
@@ -10392,7 +10393,7 @@
      각 항목은 docs/V30_CHANGES.md 의 V30-xx 번호와 짝을 이룬다.
      ============================================================ */
   var V30 = {
-    VERSION: '3.11.4',
+    VERSION: '3.11.5',
     CLASS_KEY: 'jaksim301:class',
     fs: function () {
       /* v3.3 : '아주 크게'(xlarge) 추가 — 조부모(증인) 화면용 (안심핑 어르신 모드 2단계) */
@@ -10515,12 +10516,15 @@
       return v;
     } catch (e) { return 'a'; }
   }
+  /* v3.11.5 : 첫 화면 제목 아래 성인·가족 결심 브릿지 한 줄 — 아이 습관 랜딩에서 어른의 30일 결심(금연·운동)도 가족과 계약할 수 있다고 잇는다.
+     문구는 하나(시즌·A/B 모두 같은 문장). 성인(?adult=1)·내기(?pair=1) 홈은 이미 성인용이라 붙이지 않는다. */
+  var HERO_BRIDGE = '아이 습관만이 아니라, 금연·운동 같은 어른의 30일 결심도 가족과 계약할 수 있어요.';
   function heroCopy(T) {
     var season = V30.season || seasonParam();
     var v = abVariant();
     if (season === 'winter') {
       return {
-        season: true,
+        season: true, bridge: HERO_BRIDGE,
         eyebrow: '겨울방학 · 30일 숙제 계약',
         title: T ? '방학 30일,<br><em>영수증</em> 한 장으로' : '겨울방학 30일,<br><em>계약서</em>로 남기세요',
         sub: '매일 5초 인증,<br>방학 끝에 증명서가 남아요.',
@@ -10529,7 +10533,7 @@
     }
     if (season === 'lunar') {
       return {
-        season: true,
+        season: true, bridge: HERO_BRIDGE,
         eyebrow: '설맞이 · 세뱃돈 대신 30일 계약서', cta: '설맞이 30일 계약서 쓰기',
         title: T ? '세뱃돈 봉투 대신,<br><em>영수증</em> 한 장' : '세뱃돈 대신,<br>아이와 <em>30일 계약서</em>',
         sub: '세뱃돈을 30일 약속으로 나눠 주세요.<br>매일 5초면 돼요.'
@@ -10551,12 +10555,14 @@
     }
     if (v === 'b') {
       return {
+        bridge: HERO_BRIDGE,
         eyebrow: '부모 ↔ 자녀 · 30일 보상 계약',
         title: T ? '30일 뒤,<br><em>영수증</em> 한 장' : '30일 뒤,<br>아이 손에 <em>계약서</em> 한 장',
         sub: T ? '매일 도장 하나.<br>30일 뒤 약속이 종이로 남아요.' : '매일 5초 인증.<br>30일 뒤 보상으로 남아요.'
       };
     }
     return {
+      bridge: HERO_BRIDGE,
       eyebrow: '부모 ↔ 자녀 · 30일 보상 계약',
       title: T ? '작심삼일을 열 번,<br><em>영수증</em> 한 장이 됩니다' : '아이와 30일,<br><em>보상</em>으로 남는 약속',
       sub: T ? '매일 도장 하나.<br>30일 뒤 약속이 종이 한 장으로 남아요.' : '매일 5초 인증.<br>채운 날만큼 보상이 쌓여요.'
@@ -12033,7 +12039,7 @@
           newerCache();
         });
         setTimeout(newerCache, 1500);
-        navigator.serviceWorker.register('sw.js?v=80').then(function (reg) {
+        navigator.serviceWorker.register('sw.js?v=81').then(function (reg) {
           function watch(nw) {
             if (!nw) return;
             nw.addEventListener('statechange', function () {

@@ -275,6 +275,18 @@ html[data-theme="receipt"] .hero-title { font-family: var(--mono); font-size: 30
   letter-spacing: -0.01em; word-break: keep-all;
 }
 html[data-theme="receipt"] .hero-sub { font-family: var(--mono); font-size: 14px; line-height: 1.75; }
+/* v3.11.5 : 첫 화면 제목 바로 아래 성인·가족 결심 브릿지 한 줄 — 제목·부제·CTA 와 겹치지 않게 흐름 안에 놓는다 */
+.hero-bridge {
+  display: flex; align-items: flex-start; gap: 6px;
+  margin-top: 10px; padding: 9px 12px;
+  border-radius: 14px; background: var(--chip); border: 1px solid var(--line);
+  font-size: 14px; line-height: 1.55; font-weight: 600; letter-spacing: -0.01em;
+  color: var(--ink-2); word-break: keep-all; overflow-wrap: anywhere;
+}
+.hero-bridge .ic { flex: 0 0 auto; margin-top: 3px; color: var(--lime-dim); }
+html[data-theme="receipt"] .hero-bridge { border-radius: 4px; border-style: dashed; }
+html[data-theme="receipt"] .hero-bridge .ic { color: var(--red); }
+html[data-theme="photo"][data-day="1"] .hero-bridge .ic { color: #4F6A00; }
 /* v3.11.2 : 홈 CTA 아래 무료 범위·로그인 조건 한 줄 */
 .hero-fine { margin-top: 10px; }
 
