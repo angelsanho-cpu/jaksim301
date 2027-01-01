@@ -11,7 +11,8 @@
 - 모양(`.hero-bridge`): 14px · `font-weight: 600` · `var(--ink-2)` · `var(--chip)` 배경 + `var(--line)` 테두리 · `word-break: keep-all` · 왼쪽에 하트 아이콘(장식, `aria-hidden`).
   - 영수증 테마: 점선 테두리 · 아이콘 `var(--red)` / 낮 포토: 아이콘 `#4F6A00`.
   - 실측 대비: 포토 9.59:1 · 영수증 7.18:1 · 낮 포토 7.72:1 (기준 ≥ 4.5:1).
-  - 390px에서 두 줄(높이 63px), 320px에서 네 줄 — 제목·부제·CTA와 겹치지 않고 가로 넘침 0.
+  - 390px에서 두 줄(높이 55px), 320px에서 세 줄 — 제목·부제·CTA와 겹치지 않고 가로 넘침 0.
+  - '약속 만들기' 칸 길이 예산(`tests/v3104` ≤ 2,290px) 안에 들어가도록 여백·줄높이를 아꼈다: 실측 390px 2,270px (여유 20px).
 - 구현: `heroCopy()` 가 kid 문장에만 `bridge: HERO_BRIDGE` 를 담고, `renderHome()` 이 `hero.bridge` 가 있을 때만 `<p class="hero-bridge">` 를 그린다.
 
 ## 2. 문구가 실제 흐름과 맞는지 1회 확인 (성인·가족 2인 계약)
@@ -36,5 +37,5 @@
 
 - 신설 `tests/v3115/features.py` (36항목, 전부 통과): 3테마 대비·14px·두 줄 이하, 제목 아래·부제 위·CTA 비겹침·제목과 같은 폭, A/B 두 문장, 시즌 홈, 성인·내기 홈 미표시, 테마 전환, 320px, 버전 짝, 가로 넘침 0 · JS 오류 0.
 - `tests/run_all.py` SUITES에 `v3115/features` 추가.
-- 로컬 확인: `v3114/features` 56/56 · `v30/features` 50/50 · `v39/features` 37/37 · 매니페스트 3종 PASS · 보안 120/120.
+- 로컬 확인: `v3114/features` 56/56 · `v30/features` 50/50 · `v39/features` 37/37 · `v3104/features` 통과 · 매니페스트 3종 PASS · 보안 120/120.
 - 검사 스크린샷: `reports/jaksim-v3115/` (`home-390-photo.png`, `home-390-receipt.png`, `home-390-day.png`, `home-320-photo.png`).
