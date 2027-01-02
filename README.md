@@ -28,14 +28,14 @@
 
 > 키뚜기 v2 500점 평가 후속 2차 묶음(코드·카피만). DB 스키마·RLS·RPC·Edge Function·cron·`minggi-test/`·`chores/` 변경 없음.
 
-- **① 겨울방학 챌린지 배너** : `cb2-d` 상태 줄 「지금 바로 체험 가능 · 무료」를 병기(날짜·D-day 계산·`cb2-t` 문구는 그대로). 세로 여백을 조금 줄여 첫 화면 예산을 지킨다.
+- **① 겨울방학 챌린지 배너** : `cb2-d` 상태 줄 「지금 바로 체험 가능 · 무료」를 병기(날짜·D-day 계산·`cb2-t` 문구는 그대로). 세로 여백을 조금 줄여 첫 화면 예산을 지킨다 — 배너 문구 기간(11/15~2/15)에만 첫 화면 길이 기준에 상태 줄 여유 32px(≤2,322px).
 - **② 버전 표기 정합** : 앱 `v3.11.8` · 방침·약관 `개정 v3.11.6`을 구분해 표기 — `privacy.html`·`terms.html` 머리에 「현재 앱 버전 v3.11.8」과 두 번호가 다른 이유 한 줄(`.ver-note`). 앱 코드에는 `V30.POLICY_REV = 'v3.11.6'`.
 - **③ 약속 20자 안내** : `goalInput` 아래 `.goal-hint` 「짧게 쓰면 카드에 크게 보여요 (20자까지)」 · `aria-describedby="goalHint"`.
 - **④ 하위 페이지 발견성** : 첫 화면 푸터에 `minggi-test/?ref=home`(밍기적 다이어트 루틴 점검) · `chores/?ref=home`(집안일 맞춤도) 조용한 링크. 기존 `?ref=cert`·`?ref=settle` 링크와 `?ref=` 유입 배너는 그대로.
 - **⑤ 안드로이드 알림 안내** : FAQ에 「안드로이드에서도 알림이 오나요?」 추가(9가지) — 홈 화면 앱에서 기기 알림, 지원 기기만 하루 한 번 백그라운드 확인, 그 밖에는 캘린더 알림. `index.html` FAQPage JSON-LD에 같은 항목.
 - **⑥ 접근성** : 서명 캔버스(`#sig`·`#sig2`)에 접근성 이름 · 낮 테마 `.hb-today` 빨강 대비 4.24→5.7(`#9E2A21`) · `.skipbtn em` 투명도 .75→.9 · `.mine-item.ended` .78→.9 · `.wl-row.off` .55→.8. 아이콘 단추는 전 화면 감사에서 `aria-label` 없는 것 0.
 - **버전·캐시** : `VERSION: '3.11.8'` · `?v=84` · `jaksim301-v3118-84` · `sw.js?v=84`. `style.css` v3.11.8 절 추가.
-- **검사** : `tests/v3118/features.py` 신설 → `tests/run_all.py` 추가. `tests/v36/features.py` FAQ 개수 8→9 · `tests/v3100/features.py` FAQ 장식 aria-hidden 9→10. `docs/V3118_CHANGES.md`.
+- **검사** : `tests/v3118/features.py` 신설 → `tests/run_all.py` 추가. `tests/v36/features.py` FAQ 개수 8→9 · `tests/v3100/features.py` FAQ 장식 aria-hidden 9→10 · `tests/v3104/features.py` 첫 화면 길이 기준에 배너 기간 한정 여유. `docs/V3118_CHANGES.md`.
 
 ## v3.11.7 — UX 3단계 축약 : 약속 정하기 → 보상·기간 확인 → 미리보기·시작 (2027-01-01)
 
