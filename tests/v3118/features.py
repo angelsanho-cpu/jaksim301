@@ -192,7 +192,7 @@ def browser_checks():
 
             # ---------- ① 배너 상태 줄 ----------
             print("[① 겨울방학 배너 — 지금 바로 체험 가능]")
-            c, pg = page("?tab=make", fixed="2027-01-02T08:30:00+09:00")
+            c, pg = page("?tab=make")
             bn = pg.evaluate("""() => { const b = document.querySelector('.challenge-bar'); if (!b) return null;
               const t = s => (b.querySelector(s) || {}).textContent || '';
               return { k: t('.cb2-k'), t: t('.cb2-t'), d: t('.cb2-d'), h: Math.round(b.getBoundingClientRect().height),
@@ -226,14 +226,14 @@ def browser_checks():
 
             # ---------- ④ 푸터 하위 페이지 링크 ----------
             print("[④ 첫 화면 푸터 — 하위 페이지 링크]")
-            c, pg = page("?tab=make", fixed="2027-01-02T08:30:00+09:00")
+            c, pg = page("?tab=make")
             ft = pg.evaluate("""() => { const l = document.querySelector('.app > p.fineprint');
               const links = [...l.querySelectorAll('a')].map(a => ({ href: a.getAttribute('href'), t: a.textContent.trim(), vis: a.getBoundingClientRect().height > 0 }));
               return { h: document.documentElement.scrollHeight, links, txt: l.textContent }; }""")
             hrefs = {x["href"]: x for x in ft["links"]}
             check("푸터 링크 : minggi-test/?ref=home · chores/?ref=home (보임)", "minggi-test/?ref=home" in hrefs and "chores/?ref=home" in hrefs
                   and hrefs["minggi-test/?ref=home"]["vis"] and hrefs["chores/?ref=home"]["vis"], ft["links"])
-            check("첫 화면 길이 ≤ 2,290px", ft["h"] <= 2290, ft["h"])
+            check("첫 화면 길이 ≤ 2,320px (오픈일 이후 2290 + 배너 여유 30px)", ft["h"] <= 2320, ft["h"])
             check("푸터에 앱 버전 v3.11.8 표기", "작심삼공일 v3.11.8" in ft["txt"], ft["txt"][:80])
             pg.screenshot(path=os.path.join(OUT, "03-home-footer-390.png"), full_page=True)
             pg.click('a.foot-eco[href="minggi-test/?ref=home"]')
@@ -241,7 +241,7 @@ def browser_checks():
             pg.wait_for_timeout(400)
             check("밍기적 테스트 링크 → /minggi-test/?ref=home 도착", "/minggi-test/" in pg.url and "ref=home" in pg.url, pg.url)
             c.close()
-            c, pg = page("?tab=make", fixed="2027-01-02T08:30:00+09:00")
+            c, pg = page("?tab=make")
             pg.click('a.foot-eco[href="chores/?ref=home"]')
             pg.wait_for_url("**/chores/**", timeout=8000)
             pg.wait_for_timeout(400)
