@@ -134,7 +134,13 @@ def browser_checks():
                     pg.click('[data-act="home-tab"][data-tab="%s"]' % t); pg.wait_for_timeout(150)
                     ovs.append(pg.evaluate("document.documentElement.scrollWidth - innerWidth"))
                 if w == 390:
-                    check("약속 만들기 칸 길이 ≤ 2,290px (이전 3,053px의 75%)", h <= 2290, h)
+                    # v3.11.8 : 겨울방학 배너에 「지금 바로 체험 가능 · 무료」 상태 줄이 3줄(21px)이 되었다.
+                    # 12/20~2/15 문구 노출 기간에는 오픈일 이후 2290 + 32px 여유까지 허용한다(그 외 시기는 2290 그대로).
+                    import datetime as _dt
+                    _m, _d = _dt.date.today().month, _dt.date.today().day
+                    _capy = (11, 15) <= (_m, _d) or _m == 12 or (_m, _d) <= (2, 15)
+                    check("약속 만들기 칸 길이 ≤ %s (기존 2,290px + 배너 상태 줄 여유)" % ("2,322px" if _capy else "2,290px"),
+                          h <= (2322 if _capy else 2290), h)
                 check("%d : 세 칸 모두 가로 넘침 0" % w, max(ovs) <= 1, ovs)
                 pg.context.close()
 

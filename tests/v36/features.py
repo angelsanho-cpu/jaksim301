@@ -7,7 +7,7 @@
 
 - 추천 팩: 초등 / 청소년 / 대학생·취준 / 직장인·부모 4개 칩이 360px 에서 한 줄
 - 직장인·부모 예시 3종(안부 인사 · 엄마 운동 → 자녀 용돈 · 미라클 모닝 → 전공 찬성)
-- 자주 묻는 질문: 첫 화면 기본 접힘 → 누르면 8가지 펼쳐짐
+- 자주 묻는 질문: 첫 화면 기본 접힘 → 누르면 9가지 펼쳐짐
 - 포토 보드 · 도장 카드: 360·390px 에서 칸이 커지고 가로 넘침 0
 - 비금전 계약(하루 0원): '✓ 오늘 인증 · 보상 +1칸' · '13 / 27 완성 (48%)' · 진행 바 ·
   탭 '받을 보상' · 해금 카드(티켓 이름 · N/목표일 · XX% · 🔓 보상 열림!)
@@ -155,8 +155,8 @@ def main():
             return { open: acc.open, h: Math.round(r.height), n: items.length,
                      sumH: Math.round(acc.querySelector('summary').getBoundingClientRect().height),
                      txt: acc.querySelector('summary').textContent }; }""")
-        check("FAQ 요약 바 (접힘 · 8가지 · 높이 120 미만)", faq and faq["open"] is False and faq["n"] == 8
-              and faq["h"] < 120 and "자주 묻는 질문" in faq["txt"] and "8가지" in faq["txt"], faq)
+        check("FAQ 요약 바 (접힘 · 9가지 · 높이 120 미만)", faq and faq["open"] is False and faq["n"] == 9
+              and faq["h"] < 120 and "자주 묻는 질문" in faq["txt"] and "9가지" in faq["txt"], faq)
         check("요약 바 높이 44px 이상 (52)", faq and faq["sumH"] >= 44 and faq["h"] < 120, faq)
         scroll_to(pg, ".faq details.faq-acc")
         pg.screenshot(path=os.path.join(OUT, "01-home-faq-closed-390.png"))
@@ -167,7 +167,7 @@ def main():
             return { open: acc.open, n: items.length,
                      h: Math.round(acc.getBoundingClientRect().height),
                      firstH: Math.round(items[0].getBoundingClientRect().height) }; }""")
-        check("누르면 8가지가 펼쳐진다", opened and opened["open"] and opened["n"] == 8
+        check("누르면 9가지가 펼쳐진다", opened and opened["open"] and opened["n"] == 9
               and opened["h"] > 400 and opened["firstH"] >= 40, opened)
         click(pg, ".faq details.faq-acc .faq-list details:first-of-type > summary")
         pg.wait_for_timeout(250)

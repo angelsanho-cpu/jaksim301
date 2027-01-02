@@ -199,7 +199,7 @@ def browser_checks():
         check("FAQ summary 이름에 '+'·'−'가 없다 (접근성 트리 · 바깥 줄 + 질문 8개)",
               len([n for n in names if n.startswith("- group:")]) >= 9 and all("+" not in n and "−" not in n for n in names), names[:4])
         fx = pg2.evaluate("""() => [...document.querySelectorAll('.faq summary .fx')].map(e => e.getAttribute('aria-hidden'))""")
-        check("장식 9개가 모두 aria-hidden", len(fx) == 9 and set(fx) == {"true"}, fx)
+        check("장식 10개가 모두 aria-hidden", len(fx) == 10 and set(fx) == {"true"}, fx)  # v3.11.8 : FAQ 9가지(+ 요약 1)
         check("화면에는 + 가 그대로 보인다", pg2.evaluate("""() => [...document.querySelectorAll('.faq summary .fx-p')].filter(e => e.offsetParent !== null).length""") >= 1)
         shot(pg2, "v3100-faq")
         pg2.context.close()

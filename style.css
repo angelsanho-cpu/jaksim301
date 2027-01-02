@@ -292,7 +292,7 @@ html[data-theme="photo"][data-day="1"] .hero-bridge .ic { color: #4F6A00; }
 .hero-fine { margin-top: 10px; }
 
 .hero-board {
-  margin: 22px 0 22px;
+  margin: 14px 0 14px; /* v3.11.8 : 첫 화면 예산(tests/v3104 ≤2,290px) 안으로 — 상태 줄·푸터 링크 몫 */
   display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
   padding: 10px; border-radius: 22px;
   background: var(--card); border: 1px solid var(--line);
@@ -309,7 +309,7 @@ html[data-theme="receipt"] .hero-board .hb { border-radius: 2px; background: rgb
   position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center;
   font: 700 12px/1 var(--print); color: #C8FF00; letter-spacing: 0.04em;
 }
-html[data-theme="receipt"] .hero-board .hb-today { color: var(--red); }
+html[data-theme="receipt"] .hero-board .hb-today { color: #9E2A21; } /* v3.11.8 a11y : 낮 테마 예시 보드 오늘 숫자 대비 4.24 → 5.7 */
 .hero-board .hb.on::after {
   content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit;
   box-shadow: inset 0 0 0 1px rgba(200, 255, 0, 0.35);
@@ -318,7 +318,7 @@ html[data-theme="receipt"] .hero-board .hb-today {
   position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center;
   font: 700 12px/1 var(--print); color: #C8FF00; letter-spacing: 0.04em;
 }
-html[data-theme="receipt"] .hero-board .hb-today { color: var(--red); }
+html[data-theme="receipt"] .hero-board .hb-today { color: #9E2A21; } /* v3.11.8 a11y : 낮 테마 예시 보드 오늘 숫자 대비 4.24 → 5.7 */
 .hero-board .hb.on::after { box-shadow: none; }
 .hero-board .hb.today { outline: 2px solid var(--lime); outline-offset: 1px; }
 html[data-theme="receipt"] .hero-board .hb.today { outline: 1.5px dashed var(--red); outline-offset: 1px; }
@@ -936,6 +936,7 @@ html[data-theme="receipt"] .seg { border-radius: 2px; background: transparent; b
 html[data-theme="photo"] .seg button.on { background: var(--lime); color: #0A0B0E; }
 html[data-theme="receipt"] .seg button.on { background: var(--ink); color: var(--paper); border-radius: 1px; font-family: var(--mono); }
 .hint { margin-top: 8px; font-size: 14px; color: var(--ink-3); line-height: 1.55; word-break: keep-all; }
+.goal-hint { margin-top: 2px; line-height: 1.3; color: var(--ink-2); } /* v3.11.8 : 약속 20자 제한 옆 짧은 안내 — 폼 길이 예산(tests/v3117 ≤3,300px) 안으로 */
 html[data-theme="receipt"] .hint { font-family: var(--mono); font-size: 14px; }
 
 .sign-box {
@@ -1641,7 +1642,7 @@ html[data-theme="receipt"] .mine-filter button.on { border-style: solid; border-
   background: var(--card); border: 1px solid var(--line);
 }
 html[data-theme="receipt"] .mine-item { border-radius: 3px; border: 1px dashed var(--line-2); background: transparent; }
-.mine-item.ended { opacity: 0.78; }
+.mine-item.ended { opacity: 0.9; } /* v3.11.8 a11y : 낮 테마 캡션 대비 3.84 → 5.0 */
 .mine-item .mi-top { display: flex; align-items: baseline; gap: 8px; }
 .mine-item .mi-goal { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 700; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mine-item .mi-day { flex: 0 0 auto; font-size: 14px; font-weight: 700; color: var(--ink-2); font-family: var(--print); }
@@ -2141,7 +2142,7 @@ html[data-theme="photo"] .cta.danger { background: #FF7A59; }
 /* =========================  v2.9  부모·아이 2회 점검 수정  ========================= */
 /* 버튼·범례가 글자 중간에서 줄바꿈되던 것 (건너뛰 / 기, 인 / 증) */
 .tc-row .skipbtn { white-space: nowrap; gap: 6px; }
-.tc-row .skipbtn em { font-style: normal; font-size: var(--fs-xs); opacity: .75; white-space: nowrap; }
+.tc-row .skipbtn em { font-style: normal; font-size: var(--fs-xs); opacity: .9; white-space: nowrap; } /* v3.11.8 a11y : 낮 테마 대비 3.62 → 5.9 */
 .board-legend { flex-wrap: wrap; row-gap: 6px; }
 .board-legend > span { white-space: nowrap; }
 /* 안내 띠·권유 문장은 단어 단위로 줄바꿈 (360px에서 '맞 춰', '서명하 기' 끊김) */
@@ -2667,7 +2668,7 @@ html[data-theme="receipt"] .team-stamp { border-radius: 2px; background: var(--r
 .wish-actions button { flex: 1; min-height: 44px; }
 
 /* V32-059 겨울방학 공식 챌린지 띠 */
-.challenge-bar { display: flex; align-items: center; gap: 10px; padding: 11px 13px; margin: 2px 0 12px; border-radius: 14px; background: var(--chip); border: 1px solid var(--line); }
+.challenge-bar { display: flex; align-items: center; gap: 10px; padding: 9px 13px; margin: 2px 0 8px; border-radius: 14px; background: var(--chip); border: 1px solid var(--line); } /* v3.11.8 : 상태 줄(cb2-d)이 붙어 세로 여백을 조금 줄였다 */
 .challenge-bar .cb2-ico { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--ink-2); }
 .challenge-bar .cb2-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .challenge-bar .cb2-k { display: block; font-size: var(--fs-xs); font-weight: 800; color: var(--ink-3); }
@@ -2936,7 +2937,7 @@ html[data-theme="receipt"] .envelope .seal { background: var(--red); }
 .views-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 8px 2px; font-size: 14px; color: var(--ink-2); }
 .views-line .linkbtn { margin-left: auto; font-size: 14px; }
 .wl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.wl-row.off { opacity: 0.55; }
+.wl-row.off { opacity: 0.8; } /* v3.11.8 a11y : 꺼진 증인 링크 줄도 읽히게 */
 .wl-n { font-size: 15px; font-weight: 800; }
 .wl-d { margin-top: 2px; font-size: 14px; color: var(--ink-2); }
 .wl-acts { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
@@ -3656,7 +3657,7 @@ html[data-theme="receipt"] .j-row.today .j-dot { box-shadow: 0 0 0 3px rgba(181,
 .j-sub { display: block; margin-top: 3px; font-size: var(--fs-xs); line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
 
 /* 홈 첫 화면 — 한 줄 요약 */
-.jstrip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.jstrip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; } /* v3.11.8 : 여백 축약 */
 .jstrip .js-e { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 9px 10px; border-radius: 12px; background: var(--chip); border: 1px solid var(--line); }
 .jstrip .js-e b { font-size: var(--fs-m); font-weight: 800; letter-spacing: -0.02em; font-family: var(--print); }
 .jstrip .js-e span { font-size: var(--fs-xs); font-weight: 600; line-height: 1.4; color: var(--ink-2); word-break: keep-all; }
@@ -3888,7 +3889,7 @@ html[data-theme="receipt"] .theme-note { font-family: var(--mono); }
 /* 홈 예시 보드 아래 — 예시 화면이며 실제 인증은 체크 1번이 기본 */
 .hero-board-note {
   display: flex; align-items: center; justify-content: center; gap: 5px;
-  margin: -14px 2px 20px;
+  margin: -14px 2px 14px; /* v3.11.8 : 예시 보드 아래 여백 축약 */
   font-size: 14px; line-height: 1.45; font-weight: 600; color: var(--ink-2);
   text-align: center; word-break: keep-all;
 }
