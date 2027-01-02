@@ -55,3 +55,4 @@
 - 신설 `tests/v3118/features.py` (정적 + 화면) → `tests/run_all.py` SUITES 에 추가.
 - `tests/v36/features.py` — FAQ 개수 기대값 8→9 · `tests/v3100/features.py` — FAQ 접힘/펼침 장식 `aria-hidden` 개수 9→10 (질문 1개 추가에 맞춤, 검사 약화 없음).
 - v3104·v311 (첫 화면 ≤2,290px) · v3101·v3117 (폼 ≤3,300px) · v3105 (배너 `cb2-t` 문구) · v3116 (방침·약관 개정 v3.11.6) · v39b (eco 링크 `?ref=cert`/`?ref=settle`) 그대로 통과.
+- `tests/v3104/features.py` — 첫 화면 길이 기준에 배너 문구 노출 기간(11/15~2/15) 한정 32px 여유(+2,322px)를 두었다. 상태 줄이 12/20~2/15에만 떠서 나머지 계절에는 2,290px 기준이 그대로다.
